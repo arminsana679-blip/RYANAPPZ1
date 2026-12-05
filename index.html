@@ -374,6 +374,7 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
   <!-- Rustig driftende achtergrondgloed -->
   <div style="position:absolute;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(circle at 20% 15%,rgba(167,139,250,.28),transparent 50%),radial-gradient(circle at 85% 80%,rgba(244,114,182,.22),transparent 50%);filter:blur(50px);animation:introBgDrift 12s ease-in-out infinite alternate"></div>
 
+  <label id="introGeluidLabel" style="position:absolute;top:52px;right:16px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#ccc;font-size:11px;font-weight:700;padding:6px 10px;border-radius:20px;cursor:pointer;z-index:2"><input type="checkbox" id="introGeluidVinkje" onchange="introGeluidWissel(this.checked)" style="cursor:pointer;margin:0"> 🔊 Geluid aan</label>
   <button id="introSkipBtn" onclick="introAfsluiten()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#ccc;font-size:11px;font-weight:700;padding:7px 12px;border-radius:20px;cursor:pointer;z-index:2">Overslaan ⏭</button>
 
   <!-- Segmenten-voortgang: één balkje per scène, vult mee met de echte spraakvoortgang -->
@@ -735,6 +736,29 @@ document.addEventListener('keydown',function(e){
 });
 // ===== INTRO RECLAME-FILMPJE (met gesproken stem) =====
 let introSlideIdx=0,introVeiligheidsTimer=null;
+// Elke keer dat de intro stopt of opnieuw begint, gaat dit getal omhoog.
+// Oude timers en spraak-callbacks zien dan dat ze "verouderd" zijn en doen niets
+// meer. Zonder dit ging de stem na "Overslaan" gewoon door met de volgende zin.
+let introGeneratie=0;
+function introGeluidAan(){
+  const v=document.getElementById('introGeluidVinkje');
+  return !!(v&&v.checked);
+}
+function introGeluidWissel(aan){
+  try{localStorage.setItem('la_intro_geluid',aan?'1':'0');}catch(e){}
+  const el=document.getElementById('introScherm');
+  if(!el||el.style.display==='none')return;
+  // Huidige scène opnieuw starten, nu met of zonder stem
+  introGeneratie++;
+  clearTimeout(introVeiligheidsTimer);
+  try{speechSynthesis&&speechSynthesis.cancel();}catch(e){}
+  const indicator=document.getElementById('introSpreekIndicator');
+  if(indicator)indicator.style.display='none';
+  const ring=document.getElementById('introAvatarRing');
+  if(ring)ring.classList.remove('intro-talking');
+  introToonSlide(introSlideIdx);
+  introSpeelScene(introSlideIdx);
+}
 const INTRO_TEKSTEN=[
   'Hoi! Welkom bij Armin Ryan Mikael Sana Studio!',
   'Hier kan je muziek maken met drums en piano, spelletjes spelen zoals Mario U en Kart, en shoppen in de speelgoedwinkel!',
@@ -784,6 +808,13 @@ function introNaLogin(){
   }catch(e){}
   const el=document.getElementById('introScherm');
   if(el)el.style.display='flex';
+  const vinkje=document.getElementById('introGeluidVinkje');
+  if(vinkje){
+    let aan=false;
+    try{aan=localStorage.getItem('la_intro_geluid')==='1';}catch(e){}
+    vinkje.checked=aan;
+  }
+  introGeneratie++;
   introBouwDots();
   introSlideIdx=0;
   introToonSlide(0);
@@ -823,8 +854,12 @@ function _pasUitspraakAan(tekst){
   // "Armin" werd gelezen als "Arm"+"in" (-> "Armen"); de komma breekt die
   // woord-herkenning. "Zino" werd met een lange ie gelezen (open lettergreep);
   // de dubbele n sluit de lettergreep en dwingt de korte i af.
+  // Armin = zoals "Armin van Buuren": klemtoon op AR, korte a en korte i (AR-min).
+  // Het accent op de A zet de klemtoon vooraan; het streepje zorgt dat "min"
+  // als los stukje wordt gelezen en niet verzwakt tot "Armen".
+  // Eerder geprobeerd zonder succes: 'Ar, min', 'Aarmin', 'Arrmin'.
   return tekst
-    .replace(/\bArmin\b/g,'Arrmin')
+    .replace(/\bArmin\b/g,'Ár-min')
     .replace(/\bZino\b/g,'Zienoo');
 }
 function _splitsInZinnen(tekst){
@@ -884,19 +919,23 @@ function introSpeelScene(i){
   const minDuur=Math.max(2200,Math.min(4200,tekst.split(' ').length*140));
   const start=Date.now();
   let klaar=false;
+  const gen=introGeneratie;
+  const actief=()=>gen===introGeneratie;
 
   const volgende=()=>{
-    if(klaar)return; klaar=true;
+    if(klaar||!actief())return; klaar=true;
     clearTimeout(introVeiligheidsTimer);
     if(indicator)indicator.style.display='none';
     if(ring)ring.classList.remove('intro-talking');
     introZetDotVoortgang(i,1);
     const wachtNog=Math.max(0,minDuur-(Date.now()-start));
     setTimeout(()=>{
+      if(!actief())return;
       const slides=document.querySelectorAll('.intro-slide');
       const huidig=slides[i];
       if(huidig)huidig.classList.add('intro-uit');
       setTimeout(()=>{
+        if(!actief())return;
         introSlideIdx=i+1;
         if(introSlideIdx>=totaal){introAfsluiten();return;}
         introToonSlide(introSlideIdx);
@@ -905,10 +944,11 @@ function introSpeelScene(i){
     },wachtNog);
   };
 
-  if(window.speechSynthesis&&zinnen.length){
+  if(introGeluidAan()&&window.speechSynthesis&&zinnen.length){
     let zinIdx=0,gesprokenTekens=0;
     const totaalTekens=tekst.length||1;
     const spreekVolgendeZin=()=>{
+      if(!actief())return;
       if(zinIdx>=zinnen.length){volgende();return;}
       const zin=zinnen[zinIdx];
       const klaarMetZin=()=>{
@@ -928,6 +968,7 @@ function introSpeelScene(i){
   }else{
     let voortgang=0;
     const stapTimer=setInterval(()=>{
+      if(!actief()){clearInterval(stapTimer);return;}
       voortgang+=80/minDuur;
       introZetDotVoortgang(i,voortgang);
       if(voortgang>=1)clearInterval(stapTimer);
@@ -939,6 +980,7 @@ function introSpeelScene(i){
   introVeiligheidsTimer=setTimeout(volgende,Math.max(11000,tekst.split(' ').length*900));
 }
 function introAfsluiten(){
+  introGeneratie++;
   clearTimeout(introVeiligheidsTimer);
   try{speechSynthesis&&speechSynthesis.cancel();}catch(e){}
   const indicator=document.getElementById('introSpreekIndicator');
@@ -1135,7 +1177,7 @@ function resetAlleGebruikers(){
         <div style="font-size:10px;color:#515154">Racen!</div>
       </div>
       <div onclick="startSpelDirect('platform')" class="glass-tile" style="--accent:#f59e0b">
-        <div style="font-size:28px;margin-bottom:4px">🍄</div>
+        <div style="font-size:28px;margin-bottom:4px">🏃</div>
         <div style="font-weight:800;font-size:12px;color:#1d1d1f">Spring & Loop</div>
         <div style="font-size:10px;color:#515154">Platformer</div>
       </div>
@@ -1671,7 +1713,7 @@ function resetAlleGebruikers(){
           <div onclick="startGame('platform')" class="glass-tile" style="--accent:#e11d48;padding:20px">
             <div style="font-size:36px;margin-bottom:8px">🕹️</div>
             <div style="font-weight:700;font-size:15px;color:#e2e8f0">Spring & Loop</div>
-            <div style="font-size:12px;color:#9a9ab0;margin-top:4px">Platformer · Muntjes · Vijanden</div>
+            <div style="font-size:12px;color:#9a9ab0;margin-top:4px">3 levels · Power-ups · Record</div>
           </div>
           <div onclick="startGame('mariou')" class="glass-tile" style="--accent:#dc2626;padding:20px">
             <div style="font-size:36px;margin-bottom:8px">🍄</div>
@@ -1788,8 +1830,8 @@ function resetAlleGebruikers(){
       <div id="gamePlatform" style="display:none">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
           <button onclick="backToGameMenu();platformStop()" style="background:#1e1e2e;border:none;color:#a78bfa;padding:6px 12px;border-radius:6px;cursor:pointer">← Terug</button>
-          <span style="font-weight:700;font-size:16px">🍄 Spring & Loop</span>
-          <span id="platformScore" style="margin-left:auto;font-size:13px;color:#f59e0b;font-weight:700">🪙 0</span>
+          <span style="font-weight:700;font-size:16px">🏃 Spring & Loop</span>
+          <span id="platformScore" style="margin-left:auto;font-size:13px;color:#f59e0b;font-weight:700">🏆 Record: 0</span>
         </div>
 
         <!-- SPELER KEUZE SCHERM -->
@@ -1818,7 +1860,22 @@ function resetAlleGebruikers(){
             </div>
           </div>
           <div style="margin-top:14px;font-size:10px;color:#333;line-height:1.8">
-            🔴 Pijltjes &nbsp;|&nbsp; 🟢 WASD &nbsp;|&nbsp; 🟡 IJKL &nbsp;|&nbsp; 🔵 TFGH
+            🔴 Pijltjes + B &nbsp;|&nbsp; 🟢 WASD + Q &nbsp;|&nbsp; 🟡 IJKL + U &nbsp;|&nbsp; 🔵 TFGH + R
+          </div>
+          <div style="margin:12px auto 0;max-width:420px;text-align:left;font-size:11px;color:#9a9ab0;line-height:1.7;background:#111118;border:1px solid #1e1e2e;border-radius:10px;padding:10px 14px">
+            <b style="color:#e2e8f0">Zo speel je:</b><br>
+            ⬅️➡️ lopen &nbsp;·&nbsp; ⬆️ of spatie springen &nbsp;·&nbsp; ⬇️ bukken &nbsp;·&nbsp; <b>B</b> banaan gooien<br>
+            🧺 Raak een <b>groen mandje</b> in de lucht: er valt een appel uit. 🍎 Appel = je wordt <b>groot</b> en krijgt een <b>leven</b> erbij<br>
+            😮 Ben je groot en raakt een beestje je? Dan word je weer klein (je verliest geen leven)<br>
+            🌳 Pluk appels uit de bomen. 🍌 Raap bananen op en gooi ze naar de 🐵 <b>aapjes</b>: die gooien een appel terug!<br>
+            🟤 Spring op de <b>bruine wezens</b> en de 🐝 <b>zoemers</b> om ze te verslaan<br>
+            🟣 Op <b>paarse stekelbeesten</b> kun je niet springen: ontwijk ze!<br>
+            🐝 Zoemers vliegen laag: <b>buk</b> en ze vliegen over je heen<br>
+            ⭐ onverslaanbaar &nbsp;·&nbsp; 🚀 superspring &nbsp;·&nbsp; 🧲 muntmagneet &nbsp;·&nbsp; ❤️ extra leven<br>
+            🚩 Zet aan het eind de vlag neer, dan gaat er een deurtje open naar de volgende wereld<br>
+            🌵 In de woestijn: niet op cactussen vallen en zoek 💧 waterflessen voor power<br>
+            🟡 Zoek in elk level 3 grote gouden munten (kijk ook achter je!)<br>
+            🕳️ Alle 3 gevonden? Er gaat een kelderluik open: ga erop staan en druk ⬇ voor het geheime sterrenlevel
           </div>
         </div>
 
@@ -1830,6 +1887,8 @@ function resetAlleGebruikers(){
               <button id="btnLeft"  ontouchstart="pfKeys['ArrowLeft']=true" ontouchend="pfKeys['ArrowLeft']=false" onmousedown="pfKeys['ArrowLeft']=true" onmouseup="pfKeys['ArrowLeft']=false" style="padding:14px 20px;background:#1d4ed8;border:none;color:#fff;border-radius:8px;font-size:20px;cursor:pointer;user-select:none;-webkit-user-select:none">◀</button>
               <button id="btnRight" ontouchstart="pfKeys['ArrowRight']=true" ontouchend="pfKeys['ArrowRight']=false" onmousedown="pfKeys['ArrowRight']=true" onmouseup="pfKeys['ArrowRight']=false" style="padding:14px 20px;background:#1d4ed8;border:none;color:#fff;border-radius:8px;font-size:20px;cursor:pointer;user-select:none;-webkit-user-select:none">▶</button>
             </div>
+            <button id="btnGooi" style="padding:14px 16px;background:#ca8a04;border:none;color:#fff;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none">🍌 GOOI</button>
+            <button id="btnDuck" style="padding:14px 18px;background:#0f766e;border:none;color:#fff;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none">⬇ BUK</button>
             <button id="btnJump" ontouchstart="pfKeys['ArrowUp']=true" ontouchend="pfKeys['ArrowUp']=false" onmousedown="pfKeys['ArrowUp']=true" onmouseup="pfKeys['ArrowUp']=false" style="padding:14px 32px;background:#e11d48;border:none;color:#fff;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none">⬆ SPRING</button>
           </div>
           <div id="platformMsg" style="text-align:center;margin-top:8px;font-size:13px;color:#a78bfa;min-height:18px;font-weight:600"></div>
@@ -5095,6 +5154,7 @@ function leesGamepad(){
     pfKeys['ArrowRight'] = kartKeys['ArrowRight'];
     pfKeys['ArrowUp']    = kartKeys['ArrowUp'];
     pfKeys[' ']          = kartKeys['ArrowUp'];
+    pfKeys['ArrowDown']  = kartKeys['ArrowDown'];
   }
 }
 window.addEventListener('gamepadconnected',(e)=>{
@@ -5419,381 +5479,999 @@ function ritmeCheck(){
   setTimeout(ritmeReset,1500);
 }
 
-// ── PLATFORM GAME — MARIO & LUIGI (2 spelers) ──
+// ── PLATFORM GAME — SPRING & LOOP (1 t/m 4 spelers) ──
+// 3 werelden (gras, woestijn, sterrennacht). Aan het eind zet je de vlag, gaat
+// een deurtje open en loop je naar de volgende wereld. Per level liggen 3 grote
+// gouden munten verstopt: heb je ze alle 3, dan gaat er een kelderluik open naar
+// een geheim sterrenlevel (15 sec), waarna een vliegende schotel je bij de vlag afzet.
 let pfRAF=null,pfRunning=false;
-const GW=640,GH=320,GRAV=0.6,JSPD=-13,PSPD=3.8;
+const GW=640,GH=320,GRAV=0.6,JSPD=-13,PSPD=3.8,GROND_Y=290,PF_H=34,PF_HBUK=20,PF_HGROOT=46,PF_HBUKGROOT=27;
+// Groot (na een appel) of klein: zo hoog is de speler
+function pfStaanH(p){return p.groot?PF_HGROOT:PF_H;}
+function pfBukH(p){return p.groot?PF_HBUKGROOT:PF_HBUK;}
+const PF_RECORD_KEY='la_pf_highscore';
 
-const PLATFORMS=[
-  {x:0,   y:290,w:3200,h:30}, // grond
-  {x:200, y:230,w:90, h:14},
-  {x:360, y:195,w:110,h:14},
-  {x:530, y:235,w:80, h:14},
-  {x:680, y:195,w:95, h:14},
-  {x:840, y:230,w:80, h:14},
-  {x:980, y:180,w:120,h:14},
-  {x:1160,y:225,w:80, h:14},
-  {x:1310,y:185,w:100,h:14},
-  {x:1480,y:235,w:80, h:14},
-  {x:1630,y:180,w:120,h:14},
-  {x:1830,y:225,w:90, h:14},
-  {x:1980,y:185,w:85, h:14},
-  {x:2140,y:205,w:100,h:14},
-  {x:2330,y:168,w:120,h:14},
-  {x:2530,y:225,w:80, h:14},
-  {x:2680,y:175,w:100,h:14},
-  {x:2880,y:235,w:220,h:14},
-];
-const COIN_SPOTS=[
-  [230,205],[265,205],[300,205],
-  [380,170],[430,170],[480,170],
-  [555,210],[700,170],[760,170],
-  [860,205],[1000,155],[1060,155],[1120,155],
-  [1185,200],[1330,160],[1500,210],
-  [1650,155],[1710,155],[1770,155],
-  [1855,200],[1995,160],[2060,160],
-  [2165,180],[2355,143],[2415,143],[2475,143],
-  [2555,200],[2700,150],[2760,150],[2900,210],[2960,210],[3020,210],
-];
-const GOOMBA_SPOTS=[
-  [340,262],[580,262],[780,262],[1040,262],[1250,262],
-  [1440,262],[1680,262],[1900,262],[2100,262],[2300,262],
-  [2480,262],[2700,262],[2900,262],
+// Vaste "willekeur" zodat een level er elke keer hetzelfde uitziet
+function pfRng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+
+const PF_LEVELS=[
+  {naam:'Groene Weide',w:3200,lucht:['#1e3a5f','#4a90d9'],gras:['#15803d','#4ade80'],steen:['#b45309','#d97706','#92400e'],snelheid:1,
+   platforms:[[200,230,90],[360,195,110],[530,235,80],[680,195,95],[840,230,80],[980,180,120],[1160,225,80],[1310,185,100],[1480,235,80],[1630,180,120],[1830,225,90],[1980,185,85],[2140,205,100],[2330,168,120],[2530,225,80],[2680,175,100],[2860,235,120]],
+   gaten:[],
+   munten:[[230,205],[265,205],[300,205],[380,170],[430,170],[480,170],[555,210],[700,170],[760,170],[860,205],[1000,155],[1060,155],[1120,155],[1185,200],[1330,160],[1500,210],[1650,155],[1710,155],[1770,155],[1855,200],[1995,160],[2060,160],[2165,180],[2355,143],[2415,143],[2475,143],[2555,200],[2700,150],[2760,150],[2900,210],[2960,210],[3020,210]],
+   vijanden:[{t:'bruin',x:340},{t:'bruin',x:580},{t:'bruin',x:780},{t:'vlieg',x:1040},{t:'bruin',x:1250},{t:'bruin',x:1440},{t:'bruin',x:1680},{t:'vlieg',x:1900},{t:'bruin',x:2100},{t:'bruin',x:2300},{t:'bruin',x:2480},{t:'bruin',x:2700}],
+   powerups:[{t:'veer',x:410,y:160},{t:'ster',x:1040,y:140},{t:'hart',x:2390,y:125}]},
+  {naam:'Woestijn',w:3800,woestijn:true,lucht:['#7c2d12','#fb923c'],gras:['#a16207','#fde047'],steen:['#9a3412','#ea580c','#7c2d12'],snelheid:1.2,seed:7,moeilijk:2,vast:['veer','magneet','ster']},
+  {naam:'Sterrennacht',w:4400,lucht:['#020617','#312e81'],gras:['#334155','#94a3b8'],steen:['#4c1d95','#7c3aed','#2e1065'],snelheid:1.4,seed:21,moeilijk:3,vast:['hart','ster','veer','magneet'],sterren:true}
 ];
 
-let pfCoins=[],pfGoombas=[],pfScore1=0,pfScore2=0,pfScore3=0,pfScore4=0;
-let pfKeys={},numPlayers=1;
-const GND_Y=256; // ground y = 290 - 34 (player height)
-
-function mkPlayer(x,color,capColor,name){
-  return {x,y:GND_Y,w:26,h:34,vx:0,vy:0,onGround:false,dead:false,
-          deadTimer:0,lives:3,dir:1,frame:0,frameT:0,
-          color,capColor,name,camX:0,score:0};
+function pfGenereer(def){
+  const r=pfRng(def.seed),m=def.moeilijk;
+  const pl=[],gaten=[],munten=[],vijanden=[];
+  const midden=def.w/2;
+  let x=300;
+  while(x<def.w-380){
+    if(x>450&&Math.abs(x-midden)>200&&r()<0.12+0.08*m){
+      // Gat in de grond, met muntjes in een boogje erboven
+      const gw=60+Math.floor(r()*30)+m*6;
+      gaten.push([x,gw]);
+      for(let i=0;i<3;i++)munten.push([x+gw/2-22+i*22,i===1?200:212]);
+      x+=gw+130+Math.floor(r()*60);
+    }else{
+      const w=80+Math.floor(r()*60),y=172+Math.floor(r()*62);
+      pl.push([x,y,w]);
+      const n=Math.max(1,Math.floor(w/32));
+      for(let i=0;i<n;i++)munten.push([x+16+i*30,y-22]);
+      const vr=r();
+      const ex=x+w+22;
+      if(vr<0.42)vijanden.push({t:'bruin',x:ex});
+      else if(vr<0.42+0.08*m)vijanden.push({t:'stekel',x:ex});
+      else if(vr<0.42+0.08*m+0.2)vijanden.push({t:'vlieg',x:ex+10});
+      x+=w+95+Math.floor(r()*80);
+    }
+  }
+  // Vaste power-ups netjes verdeeld over de platforms
+  const powerups=[];
+  (def.vast||[]).forEach((t,i)=>{
+    const p=pl[Math.floor((i+0.6)*pl.length/(def.vast.length+0.3))];
+    if(p)powerups.push({t,x:p[0]+p[2]/2,y:p[1]-42});
+  });
+  return Object.assign({},def,{platforms:pl,gaten,munten,vijanden,powerups});
 }
+
+// Extra's per level: verstopte grote munten, cactussen en waterflessen
+function pfVersier(L){
+  const r=pfRng((L.seed||3)*31+5);
+  L.platforms=L.platforms.map(p=>p.slice());
+  L.paalX=L.w-200;L.deurX=L.w-110;
+  L.vlagH=0;L.vlagGezet=false;L.deurOpen=0;
+  L.luik=null;L.geheimGedaan=false;
+  const opGrond=(x0,x1)=>!L.gaten.some(([gx,gw])=>x1>gx-30&&x0<gx+gw+30);
+  // Grote munt 1: verstopt in de struik achter het startpunt
+  L.struik={x:6,w:70};
+  const groot=[{x:40,y:268}];
+  // Grote munt 2 en 3: op geheime hoge plankjes
+  const kies=(frac,niet)=>{let best=null;L.platforms.forEach(p=>{if(p[1]<175||p===niet)return;const d=Math.abs(p[0]-frac*L.w);if(!best||d<best.d)best={p,d};});return best&&best.p;};
+  const pB=kies(0.33);
+  if(pB){const ex=[pB[0]+Math.max(0,(pB[2]-60)/2),pB[1]-100,60];L.platforms.push(ex);groot.push({x:ex[0]+30,y:ex[1]-24});}
+  const pC=kies(0.72,pB);
+  if(pC){const ex=[pC[0]+pC[2]+25,pC[1]-95,56];L.platforms.push(ex);groot.push({x:ex[0]+28,y:ex[1]-24});}
+  L.groot=groot.map(g=>({x:g.x,y:g.y,got:false,bob:Math.random()*6}));
+  L.cactussen=[];L.flessen=[];
+  if(L.woestijn){
+    const vijandX=L.vijanden.map(v=>v.x);
+    for(let x=380;x<L.w-420;x+=95+Math.floor(r()*90)){
+      if(Math.abs(x-L.w/2)<110||!opGrond(x,x+18))continue;
+      if(vijandX.some(v=>Math.abs(v-x)<45))continue;
+      const h=r()<0.5?30:42;
+      L.cactussen.push({x,y:GROND_Y-h,w:18,h});
+    }
+    let i=0;
+    for(let x=560;x<L.w-300;x+=420+Math.floor(r()*160)){
+      const pl=L.platforms.find(p=>p[0]+6<=x&&p[0]+p[2]-6>=x&&p[1]>=150);
+      if(pl&&i%2===0)L.flessen.push({x,y:pl[1]-18,got:false});
+      else if(opGrond(x-12,x+12)&&!L.cactussen.some(c=>Math.abs(c.x-x)<40))L.flessen.push({x,y:GROND_Y-18,got:false});
+      else L.flessen.push({x,y:200,got:false});
+      i++;
+    }
+  }
+  // Gezonde dingen: mandjes in de lucht, bomen met appels en aapjes, bananen
+  const vrijeGrond=(x,b)=>x>120&&x<L.w-290&&Math.abs(x-L.w/2)>45&&opGrond(x-10,x+b+10)&&!L.cactussen.some(c=>c.x<x+b+20&&c.x+c.w>x-20);
+  const geenPlank=(x0,x1,boven)=>!L.platforms.some(p=>p[0]<x1&&p[0]+p[2]>x0&&p[1]<boven);
+  const zoek=(start,b,extra)=>{for(let x=start;x<start+500;x+=10){if(vrijeGrond(x,b)&&(!extra||extra(x)))return x;}return null;};
+  L.mandjes=[];
+  [0.1,0.3,0.52,0.74,0.9].forEach(f=>{
+    const x=zoek(Math.round(f*L.w),28,x=>geenPlank(x-14,x+42,250));
+    if(x!=null)L.mandjes.push({x,y:148,w:28,h:20,leeg:false,kantel:0});
+  });
+  L.bomen=[];
+  // Een boom mag achter een plankje staan, maar appels en aapjes mogen niet ín een plankje zitten
+  const inPlank=(x,y,w,h)=>L.platforms.some(p=>x<p[0]+p[2]+4&&x+w>p[0]-4&&y<p[1]+18&&y+h>p[1]-4);
+  [0.17,0.42,0.63,0.84].forEach((f,i)=>{
+    const aap=i%2===1;
+    const x=zoek(Math.round(f*L.w),20,x=>geenPlank(x-6,x+26,262)&&!L.mandjes.some(m=>Math.abs(m.x-x)<70)&&!L.bomen.some(b=>Math.abs(b.x-x)<120)&&(!aap||!inPlank(x-1,160,22,30)));
+    if(x==null)return;
+    const tx=x+10;
+    const appels=(aap?[{dx:-20,dy:16,got:false}]:[{dx:-20,dy:14,got:false},{dx:18,dy:8,got:false}]).filter(a=>!inPlank(tx+a.dx-8,200+a.dy-10,16,18));
+    L.bomen.push({x:tx,appels,aap:aap?{x:tx-11,y:166,w:22,h:24,blij:0,wacht:0}:null});
+  });
+  L.bananen=[];
+  [0.07,0.2,0.33,0.5,0.6,0.76].forEach(f=>{
+    const x=zoek(Math.round(f*L.w)+30,16,x=>!L.bomen.some(b=>Math.abs(b.x-x)<30));
+    if(x!=null)L.bananen.push({x:x+8,y:GROND_Y-10,got:false});
+  });
+  return L;
+}
+let pfAppels=[],pfWorpen=[];
+function pfPakAppel(p){
+  if(!p.groot){
+    p.groot=true;const nh=p.duck?PF_HBUKGROOT:PF_HGROOT;p.y-=nh-p.h;p.h=nh;
+  }
+  const meer=p.lives<5;p.lives=Math.min(5,p.lives+1);p.score+=5;
+  pfMelding('🍎 Gezond! '+p.name+' wordt groot'+(meer?' en krijgt een leven erbij!':'!'));
+  [523,784,1047].forEach((f,i)=>setTimeout(()=>pfPiep(f,0.12,'triangle',0.07),i*70));
+}
+function pfGooiBanaan(p){
+  if(p.bananen<=0){pfMelding('🍌 '+p.name+' heeft geen bananen. Zoek ze op de grond!');p.gooiT=40;return;}
+  p.bananen--;p.gooiT=18;
+  const sx=p.x+p.w/2,sy=p.y+10;
+  let vx=6.5*p.dir,vy=-8;
+  // Staat er een aapje voor je (binnen 320 pixels)? Dan gaat de banaan zijn kant op
+  let doel=null;
+  pfLevel.bomen.forEach(b=>{const a=b.aap;if(!a)return;const dx=a.x+a.w/2-sx;if(Math.sign(dx)===p.dir&&Math.abs(dx)<320&&(!doel||Math.abs(dx)<Math.abs(doel.dx)))doel={dx,dy:a.y+a.h/2-sy};});
+  if(doel){const T=Math.max(18,Math.abs(doel.dx)/7);vx=doel.dx/T;vy=(doel.dy-0.5*0.35*T*T)/T;}
+  pfWorpen.push({x:sx,y:sy,vx,vy,draai:0,van:p});
+  pfPiep(500,0.08,'square',0.05);
+}
+
+// Geheim sterrenlevel in de kelder
+const PF_KELDER_PLATS=[[70,225,110],[250,185,140],[460,225,110],[150,135,90],[400,130,90]];
+let pfInKelder=false,pfKelder=null,pfUfo=null;
+function pfNaarKelder(){
+  pfInKelder=true;pfState='kelder';
+  const solids=[{x:0,y:GROND_Y,w:GW,h:30,grond:true}];
+  const sterren=[];
+  PF_KELDER_PLATS.forEach(([x,y,w])=>{solids.push({x,y,w,h:14});for(let i=0;i<3;i++)sterren.push({x:x+w/(3)*(i+0.5),y:y-22});});
+  for(let x=40;x<GW-20;x+=58)sterren.push({x,y:268});
+  [[205,165],[380,150],[575,170],[45,165],[325,95],[110,95],[530,95]].forEach(([x,y])=>sterren.push({x,y}));
+  pfKelder={timer:15*60,solids,sterren:sterren.map(s=>({x:s.x,y:s.y,got:false,bob:Math.random()*6})),gepakt:0};
+  pfSpelers().forEach((p,i)=>{
+    if(p.out)return;
+    p.dead=false;p.x=40+i*40;p.y=GROND_Y-pfStaanH(p);p.vx=0;p.vy=0;p.duck=false;p.h=pfStaanH(p);p.hurtT=0;p.camX=0;
+  });
+  pfMelding('⭐ Geheim sterrenlevel! Pak zoveel mogelijk sterren in 15 seconden!');
+  [660,880,1100].forEach((f,i)=>setTimeout(()=>pfPiep(f,0.15,'triangle'),i*110));
+}
+function pfUitKelder(){
+  pfInKelder=false;pfKelder=null;pfUfo=null;
+  const L=pfLevel;L.geheimGedaan=true;L.luik=null;
+  pfSpelers().forEach((p,i)=>{
+    p.inUfo=false;
+    if(p.out)return;
+    p.x=L.paalX-130+i*28;p.y=GROND_Y-pfStaanH(p)-80;p.h=pfStaanH(p);p.duck=false;p.vx=0;p.vy=0;p.hurtT=60;p.dead=false;
+    if(p.checkX<L.w/2)p.checkX=L.w/2+10;
+  });
+  pfState='spelen';
+  pfMelding('🛸 De vliegende schotel zet je af bij de vlag! Zet de vlag neer.');
+}
+function pfMaakLuik(p){
+  const L=pfLevel;
+  for(let x=Math.max(120,p.x+110);x<L.w-260;x+=20){
+    if(pfVloerOp(x,GROND_Y)&&pfVloerOp(x+44,GROND_Y)&&!L.cactussen.some(c=>c.x<x+60&&c.x+c.w>x-16)){L.luik={x,w:44};return;}
+  }
+  L.luik={x:Math.max(120,p.x-160),w:44};
+}
+
+let pfLevelIdx=0,pfLevel=null,pfSolids=[],pfCoins=[],pfEnemies=[],pfPowerups=[];
+let pfState='spelen',pfStateTimer=0,pfRecord=0,pfFrame=0;
+let pfKeys={},numPlayers=1;
 let P1,P2,P3,P4;
 
-function pfReset(){
-  P1=mkPlayer(80, '#dc2626','#1d4ed8','Mario');
-  P2=mkPlayer(140,'#16a34a','#15803d','Luigi');
-  P3=mkPlayer(200,'#f59e0b','#92400e','Toad');
-  P4=mkPlayer(260,'#7c3aed','#4c1d95','Yoshi');
-  pfCoins=COIN_SPOTS.map(([x,y])=>({x,y,r:7,bob:Math.random()*6.28,got:false}));
-  pfGoombas=GOOMBA_SPOTS.map(([x,y])=>({x,y:y-28,w:28,h:28,vx:-1.2,alive:true,squish:0}));
-  pfScore1=0;pfScore2=0;pfScore3=0;pfScore4=0;
-  const sc=document.getElementById('platformScore');
-  if(sc) sc.textContent='🍄 Mario: 0';
-  const ms=document.getElementById('platformMsg');
-  if(ms) ms.textContent='';
+function pfLaadRecord(){try{pfRecord=parseInt(localStorage.getItem(PF_RECORD_KEY)||'0',10)||0;}catch(e){pfRecord=0;}}
+function pfBewaarRecord(){
+  const beste=Math.max(...pfSpelers().map(p=>p.score));
+  if(beste>pfRecord){pfRecord=beste;try{localStorage.setItem(PF_RECORD_KEY,String(pfRecord));}catch(e){}return true;}
+  return false;
+}
+function pfToonRecord(){const sc=document.getElementById('platformScore');if(sc)sc.textContent='🏆 Record: '+pfRecord;}
+function pfSpelers(){return [P1,P2,P3,P4].slice(0,numPlayers);}
+
+function pfPiep(freq,duur,type,vol){
+  try{const c=ac();const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.07,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+duur);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duur);}catch(e){}
+}
+let pfMeldTimer=null;
+function pfMelding(txt){
+  const ms=document.getElementById('platformMsg');if(!ms)return;
+  ms.textContent=txt;clearTimeout(pfMeldTimer);
+  pfMeldTimer=setTimeout(()=>{if(ms.textContent===txt)ms.textContent='';},2200);
 }
 
-function pfRect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function mkPlayer(x,kleur,broek,haar,name){
+  return {x,y:GROND_Y-PF_H,w:26,h:PF_H,vx:0,vy:0,onGround:false,dead:false,out:false,
+          deadTimer:0,lives:3,dir:1,frame:0,frameT:0,duck:false,prevBottom:0,
+          ster:0,veer:0,magneet:0,hurtT:0,checkX:x,groot:false,bananen:0,gooiT:0,startX:x,power:100,dorstGemeld:false,inUfo:false,
+          color:kleur,broek,haar,name,camX:0,score:0};
+}
 
-function pfMovePlayer(p,left,right,jump){
-  if(p.dead){p.deadTimer--;if(p.deadTimer<=0){p.dead=false;p.x=80;p.y=GND_Y;p.vx=0;p.vy=0;}return;}
-  if(left) {p.vx=-PSPD;p.dir=-1;}
+function pfLaadLevel(idx){
+  pfLevelIdx=idx;
+  const def=PF_LEVELS[idx];
+  pfLevel=pfVersier(def.seed?pfGenereer(def):Object.assign({},def));
+  const L=pfLevel;
+  pfInKelder=false;pfKelder=null;pfUfo=null;pfAppels=[];pfWorpen=[];
+  // Grond = hele breedte min de gaten
+  pfSolids=[];
+  let gx=0;
+  [...L.gaten].sort((a,b)=>a[0]-b[0]).forEach(([x,w])=>{if(x>gx)pfSolids.push({x:gx,y:GROND_Y,w:x-gx,h:30,grond:true});gx=x+w;});
+  pfSolids.push({x:gx,y:GROND_Y,w:L.w-gx,h:30,grond:true});
+  L.platforms.forEach(([x,y,w])=>pfSolids.push({x,y,w,h:14}));
+  pfCoins=L.munten.map(([x,y])=>({x,y,r:7,bob:Math.random()*6.28,got:false}));
+  pfPowerups=L.powerups.map(p=>({t:p.t,x:p.x,y:p.y,bob:Math.random()*6.28,got:false}));
+  const sp=L.snelheid||1;
+  pfEnemies=L.vijanden.map(v=>{
+    if(v.t==='vlieg')return {t:'vlieg',x:v.x,y:244,baseY:244,minX:v.x-130,maxX:v.x+130,w:26,h:18,vx:-1.4*sp,alive:true,squish:0,fase:Math.random()*6};
+    if(v.t==='stekel')return {t:'stekel',x:v.x,y:GROND_Y-24,w:28,h:24,vx:-1.7*sp,alive:true,squish:0};
+    return {t:'bruin',x:v.x,y:GROND_Y-26,w:28,h:26,vx:-1.1*sp,alive:true,squish:0};
+  });
+  pfSpelers().forEach((p,i)=>{
+    p.x=80+i*50;p.startX=p.x;p.checkX=p.x;p.y=GROND_Y-pfStaanH(p);p.h=pfStaanH(p);p.duck=false;p.bananen=p.bananen||0;
+    p.vx=0;p.vy=0;p.dir=1;p.hurtT=60;p.ster=0;p.veer=0;p.magneet=0;p.power=100;p.dorstGemeld=false;p.inUfo=false;
+    if(!p.out){p.dead=false;}
+  });
+  pfState='spelen';pfStateTimer=0;
+  pfMelding('Level '+(idx+1)+': '+L.naam);
+}
+
+function pfNieuwSpel(){
+  P1=mkPlayer(80, '#dc2626','#1d4ed8','#3b1f0e','Armin');
+  P2=mkPlayer(130,'#16a34a','#14532d','#111827','Faro');
+  P3=mkPlayer(180,'#f59e0b','#92400e','#78350f','Zino');
+  P4=mkPlayer(230,'#7c3aed','#4c1d95','#1f2937','Speler 4');
+  pfLaadRecord();pfToonRecord();
+  pfLaadLevel(0);
+}
+
+function pfWereldSolids(){return pfInKelder&&pfKelder?pfKelder.solids:pfSolids;}
+function pfWereldW(){return pfInKelder?GW:pfLevel.w;}
+function pfRect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function pfVloerOp(x,y){return pfWereldSolids().some(s=>x>=s.x&&x<=s.x+s.w&&Math.abs(s.y-y)<4);}
+
+function pfAu(p,altijd){
+  if(p.dead)return;
+  if(!altijd&&(p.ster>0||p.hurtT>0))return;
+  // Groot? Dan word je eerst weer klein, zonder een leven te verliezen
+  if(p.groot&&!altijd){
+    p.groot=false;const oud=p.h;p.h=p.duck?PF_HBUK:PF_H;p.y+=oud-p.h;p.hurtT=90;
+    pfMelding('😮 '+p.name+' is geraakt en wordt weer klein!');pfPiep(330,0.25,'square',0.07);
+    return;
+  }
+  p.groot=false;
+  p.lives--;p.dead=true;p.deadTimer=60;p.duck=false;p.h=PF_H;
+  if(p.lives<=0){p.lives=0;p.out=true;pfMelding(p.name+' is af!');}
+  else pfMelding(p.name+' geraakt! Nog '+p.lives+' '+(p.lives===1?'leven':'levens')+'.');
+  pfPiep(160,0.35,'sawtooth',0.09);
+}
+
+function pfMovePlayer(p,left,right,jump,down){
+  if(p.dead){
+    if(p.out)return;
+    p.deadTimer--;
+    if(p.deadTimer<=0){p.dead=false;p.x=p.checkX;p.y=GROND_Y-PF_H-40;p.vx=0;p.vy=0;p.hurtT=90;p.power=100;p.dorstGemeld=false;}
+    return;
+  }
+  if(p.hurtT>0)p.hurtT--;
+  if(p.ster>0)p.ster--;
+  if(p.veer>0)p.veer--;
+  if(p.magneet>0)p.magneet--;
+  // Bukken: alleen op de grond, je wordt kleiner en glijdt nog even door
+  if(down&&p.onGround&&!p.duck){p.duck=true;p.y+=pfStaanH(p)-pfBukH(p);p.h=pfBukH(p);}
+  else if((!down||jump)&&p.duck){p.duck=false;p.y-=pfStaanH(p)-pfBukH(p);p.h=pfStaanH(p);}
+  if(p.duck){p.vx*=0.9;}
+  else if(left){p.vx=-PSPD;p.dir=-1;}
   else if(right){p.vx=PSPD;p.dir=1;}
   else p.vx*=0.72;
-  if(jump&&p.onGround){p.vy=JSPD;p.onGround=false;try{const c=ac();const o=c.createOscillator(),g=c.createGain();o.frequency.value=440;g.gain.setValueAtTime(0.08,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.12);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.12);}catch(e){}}
-  p.vy+=GRAV; p.x+=p.vx; p.y+=p.vy; p.onGround=false;
-  p.x=Math.max(0,Math.min(p.x,3200-p.w));
-  PLATFORMS.forEach(pl=>{
+  if(jump&&p.onGround){
+    p.vy=p.veer>0?JSPD*1.3:JSPD;p.onGround=false;
+    pfPiep(p.veer>0?560:440,0.12);
+  }
+  p.prevBottom=p.y+p.h;
+  p.vy+=GRAV;if(p.vy>14)p.vy=14;
+  p.x+=p.vx;p.y+=p.vy;p.onGround=false;
+  p.x=Math.max(0,Math.min(p.x,pfWereldW()-p.w));
+  pfWereldSolids().forEach(pl=>{
     if(pfRect(p,pl)){
       const ox=Math.min(p.x+p.w,pl.x+pl.w)-Math.max(p.x,pl.x);
       const oy=Math.min(p.y+p.h,pl.y+pl.h)-Math.max(p.y,pl.y);
-      if(oy<=ox){
-        if(p.vy>=0&&p.y+p.h-p.vy<=pl.y+4){p.y=pl.y-p.h;p.vy=0;p.onGround=true;}
+      if(oy<=ox||p.prevBottom<=pl.y+2){
+        if(p.vy>=0&&p.prevBottom<=pl.y+4){p.y=pl.y-p.h;p.vy=0;p.onGround=true;}
         else if(p.vy<0){p.y=pl.y+pl.h;p.vy=1;}
-      } else {
-        if(p.vx>0){p.x=pl.x-p.w;}else{p.x=pl.x+pl.w;}p.vx=0;
+      }else{
+        if(p.vx>0)p.x=pl.x-p.w;else if(p.vx<0)p.x=pl.x+pl.w;p.vx=0;
       }
     }
   });
-  if(p.y>GH+60){p.lives--;p.dead=true;p.deadTimer=60;if(p.lives<0)p.lives=0;}
+  if(p.y>GH+60)pfAu(p,true);
+  // Checkpoint halverwege
+  if(!pfInKelder&&p.x>pfLevel.w/2&&p.checkX<pfLevel.w/2){p.checkX=pfLevel.w/2+10;pfMelding('🚩 Checkpoint!');pfPiep(880,0.2,'triangle');}
   if(Math.abs(p.vx)>0.4){p.frameT++;if(p.frameT>5){p.frame=(p.frame+1)%4;p.frameT=0;}}else p.frame=0;
-  // Camera: for 1 player use full GW; for 2 players half view
-  const viewW=numPlayers===1?GW:GW/2;
-  const viewH=numPlayers<=2?GH:GH/2;
-  p.camX=Math.max(0,Math.min(p.x-viewW/3,3200-viewW));
+  const viewW=numPlayers===2?GW/2:GW; // 1 speler: heel scherm; 3-4 spelers: halve grootte = zelfde breedte
+  p.camX=Math.max(0,Math.min(p.x-viewW/3,pfWereldW()-viewW));
+}
+
+function pfPakPowerup(p,pu){
+  pu.got=true;
+  if(pu.t==='ster'){p.ster=480;pfMelding('⭐ '+p.name+' is onverslaanbaar!');}
+  else if(pu.t==='veer'){p.veer=600;pfMelding('🚀 Superspring voor '+p.name+'!');}
+  else if(pu.t==='magneet'){p.magneet=600;pfMelding('🧲 Muntmagneet voor '+p.name+'!');}
+  else if(pu.t==='hart'){p.lives=Math.min(5,p.lives+1);pfMelding('❤️ Extra leven voor '+p.name+'!');}
+  pfPiep(520,0.1,'triangle');setTimeout(()=>pfPiep(780,0.15,'triangle'),90);
 }
 
 function pfUpdate(){
+  pfFrame++;
   const k=pfKeys;
-  pfMovePlayer(P1,k['ArrowLeft'],k['ArrowRight'],k['ArrowUp']||k[' ']||k['_p1jump']);
-  if(numPlayers>=2) pfMovePlayer(P2,k['a']||k['A'],k['d']||k['D'],k['w']||k['W']||k['_p2jump']);
-  if(numPlayers>=3) pfMovePlayer(P3,k['j']||k['J'],k['l']||k['L'],k['i']||k['I']||k['_p3jump']);
-  if(numPlayers>=4) pfMovePlayer(P4,k['f']||k['F'],k['h']||k['H'],k['t']||k['T']||k['_p4jump']);
-
-  const activePlayers=[P1,P2,P3,P4].slice(0,numPlayers);
-  // Coins
-  activePlayers.forEach((p,pi)=>{
-    if(p.dead)return;
+  const besturing=()=>{
+    pfMovePlayer(P1,k['ArrowLeft'],k['ArrowRight'],k['ArrowUp']||k[' ']||k['_p1jump'],k['ArrowDown']);
+    if(numPlayers>=2)pfMovePlayer(P2,k['a']||k['A'],k['d']||k['D'],k['w']||k['W']||k['_p2jump'],k['s']||k['S']);
+    if(numPlayers>=3)pfMovePlayer(P3,k['j']||k['J'],k['l']||k['L'],k['i']||k['I']||k['_p3jump'],k['k']||k['K']);
+    if(numPlayers>=4)pfMovePlayer(P4,k['f']||k['F'],k['h']||k['H'],k['t']||k['T']||k['_p4jump'],k['g']||k['G']);
+  };
+  // ── Geheim sterrenlevel ──
+  if(pfState==='kelder'){
+    besturing();
+    pfKelder.timer--;
+    pfSpelers().forEach(p=>{
+      if(p.out)return;
+      pfKelder.sterren.forEach(st=>{
+        if(!st.got&&pfRect(p,{x:st.x-9,y:st.y-9,w:18,h:18})){st.got=true;p.score+=2;pfKelder.gepakt++;updateMunten(1);pfPiep(990,0.08,'triangle',0.05);}
+      });
+    });
+    pfKelder.sterren.forEach(st=>st.bob+=0.1);
+    if(pfKelder.timer<=0){
+      pfState='ufo';
+      const actief=pfSpelers().filter(p=>!p.out);
+      const doelX=actief.length?actief.reduce((a,p)=>a+p.x,0)/actief.length:GW/2;
+      pfUfo={x:-90,y:40,fase:0,t:0,doelX};
+      pfMelding('⏱ Tijd is om! Je pakte '+pfKelder.gepakt+' sterren. Daar komt een vliegende schotel...');
+    }
+    return;
+  }
+  // ── Vliegende schotel haalt je op ──
+  if(pfState==='ufo'){
+    const u=pfUfo;u.t++;
+    const actief=pfSpelers().filter(p=>!p.out);
+    if(u.fase===0){
+      u.x+=(u.doelX-u.x)*0.06+1;
+      if(Math.abs(u.x-u.doelX)<4){u.fase=1;u.t=0;pfPiep(300,0.8,'sine',0.06);}
+    }else if(u.fase===1){
+      // Trekstraal: spelers zweven omhoog naar de schotel
+      actief.forEach(p=>{p.vx=0;p.vy=0;p.x+=(u.x-p.w/2-p.x)*0.08;p.y+=(u.y+20-p.y)*0.06;});
+      if(u.t>80){u.fase=2;u.t=0;actief.forEach(p=>p.inUfo=true);}
+    }else{
+      u.x+=7;u.y-=0.5;
+      if(u.x>GW+120)pfUitKelder();
+    }
+    return;
+  }
+  if(pfState!=='spelen'){
+    pfStateTimer++;
+    if(pfState==='levelKlaar'&&pfStateTimer>150){
+      if(pfLevelIdx+1<PF_LEVELS.length)pfLaadLevel(pfLevelIdx+1);
+      else{pfState='gewonnen';pfStateTimer=0;pfBewaarRecord();pfToonRecord();}
+    }
+    return;
+  }
+  besturing();
+  const L=pfLevel;
+  const spelers=pfSpelers();
+  spelers.forEach((p,pi)=>{
+    if(p.dead||pfState!=='spelen')return;
+    // Munten (met magneet komen ze naar je toe)
     pfCoins.forEach(c=>{
       if(c.got)return;
-      if(pfRect(p,{x:c.x-c.r,y:c.y-c.r+Math.sin(c.bob)*4,w:c.r*2,h:c.r*2})){
-        c.got=true;
-        const pScores=[pfScore1,pfScore2,pfScore3,pfScore4];
-        if(pi===0)pfScore1++;else if(pi===1)pfScore2++;else if(pi===2)pfScore3++;else pfScore4++;
-        updateMunten(1);
-        try{const c2=ac();const o=c2.createOscillator(),g=c2.createGain();o.frequency.value=660;g.gain.setValueAtTime(0.07,c2.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c2.currentTime+0.18);o.connect(g);g.connect(c2.destination);o.start();o.stop(c2.currentTime+0.18);}catch(e){}
+      if(p.magneet>0){
+        const dx=p.x+p.w/2-c.x,dy=p.y+p.h/2-c.y,d=Math.hypot(dx,dy);
+        if(d<150&&d>1){c.x+=dx/d*6;c.y+=dy/d*6;}
+      }
+      if(pfRect(p,{x:c.x-c.r,y:c.y-c.r,w:c.r*2,h:c.r*2})){
+        c.got=true;p.score++;updateMunten(1);pfPiep(660,0.15,'square',0.06);
       }
     });
-    pfGoombas.forEach(en=>{
-      if(!en.alive||en.squish>0)return;
-      if(pfRect(p,en)){
-        if(p.vy>0&&p.y+p.h<en.y+en.h/2+10){
-          en.squish=18;en.alive=false;p.vy=JSPD*0.55;
-          if(pi===0)pfScore1+=5;else if(pi===1)pfScore2+=5;else if(pi===2)pfScore3+=5;else pfScore4+=5;
-          updateMunten(3);
-          try{const c2=ac();const o=c2.createOscillator(),g=c2.createGain();o.type='sawtooth';o.frequency.value=120;g.gain.setValueAtTime(0.1,c2.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c2.currentTime+0.2);o.connect(g);g.connect(c2.destination);o.start();o.stop(c2.currentTime+0.2);}catch(e){}
-        } else {
-          p.lives--;p.dead=true;p.deadTimer=60;if(p.lives<0)p.lives=0;
-          document.getElementById('platformMsg').textContent=(p.name+' geraakt! '+p.lives+' levens over.');
-          setTimeout(()=>{if(document.getElementById('platformMsg'))document.getElementById('platformMsg').textContent='';},1500);
+    pfPowerups.forEach(pu=>{
+      if(!pu.got&&pfRect(p,{x:pu.x-12,y:pu.y-12+Math.sin(pu.bob)*4,w:24,h:24}))pfPakPowerup(p,pu);
+    });
+    // Mandje aanraken = het kantelt en er valt een appel uit
+    L.mandjes.forEach(m=>{
+      if(!m.leeg&&pfRect(p,m)){m.leeg=true;pfAppels.push({x:m.x+m.w/2,y:m.y+8,vx:0,vy:-2,wacht:30});pfPiep(392,0.12,'triangle',0.06);}
+    });
+    // Appels uit de boom plukken
+    L.bomen.forEach(b=>b.appels.forEach(a=>{
+      if(!a.got&&pfRect(p,{x:b.x+a.dx-8,y:200+a.dy-8,w:16,h:16})){a.got=true;pfPakAppel(p);}
+    }));
+    // Gevallen / gegooide appels oprapen
+    pfAppels=pfAppels.filter(a=>{if(!(a.wacht>0)&&pfRect(p,{x:a.x-7,y:a.y-7,w:14,h:14})){pfPakAppel(p);return false;}return true;});
+    // Bananen oprapen
+    L.bananen.forEach(bn=>{
+      if(!bn.got&&pfRect(p,{x:bn.x-9,y:bn.y-8,w:18,h:14})){bn.got=true;p.bananen++;p.score+=1;pfMelding('🍌 Banaan! Gooi hem naar een aapje ('+p.name+' heeft er '+p.bananen+')');pfPiep(880,0.08,'triangle',0.05);}
+    });
+    // Banaan gooien
+    if(p.gooiT>0)p.gooiT--;
+    const gk=PF_GOOI[pi]||[];
+    if(p.gooiT<=0&&gk.some(t=>pfKeys[t]))pfGooiBanaan(p);
+    pfEnemies.forEach(en=>{
+      if(!en.alive||p.dead)return;
+      if(!pfRect(p,en))return;
+      if(p.ster>0){
+        en.alive=false;en.squish=18;p.score+=5;updateMunten(2);pfPiep(300,0.15,'square');return;
+      }
+      // Van bovenaf landen = platspringen (niet op stekelbeesten!)
+      const vanBoven=p.vy>0&&p.prevBottom<=en.y+10;
+      if(vanBoven&&en.t!=='stekel'){
+        en.alive=false;en.squish=20;
+        const k2=pfKeys;
+        const springIngedrukt=(pi===0&&(k2['ArrowUp']||k2[' ']))||(pi===1&&(k2['w']||k2['W']))||(pi===2&&(k2['i']||k2['I']))||(pi===3&&(k2['t']||k2['T']));
+        p.vy=JSPD*(springIngedrukt?0.85:0.55);p.onGround=false;
+        p.score+=5;updateMunten(3);
+        pfPiep(120,0.2,'sawtooth',0.1);
+      }else{
+        pfAu(p,false);
+      }
+    });
+    if(p.dead)return;
+    // Grote gouden munten (3 per level, verstopt)
+    L.groot.forEach(g=>{
+      if(!g.got&&pfRect(p,{x:g.x-12,y:g.y-12,w:24,h:24})){
+        g.got=true;p.score+=10;updateMunten(5);
+        const n=L.groot.filter(x=>x.got).length;
+        [784,988,1319].forEach((f,i)=>setTimeout(()=>pfPiep(f,0.14,'square',0.06),i*90));
+        if(n===3&&!L.geheimGedaan){
+          pfMaakLuik(p);
+          pfMelding('🟡🟡🟡 Alle 3 grote munten! Er is een geheim kelderluik open. Ga erop staan en druk ⬇');
+        }else pfMelding('🟡 Grote munt! ('+n+'/3)');
+      }
+    });
+    // Kelderluik: erop staan en bukken = naar het geheime level
+    if(L.luik&&p.duck&&p.onGround&&p.x+p.w/2>L.luik.x&&p.x+p.w/2<L.luik.x+L.luik.w){pfNaarKelder();return;}
+    // Woestijn: cactussen prikken en dorst
+    if(L.woestijn){
+      p.power-=100/(60*50);
+      if(p.power<25&&!p.dorstGemeld){p.dorstGemeld=true;pfMelding('🥵 '+p.name+' heeft dorst! Zoek een waterfles 💧');}
+      if(p.ster<=0&&p.hurtT<=0&&L.cactussen.some(c=>pfRect(p,{x:c.x+2,y:c.y+3,w:c.w-4,h:c.h-3}))){
+        p.power-=30;p.vy=-8;p.onGround=false;p.hurtT=60;
+        pfMelding('🌵 Au! '+p.name+' viel op een cactus. Minder power!');
+        pfPiep(220,0.2,'sawtooth',0.08);
+      }
+      L.flessen.forEach(f=>{
+        if(!f.got&&pfRect(p,{x:f.x-8,y:f.y-12,w:16,h:24})){
+          f.got=true;p.power=Math.min(100,p.power+45);if(p.power>=25)p.dorstGemeld=false;
+          pfMelding('💧 Water! '+p.name+' heeft weer power.');pfPiep(700,0.12,'sine',0.08);
         }
+      });
+      if(p.power<=0){p.power=0;pfAu(p,true);if(p.dead)return;}
+    }
+    // Vlag neerzetten bij de paal
+    if(!L.vlagGezet&&p.x+p.w>L.paalX-4&&p.x<L.paalX+8){
+      L.vlagGezet=true;p.score+=30;updateMunten(20);
+      pfBewaarRecord();pfToonRecord();
+      pfMelding('🚩 '+p.name+' zet de vlag neer! +30 punten. Het deurtje gaat open...');
+      [523,659,784,1047].forEach((f,i)=>setTimeout(()=>pfPiep(f,0.18,'triangle'),i*120));
+    }
+    // Door het open deurtje = volgende wereld
+    if(L.deurOpen>=1&&p.onGround&&p.x+p.w/2>L.deurX+4&&p.x+p.w/2<L.deurX+32){
+      pfState='levelKlaar';pfStateTimer=0;
+      pfBewaarRecord();pfToonRecord();
+      pfPiep(440,0.3,'sine',0.08);
+    }
+  });
+  // Appels vallen en rollen
+  pfAppels.forEach(a=>{
+    if(a.wacht>0)a.wacht--;const vorige=a.y;a.vy+=0.4;if(a.vy>9)a.vy=9;a.x+=a.vx;a.y+=a.vy;a.vx*=0.98;
+    if(a.vy>0)pfSolids.forEach(sd=>{if(a.alleenGrond&&!sd.grond)return;if(a.x>sd.x&&a.x<sd.x+sd.w&&vorige+7<=sd.y+2&&a.y+7>=sd.y){a.y=sd.y-7;a.vy=0;a.vx*=0.6;}});
+  });
+  pfAppels=pfAppels.filter(a=>a.y<GH+40);
+  // Gegooide bananen
+  pfWorpen.forEach(w=>{
+    w.vy+=0.35;w.x+=w.vx;w.y+=w.vy;w.draai+=0.3;
+    L.bomen.forEach(b=>{
+      const aap=b.aap;if(!aap||w.weg)return;
+      if(pfRect({x:w.x-6,y:w.y-6,w:12,h:12},aap)){
+        w.weg=true;aap.blij=50;
+        const p=w.van;
+        pfAppels.push({x:aap.x+aap.w/2,y:aap.y+6,vx:Math.max(-6,Math.min(6,(p.x+p.w/2-aap.x-aap.w/2)/26)),vy:-7,alleenGrond:true});
+        pfMelding('🐵 Het aapje is blij met de banaan en gooit een appel naar je!');
+        [660,880].forEach((f,i)=>setTimeout(()=>pfPiep(f,0.1,'square',0.06),i*80));
       }
     });
+    if(!w.weg&&pfSolids.some(sd=>sd.grond&&pfRect({x:w.x-4,y:w.y-4,w:8,h:8},sd)))w.weg=true;
   });
+  pfWorpen=pfWorpen.filter(w=>!w.weg&&w.y<GH+40&&w.x>-50&&w.x<L.w+50);
+  L.bomen.forEach(b=>{if(b.aap&&b.aap.blij>0)b.aap.blij--;});
+  L.mandjes.forEach(m=>{if(m.leeg&&m.kantel<1)m.kantel=Math.min(1,m.kantel+0.08);});
+  // Vlag omhoog, daarna gaat het deurtje open
+  if(L.vlagGezet){
+    if(L.vlagH<1)L.vlagH=Math.min(1,L.vlagH+0.02);
+    else if(L.deurOpen<1){L.deurOpen=Math.min(1,L.deurOpen+0.025);if(L.deurOpen>=1)pfMelding('🚪 Het deurtje is open! Loop erin.');}
+  }
+  L.groot.forEach(g=>g.bob+=0.06);
 
-  // Goombas move
-  pfGoombas.forEach(en=>{
+  // Vijanden bewegen
+  pfEnemies.forEach(en=>{
     if(!en.alive){if(en.squish>0)en.squish--;return;}
     en.x+=en.vx;
-    let onGr=false;
-    PLATFORMS.forEach(pl=>{
-      if(en.x+en.w>pl.x&&en.x<pl.x+pl.w&&Math.abs(en.y+en.h-pl.y)<4){onGr=true;}
-      if(en.x<pl.x||en.x+en.w>pl.x+pl.w){if(pl.h<20&&Math.abs(en.y+en.h-pl.y)<4&&onGr)en.vx*=-1;}
-    });
+    if(en.t==='vlieg'){
+      en.fase+=0.08;en.y=en.baseY+Math.sin(en.fase)*5;
+      if(en.x<en.minX)en.vx=Math.abs(en.vx);
+      if(en.x>en.maxX)en.vx=-Math.abs(en.vx);
+    }else{
+      const voorX=en.vx>0?en.x+en.w+1:en.x-1;
+      if(!pfVloerOp(voorX,en.y+en.h))en.vx*=-1;
+      else if(pfLevel.cactussen.some(c=>pfRect({x:en.x+en.vx*2,y:en.y,w:en.w,h:en.h},c)))en.vx*=-1;
+    }
     if(en.x<2)en.vx=Math.abs(en.vx);
-    if(en.x>3190)en.vx=-Math.abs(en.vx);
+    if(en.x>pfLevel.w-40)en.vx=-Math.abs(en.vx);
   });
-
   pfCoins.forEach(c=>c.bob+=0.07);
+  pfPowerups.forEach(pu=>pu.bob+=0.06);
 
-  // Finish
-  if(!P1.dead&&P1.x>3100){document.getElementById('platformMsg').textContent='🎉 Mario wint! +30 munten!';updateMunten(30);P1.dead=true;P1.deadTimer=999;}
-  if(!P2.dead&&P2.x>3100){document.getElementById('platformMsg').textContent='🎉 Luigi wint! +30 munten!';updateMunten(30);P2.dead=true;P2.deadTimer=999;}
+  // Iedereen af? Dan is het game over
+  if(spelers.every(p=>p.out)){
+    pfState='gameOver';pfStateTimer=0;
+    const nieuw=pfBewaarRecord();pfToonRecord();
+    if(nieuw)pfMelding('🏆 Nieuw record: '+pfRecord+'!');
+  }
 }
 
 function drawPlayer(ctx,p,cam,viewW){
-  if(p.dead)return;
-  const sx=p.x-cam;
-  const sy=p.y; // world y, we draw at sy (canvas uses world coords after translate)
+  if(p.dead||p.inUfo)return;
+  if(p.hurtT>0&&Math.floor(pfFrame/4)%2===0)return; // knipperen na geraakt worden
+  const sx=p.x-cam,sy=p.y;
   if(sx<-50||sx>viewW+50)return;
-
   ctx.save();
-  ctx.translate(sx, sy); // move to player position in view
+  ctx.translate(sx,sy);
+  // Groot = alles iets groter tekenen; bukken = in elkaar gedoken
+  const sy2=p.h/PF_H,sx2=p.groot?1.15:1;
+  if(sx2!==1)ctx.translate(-(p.w*(sx2-1))/2,0);
+  ctx.scale(sx2,sy2);
   if(p.dir===-1){ctx.translate(p.w,0);ctx.scale(-1,1);}
-
-  const W=p.w, H=p.h;
-  // Animate legs when walking
-  const walking=p.onGround&&Math.abs(p.vx)>0.5;
+  const W=p.w,H=PF_H;
+  const walking=p.onGround&&Math.abs(p.vx)>0.5&&!p.duck;
   const legSwing=walking?Math.sin(p.frame*1.5)*7:0;
   const jumping=!p.onGround;
-
-  // Shoes
-  ctx.fillStyle='#1a0a00';
-  if(jumping){
-    ctx.fillRect(-2, H-7, 13, 7);
-    ctx.fillRect(W-11, H-7, 13, 7);
-  } else {
-    ctx.fillRect(1+legSwing*0.3, H-7, 11, 7);
-    ctx.fillRect(W-12-legSwing*0.3, H-7, 11, 7);
+  // Ster: regenboog-gloed
+  if(p.ster>0){
+    ctx.fillStyle='hsla('+((pfFrame*12)%360)+',100%,60%,0.55)';
+    ctx.fillRect(-5,-4,W+10,H+8);
   }
-  // Legs (pants)
-  ctx.fillStyle=p.capColor;
-  if(jumping){
-    // legs bent back when jumping
-    ctx.fillRect(2, H*0.65, 9, H*0.2);
-    ctx.fillRect(W-11, H*0.65, 9, H*0.2);
-  } else {
-    ctx.fillRect(2+legSwing*0.4, H*0.6, 9, H*0.26);
-    ctx.fillRect(W-11-legSwing*0.4, H*0.6, 9, H*0.26);
-  }
-  // Body / overal
+  // Schoenen
+  ctx.fillStyle='#f8fafc';
+  if(jumping){ctx.fillRect(-2,H-6,12,6);ctx.fillRect(W-10,H-6,12,6);}
+  else{ctx.fillRect(1+legSwing*0.3,H-6,11,6);ctx.fillRect(W-12-legSwing*0.3,H-6,11,6);}
+  // Benen
+  ctx.fillStyle=p.broek;
+  if(jumping){ctx.fillRect(2,H*0.62,9,H*0.22);ctx.fillRect(W-11,H*0.62,9,H*0.22);}
+  else{ctx.fillRect(2+legSwing*0.4,H*0.6,9,H*0.24);ctx.fillRect(W-11-legSwing*0.4,H*0.6,9,H*0.24);}
+  // T-shirt
   ctx.fillStyle=p.color;
-  ctx.fillRect(3, H*0.35, W-6, H*0.3);
-  // Overall bib
-  ctx.fillStyle=p.color;
-  ctx.fillRect(5, H*0.42, W-10, H*0.2);
-  // Arms
-  if(jumping){
-    ctx.fillRect(-5, H*0.35, 8, H*0.18);
-    ctx.fillRect(W-3, H*0.35, 8, H*0.18);
-  } else {
-    ctx.fillRect(-3, H*0.37+legSwing*0.3, 7, H*0.2);
-    ctx.fillRect(W-4, H*0.37-legSwing*0.3, 7, H*0.2);
-  }
-  // Neck
-  ctx.fillStyle='#fde68a';
-  ctx.fillRect(W/2-4, H*0.2, 8, H*0.12);
-  // Head
-  ctx.fillStyle='#fde68a';
-  ctx.fillRect(2, H*0.04, W-4, H*0.26);
-  // Cap brim
-  ctx.fillStyle=p.capColor;
-  ctx.fillRect(-3, H*0.04, W+6, H*0.1);
-  // Cap top
-  ctx.fillRect(1, 0, W-2, H*0.1);
-  // Eyes
-  ctx.fillStyle='#fff';ctx.fillRect(13, H*0.1, 7, 6);
-  ctx.fillStyle='#1a1a2a';ctx.fillRect(15, H*0.11, 4, 4);
-  // Mustache
-  ctx.fillStyle='#78350f';
-  ctx.fillRect(5, H*0.28, W-5, 3);
+  ctx.fillRect(3,H*0.34,W-6,H*0.3);
+  // Armen
+  if(jumping){ctx.fillRect(-5,H*0.3,8,H*0.18);ctx.fillRect(W-3,H*0.3,8,H*0.18);}
+  else{ctx.fillRect(-3,H*0.36+legSwing*0.3,7,H*0.2);ctx.fillRect(W-4,H*0.36-legSwing*0.3,7,H*0.2);}
+  // Hoofd
+  ctx.fillStyle='#e0ac69';
+  ctx.fillRect(3,H*0.04,W-6,H*0.3);
+  // Haar
+  ctx.fillStyle=p.haar;
+  ctx.fillRect(2,0,W-4,H*0.11);
+  ctx.fillRect(2,0,5,H*0.2);
+  // Oog en glimlach
+  ctx.fillStyle='#fff';ctx.fillRect(14,H*0.12,6,6);
+  ctx.fillStyle='#111';ctx.fillRect(16,H*0.14,3,4);
+  ctx.fillStyle='#7f1d1d';ctx.fillRect(13,H*0.26,8,2);
   ctx.restore();
-
-  // Name tag only in 2-player mode
-  if(numPlayers===2){
+  // Naam boven het hoofd bij meerdere spelers
+  if(numPlayers>=2){
     ctx.fillStyle='rgba(0,0,0,0.55)';
     const tw=p.name.length*6+8;
-    ctx.fillRect(sx+W/2-tw/2, sy-16, tw, 13);
+    ctx.fillRect(sx+p.w/2-tw/2,sy-16,tw,13);
     ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
-    ctx.fillText(p.name, sx+W/2, sy-6);
+    ctx.fillText(p.name,sx+p.w/2,sy-6);
   }
 }
 
-function pfDraw(){
-  const cv=document.getElementById('platformCanvas');if(!cv)return;
-  const ctx=cv.getContext('2d');
+function pfTekenVijand(ctx,en,sx){
+  if(en.squish>0&&!en.alive){
+    ctx.fillStyle=en.t==='stekel'?'#7e22ce':en.t==='vlieg'?'#ca8a04':'#92400e';
+    ctx.fillRect(sx,en.y+en.h-7,en.w,7);
+    return;
+  }
+  const stap=Math.floor(pfFrame/8)%2;
+  if(en.t==='bruin'){
+    // Rond bruin wezentje met oortjes
+    ctx.fillStyle='#92400e';
+    ctx.beginPath();ctx.ellipse(sx+en.w/2,en.y+en.h*0.55,en.w/2,en.h*0.45,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(sx+4,en.y+8);ctx.lineTo(sx+7,en.y-2);ctx.lineTo(sx+11,en.y+6);ctx.fill();
+    ctx.beginPath();ctx.moveTo(sx+en.w-4,en.y+8);ctx.lineTo(sx+en.w-7,en.y-2);ctx.lineTo(sx+en.w-11,en.y+6);ctx.fill();
+    ctx.fillStyle='#451a03';
+    ctx.fillRect(sx+3+(stap?2:0),en.y+en.h-5,8,5);ctx.fillRect(sx+en.w-11-(stap?2:0),en.y+en.h-5,8,5);
+    ctx.fillStyle='#fff';ctx.fillRect(sx+7,en.y+9,6,7);ctx.fillRect(sx+15,en.y+9,6,7);
+    ctx.fillStyle='#111';ctx.fillRect(sx+(en.vx<0?7:10),en.y+11,3,4);ctx.fillRect(sx+(en.vx<0?15:18),en.y+11,3,4);
+  }else if(en.t==='stekel'){
+    // Paars beestje met witte stekels: niet op springen!
+    ctx.fillStyle='#7e22ce';
+    ctx.beginPath();ctx.ellipse(sx+en.w/2,en.y+en.h*0.6,en.w/2,en.h*0.42,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f1f5f9';
+    for(let i=0;i<4;i++){const bx=sx+3+i*6;ctx.beginPath();ctx.moveTo(bx,en.y+8);ctx.lineTo(bx+3,en.y-3);ctx.lineTo(bx+6,en.y+8);ctx.fill();}
+    ctx.fillStyle='#fde047';ctx.fillRect(sx+(en.vx<0?5:17),en.y+11,6,5);
+    ctx.fillStyle='#111';ctx.fillRect(sx+(en.vx<0?6:19),en.y+12,3,3);
+    ctx.fillStyle='#3b0764';ctx.fillRect(sx+4+(stap?2:0),en.y+en.h-4,7,4);ctx.fillRect(sx+en.w-11-(stap?2:0),en.y+en.h-4,7,4);
+  }else{
+    // Zoemer: vliegt laag, buk eronderdoor of spring erop
+    ctx.fillStyle='rgba(226,232,240,0.85)';
+    const vleugel=stap?-4:0;
+    ctx.beginPath();ctx.ellipse(sx+9,en.y+1+vleugel,7,5,-0.4,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(sx+17,en.y+1+vleugel,7,5,0.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#facc15';
+    ctx.beginPath();ctx.ellipse(sx+en.w/2,en.y+en.h/2+2,en.w/2,en.h/2-1,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#1c1917';ctx.fillRect(sx+9,en.y+4,3,en.h-4);ctx.fillRect(sx+15,en.y+4,3,en.h-4);
+    ctx.fillStyle='#111';ctx.fillRect(sx+(en.vx<0?3:en.w-6),en.y+8,3,3);
+  }
+}
 
-  function drawView(cam,viewW,label,sc,lives,players,viewH){
-    viewH=viewH||GH;
-    // Sky
-    const sky=ctx.createLinearGradient(0,0,0,viewH);
-    sky.addColorStop(0,'#1e3a5f');sky.addColorStop(1,'#4a90d9');
-    ctx.fillStyle=sky;ctx.fillRect(0,0,viewW,viewH);
-    // Clouds (parallax)
+const PF_GOOI=[['b','B','Enter','_p1gooi'],['q','Q','_p2gooi'],['u','U','_p3gooi'],['r','R','_p4gooi']];
+function pfHart(ctx,cx,cy,s,vol){
+  const r=s*0.27;
+  const vorm=(k)=>{ctx.beginPath();ctx.arc(cx-r,cy-r*0.2,r+k,Math.PI*0.75,Math.PI*2);ctx.arc(cx+r,cy-r*0.2,r+k,Math.PI,Math.PI*0.25);ctx.lineTo(cx,cy+s*0.5+k*1.4);ctx.closePath();ctx.fill();};
+  ctx.fillStyle='rgba(0,0,0,0.75)';vorm(1.5);
+  ctx.fillStyle=vol?'#ef4444':'rgba(255,255,255,0.22)';vorm(0);
+  if(vol){ctx.fillStyle='rgba(255,255,255,0.7)';ctx.beginPath();ctx.arc(cx-r*1.1,cy-r*0.5,r*0.35,0,Math.PI*2);ctx.fill();}
+}
+function pfTekenBanaan(ctx,x,y,draai){
+  ctx.save();ctx.translate(x,y);ctx.rotate(draai||0);
+  ctx.strokeStyle='#facc15';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(0,-5,8,Math.PI*0.2,Math.PI*0.8);ctx.stroke();
+  ctx.fillStyle='#713f12';ctx.fillRect(5,-1,2,2);
+  ctx.restore();
+}
+function pfTekenAppel(ctx,x,y){
+  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(x-2.5,y-2.5,2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#713f12';ctx.fillRect(x-0.5,y-10,2,4);
+  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(x+4,y-8,4,2,-0.5,0,Math.PI*2);ctx.fill();
+}
+const PF_PU_ICOON={ster:'⭐',veer:'🚀',magneet:'🧲',hart:'❤️'};
+
+function pfTekenKelder(ctx,cam,viewW){
+  ctx.fillStyle='#1c1917';ctx.fillRect(0,-40,viewW,GH+80);
+  ctx.fillStyle='#292524';
+  for(let y=0;y<GH;y+=20)for(let x=((y/20)%2)*20-(cam%40);x<viewW;x+=40)ctx.fillRect(x,y,38,18);
+  // fakkels
+  [[100,90],[540,90]].forEach(([fx,fy])=>{const sx=fx-cam;
+    const g=ctx.createRadialGradient(sx,fy,2,sx,fy,60);g.addColorStop(0,'rgba(251,191,36,0.45)');g.addColorStop(1,'rgba(251,191,36,0)');
+    ctx.fillStyle=g;ctx.fillRect(sx-60,fy-60,120,120);
+    ctx.fillStyle='#78350f';ctx.fillRect(sx-2,fy,4,14);ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(sx,fy-2,4+Math.sin(pfFrame*0.3),0,Math.PI*2);ctx.fill();});
+  pfKelder&&pfKelder.solids.forEach(pl=>{
+    const sx=pl.x-cam;
+    ctx.fillStyle=pl.grond?'#44403c':'#57534e';ctx.fillRect(sx,pl.y,pl.w,pl.grond?40:pl.h);
+    ctx.fillStyle='#78716c';ctx.fillRect(sx,pl.y,pl.w,3);
+  });
+  pfKelder&&pfKelder.sterren.forEach(st=>{
+    if(st.got)return;
+    const sx=st.x-cam,sy=st.y+Math.sin(st.bob)*2;
+    ctx.fillStyle='#fde047';ctx.beginPath();
+    for(let i=0;i<10;i++){const r=i%2?4:9,a=-Math.PI/2+i*Math.PI/5;ctx.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r);}
+    ctx.closePath();ctx.fill();
+  });
+}
+function pfTekenUfo(ctx,cam){
+  const u=pfUfo,sx=u.x-cam;
+  if(u.fase===1){
+    ctx.fillStyle='rgba(253,224,71,0.28)';
+    ctx.beginPath();ctx.moveTo(sx-14,u.y+12);ctx.lineTo(sx+14,u.y+12);ctx.lineTo(sx+46,GROND_Y);ctx.lineTo(sx-46,GROND_Y);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='#a5f3fc';ctx.beginPath();ctx.ellipse(sx,u.y-4,16,12,0,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.ellipse(sx,u.y+4,44,11,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#64748b';ctx.fillRect(sx-44,u.y+3,88,3);
+  for(let i=0;i<5;i++){ctx.fillStyle=(Math.floor(pfFrame/6)+i)%2?'#f472b6':'#facc15';ctx.beginPath();ctx.arc(sx-30+i*15,u.y+6,2.5,0,Math.PI*2);ctx.fill();}
+}
+
+function pfDraw(){
+  const cv=document.getElementById('platformCanvas');if(!cv||!pfLevel)return;
+  const ctx=cv.getContext('2d');
+  const L=pfLevel;
+
+  function drawView(p,viewW,viewH){
+    const cam=p.camX;
+    // In 4-speler modus wordt alles op halve grootte getekend, zodat je de grond blijft zien
+    const schaal=viewH/GH,hudW=viewW;
+    viewW=viewW/schaal;
+    ctx.save();ctx.scale(schaal,schaal);
+    if(pfInKelder){pfTekenKelder(ctx,cam,viewW);}
+    else{
+    const sky=ctx.createLinearGradient(0,0,0,GH);
+    sky.addColorStop(0,L.lucht[0]);sky.addColorStop(1,L.lucht[1]);
+    ctx.fillStyle=sky;ctx.fillRect(0,-40,viewW,GH+80);
+    if(L.sterren){
+      ctx.fillStyle='rgba(255,255,255,0.8)';
+      for(let i=0;i<40;i++){const x=((i*137-cam*0.2)%(viewW+40)+viewW+40)%(viewW+40)-20;ctx.fillRect(x,(i*53)%180,2,2);}
+    }
     ctx.fillStyle='rgba(255,255,255,0.22)';
     [[160,30,80,26],[420,20,100,32],[700,42,70,24],[900,25,88,28]].forEach(([cx,cy,cw,ch])=>{
       const sx=((cx-cam*0.3)%3200+3200)%(viewW+200)-100;
       ctx.beginPath();ctx.ellipse(sx,cy,cw/2,ch/2,0,0,Math.PI*2);ctx.fill();
     });
-    // Platforms
-    PLATFORMS.forEach(pl=>{
-      const sx=pl.x-cam;if(sx>viewW+10||sx+pl.w<-10)return;
-      if(pl.h>20){
-        // Ground: grass top
-        ctx.fillStyle='#15803d';ctx.fillRect(sx,pl.y,pl.w,pl.h);
-        ctx.fillStyle='#4ade80';ctx.fillRect(sx,pl.y,pl.w,6);
-      } else {
-        // Brick platform
-        ctx.fillStyle='#b45309';ctx.fillRect(sx,pl.y,pl.w,pl.h);
-        ctx.fillStyle='#d97706';ctx.fillRect(sx,pl.y,pl.w,3);
-        // Brick lines
-        ctx.fillStyle='#92400e';
-        for(let bx=sx;bx<sx+pl.w;bx+=16){ctx.fillRect(bx,pl.y,1,pl.h);}
+    // Bomen (met appels en aapjes)
+    L.bomen.forEach(b=>{
+      const sx=b.x-cam;if(sx<-70||sx>viewW+70)return;
+      ctx.fillStyle=L.woestijn?'#a16207':'#78350f';ctx.fillRect(sx-6,228,12,62);
+      ctx.fillStyle=L.woestijn?'#65a30d':L.sterren?'#166534':'#16a34a';
+      [[0,-8,30],[-22,6,22],[22,4,22],[0,14,24]].forEach(([ox,oy,r])=>{ctx.beginPath();ctx.arc(sx+ox,200+oy,r,0,Math.PI*2);ctx.fill();});
+      b.appels.forEach(a=>{if(!a.got)pfTekenAppel(ctx,sx+a.dx,200+a.dy);});
+      const aap=b.aap;
+      if(aap){
+        const ax=aap.x-cam,ay=aap.y-(aap.blij>0?Math.abs(Math.sin(aap.blij*0.4))*8:0);
+        ctx.strokeStyle='#78350f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ax+22,ay+18,7,Math.PI*0.5,Math.PI*1.6);ctx.stroke();
+        ctx.fillStyle='#92400e';ctx.beginPath();ctx.ellipse(ax+11,ay+16,9,9,0,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(ax+11,ay+5,8,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(ax+3,ay+4,3,0,Math.PI*2);ctx.arc(ax+19,ay+4,3,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#fcd9b6';ctx.beginPath();ctx.ellipse(ax+11,ay+7,5,4.5,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#111';ctx.fillRect(ax+8,ay+4,2,2);ctx.fillRect(ax+13,ay+4,2,2);
+        if(aap.blij>0){ctx.fillStyle='#f472b6';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('♥',ax+11,ay-6);}
       }
     });
-    // Finish flag
-    const fx=3100-cam;
-    if(fx>-30&&fx<viewW+30){
-      ctx.fillStyle='#f59e0b';ctx.fillRect(fx,220,5,56);
-      ctx.fillStyle='#ef4444';ctx.fillRect(fx+5,220,22,16);
-      ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='left';ctx.fillText('GOAL',fx+6,231);
+    pfSolids.forEach(pl=>{
+      const sx=pl.x-cam;if(sx>viewW+10||sx+pl.w<-10)return;
+      if(pl.grond){
+        ctx.fillStyle=L.gras[0];ctx.fillRect(sx,pl.y,pl.w,pl.h+40);
+        ctx.fillStyle=L.gras[1];ctx.fillRect(sx,pl.y,pl.w,6);
+      }else{
+        ctx.fillStyle=L.steen[0];ctx.fillRect(sx,pl.y,pl.w,pl.h);
+        ctx.fillStyle=L.steen[1];ctx.fillRect(sx,pl.y,pl.w,3);
+        ctx.fillStyle=L.steen[2];
+        for(let bx=sx;bx<sx+pl.w;bx+=16)ctx.fillRect(bx,pl.y,1,pl.h);
+      }
+    });
+    // Checkpoint-vlaggetje
+    const cx=L.w/2-cam;
+    if(cx>-20&&cx<viewW+20){
+      const gehaald=p.checkX>L.w/2;
+      ctx.fillStyle='#e5e7eb';ctx.fillRect(cx,250,3,40);
+      ctx.fillStyle=gehaald?'#22c55e':'#94a3b8';ctx.fillRect(cx+3,250,14,10);
     }
-    // Coins
+    // Vlaggenpaal (vlag gaat omhoog als je hem aanraakt)
+    const fx=L.paalX-cam;
+    if(fx>-40&&fx<viewW+40){
+      ctx.fillStyle='#e5e7eb';ctx.fillRect(fx,170,4,120);
+      ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(fx+2,168,5,0,Math.PI*2);ctx.fill();
+      if(L.vlagGezet){
+        const vy=268-L.vlagH*92;
+        ctx.fillStyle='#ef4444';ctx.fillRect(fx+4,vy,28,18);
+        ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('★',fx+12,vy+14);
+      }else if(Math.floor(pfFrame/30)%2===0){
+        ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('🚩 hier!',fx+2,160);
+      }
+    }
+    // Deurtje naar de volgende wereld
+    const dx=L.deurX-cam;
+    if(dx>-60&&dx<viewW+60){
+      ctx.fillStyle='#57534e';ctx.fillRect(dx-6,226,48,64);
+      ctx.fillStyle='#78716c';ctx.fillRect(dx-6,226,48,5);
+      // licht van de andere wereld achter de deur
+      const licht=ctx.createLinearGradient(dx,232,dx,290);
+      licht.addColorStop(0,'#fef9c3');licht.addColorStop(1,'#fde047');
+      ctx.fillStyle=licht;ctx.fillRect(dx,232,36,58);
+      const dw=36*(1-L.deurOpen*0.85);
+      ctx.fillStyle='#92400e';ctx.fillRect(dx,232,dw,58);
+      ctx.fillStyle='#78350f';ctx.fillRect(dx+2,236,Math.max(0,dw-4),22);ctx.fillRect(dx+2,262,Math.max(0,dw-4),24);
+      if(dw>8){ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(dx+dw-6,262,2.5,0,Math.PI*2);ctx.fill();}
+    }
+    // Kelderluik (na 3 grote munten)
+    if(L.luik){
+      const lx=L.luik.x-cam;
+      ctx.fillStyle='#1c1917';ctx.fillRect(lx,GROND_Y,L.luik.w,8);
+      ctx.fillStyle='#a16207';ctx.fillRect(lx,GROND_Y-3,L.luik.w,4);
+      if(Math.floor(pfFrame/15)%2===0){ctx.fillStyle='#fde047';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText('⬇',lx+L.luik.w/2,GROND_Y-14);}
+    }
+    // Cactussen
+    L.cactussen.forEach(c=>{
+      const sx=c.x-cam;if(sx<-30||sx>viewW+30)return;
+      ctx.fillStyle='#15803d';
+      ctx.fillRect(sx+5,c.y,8,c.h);
+      ctx.fillRect(sx,c.y+c.h*0.35,5,4);ctx.fillRect(sx,c.y+c.h*0.15,4,c.h*0.24);
+      ctx.fillRect(sx+13,c.y+c.h*0.5,5,4);ctx.fillRect(sx+14,c.y+c.h*0.28,4,c.h*0.26);
+      ctx.fillStyle='#bbf7d0';
+      for(let yy=c.y+4;yy<c.y+c.h-2;yy+=6){ctx.fillRect(sx+4,yy,1,1);ctx.fillRect(sx+13,yy+3,1,1);}
+    });
+    // Waterflessen
+    L.flessen.forEach(f=>{
+      if(f.got)return;
+      const sx=f.x-cam,sy=f.y+Math.sin(pfFrame*0.06+f.x)*2;if(sx<-20||sx>viewW+20)return;
+      ctx.fillStyle='rgba(125,211,252,0.35)';ctx.beginPath();ctx.arc(sx,sy,13,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#38bdf8';ctx.fillRect(sx-5,sy-6,10,16);
+      ctx.fillStyle='#e0f2fe';ctx.fillRect(sx-3,sy-10,6,4);
+      ctx.fillStyle='#1d4ed8';ctx.fillRect(sx-3,sy-12,6,3);
+      ctx.fillStyle='#fff';ctx.fillRect(sx-3,sy-3,2,8);
+    });
+    // Grote gouden munten
+    L.groot.forEach(g=>{
+      if(g.got)return;
+      const sx=g.x-cam,sy=g.y+Math.sin(g.bob)*3;if(sx<-30||sx>viewW+30)return;
+      ctx.fillStyle='#b45309';ctx.beginPath();ctx.arc(sx,sy,13,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(sx,sy,11,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fef3c7';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('★',sx,sy+4);
+    });
+    // Struik vooraan (verstopt de eerste grote munt)
+    if(L.struik){
+      const sx=L.struik.x-cam;
+      if(sx>-100&&sx<viewW+20){
+        ctx.fillStyle=L.woestijn?'#65a30d':L.sterren?'#166534':'#14532d';
+        [[0,0,22],[24,-6,26],[50,0,22]].forEach(([ox,oy,r])=>{ctx.beginPath();ctx.arc(sx+ox+10,GROND_Y-14+oy,r,0,Math.PI*2);ctx.fill();});
+        if(!L.groot[0].got&&pfFrame%120<20){ctx.fillStyle='#fde047';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('✦',sx+40+((pfFrame%120)/2),GROND_Y-38);}
+      }
+    }
     pfCoins.forEach(c=>{
       if(c.got)return;
-      const sx=c.x-cam; const sy=c.y+Math.sin(c.bob)*3;
+      const sx=c.x-cam,sy=c.y+Math.sin(c.bob)*3;
       if(sx<-20||sx>viewW+20)return;
       ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(sx,sy,c.r,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='rgba(0,0,0,0.3)';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('$',sx,sy+3);
+      ctx.fillStyle='#fde68a';ctx.fillRect(sx-2,sy-4,2,8);
     });
-    // Goombas
-    pfGoombas.forEach(en=>{
+    // Groene mandjes aan een touwtje
+    L.mandjes.forEach(m=>{
+      const sx=m.x-cam;if(sx<-40||sx>viewW+40)return;
+      ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(sx+m.w/2,0);ctx.lineTo(sx+m.w/2,m.y);ctx.stroke();
+      ctx.save();ctx.translate(sx+m.w/2,m.y);ctx.rotate(m.kantel*1.9);
+      if(!m.leeg){pfTekenAppel(ctx,-5,1);pfTekenAppel(ctx,6,2);}
+      ctx.fillStyle='#16a34a';
+      ctx.beginPath();ctx.moveTo(-m.w/2,2);ctx.lineTo(m.w/2,2);ctx.lineTo(m.w/2-4,m.h);ctx.lineTo(-m.w/2+4,m.h);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#4ade80';ctx.fillRect(-m.w/2,2,m.w,3);
+      ctx.fillStyle='#15803d';for(let i=-10;i<=10;i+=5)ctx.fillRect(i,6,2,m.h-7);
+      ctx.restore();
+    });
+    // Bananen op de grond
+    L.bananen.forEach(bn=>{if(bn.got)return;const sx=bn.x-cam;if(sx<-20||sx>viewW+20)return;pfTekenBanaan(ctx,sx,bn.y+4,0);});
+    // Vallende appels en gegooide bananen
+    pfAppels.forEach(a=>{const sx=a.x-cam;if(sx>-20&&sx<viewW+20)pfTekenAppel(ctx,sx,a.y);});
+    pfWorpen.forEach(w=>{const sx=w.x-cam;if(sx>-20&&sx<viewW+20)pfTekenBanaan(ctx,sx,w.y,w.draai);});
+    pfPowerups.forEach(pu=>{
+      if(pu.got)return;
+      const sx=pu.x-cam,sy=pu.y+Math.sin(pu.bob)*4;
+      if(sx<-30||sx>viewW+30)return;
+      ctx.fillStyle='rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(sx,sy,14,0,Math.PI*2);ctx.fill();
+      ctx.font='18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(PF_PU_ICOON[pu.t]||'?',sx,sy+1);ctx.textBaseline='alphabetic';
+    });
+    pfEnemies.forEach(en=>{
       if(!en.alive&&en.squish<=0)return;
       const sx=en.x-cam;if(sx<-40||sx>viewW+40)return;
-      const h=en.squish>0?8:en.h;
-      ctx.fillStyle='#92400e';ctx.fillRect(sx,en.y+(en.h-h),en.w,h);
-      if(en.alive){
-        ctx.fillStyle='#fbbf24';ctx.fillRect(sx+3,en.y+6,8,8);ctx.fillRect(sx+17,en.y+6,8,8);
-        ctx.fillStyle='#1a0000';ctx.fillRect(sx+5,en.y+8,4,4);ctx.fillRect(sx+19,en.y+8,4,4);
-        ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(sx+en.w/2,en.y-6,8,0,Math.PI*2);ctx.fill();
-      }
+      pfTekenVijand(ctx,en,sx);
     });
-    // Players
-    players.forEach(p=>drawPlayer(ctx,p,cam,viewW));
+    }
+    pfSpelers().forEach(q=>drawPlayer(ctx,q,cam,viewW));
+    if(pfInKelder&&pfUfo)pfTekenUfo(ctx,cam);
+    ctx.restore();
     // HUD
-    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,viewW,22);
+    viewW=hudW;
+    ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(0,0,viewW,24);
     ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='left';
-    ctx.fillText(label+': '+sc,6,15);
-    let hrt='';for(let i=0;i<lives;i++)hrt+='♥';for(let i=lives;i<3;i++)hrt+='♡';
-    ctx.fillStyle='#f87171';ctx.textAlign='right';ctx.fillText(hrt,viewW-6,15);
+    ctx.fillText(p.name+': '+p.score,6,16);
+    // Aantal bananen
+    if(p.bananen>0){const bx=6+ctx.measureText(p.name+': '+p.score).width+12;pfTekenBanaan(ctx,bx,14,0);ctx.fillStyle='#fde047';ctx.fillText('×'+p.bananen,bx+9,16);}
+    let extra='';
+    if(p.ster>0)extra+='⭐';if(p.veer>0)extra+='🚀';if(p.magneet>0)extra+='🧲';
+    if(extra){ctx.font='11px sans-serif';ctx.fillStyle='#fff';ctx.fillText(extra,6+ctx.measureText(p.name+': '+p.score+'  ').width+(p.bananen>0?40:10),16);}
+    // Hartjes: groot en duidelijk
+    let hx;
+    if(p.out){ctx.font='bold 12px sans-serif';ctx.fillStyle='#f87171';ctx.textAlign='right';ctx.fillText('AF',viewW-8,16);hx=viewW-40;}
+    else{
+      const slots=Math.max(3,p.lives);
+      for(let i=0;i<slots;i++)pfHart(ctx,viewW-12-i*17,10,14,i<p.lives);
+      hx=viewW-12-slots*17-6;
+    }
+    L.groot.forEach((g,i)=>{ctx.fillStyle=g.got?'#fbbf24':'rgba(255,255,255,0.25)';ctx.beginPath();ctx.arc(hx-i*13,12,5,0,Math.PI*2);ctx.fill();});
+    // Power-balk in de woestijn
+    if(L.woestijn&&!pfInKelder&&!p.out){
+      ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fillRect(6,28,104,10);
+      ctx.fillStyle=p.power<25?'#ef4444':'#38bdf8';ctx.fillRect(8,30,Math.max(0,p.power),6);
+      ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='left';ctx.fillText('💧 power',114,37);
+    }
+    // Tijd in het geheime level
+    if(pfInKelder&&pfKelder){
+      const sec=Math.max(0,Math.ceil(pfKelder.timer/60));
+      ctx.fillStyle=sec<=5?'#f87171':'#fde047';ctx.font='bold 20px sans-serif';ctx.textAlign='center';
+      ctx.fillText('⏱ '+sec,viewW/2,46);
+      ctx.font='bold 11px sans-serif';ctx.fillStyle='#fff';ctx.fillText('⭐ '+pfKelder.gepakt,viewW/2,62);
+    }
   }
 
   ctx.clearRect(0,0,GW,GH);
-
-  const allP=[P1,P2,P3,P4].slice(0,numPlayers);
+  const spelers=pfSpelers();
   if(numPlayers===1){
-    ctx.save();ctx.beginPath();ctx.rect(0,0,GW,GH);ctx.clip();
-    drawView(P1.camX,GW,'Mario',pfScore1,P1.lives,allP);
-    ctx.restore();
-  } else if(numPlayers===2){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,GW,GH);ctx.clip();drawView(P1,GW,GH);ctx.restore();
+  }else if(numPlayers===2){
     const HW=GW/2;
-    ctx.save();ctx.beginPath();ctx.rect(0,0,HW,GH);ctx.clip();
-    drawView(P1.camX,HW,'Mario',pfScore1,P1.lives,allP);
-    ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,0,HW,GH);ctx.clip();drawView(P1,HW,GH);ctx.restore();
+    ctx.save();ctx.translate(HW,0);ctx.beginPath();ctx.rect(0,0,HW,GH);ctx.clip();drawView(P2,HW,GH);ctx.restore();
     ctx.fillStyle='#000';ctx.fillRect(HW-1,0,2,GH);
-    ctx.save();ctx.translate(HW,0);ctx.beginPath();ctx.rect(0,0,HW,GH);ctx.clip();
-    drawView(P2.camX,HW,'Luigi',pfScore2,P2.lives,allP);
-    ctx.restore();
-  } else {
+  }else{
     const HW=GW/2,HH=GH/2;
-    const pInfo=[
-      {p:P1,sc:pfScore1,name:'Mario',ox:0,oy:0},
-      {p:P2,sc:pfScore2,name:'Luigi',ox:HW,oy:0},
-      {p:P3,sc:pfScore3,name:'Toad',ox:0,oy:HH},
-      {p:P4,sc:pfScore4,name:'Yoshi',ox:HW,oy:HH},
-    ];
-    pInfo.slice(0,numPlayers).forEach(({p,sc,name,ox,oy})=>{
-      ctx.save();ctx.translate(ox,oy);ctx.beginPath();ctx.rect(0,0,HW,HH);ctx.clip();
-      drawView(p.camX,HW,name,sc,p.lives,allP,HH);
-      ctx.restore();
+    spelers.forEach((p,i)=>{
+      ctx.save();ctx.translate((i%2)*HW,Math.floor(i/2)*HH);ctx.beginPath();ctx.rect(0,0,HW,HH);ctx.clip();
+      drawView(p,HW,HH);ctx.restore();
     });
     ctx.fillStyle='#000';ctx.fillRect(HW-1,0,2,GH);ctx.fillRect(0,HH-1,GW,2);
   }
+  // Level-naam onderin
+  ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(GW/2-90,GH-18,180,16);
+  ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
+  ctx.fillText(pfInKelder?'Geheim sterrenlevel':'Level '+(pfLevelIdx+1)+'/'+PF_LEVELS.length+' · '+L.naam,GW/2,GH-6);
+
+  // Grote meldingen over het hele scherm
+  function groot(titel,sub,sub2){
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(0,0,GW,GH);
+    ctx.fillStyle='#fff';ctx.textAlign='center';
+    ctx.font='bold 30px sans-serif';ctx.fillText(titel,GW/2,GH/2-20);
+    ctx.font='bold 15px sans-serif';ctx.fillStyle='#fde68a';ctx.fillText(sub,GW/2,GH/2+12);
+    if(sub2){ctx.font='12px sans-serif';ctx.fillStyle='#cbd5e1';ctx.fillText(sub2,GW/2,GH/2+38);}
+  }
+  const beste=Math.max(...spelers.map(p=>p.score));
+  if(pfState==='levelKlaar')groot('🚪 Door het deurtje...',pfLevelIdx+1<PF_LEVELS.length?'Op naar een andere wereld: '+PF_LEVELS[pfLevelIdx+1].naam:'Laatste wereld uitgespeeld!',L.groot.filter(g=>g.got).length+'/3 grote munten gevonden');
+  else if(pfState==='gameOver')groot('Game over','Score: '+beste+'   🏆 Record: '+pfRecord,'Druk op Enter of tik hier om opnieuw te spelen');
+  else if(pfState==='gewonnen')groot('Je hebt alles uitgespeeld! 🏆','Score: '+beste+'   🏆 Record: '+pfRecord,'Druk op Enter of tik hier om opnieuw te spelen');
 }
 
 function pfLoop(){if(!pfRunning)return;pfUpdate();pfDraw();pfRAF=requestAnimationFrame(pfLoop);}
-function pfKey(e){pfKeys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();}
+function pfOpnieuwAls(){
+  if((pfState==='gameOver'||pfState==='gewonnen')&&pfStateTimer>40){pfNieuwSpel();return true;}
+  return false;
+}
+function pfKey(e){
+  if((e.key==='Enter'||e.key===' ')&&pfOpnieuwAls()){e.preventDefault();return;}
+  pfKeys[e.key]=true;
+  if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();
+}
 function pfKeyUp(e){pfKeys[e.key]=false;}
+function pfCanvasTik(){pfOpnieuwAls();}
+
+function pfKoppelKnop(id,toets){
+  const b=document.getElementById(id);if(!b)return;
+  const nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);
+  nb.removeAttribute('ontouchstart');nb.removeAttribute('ontouchend');nb.removeAttribute('onmousedown');nb.removeAttribute('onmouseup');
+  nb.addEventListener('touchstart',e=>{pfKeys[toets]=true;e.preventDefault();},{passive:false});
+  nb.addEventListener('touchend',()=>pfKeys[toets]=false);
+  nb.addEventListener('mousedown',()=>pfKeys[toets]=true);
+  nb.addEventListener('mouseup',()=>pfKeys[toets]=false);
+  nb.addEventListener('mouseleave',()=>pfKeys[toets]=false);
+}
 
 function platformStart(n){
   numPlayers=n||1;
-  // Hide selection, show game
   const sel=document.getElementById('pfPlayerSelect');
   const area=document.getElementById('pfGameArea');
-  if(sel) sel.style.display='none';
-  if(area) area.style.display='block';
-  pfReset(); pfRunning=true;
+  if(sel)sel.style.display='none';
+  if(area)area.style.display='block';
+  pfNieuwSpel();pfRunning=true;
   document.addEventListener('keydown',pfKey);
   document.addEventListener('keyup',pfKeyUp);
-  // Mobile buttons — rebuild listeners each time
-  const bl=document.getElementById('btnLeft'),br=document.getElementById('btnRight'),bj=document.getElementById('btnJump');
-  if(bl){ const nb=bl.cloneNode(true); bl.parentNode.replaceChild(nb,bl);
-    nb.addEventListener('touchstart',e=>{pfKeys['ArrowLeft']=true;e.preventDefault();},{passive:false});
-    nb.addEventListener('touchend',()=>pfKeys['ArrowLeft']=false);
-    nb.addEventListener('mousedown',()=>pfKeys['ArrowLeft']=true);
-    nb.addEventListener('mouseup',()=>pfKeys['ArrowLeft']=false); }
-  if(br){ const nb=br.cloneNode(true); br.parentNode.replaceChild(nb,br);
-    nb.addEventListener('touchstart',e=>{pfKeys['ArrowRight']=true;e.preventDefault();},{passive:false});
-    nb.addEventListener('touchend',()=>pfKeys['ArrowRight']=false);
-    nb.addEventListener('mousedown',()=>pfKeys['ArrowRight']=true);
-    nb.addEventListener('mouseup',()=>pfKeys['ArrowRight']=false); }
-  if(bj){ const nb=bj.cloneNode(true); bj.parentNode.replaceChild(nb,bj);
-    nb.addEventListener('touchstart',e=>{pfKeys['ArrowUp']=true;e.preventDefault();},{passive:false});
-    nb.addEventListener('touchend',()=>pfKeys['ArrowUp']=false);
-    nb.addEventListener('mousedown',()=>pfKeys['ArrowUp']=true);
-    nb.addEventListener('mouseup',()=>pfKeys['ArrowUp']=false); }
+  const cv=document.getElementById('platformCanvas');
+  if(cv){cv.removeEventListener('click',pfCanvasTik);cv.addEventListener('click',pfCanvasTik);}
+  pfKoppelKnop('btnLeft','ArrowLeft');
+  pfKoppelKnop('btnRight','ArrowRight');
+  pfKoppelKnop('btnJump','ArrowUp');
+  pfKoppelKnop('btnDuck','ArrowDown');
+  pfKoppelKnop('btnGooi','_p1gooi');
+  cancelAnimationFrame(pfRAF);
   pfLoop();
 }
 function platformStop(){
   pfRunning=false;cancelAnimationFrame(pfRAF);
   document.removeEventListener('keydown',pfKey);document.removeEventListener('keyup',pfKeyUp);pfKeys={};
-  // Reset to selection screen
   const sel=document.getElementById('pfPlayerSelect');
   const area=document.getElementById('pfGameArea');
-  if(sel) sel.style.display='block';
-  if(area) area.style.display='none';
+  if(sel)sel.style.display='block';
+  if(area)area.style.display='none';
 }
 
 
@@ -7401,18 +8079,41 @@ function scrollPagina(richting){
   const px=richting==='down'?250:-250;
   for(const el of els){
     if(el && el.scrollHeight>el.clientHeight){
-      el.scrollTop+=px;
+      el.scrollBy?el.scrollBy({top:px,behavior:'smooth'}):(el.scrollTop+=px);
       return;
     }
   }
   window.scrollBy(0,px);
 }
 </script>
-<!-- SCROLL PIJLEN -->
-<div style="position:fixed;right:12px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:99999">
-  <button onclick="scrollPagina('up')" style="padding:12px 20px;border-radius:12px;background:#7c3aed;border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0009">⬆ Naar boven</button>
-  <button onclick="scrollPagina('down')" style="padding:12px 20px;border-radius:12px;background:#7c3aed;border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0009">⬇ Naar beneden</button>
+<!-- SCROLL PIJLEN: klein en subtiel, alleen zichtbaar als er iets te scrollen valt -->
+<style>
+#scrollPijlen{position:fixed;right:16px;bottom:66px;display:flex;flex-direction:column;gap:6px;z-index:99999;opacity:.45;transition:opacity .2s}
+#scrollPijlen:hover{opacity:.95}
+#scrollPijlen button{width:34px;height:34px;border-radius:50%;background:rgba(124,58,237,.55);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;backdrop-filter:blur(4px)}
+#scrollPijlen button:hover{background:#7c3aed}
+</style>
+<div id="scrollPijlen" style="display:none">
+  <button onclick="scrollPagina('up')" title="Naar boven" aria-label="Naar boven">▲</button>
+  <button onclick="scrollPagina('down')" title="Naar beneden" aria-label="Naar beneden">▼</button>
 </div>
+<script>
+// Toon de pijltjes alleen als de pagina echt kan scrollen, en niet op het
+// inlog- of introscherm.
+(function(){
+  function zichtbaar(id){const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none';}
+  function check(){
+    const wrap=document.getElementById('scrollPijlen'); if(!wrap)return;
+    const els=[document.getElementById('mainContent'),document.querySelector('.content'),document.documentElement,document.body];
+    const kanScrollen=els.some(el=>el&&el.scrollHeight>el.clientHeight+20);
+    const toon=kanScrollen&&!zichtbaar('loginScreen')&&!zichtbaar('introScherm');
+    wrap.style.display=toon?'flex':'none';
+  }
+  setInterval(check,700);
+  window.addEventListener('resize',check);
+  check();
+})();
+</script>
 <div style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
 </body>
 </html>
