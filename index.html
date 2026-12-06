@@ -373,6 +373,10 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .kwk-vandaag{background:#7c3aed;color:#fff;font-weight:900}
 .kwk-feest::after{content:'';position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fde047}
 .kwk-leeg{opacity:0}
+.sp-tegel{background:rgba(10,10,25,.55);border:1px solid rgba(255,255,255,.25);border-top:3px solid var(--k);border-radius:16px;padding:12px 6px;cursor:pointer;font-weight:800;font-size:13px;color:#fff;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000;transition:transform .15s}
+.sp-tegel:hover{transform:translateY(-2px)}
+.sp-knop{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;padding:10px 14px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;margin:4px}
+.sp-spel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -1046,17 +1050,26 @@ function resetAlleGebruikers(){
 <!-- WELKOMSTSCHERM                             -->
 <!-- ══════════════════════════════════════════ -->
 <!-- ═══ STARTPAGINA: het allereerste scherm, met eigen achtergrond ═══ -->
-<div id="startPagina" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 16px 22px;background:#1a1a2e center/cover no-repeat;transition:opacity .4s;color:#fff;text-align:center">
+<div id="startPagina" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;overflow-y:auto;padding:24px 16px 22px;background:#1a1a2e center/cover no-repeat;transition:opacity .4s;color:#fff;text-align:center">
   <div style="background:rgba(0,0,0,.28);padding:10px 22px;border-radius:20px;backdrop-filter:blur(4px)">
     <div id="spTijd" style="font-size:64px;font-weight:900;line-height:1;text-shadow:0 3px 14px rgba(0,0,0,.5);font-variant-numeric:tabular-nums">--:--</div>
     <div id="spDatum" style="font-size:16px;font-weight:700;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,.5)"></div>
   </div>
   <div>
     <div style="font-size:clamp(26px,7vw,44px);font-weight:900;text-shadow:0 3px 16px rgba(0,0,0,.6);line-height:1.15">✨ Armin Ryan Mikael Sana Studio</div>
-    <button onclick="spNaarApp()" style="margin-top:22px;background:linear-gradient(135deg,#7c3aed,#0ea5e9);border:none;color:#fff;font-size:22px;font-weight:900;padding:16px 42px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)">🚀 Naar de app</button>
+    <div id="spTegels" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px auto 0;max-width:520px"><div class="sp-tegel" onclick="spNaarApp()" style="--k:#fde047;grid-column:1/-1;background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(14,165,233,.85));font-size:20px;padding:14px"><div>🚀 Enter</div></div><div class="sp-tegel" onclick="spPaneel('kalender')" style="--k:#7c3aed"><div style="font-size:30px">📅</div><div>Kalender</div></div><div class="sp-tegel" onclick="spPaneel('weer')" style="--k:#0ea5e9"><div style="font-size:30px">🌤️</div><div>Weer</div></div><div class="sp-tegel" onclick="spPaneel('spellen')" style="--k:#f59e0b"><div style="font-size:30px">🎮</div><div>Spellen</div></div><div class="sp-tegel" onclick="spPaneel('info')" style="--k:#16a34a"><div style="font-size:30px">ℹ️</div><div>App-informatie</div></div><div class="sp-tegel" onclick="spNaarApp()" style="--k:#ec4899"><div style="font-size:30px">🌐</div><div>Samen spelen</div></div><div class="sp-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div style="font-size:30px">🖼️</div><div>Achtergrond</div></div></div>
   </div>
-  <button onclick="spKiezerOpen()" style="background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:15px;font-weight:800;padding:10px 20px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)">🖼️ Achtergrond kiezen</button>
+  <div></div>
 
+  <div id="spPaneelBg" onclick="if(event.target===this)spPaneelDicht()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3;align-items:center;justify-content:center;padding:14px">
+    <div style="background:rgba(17,17,30,.97);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:16px;width:min(560px,100%);max-height:88vh;overflow-y:auto;text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div id="spPaneelTitel" style="font-size:18px;font-weight:900"></div>
+        <button onclick="spPaneelDicht()" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px">✕</button>
+      </div>
+      <div id="spPaneelInhoud"></div>
+    </div>
+  </div>
   <div id="spKiezer" onclick="if(event.target===this)spKiezerDicht()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2;align-items:flex-end;justify-content:center">
     <div style="background:rgba(20,20,35,.97);border-radius:22px 22px 0 0;padding:16px;width:min(560px,100%);max-height:75vh;overflow-y:auto;text-align:left">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -4136,7 +4149,76 @@ function spFotoWeg(id,ev){
     if(localStorage.getItem('la_startBg')==='f:'+id)spKies(spStandaardId());else fotoBgAlle().then(spToonLijst);
   });
 }
+
+// ── STARTPAGINA: tegels en panelen ──
+let spVerplaatst=[];
+function spLeen(el,doel){ // een bestaand blok tijdelijk in het paneel zetten
+  if(!el)return;spVerplaatst.push({el,ouder:el.parentNode,na:el.nextSibling});doel.appendChild(el);
+}
+function spPaneelDicht(){
+  spVerplaatst.reverse().forEach(v=>v.ouder.insertBefore(v.el,v.na));spVerplaatst=[];
+  document.getElementById('spPaneelBg').style.display='none';
+}
+function spStartIets(fn){
+  const sp=document.getElementById('startPagina');spPaneelDicht();sp.style.display='none';sp.style.opacity='0';
+  try{fn();}catch(e){}
+}
+const SP_NL_STEDEN=[['Amsterdam',52.37,4.89],['Rotterdam',51.92,4.48],['Den Haag',52.08,4.30],['Utrecht',52.09,5.12],['Eindhoven',51.44,5.48],
+  ['Groningen',53.22,6.57],['Leeuwarden',53.20,5.80],['Zwolle',52.52,6.08],['Arnhem',51.98,5.91],['Maastricht',50.85,5.69],['Middelburg',51.50,3.61],['Den Helder',52.96,4.76]];
+function spWeerNL(){
+  const el=document.getElementById('spNL');if(!el)return;
+  const q='latitude='+SP_NL_STEDEN.map(c=>c[1]).join(',')+'&longitude='+SP_NL_STEDEN.map(c=>c[2]).join(',');
+  fetch('https://api.open-meteo.com/v1/forecast?'+q+'&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(d=>{
+    const l=Array.isArray(d)?d:[d];
+    el.innerHTML=l.map((x,i)=>{const w=KWK_WEER[x.current.weather_code]||['🌡️',''];
+      return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px"><span style="font-weight:800">'+SP_NL_STEDEN[i][0]+'</span><span title="'+w[1]+'" style="font-size:20px">'+w[0]+' <b style="font-size:16px">'+Math.round(x.current.temperature_2m)+'°</b></span></div>';}).join('');
+  }).catch(()=>{el.textContent='Geen weer: is er internet?';});
+}
+function spMijnPlek(knop){
+  if(!navigator.geolocation){knop.textContent='Dit apparaat kan dat niet';return;}
+  knop.textContent='⏳ Zoeken...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    try{localStorage.setItem('la_weer_plaats',JSON.stringify({naam:'Mijn plek',lat:+pos.coords.latitude.toFixed(2),lon:+pos.coords.longitude.toFixed(2)}));}catch(e){}
+    knop.textContent='📍 Weer van mijn plek';kwkWeer();
+  },()=>{knop.textContent='Geen toestemming. Kies je plaats bij ✏️';},{timeout:10000});
+}
+function spPaneel(soort){
+  spPaneelDicht();
+  const bg=document.getElementById('spPaneelBg'),t=document.getElementById('spPaneelTitel'),inh=document.getElementById('spPaneelInhoud');
+  inh.innerHTML='';
+  if(soort==='kalender'){
+    t.textContent='📅 Kalender';
+    spLeen(document.getElementById('kwkKalender').closest('.kwk-kaart'),inh);
+    kwkToonKalender();
+  } else if(soort==='weer'){
+    t.textContent='🌤️ Weer';
+    const hier=document.createElement('div');hier.innerHTML='<div style="font-weight:900;margin-bottom:6px">Bij jou</div>';inh.appendChild(hier);
+    spLeen(document.getElementById('kwkWeerNu').closest('.kwk-kaart'),hier);
+    const k=document.createElement('div');k.style.cssText='text-align:center;margin:6px 0 12px';
+    k.innerHTML='<button class="sp-knop" onclick="spMijnPlek(this)">📍 Weer van mijn plek</button>';inh.appendChild(k);
+    const nl=document.createElement('div');nl.innerHTML='<div style="font-weight:900;margin-bottom:6px">🇳🇱 Nederland</div><div id="spNL" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">⏳ Weer ophalen...</div>';
+    inh.appendChild(nl);kwkWeer();spWeerNL();
+  } else if(soort==='info'){
+    t.textContent='ℹ️ App-informatie';
+    inh.innerHTML='<div style="text-align:center">'+
+      '<div style="font-size:16px;font-weight:900;margin-bottom:4px">✨ Armin Ryan Mikael Sana Studio</div>'+
+      '<div style="font-size:12px;color:#cbd5e1;margin-bottom:12px">Spelletjes, leren, kalender en weer. Samen online spelen met Spring &amp; Loop.</div>'+
+      '<a class="sp-knop" style="background:rgba(22,163,74,.9)" href="https://wa.me/31684275763" target="_blank" rel="noopener">💬 WhatsApp 06 84275763</a>'+
+      '<a class="sp-knop" href="tel:+31615414946">📞 Bellen 06 15414946</a><br>'+
+      '<button class="sp-knop" onclick="document.getElementById(\'qrPopup\').style.display=\'flex\'">📱 QR-code</button>'+
+      '<button class="sp-knop" onclick="appLinkKopieren(this)">📋 Kopieer link</button>'+
+      '<div style="margin-top:10px"><a href="https://ryanappz1.vercel.app/" target="_blank" rel="noopener" style="color:#c4b5fd;font-weight:800">🔗 https://ryanappz1.vercel.app/</a></div>'+
+      '</div>';
+  } else if(soort==='spellen'){
+    t.textContent='🎮 Spellen';
+    const sp=[['🏃','Spring & Loop',"startSpelDirect('platform')"],['🏎️','Mario Kart','startMarioKartDirect()'],['🍄','Mario U','startMarioUDirect()'],
+      ['🎮','Pokémon Go','startPokemonGoDirect()'],['🥁','Simon Zegt',"startSpelDirect('simon')"],['✖️','Tafels',"startSpelDirect('keersom')"]];
+    inh.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+sp.map(x=>'<div class="sp-spel" onclick="spStartIets(()=>'+x[2].replace(/"/g,'&quot;')+')"><div style="font-size:30px">'+x[0]+'</div>'+x[1]+'</div>').join('')+'</div>';
+  }
+  bg.style.display='flex';
+}
 function spNaarApp(){
+  spPaneelDicht();
   const sp=document.getElementById('startPagina');
   sp.style.opacity='0';setTimeout(()=>{sp.style.display='none';},400);
   try{terugNaarStartpagina();}catch(e){}
