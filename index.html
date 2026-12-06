@@ -375,6 +375,11 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .kwk-leeg{opacity:0}
 .sp-enter-knop{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:16px;font-weight:800;letter-spacing:1px;padding:10px 26px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000;transition:background .2s}
 .sp-enter-knop:hover{background:rgba(0,0,0,.55)}
+.home-tegel{background:rgba(15,15,30,.55);border:1px solid rgba(255,255,255,.2);border-top:3px solid var(--k);border-radius:18px;padding:16px 6px;cursor:pointer;color:#fff;font-weight:800;font-size:13px;backdrop-filter:blur(6px);transition:transform .15s,background .15s}
+.home-tegel:hover{transform:translateY(-2px);background:rgba(15,15,30,.7)}
+.home-tegel .ht-ico{font-size:32px;margin-bottom:4px}
+.home-mini{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.home-pagina .kwk-kaart{margin-bottom:10px}
 .sp-glas{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.18);border-radius:14px;backdrop-filter:blur(6px);text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .sp-dock{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto;max-width:820px}
 .sp-tegel{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:800;font-size:12px;color:#fff;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000;transition:background .15s,transform .15s}
@@ -1162,10 +1167,17 @@ function resetAlleGebruikers(){
   </div>
 
   <div style="position:relative;z-index:1;text-align:center;max-width:600px;width:100%">
-
-    <!-- Spring & Loop online: code invullen om mee te doen -->
-    <div id="homeTegels" class="sp-dock" style="margin-bottom:14px"><div class="sp-tegel" onclick="spPaneel('kalender')"><span class="sp-ico">📅</span><span>Kalender</span></div><div class="sp-tegel" onclick="spPaneel('weer')"><span class="sp-ico">🌤️</span><span>Weer</span></div><div class="sp-tegel" onclick="spPaneel('spellen')"><span class="sp-ico">🎮</span><span>Spellen</span></div><div class="sp-tegel" onclick="spPaneel('info')"><span class="sp-ico">ℹ️</span><span>Info</span></div><div class="sp-tegel" onclick="spKiezerOpen()"><span class="sp-ico">🖼️</span><span>Achtergrond</span></div><div class="sp-tegel" onclick="spOpenStartpagina()"><span class="sp-ico">🏁</span><span>Startpagina</span></div></div>
-
+    <!-- Bovenbalk: titel van de pagina + knopjes terug -->
+    <div id="homeKop" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
+      <div id="homeKopTitel" style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);text-align:left">✨ Home</div>
+      <div style="display:flex;gap:6px">
+        <button class="home-mini" onclick="spOpenStartpagina()">🏁 Startpagina</button>
+        <button class="home-mini" id="homeTerugKnop" onclick="homePagina('')" style="display:none">🏠 Home</button>
+      </div>
+    </div>
+    <!-- Home: alleen tegels -->
+    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed"><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
+    <div class="home-pagina" data-pagina="samen" style="display:none">
     <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:500px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
       <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px">🌐 Samen Spring &amp; Loop spelen</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
@@ -1186,14 +1198,18 @@ function resetAlleGebruikers(){
       <div id="homeMijnCodeUitleg" style="font-size:12px;color:#fff;font-weight:700;margin-top:8px;min-height:15px">Verbinden...</div>
     </div>
 
-    <!-- Klok, weer en kalender -->
-    <div id="homeKWK" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 auto 14px;max-width:600px;text-align:center">
+
+    </div>
+    <div class="home-pagina" data-pagina="klok" style="display:none">
       <div class="kwk-kaart">
         <div class="kwk-titel">🕐 Klok</div>
         <div id="kwkTijd" style="font-size:38px;font-weight:900;color:#fff;letter-spacing:1px;line-height:1.1;font-variant-numeric:tabular-nums">--:--</div>
         <div id="kwkSec" style="font-size:13px;color:#a5b4fc;font-weight:700;font-variant-numeric:tabular-nums"></div>
         <div id="kwkDatum" style="font-size:13px;color:#e2e8f0;margin-top:6px;font-weight:700"></div>
       </div>
+
+    </div>
+    <div class="home-pagina" data-pagina="weer" style="display:none">
       <div class="kwk-kaart">
         <div class="kwk-titel">🌤️ Weer <span id="kwkPlaats" onclick="kwkPlaatsKiezen()" title="Andere plaats kiezen" style="cursor:pointer;font-weight:600;color:#a5b4fc">📍 …</span></div>
         <div id="kwkPlaatsVak" style="display:none;margin:4px 0">
@@ -1203,7 +1219,11 @@ function resetAlleGebruikers(){
         <div id="kwkWeerNu" style="font-size:15px;color:#fff;font-weight:800;min-height:46px">⏳ Weer ophalen...</div>
         <div id="kwkWeerDagen" style="display:flex;justify-content:center;gap:8px;margin-top:6px;font-size:11px;color:#e2e8f0"></div>
       </div>
-      <div class="kwk-kaart" style="grid-column:1/-1">
+      <div style="text-align:center;margin:10px 0"><button class="sp-knop" onclick="spMijnPlek(this)">📍 Weer van mijn plek</button></div>
+      <div class="kwk-kaart" style="text-align:left"><div class="kwk-titel">🇳🇱 Nederland</div><div id="spNL" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px">⏳ Weer ophalen...</div></div>
+    </div>
+    <div class="home-pagina" data-pagina="kalender" style="display:none">
+      <div class="kwk-kaart">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <button onclick="kwkMaand(-1)" class="kwk-pijl">‹</button>
           <div class="kwk-titel" style="margin:0">📅 <span id="kwkMaandNaam"></span></div>
@@ -1212,8 +1232,9 @@ function resetAlleGebruikers(){
         <div id="kwkKalender" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px"></div>
         <div id="kwkFeest" style="font-size:12px;color:#fde047;font-weight:700;margin-top:6px;min-height:14px"></div>
       </div>
+    
     </div>
-
+    <div class="home-pagina" data-pagina="info" style="display:none">
     <!-- Netflix-style hero: rustig, chique, geen drukte -->
     <div class="nf-hero" id="nfHero">
       <button onclick="uitloggen()" class="nf-logout" title="Uitloggen" style="display:none">⏻</button>
@@ -1244,20 +1265,9 @@ function resetAlleGebruikers(){
       </div>
     </div>
 
-    <!-- Wekker voor Faro — verborgen tegel-widget, alleen zichtbaar na klikken op de tegel -->
-    <div id="wekkerPanel" class="glass-panel" style="display:none;margin-bottom:12px;padding:10px 14px;text-align:left">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:16px">⏰</span>
-        <span style="font-size:12px;color:#d97706;font-weight:700">Wekker voor Faro</span>
-        <input type="time" id="wekkerTijd" value="10:00" style="background:#fef3c7;border:1px solid #f59e0b44;color:#d97706;border-radius:6px;padding:3px 6px;font-size:12px;cursor:pointer">
-        <button onclick="toggleWekker()" id="wekkerBtn" style="background:#f59e0b;border:none;color:#000;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">🔔 Zetten</button>
-        <button onclick="speelWekkerFaro()" style="background:#fef3c7;border:1px solid #f59e0b;color:#d97706;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">▶ Test</button>
-        <span id="wekkerStatus" style="font-size:11px;color:#6e6e73"></span>
-      </div>
+
     </div>
-
-    <div style="font-size:13px;color:rgba(0,0,0,.4);margin-bottom:14px;font-weight:600">Of kies iets:</div>
-
+    <div class="home-pagina" data-pagina="spellen" style="display:none">
     <!-- Rij 1: Muziek (verborgen op verzoek) -->
     <div class="glass-section-label" style="display:none">🎵 Muziek</div>
     <div style="display:none;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
@@ -1332,6 +1342,9 @@ function resetAlleGebruikers(){
       </div>
     </div>
 
+
+    </div>
+    <div class="home-pagina" data-pagina="leren" style="display:none">
     <!-- Rij 3: Leren -->
     <div class="glass-section-label">📖 Leren</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
@@ -1471,6 +1484,21 @@ function resetAlleGebruikers(){
         <button onclick="tekenWis()" style="background:#ef4444;border:none;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;margin-left:4px">🗑 Wissen</button>
       </div>
       <canvas id="tekenCanvas" style="width:100%;border-radius:8px;background:#fff;cursor:crosshair;touch-action:none" height="220"></canvas>
+    </div>
+
+
+    </div>
+    <div class="home-pagina" data-pagina="extra" style="display:none">
+    <!-- Wekker voor Faro — verborgen tegel-widget, alleen zichtbaar na klikken op de tegel -->
+    <div id="wekkerPanel" class="glass-panel" style="display:none;margin-bottom:12px;padding:10px 14px;text-align:left">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:16px">⏰</span>
+        <span style="font-size:12px;color:#d97706;font-weight:700">Wekker voor Faro</span>
+        <input type="time" id="wekkerTijd" value="10:00" style="background:#fef3c7;border:1px solid #f59e0b44;color:#d97706;border-radius:6px;padding:3px 6px;font-size:12px;cursor:pointer">
+        <button onclick="toggleWekker()" id="wekkerBtn" style="background:#f59e0b;border:none;color:#000;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer">🔔 Zetten</button>
+        <button onclick="speelWekkerFaro()" style="background:#fef3c7;border:1px solid #f59e0b;color:#d97706;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">▶ Test</button>
+        <span id="wekkerStatus" style="font-size:11px;color:#6e6e73"></span>
+      </div>
     </div>
 
     <!-- Rij 4: Extra -->
@@ -1621,7 +1649,13 @@ function resetAlleGebruikers(){
       </button>
     </div>
 
-  </div>
+  
+    </div>
+
+    <!-- Spring & Loop online: code invullen om mee te doen -->
+
+
+</div>
 </div>
 
 <canvas id="bgCanvas"></canvas>
@@ -4179,7 +4213,7 @@ function spWeerNL(){
   fetch('https://api.open-meteo.com/v1/forecast?'+q+'&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(d=>{
     const l=Array.isArray(d)?d:[d];
     el.innerHTML=l.map((x,i)=>{const w=KWK_WEER[x.current.weather_code]||['🌡️',''];
-      return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px"><span style="font-weight:800">'+SP_NL_STEDEN[i][0]+'</span><span title="'+w[1]+'" style="font-size:20px">'+w[0]+' <b style="font-size:16px">'+Math.round(x.current.temperature_2m)+'°</b></span></div>';}).join('');
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;background:rgba(255,255,255,.07);border-radius:12px;padding:7px 9px;font-size:13px"><span style="font-weight:800;white-space:nowrap">'+SP_NL_STEDEN[i][0]+'</span><span title="'+w[1]+'" style="font-size:16px;white-space:nowrap">'+w[0]+' <b style="font-size:14px">'+Math.round(x.current.temperature_2m)+'°</b></span></div>';}).join('');
   }).catch(()=>{el.textContent='Geen weer: is er internet?';});
 }
 function spMijnPlek(knop){
@@ -4224,6 +4258,19 @@ function spPaneel(soort){
     inh.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+sp.map(x=>'<div class="sp-spel" onclick="spStartIets(()=>'+x[2].replace(/"/g,'&quot;')+')"><div style="font-size:30px">'+x[0]+'</div>'+x[1]+'</div>').join('')+'</div>';
   }
   bg.style.display='flex';
+}
+
+// ── HOME: tegels, en elk onderdeel op een eigen pagina ──
+const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info'};
+function homePagina(naam){
+  document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
+    const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
+  });
+  document.getElementById('homeKopTitel').textContent=HOME_TITELS[naam]||'';
+  document.getElementById('homeTerugKnop').style.display=naam?'inline-block':'none';
+  if(naam==='weer'){kwkWeer();spWeerNL();}
+  if(naam==='kalender')kwkToonKalender();
+  const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
 }
 function spNaarApp(){
   spPaneelDicht();
@@ -4835,6 +4882,7 @@ function appLinkKopieren(btn){
   function fallback(){const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');klaar();}catch(e){}ta.remove();}
 }
 function terugNaarStartpagina(){
+  try{homePagina('');}catch(e){}
   // Stop een eventueel spelende YouTube-video (anders speelt het geluid
   // onzichtbaar door achter het startscherm).
   const huidigTab=document.querySelector('.tab-panel.active');
