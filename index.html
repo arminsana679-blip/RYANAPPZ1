@@ -364,6 +364,16 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .intro-dot-fill{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,#a78bfa,#f472b6);border-radius:999px;transition:right .08s linear}
 .intro-dot.intro-dot-klaar .intro-dot-fill{right:0}
 </style>
+<style>
+.kwk-kaart{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px)}
+.kwk-titel{font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:6px}
+.kwk-pijl{background:rgba(255,255,255,.12);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer}
+.kwk-dag{padding:5px 0;border-radius:8px;color:#e2e8f0;position:relative}
+.kwk-kop{color:#94a3b8;font-weight:800;font-size:11px}
+.kwk-vandaag{background:#7c3aed;color:#fff;font-weight:900}
+.kwk-feest::after{content:'';position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fde047}
+.kwk-leeg{opacity:0}
+</style>
 </head>
 <body>
 
@@ -1105,6 +1115,34 @@ function resetAlleGebruikers(){
       <div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap">
         <input id="homeSpelCode" inputmode="numeric" maxlength="4" placeholder="code" onkeydown="if(event.key==='Enter')pfOnlineVanStart(false)" style="width:90px;text-align:center;font-size:18px;font-weight:900;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff">
         <button onclick="pfOnlineVanStart(false)" style="background:#0ea5e9;border:none;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;cursor:pointer">🤝 Doe mee</button>
+      </div>
+    </div>
+
+    <!-- Klok, weer en kalender -->
+    <div id="homeKWK" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 auto 14px;max-width:600px;text-align:center">
+      <div class="kwk-kaart">
+        <div class="kwk-titel">🕐 Klok</div>
+        <div id="kwkTijd" style="font-size:38px;font-weight:900;color:#fff;letter-spacing:1px;line-height:1.1;font-variant-numeric:tabular-nums">--:--</div>
+        <div id="kwkSec" style="font-size:13px;color:#a5b4fc;font-weight:700;font-variant-numeric:tabular-nums"></div>
+        <div id="kwkDatum" style="font-size:13px;color:#e2e8f0;margin-top:6px;font-weight:700"></div>
+      </div>
+      <div class="kwk-kaart">
+        <div class="kwk-titel">🌤️ Weer <span id="kwkPlaats" onclick="kwkPlaatsKiezen()" title="Andere plaats kiezen" style="cursor:pointer;font-weight:600;color:#a5b4fc">📍 …</span></div>
+        <div id="kwkPlaatsVak" style="display:none;margin:4px 0">
+          <input id="kwkPlaatsIn" placeholder="Plaats" onkeydown="if(event.key==='Enter')kwkPlaatsZoek()" style="width:100px;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:12px">
+          <button onclick="kwkPlaatsZoek()" style="background:#0ea5e9;border:none;color:#fff;padding:5px 9px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer">OK</button>
+        </div>
+        <div id="kwkWeerNu" style="font-size:15px;color:#fff;font-weight:800;min-height:46px">⏳ Weer ophalen...</div>
+        <div id="kwkWeerDagen" style="display:flex;justify-content:center;gap:8px;margin-top:6px;font-size:11px;color:#e2e8f0"></div>
+      </div>
+      <div class="kwk-kaart" style="grid-column:1/-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <button onclick="kwkMaand(-1)" class="kwk-pijl">‹</button>
+          <div class="kwk-titel" style="margin:0">📅 <span id="kwkMaandNaam"></span></div>
+          <button onclick="kwkMaand(1)" class="kwk-pijl">›</button>
+        </div>
+        <div id="kwkKalender" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px"></div>
+        <div id="kwkFeest" style="font-size:12px;color:#fde047;font-weight:700;margin-top:6px;min-height:14px"></div>
       </div>
     </div>
 
@@ -3791,6 +3829,86 @@ function updateWelcomeClock(){
     try{const coins=JSON.parse(localStorage.getItem('la_coins')||'0');mu.textContent='🪙 '+coins+' munten';}catch(e){}
   }
 }
+
+// ── KLOK, WEER EN KALENDER (startscherm) ──
+const KWK_DAGEN=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const KWK_MAANDEN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+function kwkKlok(){
+  const n=new Date();
+  const t=document.getElementById('kwkTijd');if(!t)return;
+  t.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('kwkSec').textContent=String(n.getSeconds()).padStart(2,'0')+' seconden';
+  const d=KWK_DAGEN[n.getDay()];
+  document.getElementById('kwkDatum').textContent=d.charAt(0).toUpperCase()+d.slice(1)+' '+n.getDate()+' '+KWK_MAANDEN[n.getMonth()]+' '+n.getFullYear();
+  if(kwkLaatsteDag!==n.toDateString()){kwkLaatsteDag=n.toDateString();kwkToonKalender();}
+}
+let kwkLaatsteDag='';
+// Kalender
+let kwkJaar=new Date().getFullYear(),kwkMnd=new Date().getMonth();
+function kwkPasen(j){const a=j%19,b=Math.floor(j/100),c=j%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+  h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+  mnd=Math.floor((h+l-7*m+114)/31),dag=((h+l-7*m+114)%31)+1;return new Date(j,mnd-1,dag);}
+function kwkFeestdagen(j){
+  const f={};const zet=(d,n)=>{f[d.getMonth()+'-'+d.getDate()]=n;};
+  zet(new Date(j,0,1),'🎆 Nieuwjaarsdag');
+  const kd=new Date(j,3,27);if(kd.getDay()===0)kd.setDate(26);zet(kd,'👑 Koningsdag');
+  zet(new Date(j,4,5),'🕊️ Bevrijdingsdag');zet(new Date(j,11,5),'🎁 Sinterklaasavond');
+  zet(new Date(j,11,25),'🎄 Eerste Kerstdag');zet(new Date(j,11,26),'🎄 Tweede Kerstdag');zet(new Date(j,11,31),'🎇 Oudejaarsavond');
+  const p=kwkPasen(j),plus=n=>{const d=new Date(p);d.setDate(d.getDate()+n);return d;};
+  zet(p,'🐣 Eerste Paasdag');zet(plus(1),'🐣 Tweede Paasdag');zet(plus(39),'☁️ Hemelvaartsdag');zet(plus(49),'🕊️ Eerste Pinksterdag');zet(plus(50),'🕊️ Tweede Pinksterdag');
+  return f;
+}
+function kwkMaand(r){kwkMnd+=r;if(kwkMnd<0){kwkMnd=11;kwkJaar--;}if(kwkMnd>11){kwkMnd=0;kwkJaar++;}kwkToonKalender();}
+function kwkToonKalender(){
+  const el=document.getElementById('kwkKalender');if(!el)return;
+  document.getElementById('kwkMaandNaam').textContent=KWK_MAANDEN[kwkMnd].charAt(0).toUpperCase()+KWK_MAANDEN[kwkMnd].slice(1)+' '+kwkJaar;
+  const feest=kwkFeestdagen(kwkJaar),nu=new Date();
+  let h=['ma','di','wo','do','vr','za','zo'].map(d=>'<div class="kwk-kop">'+d+'</div>').join('');
+  const start=(new Date(kwkJaar,kwkMnd,1).getDay()+6)%7,aantal=new Date(kwkJaar,kwkMnd+1,0).getDate();
+  for(let i=0;i<start;i++)h+='<div class="kwk-dag kwk-leeg">.</div>';
+  const lijst=[];
+  for(let d=1;d<=aantal;d++){
+    const vandaag=d===nu.getDate()&&kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear();
+    const fd=feest[kwkMnd+'-'+d];if(fd)lijst.push(d+' '+KWK_MAANDEN[kwkMnd].slice(0,3)+': '+fd);
+    h+='<div class="kwk-dag'+(vandaag?' kwk-vandaag':'')+(fd?' kwk-feest':'')+'"'+(fd?' title="'+fd+'"':'')+'>'+d+'</div>';
+  }
+  el.innerHTML=h;
+  const vf=feest[nu.getMonth()+'-'+nu.getDate()];
+  document.getElementById('kwkFeest').textContent=(kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear()&&vf?'Vandaag: '+vf+'  ·  ':'')+(lijst.length?lijst.join('  ·  '):'');
+}
+// Weer (Open-Meteo, gratis, geen account)
+const KWK_WEER={0:['☀️','Zonnig'],1:['🌤️','Bijna onbewolkt'],2:['⛅','Half bewolkt'],3:['☁️','Bewolkt'],45:['🌫️','Mist'],48:['🌫️','Mist'],
+  51:['🌦️','Motregen'],53:['🌦️','Motregen'],55:['🌦️','Motregen'],56:['🌧️','IJzel'],57:['🌧️','IJzel'],61:['🌧️','Lichte regen'],63:['🌧️','Regen'],65:['🌧️','Veel regen'],
+  66:['🌧️','IJzel'],67:['🌧️','IJzel'],71:['🌨️','Lichte sneeuw'],73:['🌨️','Sneeuw'],75:['❄️','Veel sneeuw'],77:['🌨️','Sneeuw'],
+  80:['🌦️','Buien'],81:['🌧️','Buien'],82:['⛈️','Zware buien'],85:['🌨️','Sneeuwbuien'],86:['🌨️','Sneeuwbuien'],95:['⛈️','Onweer'],96:['⛈️','Onweer met hagel'],99:['⛈️','Onweer met hagel']};
+function kwkPlaats(){try{const p=JSON.parse(localStorage.getItem('la_weer_plaats')||'null');if(p&&p.lat)return p;}catch(e){}return {naam:'Amsterdam',lat:52.37,lon:4.89};}
+function kwkWeer(){
+  const el=document.getElementById('kwkWeerNu');if(!el)return;
+  const p=kwkPlaats();document.getElementById('kwkPlaats').textContent='📍 '+p.naam+' ✏️';
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4')
+    .then(r=>r.json()).then(d=>{
+      const c=d.current,w=KWK_WEER[c.weather_code]||['🌡️',''];
+      el.innerHTML='<span style="font-size:32px;vertical-align:middle">'+w[0]+'</span> <span style="font-size:28px;vertical-align:middle">'+Math.round(c.temperature_2m)+'°</span><div style="font-size:12px;color:#cbd5e1;font-weight:700">'+w[1]+' · wind '+Math.round(c.wind_speed_10m)+' km/u</div>';
+      const dg=d.daily;let h='';
+      for(let i=0;i<dg.time.length;i++){
+        const dt=new Date(dg.time[i]+'T12:00'),nm=i===0?'Vandaag':KWK_DAGEN[dt.getDay()].slice(0,2);
+        h+='<div><div style="font-weight:800">'+nm+'</div><div style="font-size:18px">'+(KWK_WEER[dg.weather_code[i]]||['🌡️'])[0]+'</div><div>'+Math.round(dg.temperature_2m_max[i])+'° / '+Math.round(dg.temperature_2m_min[i])+'°</div></div>';
+      }
+      document.getElementById('kwkWeerDagen').innerHTML=h;
+    }).catch(()=>{el.textContent='Geen weer: is er internet?';});
+}
+function kwkPlaatsKiezen(){const v=document.getElementById('kwkPlaatsVak');v.style.display=v.style.display==='none'?'block':'none';if(v.style.display==='block')document.getElementById('kwkPlaatsIn').focus();}
+function kwkPlaatsZoek(){
+  const q=document.getElementById('kwkPlaatsIn').value.trim();if(!q)return;
+  fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{
+    const r=d.results&&d.results[0];
+    if(!r){document.getElementById('kwkPlaatsIn').value='';document.getElementById('kwkPlaatsIn').placeholder='Niet gevonden';return;}
+    try{localStorage.setItem('la_weer_plaats',JSON.stringify({naam:r.name,lat:r.latitude,lon:r.longitude}));}catch(e){}
+    document.getElementById('kwkPlaatsVak').style.display='none';kwkWeer();
+  }).catch(()=>{});
+}
+setInterval(kwkKlok,1000);setTimeout(()=>{kwkKlok();kwkToonKalender();kwkWeer();},150);
+setInterval(kwkWeer,15*60*1000);
 setInterval(updateWelcomeClock,1000);
 setTimeout(updateWelcomeClock,100);
 
