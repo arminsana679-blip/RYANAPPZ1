@@ -373,6 +373,12 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .kwk-vandaag{background:#7c3aed;color:#fff;font-weight:900}
 .kwk-feest::after{content:'';position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fde047}
 .kwk-leeg{opacity:0}
+#kwkKalender .kwk-dag:not(.kwk-leeg){cursor:pointer}
+#kwkKalender .kwk-dag:not(.kwk-leeg):hover{background:rgba(255,255,255,.15)}
+.kwk-notitie{background:rgba(34,197,94,.28);font-weight:900}
+.kwk-notitie::before{content:'📝';position:absolute;top:-4px;right:0;font-size:9px}
+.kwk-gekozen{outline:2px solid #fde047}
+.ht-badge{position:absolute;top:6px;right:8px;background:#22c55e;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:900}
 .sp-enter-knop{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:16px;font-weight:800;letter-spacing:1px;padding:10px 26px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000;transition:background .2s}
 .sp-enter-knop:hover{background:rgba(0,0,0,.55)}
 .home-tegel{background:rgba(15,15,30,.55);border:1px solid rgba(255,255,255,.2);border-top:3px solid var(--k);border-radius:18px;padding:16px 6px;cursor:pointer;color:#fff;font-weight:800;font-size:13px;backdrop-filter:blur(6px);transition:transform .15s,background .15s}
@@ -1176,7 +1182,7 @@ function resetAlleGebruikers(){
       </div>
     </div>
     <!-- Home: alleen tegels -->
-    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed"><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
+    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
     <div class="home-pagina" data-pagina="samen" style="display:none">
     <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:500px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
       <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px">🌐 Samen Spring &amp; Loop spelen</div>
@@ -1231,7 +1237,21 @@ function resetAlleGebruikers(){
         </div>
         <div id="kwkKalender" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px"></div>
         <div id="kwkFeest" style="font-size:12px;color:#fde047;font-weight:700;margin-top:6px;min-height:14px"></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px">👆 Tik op een dag om een notitie of herinnering te schrijven.</div>
       </div>
+      <div id="kalNotitieVak" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div class="kwk-titel" style="margin:0">📝 <span id="kalNotitieDatum"></span></div>
+          <button class="kwk-pijl" onclick="kalNotitieDicht()" title="Sluiten">✕</button>
+        </div>
+        <textarea id="kalNotitieTekst" rows="4" placeholder="Schrijf hier je herinnering of notitie..." style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;padding:8px;font-size:14px;font-family:inherit;resize:vertical"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="sp-knop" onclick="kalNotitieOpslaan()">💾 Opslaan</button>
+          <button class="sp-knop" onclick="kalNotitieWis()">🗑️ Wissen</button>
+          <span id="kalNotitieMelding" style="font-size:12px;color:#86efac;align-self:center"></span>
+        </div>
+      </div>
+      <div id="kalNotitieLijst" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left"></div>
     
     </div>
     <div class="home-pagina" data-pagina="info" style="display:none">
@@ -4059,15 +4079,59 @@ function kwkToonKalender(){
   let h=['ma','di','wo','do','vr','za','zo'].map(d=>'<div class="kwk-kop">'+d+'</div>').join('');
   const start=(new Date(kwkJaar,kwkMnd,1).getDay()+6)%7,aantal=new Date(kwkJaar,kwkMnd+1,0).getDate();
   for(let i=0;i<start;i++)h+='<div class="kwk-dag kwk-leeg">.</div>';
-  const lijst=[];
+  const lijst=[],notities=kalNotities();
   for(let d=1;d<=aantal;d++){
     const vandaag=d===nu.getDate()&&kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear();
     const fd=feest[kwkMnd+'-'+d];if(fd)lijst.push(d+' '+KWK_MAANDEN[kwkMnd].slice(0,3)+': '+fd);
-    h+='<div class="kwk-dag'+(vandaag?' kwk-vandaag':'')+(fd?' kwk-feest':'')+'"'+(fd?' title="'+fd+'"':'')+'>'+d+'</div>';
+    const sl=kalSleutel(kwkJaar,kwkMnd,d),nt=notities[sl];
+    h+='<div class="kwk-dag'+(vandaag?' kwk-vandaag':'')+(fd?' kwk-feest':'')+(nt?' kwk-notitie':'')+(sl===kalGekozen?' kwk-gekozen':'')+'" onclick="kalDagKlik(\''+sl+'\')"'+(fd||nt?' title="'+kalEsc((fd?fd+' ':'')+(nt||''))+'"':'')+'>'+d+'</div>';
   }
   el.innerHTML=h;
   const vf=feest[nu.getMonth()+'-'+nu.getDate()];
   document.getElementById('kwkFeest').textContent=(kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear()&&vf?'Vandaag: '+vf+'  ·  ':'')+(lijst.length?lijst.join('  ·  '):'');
+  kalToonLijst();kalBadge();
+}
+// ── Notities / herinneringen per dag (bewaard in dit apparaat: la_kal_notities) ──
+let kalGekozen='';
+function kalNotities(){try{return JSON.parse(localStorage.getItem('la_kal_notities')||'{}')||{};}catch(e){return {};}}
+function kalBewaar(n){localStorage.setItem('la_kal_notities',JSON.stringify(n));}
+function kalSleutel(j,m,d){return j+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function kalEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function kalDatumTekst(sl){const [j,m,d]=sl.split('-').map(Number);const dt=new Date(j,m-1,d);return KWK_DAGEN[dt.getDay()]+' '+d+' '+KWK_MAANDEN[m-1]+' '+j;}
+function kalDagKlik(sl){
+  kalGekozen=sl;
+  document.getElementById('kalNotitieVak').style.display='block';
+  document.getElementById('kalNotitieDatum').textContent=kalDatumTekst(sl);
+  const t=document.getElementById('kalNotitieTekst');t.value=kalNotities()[sl]||'';
+  document.getElementById('kalNotitieMelding').textContent='';
+  kwkToonKalender();
+  setTimeout(()=>{t.focus();document.getElementById('kalNotitieVak').scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+}
+function kalNotitieOpslaan(){
+  if(!kalGekozen)return;const n=kalNotities(),v=document.getElementById('kalNotitieTekst').value.trim();
+  if(v)n[kalGekozen]=v;else delete n[kalGekozen];kalBewaar(n);
+  document.getElementById('kalNotitieMelding').textContent=v?'✅ Opgeslagen':'Leeg, dus gewist';
+  kwkToonKalender();
+}
+function kalNotitieWis(){
+  if(!kalGekozen)return;const n=kalNotities();delete n[kalGekozen];kalBewaar(n);
+  document.getElementById('kalNotitieTekst').value='';
+  document.getElementById('kalNotitieMelding').textContent='🗑️ Gewist';kwkToonKalender();
+}
+function kalNotitieDicht(){kalGekozen='';document.getElementById('kalNotitieVak').style.display='none';kwkToonKalender();}
+function kalToonLijst(){
+  const el=document.getElementById('kalNotitieLijst');if(!el)return;
+  const n=kalNotities(),nu=new Date(),vandaag=kalSleutel(nu.getFullYear(),nu.getMonth(),nu.getDate());
+  const keys=Object.keys(n).filter(k=>k>=vandaag).sort().slice(0,8);
+  if(!keys.length){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML='<div class="kwk-titel">🔔 Komende herinneringen</div>'+keys.map(k=>'<div onclick="kalNaarDag(\''+k+'\')" style="cursor:pointer;padding:6px 8px;border-radius:10px;margin-top:4px;background:'+(k===vandaag?'rgba(34,197,94,.3)':'rgba(255,255,255,.08)')+'"><b>'+(k===vandaag?'Vandaag':kalDatumTekst(k))+'</b><div style="font-size:13px;white-space:pre-wrap">'+kalEsc(n[k])+'</div></div>').join('');
+}
+function kalNaarDag(sl){const [j,m]=sl.split('-').map(Number);kwkJaar=j;kwkMnd=m-1;kalDagKlik(sl);}
+function kalBadge(){
+  const b=document.getElementById('kalTegelBadge');if(!b)return;
+  const nu=new Date(),t=kalNotities()[kalSleutel(nu.getFullYear(),nu.getMonth(),nu.getDate())];
+  b.style.display=t?'inline-block':'none';b.textContent='📝';b.title=t||'';
 }
 // Weer (Open-Meteo, gratis, geen account)
 const KWK_WEER={0:['☀️','Zonnig'],1:['🌤️','Bijna onbewolkt'],2:['⛅','Half bewolkt'],3:['☁️','Bewolkt'],45:['🌫️','Mist'],48:['🌫️','Mist'],
