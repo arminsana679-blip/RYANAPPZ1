@@ -1045,6 +1045,36 @@ function resetAlleGebruikers(){
 <!-- ══════════════════════════════════════════ -->
 <!-- WELKOMSTSCHERM                             -->
 <!-- ══════════════════════════════════════════ -->
+<!-- ═══ STARTPAGINA: het allereerste scherm, met eigen achtergrond ═══ -->
+<div id="startPagina" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 16px 22px;background:#1a1a2e center/cover no-repeat;transition:opacity .4s;color:#fff;text-align:center">
+  <div style="background:rgba(0,0,0,.28);padding:10px 22px;border-radius:20px;backdrop-filter:blur(4px)">
+    <div id="spTijd" style="font-size:64px;font-weight:900;line-height:1;text-shadow:0 3px 14px rgba(0,0,0,.5);font-variant-numeric:tabular-nums">--:--</div>
+    <div id="spDatum" style="font-size:16px;font-weight:700;margin-top:4px;text-shadow:0 2px 8px rgba(0,0,0,.5)"></div>
+  </div>
+  <div>
+    <div style="font-size:clamp(26px,7vw,44px);font-weight:900;text-shadow:0 3px 16px rgba(0,0,0,.6);line-height:1.15">✨ Armin Ryan Mikael Sana Studio</div>
+    <button onclick="spNaarApp()" style="margin-top:22px;background:linear-gradient(135deg,#7c3aed,#0ea5e9);border:none;color:#fff;font-size:22px;font-weight:900;padding:16px 42px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)">🚀 Naar de app</button>
+  </div>
+  <button onclick="spKiezerOpen()" style="background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:15px;font-weight:800;padding:10px 20px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)">🖼️ Achtergrond kiezen</button>
+
+  <div id="spKiezer" onclick="if(event.target===this)spKiezerDicht()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2;align-items:flex-end;justify-content:center">
+    <div style="background:rgba(20,20,35,.97);border-radius:22px 22px 0 0;padding:16px;width:min(560px,100%);max-height:75vh;overflow-y:auto;text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:16px;font-weight:900">🖼️ Kies je achtergrond</div>
+        <button onclick="spKiezerDicht()" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px">✕</button>
+      </div>
+      <div id="spLijst" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+        <label style="background:#7c3aed;color:#fff;font-weight:800;font-size:14px;padding:10px 14px;border-radius:12px;cursor:pointer">➕ Eigen foto's toevoegen
+          <input type="file" accept="image/*" multiple style="display:none" onchange="spFotosToevoegen(this.files);this.value=''">
+        </label>
+        <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="spWissel" onchange="try{localStorage.setItem('la_startWissel',this.checked?'1':'0')}catch(e){}"> 🔀 Elke keer een andere</label>
+      </div>
+      <div id="spMelding" style="font-size:12px;color:#fde047;margin-top:8px;min-height:14px"></div>
+    </div>
+  </div>
+</div>
+
 <div id="welcomeScreen" style="position:fixed;inset:0;z-index:9999;background:#1a1a2e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;overflow-y:auto;transition:background .6s">
   <!-- Achtergrond animatie canvas -->
   <canvas id="welcomeBgCanvas"></canvas>
@@ -1174,6 +1204,7 @@ function resetAlleGebruikers(){
         <div id="welcomeClock" class="nf-pill"></div>
         <div id="welcomeMunten" class="nf-pill"></div>
         <button onclick="openBgKiezer()" title="Kleur van het startscherm aanpassen" class="nf-pill" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:800;cursor:pointer;font-family:inherit">🎨 Kleur</button>
+        <button onclick="spOpenStartpagina()" title="Naar de startpagina met je achtergrond" class="nf-pill" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:800;cursor:pointer;font-family:inherit">🖼️ Startpagina</button>
       </div>
 
       <!-- Profielfoto verwijderd op verzoek -->
@@ -4016,6 +4047,85 @@ function kwkPlaatsZoek(){
 }
 setInterval(kwkKlok,1000);setTimeout(()=>{kwkKlok();kwkToonKalender();kwkWeer();},150);
 setInterval(kwkWeer,15*60*1000);
+
+// ── STARTPAGINA ──
+const SP_STANDAARD=[
+  {id:'g:0',naam:'Zonsondergang',css:'linear-gradient(160deg,#ff7e5f,#feb47b 45%,#6a3093)'},
+  {id:'g:1',naam:'Oceaan',css:'linear-gradient(160deg,#0f2027,#2c5364 50%,#00b4db)'},
+  {id:'g:2',naam:'Galaxy',css:'radial-gradient(ellipse at 30% 20%,#7c3aed,transparent 55%),radial-gradient(ellipse at 80% 80%,#0ea5e9,transparent 50%),#0b0b1e'},
+  {id:'g:3',naam:'Bos',css:'linear-gradient(160deg,#134e5e,#71b280)'},
+  {id:'g:4',naam:'Snoep',css:'linear-gradient(135deg,#f093fb,#f5576c 50%,#4facfe)'},
+  {id:'g:5',naam:'Nacht',css:'linear-gradient(180deg,#000428,#004e92)'}
+];
+function spKlok(){
+  const t=document.getElementById('spTijd');if(!t)return;const n=new Date();
+  t.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const d=KWK_DAGEN[n.getDay()];
+  document.getElementById('spDatum').textContent=d.charAt(0).toUpperCase()+d.slice(1)+' '+n.getDate()+' '+KWK_MAANDEN[n.getMonth()];
+}
+function spZetAchtergrond(id,fotos){
+  const sp=document.getElementById('startPagina');if(!sp)return;
+  const g=SP_STANDAARD.find(x=>x.id===id);
+  if(g){sp.style.background=g.css;return;}
+  const f=(fotos||[]).find(x=>'f:'+x.id===id);
+  if(f){sp.style.background='url("'+f.data+'") center/cover no-repeat, #1a1a2e';return;}
+  sp.style.background=SP_STANDAARD[0].css;
+}
+function spKies(id){
+  try{localStorage.setItem('la_startBg',id);}catch(e){}
+  fotoBgAlle().then(l=>{spZetAchtergrond(id,l);spToonLijst(l);});
+}
+function spAlleIds(l){return SP_STANDAARD.map(g=>g.id).concat(l.map(f=>'f:'+f.id));}
+function spBijStart(){
+  fotoBgAlle().then(l=>{
+    let id=localStorage.getItem('la_startBg')||'g:0';
+    if(localStorage.getItem('la_startWissel')==='1'){
+      const ids=spAlleIds(l).filter(x=>x!==id);if(ids.length)id=ids[Math.floor(Math.random()*ids.length)];
+      try{localStorage.setItem('la_startBg',id);}catch(e){}
+    }
+    spZetAchtergrond(id,l);
+  });
+}
+function spToonLijst(l){
+  const el=document.getElementById('spLijst');if(!el)return;
+  const gekozen=localStorage.getItem('la_startBg')||'g:0';
+  const w=document.getElementById('spWissel');if(w)w.checked=localStorage.getItem('la_startWissel')==='1';
+  const rand=id=>'3px solid '+(id===gekozen?'#fde047':'transparent');
+  el.innerHTML=SP_STANDAARD.map(g=>'<div onclick="spKies(\''+g.id+'\')" style="aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:'+g.css+';border:'+rand(g.id)+';display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:800;padding-bottom:4px;text-shadow:0 1px 4px #000">'+g.naam+'</div>').join('')+
+    l.map(f=>'<div onclick="spKies(\'f:'+f.id+'\')" style="position:relative;aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:url(\''+f.klein+'\') center/cover;border:'+rand('f:'+f.id)+'">'+
+      '<button onclick="spFotoWeg(\''+f.id+'\',event)" title="Weghalen" style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:12px;cursor:pointer;padding:0">✕</button></div>').join('');
+}
+function spKiezerOpen(){const k=document.getElementById('spKiezer');k.style.display='flex';fotoBgAlle().then(spToonLijst);}
+function spKiezerDicht(){document.getElementById('spKiezer').style.display='none';}
+async function spFotosToevoegen(lijst){
+  const m=document.getElementById('spMelding');
+  const bestanden=[...(lijst||[])].filter(f=>/^image\//.test(f.type));
+  if(!bestanden.length){m.textContent='Kies een of meer foto\'s.';return;}
+  let n=0,laatste=null;
+  for(const f of bestanden){
+    m.textContent='⏳ Foto '+(n+1)+' van '+bestanden.length+' toevoegen...';
+    try{const v=await fotoBgVerklein(f);laatste={id:'f'+Date.now()+Math.random().toString(36).slice(2,6),t:Date.now(),data:v.data,klein:v.klein};await fotoBgBewaar(laatste);n++;}catch(e){}
+  }
+  m.textContent=n?('✅ '+n+' foto'+(n>1?'\'s':'')+' toegevoegd!'):'❌ Dat lukte niet. Is het wel een foto?';
+  if(laatste)spKies('f:'+laatste.id);else fotoBgAlle().then(spToonLijst);
+}
+function spFotoWeg(id,ev){
+  ev.stopPropagation();
+  fotoBgVerwijderDB(id).then(()=>{
+    if(localStorage.getItem('la_startBg')==='f:'+id)spKies('g:0');else fotoBgAlle().then(spToonLijst);
+  });
+}
+function spNaarApp(){
+  const sp=document.getElementById('startPagina');
+  sp.style.opacity='0';setTimeout(()=>{sp.style.display='none';},400);
+  try{terugNaarStartpagina();}catch(e){}
+}
+function spOpenStartpagina(){
+  const sp=document.getElementById('startPagina');
+  sp.style.display='flex';requestAnimationFrame(()=>{sp.style.opacity='1';});
+  spBijStart();spKlok();
+}
+setInterval(spKlok,1000);setTimeout(()=>{spKlok();spBijStart();},120);
 setInterval(updateWelcomeClock,1000);
 setTimeout(updateWelcomeClock,100);
 
