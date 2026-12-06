@@ -1198,8 +1198,8 @@ function resetAlleGebruikers(){
       </div>
     </div>
 
-    <!-- Shop knop -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+    <!-- Shop knop (Speelgoed Shop + Betaalkaart verborgen op verzoek) -->
+    <div style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
       <div onclick="startShopDirect()" class="glass-tile" style="--accent:#a78bfa">
         <div style="font-size:28px;margin-bottom:4px">🏪</div>
         <div style="font-weight:800;font-size:12px;color:#1d1d1f">Speelgoed Shop</div>
@@ -1535,7 +1535,7 @@ function resetAlleGebruikers(){
   <div class="tab"          onclick="showTab('achtergrond')">🎨 Achtergrond</div>
   <div class="tab active"   onclick="showTab('spellen')">🎮 Spellen</div>
   <div class="tab"          onclick="showTab('winkel')">🛒 Winkel</div>
-  <div class="tab"          onclick="showTab('speelgoedshop');shopInit()">🏪 Shop</div>
+  <div class="tab"          onclick="showTab('speelgoedshop');shopInit()" style="display:none">🏪 Shop</div>
   <div class="tab"          onclick="showTab('bibliotheek')">📚 Bibliotheek</div>
 </div>
 
