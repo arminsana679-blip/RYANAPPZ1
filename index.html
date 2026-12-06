@@ -1882,8 +1882,8 @@ function resetAlleGebruikers(){
             <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">
               <button class="pf-online-naam" data-naam="Armin" onclick="pfOnlineKiesNaam('Armin')" style="background:#dc2626;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer">🔴 Armin</button><button class="pf-online-naam" data-naam="Faro" onclick="pfOnlineKiesNaam('Faro')" style="background:#16a34a;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer">🟢 Faro</button><button class="pf-online-naam" data-naam="Zino" onclick="pfOnlineKiesNaam('Zino')" style="background:#f59e0b;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer">🟡 Zino</button><button class="pf-online-naam" data-naam="Speler 4" onclick="pfOnlineKiesNaam('Speler 4')" style="background:#7c3aed;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer">🟣 Speler 4</button>
             </div>
-            <div style="font-size:12px;color:#e2e8f0;font-weight:700;margin-bottom:8px">2. Eén apparaat maakt het spel, de anderen doen mee (tot 4 spelers)</div>
-            <button onclick="pfOnlineMaak()" style="background:#7c3aed;border:none;color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer;margin-bottom:8px">🎮 Maak een spel</button>
+            <div style="font-size:12px;color:#e2e8f0;font-weight:700;margin-bottom:8px">2. Typ de code van het andere apparaat en druk op Doe mee. Het spel begint meteen! (tot 4 spelers)</div>
+            <button onclick="pfOnlineMaak()" style="background:#7c3aed;border:none;color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer;margin-bottom:8px">🎮 Laat mijn code zien</button>
             <div style="display:flex;gap:6px;justify-content:center;align-items:center">
               <input id="pfOnlineCode" inputmode="numeric" maxlength="4" placeholder="code" style="width:80px;text-align:center;font-size:16px;font-weight:800;padding:8px;border-radius:10px;border:1px solid #334155;background:#0b0b12;color:#fff">
               <button onclick="pfOnlineDoeMee()" style="background:#0ea5e9;border:none;color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer">🤝 Doe mee</button>
@@ -6392,7 +6392,7 @@ function pfDraw(){
       pfTekenVijand(ctx,en,sx);
     });
     }
-    if(pfOnline)pfTekenAnder(ctx,cam,viewW);
+    if(pfOnline&&pfOnline.gestart)pfTekenAnder(ctx,cam,viewW);
     pfSpelers().forEach(q=>drawPlayer(ctx,q,cam,viewW));
     if(pfInKelder&&pfUfo)pfTekenUfo(ctx,cam);
     ctx.restore();
@@ -6451,7 +6451,7 @@ function pfDraw(){
   ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(GW/2-90,GH-18,180,16);
   ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
   ctx.fillText(pfInKelder?'Geheim sterrenlevel':'Level '+(pfLevelIdx+1)+'/'+PF_LEVELS.length+' · '+L.naam,GW/2,GH-6);
-  if(pfOnline){const info=pfAnderInfo()||'🌐 Wachten op de andere spelers...';ctx.font='bold 10px sans-serif';const w=ctx.measureText(info).width+12;ctx.fillStyle='rgba(14,165,233,0.75)';ctx.fillRect(GW/2-w/2,28,w,16);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(info,GW/2,40);}
+  if(pfOnline&&pfOnline.gestart){const info=pfAnderInfo()||'🌐 Wachten op de andere spelers...';ctx.font='bold 10px sans-serif';const w=ctx.measureText(info).width+12;ctx.fillStyle='rgba(14,165,233,0.75)';ctx.fillRect(GW/2-w/2,28,w,16);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(info,GW/2,40);}
 
   // Grote meldingen over het hele scherm
   function groot(titel,sub,sub2){
@@ -6512,9 +6512,11 @@ function platformStart(n){
 }
 function platformStop(){
   pfRunning=false;cancelAnimationFrame(pfRAF);
-  const wasOnline=!!pfOnline;
-  pfOnlineSluit();
-  if(wasOnline)setTimeout(()=>{if(!pfOnline&&typeof pfOnlineThuisCode==='function')pfOnlineThuisCode();},1500);
+  // Was je online aan het spelen? Dan stoppen en weer een eigen code klaarzetten.
+  if(pfOnline&&(pfOnline.gestart||!pfOnline.host)){
+    pfOnlineSluit();
+    setTimeout(()=>{if(!pfOnline&&typeof pfOnlineThuisCode==='function')pfOnlineThuisCode();},800);
+  }
   document.removeEventListener('keydown',pfKey);document.removeEventListener('keyup',pfKeyUp);pfKeys={};
   const sel=document.getElementById('pfPlayerSelect');
   const area=document.getElementById('pfGameArea');
@@ -6523,11 +6525,14 @@ function platformStop(){
 }
 
 // ── SPRING & LOOP ONLINE: tot 4 apparaten, je ziet elkaar rennen ──
-// Werkt via PeerJS (gratis, geen account). Het apparaat dat het spel maakt
-// is de "maker": iedereen verbindt met de maker, en de maker stuurt alles door.
-// Eerst zie je een wachtkamer met wie er meedoet; de maker drukt op OK.
-// Iedereen speelt zijn eigen level; je ziet de anderen meelopen in hetzelfde level.
-let pfOnline=null,pfAnderen={};
+// Verbinding via MQTT over een beveiligde websocket (wss) naar gratis openbare
+// "brokers" (doorgeefluiken). Dat werkt op elk netwerk (wifi, 4G/5G), zonder
+// account. We verbinden met twee brokers tegelijk: valt er één uit, dan werkt
+// de andere nog. Alles wat we sturen is alleen spelinformatie (plek, punten).
+// Elk apparaat heeft een eigen spelcode. Typt iemand anders die code bij
+// "Doe mee", dan start het spel meteen op allebei de apparaten.
+const PF_MQTT_BROKERS=window.PF_MQTT_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+let pfOnline=null,pfAnderen={},pfNet=null;
 const PF_ONLINE_SPELERS={
   Armin:{kleur:'#dc2626',broek:'#1d4ed8',haar:'#3b1f0e',stip:'🔴'},
   Faro:{kleur:'#16a34a',broek:'#14532d',haar:'#111827',stip:'🟢'},
@@ -6535,224 +6540,262 @@ const PF_ONLINE_SPELERS={
   'Speler 4':{kleur:'#7c3aed',broek:'#4c1d95',haar:'#1f2937',stip:'🟣'}
 };
 const PF_ONLINE_NAMEN=Object.keys(PF_ONLINE_SPELERS);
-const PF_ONLINE_PREFIX='ryanappz1-spring-';
+
+// ── Kleine MQTT 3.1.1 client (alleen wat we nodig hebben) ──
+function pfMqttStr(s){const b=new TextEncoder().encode(s);return [b.length>>8,b.length&255,...b];}
+function pfMqttPakket(type,body){
+  const len=[];let x=body.length;
+  do{let d=x%128;x=Math.floor(x/128);if(x>0)d|=128;len.push(d);}while(x>0);
+  return new Uint8Array([type,...len,...body]);
+}
+function pfMqttVerbind(url,clientId,topic,opBericht,opKlaar,opWeg){
+  const v={url,open:false,buf:new Uint8Array(0),ping:null,dicht:false};
+  let ws;
+  try{ws=new WebSocket(url,'mqtt');}catch(e){setTimeout(()=>opWeg(v),0);return v;}
+  ws.binaryType='arraybuffer';v.ws=ws;
+  ws.onopen=()=>{
+    const body=[...pfMqttStr('MQTT'),4,0x02,0,30,...pfMqttStr(clientId)];
+    ws.send(pfMqttPakket(0x10,body));
+  };
+  ws.onmessage=ev=>{
+    const nieuw=new Uint8Array(ev.data);
+    const b=new Uint8Array(v.buf.length+nieuw.length);b.set(v.buf);b.set(nieuw,v.buf.length);v.buf=b;
+    while(v.buf.length>=2){
+      let mult=1,len=0,i=1,d;
+      do{if(i>=v.buf.length)return;d=v.buf[i++];len+=(d&127)*mult;mult*=128;}while(d&128);
+      if(v.buf.length<i+len)return;
+      const type=v.buf[0],p=v.buf.slice(i,i+len);v.buf=v.buf.slice(i+len);
+      if((type>>4)===2){ // CONNACK
+        if(p[1]!==0){try{ws.close();}catch(e){}return;}
+        ws.send(pfMqttPakket(0x82,[0,1,...pfMqttStr(topic),0])); // SUBSCRIBE
+      } else if((type>>4)===9){ // SUBACK
+        v.open=true;opKlaar(v);
+        v.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]));}catch(e){}},20000);
+      } else if((type>>4)===3){ // PUBLISH
+        const tl=(p[0]<<8)|p[1];let s=2+tl;if((type>>1)&3)s+=2;
+        try{opBericht(JSON.parse(new TextDecoder().decode(p.slice(s))));}catch(e){}
+      }
+    }
+  };
+  ws.onclose=ws.onerror=()=>{
+    if(v.dicht)return;v.dicht=true;v.open=false;clearInterval(v.ping);opWeg(v);
+  };
+  v.stuur=obj=>{if(!v.open)return;try{ws.send(pfMqttPakket(0x30,[...pfMqttStr(topic),...new TextEncoder().encode(JSON.stringify(obj))]));}catch(e){}};
+  v.sluit=()=>{v.dicht=true;v.open=false;clearInterval(v.ping);try{ws.send(new Uint8Array([0xE0,0]));}catch(e){}try{ws.close();}catch(e){}};
+  return v;
+}
+// Verbinden met alle brokers; berichten die dubbel binnenkomen worden genegeerd
+function pfNetStart(code,mijnId,opBericht,opKlaar,opMislukt){
+  pfNetStop();
+  const net={code,mijnId,lijnen:[],gezien:new Set(),nr:0,klaar:false,mislukt:0};
+  pfNet=net;
+  const topic='ryanappz1/springloop/v1/'+code;
+  const ontvang=m=>{
+    if(pfNet!==net||!m||m.van===mijnId)return;
+    const k=m.van+':'+m.nr;if(net.gezien.has(k))return;
+    net.gezien.add(k);if(net.gezien.size>600)net.gezien=new Set([...net.gezien].slice(-300));
+    opBericht(m);
+  };
+  const verbind=(url,poging)=>{
+    const l=pfMqttVerbind(url,'ra1-'+mijnId+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
+      ()=>{if(pfNet!==net)return;if(!net.klaar){net.klaar=true;opKlaar&&opKlaar();}},
+      ()=>{
+        if(pfNet!==net)return;
+        net.lijnen=net.lijnen.filter(x=>x!==l);
+        if(!net.klaar&&++net.mislukt>=PF_MQTT_BROKERS.length&&!net.lijnen.length)opMislukt&&opMislukt();
+        // opnieuw proberen na een pauze (bv. als het internet even weg was)
+        setTimeout(()=>{if(pfNet===net)verbind(url,(poging||0)+1);},Math.min(15000,2000*((poging||0)+1)));
+      });
+    net.lijnen.push(l);
+  };
+  PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
+  return net;
+}
+function pfNetStuur(obj){
+  if(!pfNet)return;
+  obj.van=pfNet.mijnId;obj.nr=++pfNet.nr;
+  pfNet.lijnen.forEach(l=>l.stuur&&l.stuur(obj));
+}
+function pfNetStop(){
+  if(!pfNet)return;const n=pfNet;pfNet=null;
+  n.lijnen.forEach(l=>{try{l.sluit();}catch(e){}});
+}
+
+// ── Scherm-hulpjes ──
 function pfOnlineStatus(txt,kleur){
   const el=document.getElementById('pfOnlineStatus');
   if(el){el.textContent=txt;el.style.color=kleur||'#a78bfa';}
-}
-function pfOnlineOpen(forceer){
-  const p=document.getElementById('pfOnlinePanel');
-  if(p)p.style.display=(forceer||p.style.display==='none')?'block':'none';
-}
-function pfOnlineGekozenNaam(){return (document.getElementById('pfOnlinePanel')||{dataset:{}}).dataset.naam||'';}
-function pfOnlineKiesNaam(naam){
-  if(pfOnline&&pfOnline.host&&!pfOnline.gestart&&pfOnline.naam!==naam){
-    if(pfOnlineLijst().includes(naam))return; // die naam is al bezet
-    pfOnline.naam=naam;pfOnlineStuurAlle({t:'lijst',lijst:pfOnlineLijst()});pfOnlineToonLobby(pfOnlineLijst());
-  }
-  try{localStorage.setItem('la_online_naam',naam);}catch(e){}
-  const p=document.getElementById('pfOnlinePanel');if(p)p.dataset.naam=naam;
-  document.querySelectorAll('.pf-online-naam').forEach(b=>{b.style.outline=b.dataset.naam===naam?'3px solid #fde047':'none';});
-}
-function pfLaadPeer(klaar){
-  if(window.Peer){klaar();return;}
-  const bronnen=['https://unpkg.com/peerjs@1/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js'];
-  const probeer=i=>{
-    if(i>=bronnen.length){pfOnlineStatus('❌ Kan geen verbinding maken. Heb je internet?','#f87171');pfOnlineThuisToon('—','Geen verbinding. Heb je internet?');return;}
-    const s=document.createElement('script');s.src=bronnen[i];
-    s.onload=()=>window.Peer?klaar():probeer(i+1);s.onerror=()=>probeer(i+1);
-    document.head.appendChild(s);
-  };
-  probeer(0);
-}
-function pfOnlineSluit(){
-  if(pfOnline){
-    (pfOnline.conns||[]).forEach(c=>{try{c.close();}catch(e){}});
-    try{pfOnline.conn&&pfOnline.conn.close();}catch(e){}
-    try{pfOnline.peer&&pfOnline.peer.destroy();}catch(e){}
-  }
-  pfOnline=null;pfAnderen={};pfOnlineToonLobby([]);
-}
-// Wachtkamer tekenen: wie doet er mee?
-function pfOnlineToonLobby(lijst){
-  const el=document.getElementById('pfOnlineLobby');
-  const ok=document.getElementById('pfOnlineOK');
-  if(el){
-    el.innerHTML=lijst.length?'<div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Wie doet er mee? ('+lijst.length+'/4)</div>'+
-      lijst.map(n=>'<div style="display:inline-block;margin:3px;padding:6px 12px;border-radius:10px;font-weight:800;color:#fff;background:'+(PF_ONLINE_SPELERS[n]||{}).kleur+'">'+
-        (PF_ONLINE_SPELERS[n]||{}).stip+' '+n+(pfOnline&&n===pfOnline.naam?' (jij)':'')+'</div>').join(''):'';
-  }
-  if(ok)ok.style.display=(pfOnline&&pfOnline.host&&!pfOnline.gestart)?'inline-block':'none';
-}
-function pfOnlineLijst(){
-  if(!pfOnline)return [];
-  if(pfOnline.host)return [pfOnline.naam].concat(pfOnline.conns.filter(c=>c.naam).map(c=>c.naam));
-  return pfOnline.lijst||[];
-}
-function pfOnlineBegin(){
-  if(!pfOnline||pfOnline.gestart)return;
-  pfOnline.gestart=true;pfOnlineToonLobby(pfOnlineLijst());
-  pfOnlineStatus('');
-  platformStart(1);
-}
-// ── MAKER (host) ──
-function pfOnlineStuurAlle(d,behalve){
-  if(!pfOnline||!pfOnline.conns)return;
-  pfOnline.conns.forEach(c=>{if(c!==behalve&&c.naam&&c.open){try{c.send(d);}catch(e){}}});
 }
 function pfOnlineThuisToon(code,uitleg){
   const c=document.getElementById('homeMijnCode'),u=document.getElementById('homeMijnCodeUitleg');
   if(c)c.textContent=code;if(u)u.textContent=uitleg;
 }
-// Op het startscherm staat meteen een spelcode klaar
+function pfOnlineOpen(forceer){
+  const p=document.getElementById('pfOnlinePanel');
+  if(p)p.style.display=(forceer||p.style.display==='none')?'block':'none';
+  if(p&&p.style.display==='block'&&pfOnline&&pfOnline.host&&!pfOnline.gestart)pfOnlineMaak();
+}
+function pfOnlineGekozenNaam(){
+  let n=(document.getElementById('pfOnlinePanel')||{dataset:{}}).dataset.naam||'';
+  if(!n){try{n=localStorage.getItem('la_online_naam')||'';}catch(e){}}
+  return PF_ONLINE_NAMEN.includes(n)?n:'';
+}
+function pfOnlineKiesNaam(naam){
+  if(pfOnline&&pfOnline.host&&!pfOnline.gestart)pfOnline.naam=naam;
+  try{localStorage.setItem('la_online_naam',naam);}catch(e){}
+  const p=document.getElementById('pfOnlinePanel');if(p)p.dataset.naam=naam;
+  document.querySelectorAll('.pf-online-naam').forEach(b=>{b.style.outline=b.dataset.naam===naam?'3px solid #fde047':'none';});
+}
+function pfOnlineToonLobby(lijst){
+  const el=document.getElementById('pfOnlineLobby');
+  if(el){
+    el.innerHTML=lijst.length?'<div style="font-size:12px;color:#94a3b8;margin-bottom:4px">Wie doet er mee? ('+lijst.length+'/4)</div>'+
+      lijst.map(n=>'<div style="display:inline-block;margin:3px;padding:6px 12px;border-radius:10px;font-weight:800;color:#fff;background:'+(PF_ONLINE_SPELERS[n]||{}).kleur+'">'+
+        (PF_ONLINE_SPELERS[n]||{}).stip+' '+n+(pfOnline&&n===pfOnline.naam?' (jij)':'')+'</div>').join(''):'';
+  }
+  const ok=document.getElementById('pfOnlineOK');if(ok)ok.style.display='none';
+}
+function pfOnlineSluit(){
+  if(pfOnline&&pfNet){try{pfNetStuur({t:'weg',naam:pfOnline.naam});}catch(e){}}
+  if(pfOnline&&pfOnline.timer)clearInterval(pfOnline.timer);
+  if(pfOnline&&pfOnline.hoiTimer)clearInterval(pfOnline.hoiTimer);
+  const n=pfNet;setTimeout(()=>{if(n&&pfNet!==n)n.lijnen.forEach(l=>{try{l.sluit();}catch(e){}});},150);
+  pfNet=null;pfOnline=null;pfAnderen={};pfOnlineToonLobby([]);
+}
+function pfMijnId(){return Math.random().toString(36).slice(2,10);}
+
+// Het spel echt starten (op dit apparaat)
+function pfOnlineBegin(){
+  if(!pfOnline)return;
+  pfOnline.gestart=true;
+  pfOnlineStatus('');
+  if(pfRunning){pfPasOnlineSpelerToe();return;}
+  const gp=document.getElementById('gamePlatform'),ws=document.getElementById('welcomeScreen');
+  const opSpel=gp&&gp.offsetParent!==null&&!(ws&&ws.style.display!=='none');
+  if(!opSpel)startSpelDirect('platform');
+  setTimeout(()=>{if(pfOnline&&!pfRunning)platformStart(1);},opSpel?0:150);
+}
+
+// ── MAKER: elk apparaat heeft meteen een eigen code ──
 function pfOnlineThuisCode(){
   if(pfOnline)return;
-  pfOnlineMaak(true);
+  let code='';try{code=localStorage.getItem('la_spelcode')||'';}catch(e){}
+  if(!/^\d{4}$/.test(code)){code=String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem('la_spelcode',code);}catch(e){}}
+  const naam=pfOnlineGekozenNaam()||'Armin';
+  pfOnline={id:pfMijnId(),code,host:true,naam,gestart:false,spelers:{}};
+  const mijn=pfOnline;
+  pfOnlineThuisToon('⏳','Verbinden...');
+  pfNetStart(code,mijn.id,m=>pfOnlineBericht(mijn,m),
+    ()=>{if(pfOnline!==mijn)return;mijn.klaar=true;pfOnlineThuisToon(code,'Geef deze code aan de anderen. Zij typen hem bij "Doe mee".');
+      if(!mijn.gestart)pfOnlineStatus('📣 Jouw code is '+code+'. Typ deze code op het andere apparaat bij "Doe mee". Dan begint het spel meteen.','#fde047');},
+    ()=>{if(pfOnline!==mijn)return;pfOnlineThuisToon('—','Geen verbinding. Heb je internet? Ververs dan de pagina.');
+      pfOnlineStatus('❌ Kan geen verbinding maken. Heb je internet?','#f87171');});
+  mijn.timer=setInterval(()=>pfOnlineOpruimen(mijn),2000);
 }
-function pfOnlineMaak(stil,poging){
-  poging=poging||0;
-  let naam=pfOnlineGekozenNaam();
-  if(!naam){try{naam=localStorage.getItem('la_online_naam')||'';}catch(e){}}
-  naam=PF_ONLINE_NAMEN.includes(naam)?naam:'Armin';
-  pfOnlineKiesNaam(naam);
-  // Is er al een spel klaar (bv. van het startscherm)? Dan die code gebruiken.
-  if(pfOnline&&pfOnline.host&&!pfOnline.gestart&&pfOnline.klaar){
-    pfOnlineStatus('📣 De code is '+pfOnline.code+'. Typ deze code op het andere apparaat. Is iedereen er? Druk dan op OK.','#fde047');
-    pfOnlineToonLobby(pfOnlineLijst());return;
-  }
-  pfOnlineSluit();
-  if(!stil)pfOnlineStatus('⏳ Spel maken...');
-  pfOnlineThuisToon('⏳','Code maken...');
-  pfLaadPeer(()=>{
-    let code='';try{code=localStorage.getItem('la_spelcode')||'';}catch(e){}
-    if(!/^\d{4}$/.test(code)||poging>=3){code=String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem('la_spelcode',code);}catch(e){}}
-    const peer=new Peer(PF_ONLINE_PREFIX+code);
-    pfOnline={peer,naam,code,host:true,conns:[],gestart:false};
-    const mijn=pfOnline;
-    peer.on('open',()=>{
-      if(pfOnline!==mijn)return;
-      mijn.klaar=true;
-      pfOnlineThuisToon(code,'Geef deze code aan de anderen. Zij typen hem bij "Doe mee".');
-      pfOnlineStatus('📣 De code is '+code+'. Typ deze code op het andere apparaat. Is iedereen er? Druk dan op OK.','#fde047');
-      pfOnlineToonLobby(pfOnlineLijst());
-    });
-    peer.on('connection',conn=>{
-      if(pfOnline!==mijn){try{conn.close();}catch(e){}return;}
-      conn.on('data',d=>pfOnlineHostData(conn,d));
-      conn.on('close',()=>{
-        if(pfOnline!==mijn)return;
-        mijn.conns=mijn.conns.filter(c=>c!==conn);
-        if(conn.naam){
-          delete pfAnderen[conn.naam];
-          pfOnlineStuurAlle({t:'weg',naam:conn.naam});
-          pfOnlineStuurAlle({t:'lijst',lijst:pfOnlineLijst()});
-          pfOnlineToonLobby(pfOnlineLijst());
-          if(pfRunning)pfMelding('🌐 '+conn.naam+' is niet meer verbonden.');
-        }
-      });
-    });
-    peer.on('error',e=>{
-      if(pfOnline!==mijn)return;
-      if(e&&e.type==='unavailable-id'&&!mijn.klaar){
-        // Code nog even bezet (bv. net afgesloten): opnieuw proberen, daarna een nieuwe code
-        pfOnline=null;try{peer.destroy();}catch(x){}
-        setTimeout(()=>{if(!pfOnline)pfOnlineMaak(stil,poging+1);},poging<2?2500:100);
-        return;
+function pfOnlineMaak(){
+  if(!pfOnline)pfOnlineThuisCode();
+  else if(!pfOnline.host){pfOnlineSluit();pfOnlineThuisCode();}
+  const n=pfOnlineGekozenNaam()||pfOnline.naam;pfOnlineKiesNaam(n);
+  if(pfOnline.klaar)pfOnlineStatus('📣 Jouw code is '+pfOnline.code+'. Typ deze code op het andere apparaat bij "Doe mee". Dan begint het spel meteen.','#fde047');
+  else pfOnlineStatus('⏳ Verbinden...');
+}
+function pfOnlineLijst(){
+  if(!pfOnline)return [];
+  if(pfOnline.host)return [pfOnline.naam].concat(Object.values(pfOnline.spelers).map(s=>s.naam));
+  return pfOnline.lijst||[];
+}
+// Spelers die niets meer sturen (apparaat dicht, geen internet) weghalen
+function pfOnlineOpruimen(mijn){
+  if(pfOnline!==mijn)return;
+  const nu=Date.now();
+  Object.keys(pfAnderen).forEach(n=>{if(nu-(pfAnderen[n].laatst||0)>8000){delete pfAnderen[n];}});
+  if(mijn.host){
+    let veranderd=false;
+    Object.keys(mijn.spelers).forEach(id=>{
+      if(nu-mijn.spelers[id].laatst>12000){
+        const n=mijn.spelers[id].naam;delete mijn.spelers[id];veranderd=true;
+        if(pfRunning)pfMelding('🌐 '+n+' is niet meer verbonden.');
       }
-      pfOnlineThuisToon('—','Geen verbinding. Heb je internet?');
-      pfOnlineStatus('❌ Er ging iets mis met de verbinding. Probeer opnieuw.','#f87171');
     });
-  });
+    if(veranderd){pfNetStuur({t:'lijst',lijst:pfOnlineLijst()});pfOnlineToonLobby(pfOnlineLijst());}
+  }
 }
-function pfOnlineHostData(conn,d){
-  if(!pfOnline||!d||typeof d!=='object')return;
-  if(d.t==='hoi'){
-    const bezet=pfOnlineLijst();
-    if(bezet.length>=4){try{conn.send({t:'vol'});}catch(e){}setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
-    let naam=(PF_ONLINE_NAMEN.includes(d.naam)&&!bezet.includes(d.naam))?d.naam:PF_ONLINE_NAMEN.find(n=>!bezet.includes(n));
-    conn.naam=naam;pfOnline.conns.push(conn);
-    const lijst=pfOnlineLijst();
-    try{conn.send({t:'welkom',jij:naam,lijst,gestart:pfOnline.gestart});}catch(e){}
-    pfOnlineStuurAlle({t:'lijst',lijst},conn);
-    pfOnlineToonLobby(lijst);
-    pfOnlineThuisToon(pfOnline.code,'🎉 '+naam+' doet mee!');
-    pfOnlineNaarLobby();
-    if(pfRunning)pfMelding('🌐 '+naam+' doet mee!');
-    else pfOnlineStatus('🎉 '+naam+' doet mee! Is iedereen er? Druk op OK.','#4ade80');
+// Alle berichten komen hier binnen
+function pfOnlineBericht(mijn,m){
+  if(pfOnline!==mijn)return;
+  if(mijn.host&&m.van&&mijn.spelers[m.van])mijn.spelers[m.van].laatst=Date.now();
+  if(m.t==='hoi'&&mijn.host){
+    let s=mijn.spelers[m.van];
+    if(!s){
+      const bezet=pfOnlineLijst();
+      if(bezet.length>=4){pfNetStuur({t:'vol',aan:m.van});return;}
+      const naam=(PF_ONLINE_NAMEN.includes(m.naam)&&!bezet.includes(m.naam))?m.naam:PF_ONLINE_NAMEN.find(n=>!bezet.includes(n));
+      s=mijn.spelers[m.van]={naam,laatst:Date.now()};
+      if(pfRunning)pfMelding('🌐 '+naam+' doet mee!');
+      pfOnlineThuisToon(mijn.code,'🎉 '+naam+' doet mee!');
+    }
+    pfNetStuur({t:'welkom',aan:m.van,jij:s.naam,lijst:pfOnlineLijst()});
+    pfNetStuur({t:'lijst',lijst:pfOnlineLijst()});
+    pfOnlineToonLobby(pfOnlineLijst());
+    pfOnlineBegin(); // meteen starten
     return;
   }
-  if(d.t==='pos'&&conn.naam){
-    d.naam=conn.naam;pfOnlineOntvangPos(d);
-    pfOnlineStuurAlle(d,conn);
+  if(m.t==='welkom'&&!mijn.host&&m.aan===mijn.id){
+    if(mijn.hoiTimer){clearInterval(mijn.hoiTimer);mijn.hoiTimer=null;}
+    const eerste=!mijn.gestart;
+    mijn.naam=m.jij;mijn.lijst=m.lijst;pfOnlineKiesNaam(m.jij);pfOnlineToonLobby(m.lijst);
+    if(eerste){pfOnlineBegin();setTimeout(()=>pfMelding('🌐 Je speelt online als '+m.jij+'!'),400);}
+    return;
+  }
+  if(m.t==='vol'&&m.aan===mijn.id){
+    if(mijn.hoiTimer){clearInterval(mijn.hoiTimer);mijn.hoiTimer=null;}
+    pfOnlineStatus('Dit spel is vol (4 spelers).','#f87171');return;
+  }
+  if(m.t==='lijst'&&!mijn.host){mijn.lijst=m.lijst;pfOnlineToonLobby(m.lijst);return;}
+  if(m.t==='weg'){
+    if(m.naam&&pfAnderen[m.naam]){delete pfAnderen[m.naam];if(pfRunning)pfMelding('🌐 '+m.naam+' is gestopt.');}
+    if(mijn.host&&mijn.spelers[m.van]){delete mijn.spelers[m.van];pfNetStuur({t:'lijst',lijst:pfOnlineLijst()});pfOnlineToonLobby(pfOnlineLijst());}
+    return;
+  }
+  if(m.t==='pos'&&m.naam&&m.naam!==mijn.naam){
+    const oud=pfAnderen[m.naam]||{};
+    const nieuw=Object.assign(oud,m);nieuw.laatst=Date.now();
+    if(nieuw.tx===undefined||Math.abs(nieuw.tx-m.x)>200){nieuw.tx=m.x;nieuw.ty=m.y;}
+    pfAnderen[m.naam]=nieuw;
   }
 }
-function pfOnlineNaarLobby(){
-  if(!pfOnline||pfOnline.gestart||pfRunning)return;
-  const gp=document.getElementById('gamePlatform'),ws=document.getElementById('welcomeScreen');
-  const opSpel=gp&&gp.style.display!=='none'&&gp.offsetParent!==null&&!(ws&&ws.style.display!=='none');
-  if(!opSpel)startSpelDirect('platform');
-  setTimeout(()=>{
-    const sel=document.getElementById('pfPlayerSelect'),area=document.getElementById('pfGameArea');
-    if(sel)sel.style.display='block';if(area)area.style.display='none';
-    pfOnlineOpen(true);pfOnlineKiesNaam(pfOnline.naam);pfOnlineToonLobby(pfOnlineLijst());
-  },opSpel?0:150);
-}
-function pfOnlineOK(){
-  if(!pfOnline||!pfOnline.host)return;
-  pfOnlineStuurAlle({t:'start'});
-  pfOnlineBegin();
-}
-// ── MEEDOEN ──
+// ── MEEDOEN met de code van iemand anders ──
 function pfOnlineDoeMee(codeVan){
   const code=String(codeVan||((document.getElementById('pfOnlineCode')||{}).value||'')).trim();
   if(!/^\d{4}$/.test(code)){pfOnlineStatus('Typ de code van 4 cijfers.','#fde047');return;}
+  if(pfOnline&&pfOnline.host&&code===pfOnline.code){pfOnlineStatus('Dit is je eigen code! Typ deze code op het andere apparaat.','#fde047');return;}
   const wil=pfOnlineGekozenNaam();
   pfOnlineSluit();
-  pfOnlineThuisToon(code,'Je doet mee met spel '+code);
+  pfOnline={id:pfMijnId(),code,host:false,naam:wil||'',gestart:false,lijst:[]};
+  const mijn=pfOnline;
   pfOnlineStatus('⏳ Verbinden met spel '+code+'...');
-  pfLaadPeer(()=>{
-    const peer=new Peer();
-    pfOnline={peer,naam:wil||'',code,host:false,lijst:[],gestart:false};
-    const mijn=pfOnline;
-    peer.on('open',()=>{
-      if(pfOnline!==mijn)return;
-      const conn=peer.connect(PF_ONLINE_PREFIX+code);
-      mijn.conn=conn;
-      conn.on('open',()=>{try{conn.send({t:'hoi',naam:wil});}catch(e){}});
-      conn.on('data',d=>{
-        if(pfOnline!==mijn||!d||typeof d!=='object')return;
-        if(d.t==='welkom'){
-          mijn.naam=d.jij;mijn.lijst=d.lijst;pfOnlineKiesNaam(d.jij);
-          pfOnlineToonLobby(d.lijst);
-          pfOnlineStatus('✅ Je doet mee als '+d.jij+'! Wachten tot de maker op OK drukt...','#4ade80');
-          if(d.gestart)pfOnlineBegin();
-        } else if(d.t==='lijst'){mijn.lijst=d.lijst;pfOnlineToonLobby(d.lijst);}
-        else if(d.t==='start'){pfOnlineBegin();}
-        else if(d.t==='vol'){pfOnlineStatus('Dit spel is vol (4 spelers).','#f87171');}
-        else if(d.t==='weg'){delete pfAnderen[d.naam];if(pfRunning)pfMelding('🌐 '+d.naam+' is niet meer verbonden.');}
-        else if(d.t==='pos'){pfOnlineOntvangPos(d);}
-      });
-      conn.on('close',()=>{
-        if(pfOnline!==mijn)return;
-        pfAnderen={};
-        if(pfRunning)pfMelding('🌐 De verbinding met het spel is weg.');
-        pfOnlineStatus('Verbinding verbroken.','#f87171');
-      });
-    });
-    peer.on('error',e=>{
-      if(pfOnline!==mijn)return;
-      if(e&&e.type==='peer-unavailable')pfOnlineStatus('Spel '+code+' niet gevonden. Klopt de code? Het andere apparaat moet eerst op "Maak een spel" drukken.','#f87171');
-      else pfOnlineStatus('❌ Er ging iets mis met de verbinding. Probeer opnieuw.','#f87171');
-    });
-  });
+  pfOnlineThuisToon(code,'Je doet mee met spel '+code);
+  let pogingen=0;
+  const zegHoi=()=>{
+    if(pfOnline!==mijn||mijn.gestart){clearInterval(mijn.hoiTimer);return;}
+    pogingen++;pfNetStuur({t:'hoi',naam:wil});
+    if(pogingen===5)pfOnlineStatus('⏳ Nog aan het zoeken naar spel '+code+'... Staat de app open op het andere apparaat?','#fde047');
+    if(pogingen>=12){clearInterval(mijn.hoiTimer);mijn.hoiTimer=null;
+      pfOnlineStatus('Spel '+code+' niet gevonden. Klopt de code? De app moet open staan op het andere apparaat.','#f87171');}
+  };
+  pfNetStart(code,mijn.id,m=>pfOnlineBericht(mijn,m),
+    ()=>{if(pfOnline!==mijn)return;zegHoi();mijn.hoiTimer=setInterval(zegHoi,1500);},
+    ()=>{if(pfOnline!==mijn)return;pfOnlineStatus('❌ Kan geen verbinding maken. Heb je internet?','#f87171');});
+  mijn.timer=setInterval(()=>pfOnlineOpruimen(mijn),2000);
 }
-// Vanaf het startscherm meedoen of een spel maken
+// Vanaf het startscherm meedoen
 function pfOnlineVanStart(maak){
   const code=((document.getElementById('homeSpelCode')||{}).value||'').trim();
   if(!maak&&!/^\d{4}$/.test(code)){
     const el=document.getElementById('homeSpelCode');if(el){el.focus();el.placeholder='4 cijfers';}
     return;
   }
+  if(!maak&&pfOnline&&pfOnline.host&&code===pfOnline.code){pfOnlineThuisToon(code,'Dit is je eigen code! Typ hem op het ANDERE apparaat.');return;}
   startSpelDirect('platform');
   setTimeout(()=>{
     if(pfRunning)platformStop();pfOnlineOpen(true);
@@ -6760,36 +6803,26 @@ function pfOnlineVanStart(maak){
     if(maak)pfOnlineMaak();else pfOnlineDoeMee(code);
   },120);
 }
+function pfOnlineOK(){pfOnlineBegin();}
 // ── POSITIES DELEN ──
-function pfOnlineOntvangPos(d){
-  if(!d.naam||(pfOnline&&d.naam===pfOnline.naam))return;
-  const oud=pfAnderen[d.naam]||{};
-  const nieuw=Object.assign(oud,d);
-  if(nieuw.tx===undefined||Math.abs(nieuw.tx-d.x)>200){nieuw.tx=d.x;nieuw.ty=d.y;}
-  pfAnderen[d.naam]=nieuw;
-}
 function pfPasOnlineSpelerToe(){
-  if(!pfOnline||!P1||!pfOnline.naam)return;
+  if(!pfOnline||!pfOnline.gestart||!P1||!pfOnline.naam)return;
   const s=PF_ONLINE_SPELERS[pfOnline.naam]||PF_ONLINE_SPELERS.Armin;
   P1.name=pfOnline.naam;P1.color=s.kleur;P1.broek=s.broek;P1.haar=s.haar;
 }
 function pfOnlineStuur(){
-  if(!pfOnline||!pfOnline.gestart||!P1||pfFrame%3!==0)return;
-  const d={t:'pos',naam:pfOnline.naam,x:Math.round(P1.x),y:Math.round(P1.y),h:P1.h,dir:P1.dir,duck:P1.duck,
+  if(!pfOnline||!pfOnline.gestart||!pfNet||!P1||pfFrame%5!==0)return;
+  pfNetStuur({t:'pos',naam:pfOnline.naam,x:Math.round(P1.x),y:Math.round(P1.y),h:P1.h,dir:P1.dir,duck:P1.duck,
     frame:P1.frame,grond:P1.onGround,vx:+P1.vx.toFixed(1),groot:P1.groot,ster:P1.ster>0,dead:P1.dead||P1.inUfo,
-    lvl:pfLevelIdx,kelder:pfInKelder,score:P1.score};
-  try{
-    if(pfOnline.host)pfOnlineStuurAlle(d);
-    else if(pfOnline.conn&&pfOnline.conn.open)pfOnline.conn.send(d);
-  }catch(e){}
+    lvl:pfLevelIdx,kelder:pfInKelder,score:P1.score});
 }
 // De andere spelers tekenen als ze in hetzelfde level zijn
 function pfTekenAnder(ctx,cam,viewW){
   Object.values(pfAnderen).forEach(a=>{
     if(a.x===undefined||a.dead)return;
     if(a.lvl!==pfLevelIdx||!!a.kelder!==!!pfInKelder)return;
-    a.tx=(a.tx===undefined?a.x:a.tx+(a.x-a.tx)*0.35);
-    a.ty=(a.ty===undefined?a.y:a.ty+(a.y-a.ty)*0.35);
+    a.tx=(a.tx===undefined?a.x:a.tx+(a.x-a.tx)*0.25);
+    a.ty=(a.ty===undefined?a.y:a.ty+(a.y-a.ty)*0.25);
     const s=PF_ONLINE_SPELERS[a.naam]||PF_ONLINE_SPELERS.Faro;
     const g={x:a.tx,y:a.ty,w:26,h:a.h||PF_H,dir:a.dir||1,frame:a.frame||0,onGround:a.grond,vx:a.vx||0,duck:a.duck,groot:a.groot,
       ster:a.ster?1:0,hurtT:0,dead:false,inUfo:false,color:s.kleur,broek:s.broek,haar:s.haar,name:a.naam};
