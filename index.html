@@ -380,6 +380,9 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .kwk-gekozen{outline:2px solid #fde047}
 .ht-badge{position:absolute;top:6px;right:8px;background:#22c55e;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:900}
 .sp-enter-knop{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:16px;font-weight:800;letter-spacing:1px;padding:10px 26px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000;transition:background .2s}
+#startPagina{isolation:isolate}
+#startPagina.sp-vul::before{content:'';position:fixed;inset:-40px;z-index:-1;background:var(--spvaag) center/cover no-repeat;filter:blur(28px) brightness(.65);pointer-events:none}
+#startPagina.sp-vul::after{content:'';position:fixed;inset:0;z-index:-1;background:var(--spvaag) center/contain no-repeat;pointer-events:none}
 .sp-enter-knop:hover{background:rgba(0,0,0,.55)}
 .home-tegel{background:rgba(15,15,30,.55);border:1px solid rgba(255,255,255,.2);border-top:3px solid var(--k);border-radius:18px;padding:16px 6px;cursor:pointer;color:#fff;font-weight:800;font-size:13px;backdrop-filter:blur(6px);transition:transform .15s,background .15s}
 .home-tegel:hover{transform:translateY(-2px);background:rgba(15,15,30,.7)}
@@ -4205,11 +4208,30 @@ function spKlok(){
 function spZetAchtergrond(id,fotos){
   const sp=document.getElementById('startPagina');if(!sp)return;
   const g=SP_STANDAARD.find(x=>x.id===id);
-  if(g){sp.style.background=spCss(g);return;}
+  if(g){if(g.img)spToonFoto(g.img);else{sp.classList.remove('sp-vul');sp.dataset.foto='';sp.style.background=g.css;}return;}
   const f=(fotos||[]).find(x=>'f:'+x.id===id);
-  if(f){sp.style.background='url("'+f.data+'") center/cover no-repeat, #1a1a2e';return;}
-  sp.style.background=spCss(SP_STANDAARD.find(x=>x.id===spStandaardId()));
+  if(f){spToonFoto(f.data);return;}
+  const d=SP_STANDAARD.find(x=>x.id===spStandaardId());
+  if(d.img)spToonFoto(d.img);else sp.style.background=spCss(d);
 }
+// Laat de hele foto zien: past de vorm van de foto niet bij het scherm (bv. staande
+// foto op een laptop), dan de hele foto in het midden met een vage versie erachter.
+function spToonFoto(url){
+  const sp=document.getElementById('startPagina');if(!sp)return;
+  sp.dataset.foto=url;
+  const zet=(w,h)=>{
+    if(sp.dataset.foto!==url)return;
+    const r=(w&&h)?(w/h)/(window.innerWidth/window.innerHeight):1;
+    // Alleen op een breed scherm (laptop/computer); op de telefoon blijft de foto schermvullend.
+    const vul=window.innerWidth>window.innerHeight&&(r>1.35||r<1/1.35);
+    sp.style.setProperty('--spvaag','url("'+url+'")');
+    sp.classList.toggle('sp-vul',vul);
+    sp.style.background=vul?'#0b1220':'url("'+url+'") center/cover no-repeat, #0b1220';
+  };
+  zet(0,0);
+  const im=new Image();im.onload=()=>{sp._fotoMaat=[im.naturalWidth,im.naturalHeight];zet(im.naturalWidth,im.naturalHeight);};im.src=url;
+}
+window.addEventListener('resize',()=>{const sp=document.getElementById('startPagina');if(sp&&sp.dataset.foto&&sp._fotoMaat){spToonFoto(sp.dataset.foto);}});
 function spKies(id){
   try{localStorage.setItem('la_startBg',id);}catch(e){}
   fotoBgAlle().then(l=>{spZetAchtergrond(id,l);spToonLijst(l);});
