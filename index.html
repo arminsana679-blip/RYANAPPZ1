@@ -1366,7 +1366,7 @@ function resetAlleGebruikers(){
         <div style="font-weight:800;font-size:12px;color:#1d1d1f">Achtergrond</div>
         <div style="font-size:10px;color:#515154">Kleur &amp; animatie</div>
       </div>
-      <div onclick="welcomeKies('winkel')" class="glass-tile" style="--accent:#f59e0b">
+      <div onclick="welcomeKies('winkel')" class="glass-tile" style="--accent:#f59e0b;display:none">
         <div style="font-size:28px;margin-bottom:4px">🛒</div>
         <div style="font-weight:800;font-size:12px;color:#1d1d1f">Winkeltje</div>
         <div style="font-size:10px;color:#515154">Koop pakketten</div>
@@ -1534,7 +1534,7 @@ function resetAlleGebruikers(){
   <div class="tab"          onclick="showTab('project')" style="display:none">💾 Project</div>
   <div class="tab"          onclick="showTab('achtergrond')">🎨 Achtergrond</div>
   <div class="tab active"   onclick="showTab('spellen')">🎮 Spellen</div>
-  <div class="tab"          onclick="showTab('winkel')">🛒 Winkel</div>
+  <div class="tab" style="display:none" onclick="showTab('winkel')">🛒 Winkel</div>
   <div class="tab"          onclick="showTab('speelgoedshop');shopInit()" style="display:none">🏪 Shop</div>
   <div class="tab"          onclick="showTab('bibliotheek')">📚 Bibliotheek</div>
 </div>
@@ -1859,6 +1859,24 @@ function resetAlleGebruikers(){
               <div style="font-weight:800;font-size:14px;color:#e2e8f0">4 Spelers</div>
               <div style="font-size:10px;color:#9a9ab0;margin-top:3px">+TFGH</div>
             </div>
+          </div>
+          <!-- Online spelen met 2 apparaten -->
+          <div style="margin-top:12px">
+            <button onclick="pfOnlineOpen()" style="background:linear-gradient(135deg,#0ea5e9,#7c3aed);border:none;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer">🌐 Online spelen (2 apparaten)</button>
+          </div>
+          <div id="pfOnlinePanel" style="display:none;margin:12px auto 0;max-width:360px;background:#111118;border:2px solid #0ea5e9;border-radius:14px;padding:14px;text-align:center">
+            <div style="font-size:12px;color:#e2e8f0;font-weight:700;margin-bottom:8px">1. Wie ben jij?</div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px">
+              <button class="pf-online-naam" data-naam="Armin" onclick="pfOnlineKiesNaam('Armin')" style="background:#dc2626;border:none;color:#fff;padding:9px 18px;border-radius:10px;font-weight:800;cursor:pointer">🔴 Armin</button>
+              <button class="pf-online-naam" data-naam="Faro" onclick="pfOnlineKiesNaam('Faro')" style="background:#16a34a;border:none;color:#fff;padding:9px 18px;border-radius:10px;font-weight:800;cursor:pointer">🟢 Faro</button>
+            </div>
+            <div style="font-size:12px;color:#e2e8f0;font-weight:700;margin-bottom:8px">2. Eén apparaat maakt het spel, de ander doet mee</div>
+            <button onclick="pfOnlineMaak()" style="background:#7c3aed;border:none;color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer;margin-bottom:8px">🎮 Maak een spel</button>
+            <div style="display:flex;gap:6px;justify-content:center;align-items:center">
+              <input id="pfOnlineCode" inputmode="numeric" maxlength="4" placeholder="code" style="width:80px;text-align:center;font-size:16px;font-weight:800;padding:8px;border-radius:10px;border:1px solid #334155;background:#0b0b12;color:#fff">
+              <button onclick="pfOnlineDoeMee()" style="background:#0ea5e9;border:none;color:#fff;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer">🤝 Doe mee</button>
+            </div>
+            <div id="pfOnlineStatus" style="margin-top:10px;font-size:12px;font-weight:700;min-height:16px;line-height:1.5"></div>
           </div>
           <div style="margin-top:14px;font-size:10px;color:#333;line-height:1.8">
             🔴 Pijltjes + B &nbsp;|&nbsp; 🟢 WASD + Q &nbsp;|&nbsp; 🟡 IJKL + U &nbsp;|&nbsp; 🔵 TFGH + R
@@ -5740,6 +5758,7 @@ function pfNieuwSpel(){
   P3=mkPlayer(180,'#f59e0b','#92400e','#78350f','Zino');
   P4=mkPlayer(230,'#7c3aed','#4c1d95','#1f2937','Speler 4');
   pfLaadRecord();pfToonRecord();
+  pfPasOnlineSpelerToe();
   pfLaadLevel(0);
 }
 
@@ -6359,6 +6378,7 @@ function pfDraw(){
       pfTekenVijand(ctx,en,sx);
     });
     }
+    if(pfOnline)pfTekenAnder(ctx,cam,viewW);
     pfSpelers().forEach(q=>drawPlayer(ctx,q,cam,viewW));
     if(pfInKelder&&pfUfo)pfTekenUfo(ctx,cam);
     ctx.restore();
@@ -6417,6 +6437,7 @@ function pfDraw(){
   ctx.fillStyle='rgba(0,0,0,0.45)';ctx.fillRect(GW/2-90,GH-18,180,16);
   ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
   ctx.fillText(pfInKelder?'Geheim sterrenlevel':'Level '+(pfLevelIdx+1)+'/'+PF_LEVELS.length+' · '+L.naam,GW/2,GH-6);
+  if(pfOnline){const info=pfAnderInfo()||'🌐 Wachten op de andere speler...';ctx.font='bold 10px sans-serif';const w=ctx.measureText(info).width+12;ctx.fillStyle='rgba(14,165,233,0.75)';ctx.fillRect(GW/2-w/2,28,w,16);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(info,GW/2,40);}
 
   // Grote meldingen over het hele scherm
   function groot(titel,sub,sub2){
@@ -6432,7 +6453,7 @@ function pfDraw(){
   else if(pfState==='gewonnen')groot('Je hebt alles uitgespeeld! 🏆','Score: '+beste+'   🏆 Record: '+pfRecord,'Druk op Enter of tik hier om opnieuw te spelen');
 }
 
-function pfLoop(){if(!pfRunning)return;pfUpdate();pfDraw();pfRAF=requestAnimationFrame(pfLoop);}
+function pfLoop(){if(!pfRunning)return;pfUpdate();pfOnlineStuur();pfDraw();pfRAF=requestAnimationFrame(pfLoop);}
 function pfOpnieuwAls(){
   if((pfState==='gameOver'||pfState==='gewonnen')&&pfStateTimer>40){pfNieuwSpel();return true;}
   return false;
@@ -6477,11 +6498,140 @@ function platformStart(n){
 }
 function platformStop(){
   pfRunning=false;cancelAnimationFrame(pfRAF);
+  pfOnlineSluit();
   document.removeEventListener('keydown',pfKey);document.removeEventListener('keyup',pfKeyUp);pfKeys={};
   const sel=document.getElementById('pfPlayerSelect');
   const area=document.getElementById('pfGameArea');
   if(sel)sel.style.display='block';
   if(area)area.style.display='none';
+}
+
+// ── SPRING & LOOP ONLINE: 2 apparaten, je ziet elkaar rennen ──
+// Werkt via PeerJS (gratis, geen account): apparaten maken rechtstreeks
+// verbinding met elkaar. Iedereen speelt zijn eigen level; je ziet de
+// andere speler meelopen als jullie in hetzelfde level zijn.
+let pfOnline=null,pfAnder=null;
+const PF_ONLINE_SPELERS={
+  Armin:{kleur:'#dc2626',broek:'#1d4ed8',haar:'#3b1f0e'},
+  Faro:{kleur:'#16a34a',broek:'#14532d',haar:'#111827'}
+};
+function pfOnlineStatus(txt,kleur){
+  const el=document.getElementById('pfOnlineStatus');
+  if(el){el.textContent=txt;el.style.color=kleur||'#a78bfa';}
+}
+function pfOnlineOpen(){
+  const p=document.getElementById('pfOnlinePanel');
+  if(p)p.style.display=p.style.display==='none'?'block':'none';
+}
+function pfOnlineKiesNaam(naam){
+  const p=document.getElementById('pfOnlinePanel');if(p)p.dataset.naam=naam;
+  document.querySelectorAll('.pf-online-naam').forEach(b=>{b.style.outline=b.dataset.naam===naam?'3px solid #fde047':'none';});
+}
+function pfLaadPeer(klaar){
+  if(window.Peer){klaar();return;}
+  const bronnen=['https://unpkg.com/peerjs@1/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js'];
+  const probeer=i=>{
+    if(i>=bronnen.length){pfOnlineStatus('❌ Kan geen verbinding maken. Heb je internet?','#f87171');return;}
+    const s=document.createElement('script');s.src=bronnen[i];
+    s.onload=()=>window.Peer?klaar():probeer(i+1);s.onerror=()=>probeer(i+1);
+    document.head.appendChild(s);
+  };
+  probeer(0);
+}
+function pfOnlineSluit(){
+  try{pfOnline&&pfOnline.conn&&pfOnline.conn.close();}catch(e){}
+  try{pfOnline&&pfOnline.peer&&pfOnline.peer.destroy();}catch(e){}
+  pfOnline=null;pfAnder=null;
+}
+function pfOnlineKoppel(conn,naam){
+  pfOnline.conn=conn;
+  conn.on('open',()=>{
+    conn.send({t:'hoi',naam});
+    pfOnlineStatus('✅ Verbonden! Het spel begint...','#4ade80');
+    setTimeout(()=>{platformStart(1);pfOnlineStatus('');},600);
+  });
+  conn.on('data',d=>{
+    if(!d||typeof d!=='object')return;
+    if(d.t==='hoi'){pfAnder=pfAnder||{};pfAnder.naam=d.naam;pfMelding('🌐 '+d.naam+' speelt mee op een ander apparaat!');}
+    if(d.t==='pos'){
+      const oud=pfAnder||{};
+      pfAnder=Object.assign(oud,d);
+      if(oud.tx===undefined||Math.abs(oud.tx-d.x)>200){oud.tx=d.x;oud.ty=d.y;}
+    }
+  });
+  conn.on('close',()=>{
+    const wie=(pfAnder&&pfAnder.naam)||'De andere speler';
+    pfAnder=null;pfMelding('🌐 '+wie+' is niet meer verbonden.');pfOnlineStatus('Verbinding verbroken.','#f87171');
+  });
+}
+function pfOnlineMaak(){
+  const naam=(document.getElementById('pfOnlinePanel')||{}).dataset?.naam;
+  if(!naam){pfOnlineStatus('👆 Kies eerst wie jij bent: Armin of Faro','#fde047');return;}
+  pfOnlineSluit();
+  pfOnlineStatus('⏳ Spel maken...');
+  pfLaadPeer(()=>{
+    const code=String(1000+Math.floor(Math.random()*9000));
+    const peer=new Peer('ryanappz1-spring-'+code);
+    pfOnline={peer,naam,code,host:true};
+    peer.on('open',()=>pfOnlineStatus('📣 Jouw code is '+code+'. Laat de andere speler "Doe mee" kiezen en deze code typen.','#fde047'));
+    peer.on('connection',conn=>{if(pfOnline&&!pfOnline.conn)pfOnlineKoppel(conn,naam);});
+    peer.on('error',e=>{
+      if(e&&e.type==='unavailable-id'){pfOnlineStatus('Die code is bezet, probeer nog eens.','#f87171');}
+      else pfOnlineStatus('❌ Er ging iets mis met de verbinding. Probeer opnieuw.','#f87171');
+    });
+  });
+}
+function pfOnlineDoeMee(){
+  const naam=(document.getElementById('pfOnlinePanel')||{}).dataset?.naam;
+  if(!naam){pfOnlineStatus('👆 Kies eerst wie jij bent: Armin of Faro','#fde047');return;}
+  const code=((document.getElementById('pfOnlineCode')||{}).value||'').trim();
+  if(!/^\d{4}$/.test(code)){pfOnlineStatus('Typ de code van 4 cijfers.','#fde047');return;}
+  pfOnlineSluit();
+  pfOnlineStatus('⏳ Verbinden met spel '+code+'...');
+  pfLaadPeer(()=>{
+    const peer=new Peer();
+    pfOnline={peer,naam,code,host:false};
+    peer.on('open',()=>{const conn=peer.connect('ryanappz1-spring-'+code,{reliable:false});pfOnlineKoppel(conn,naam);});
+    peer.on('error',e=>{
+      if(e&&e.type==='peer-unavailable')pfOnlineStatus('Spel '+code+' niet gevonden. Klopt de code?','#f87171');
+      else pfOnlineStatus('❌ Er ging iets mis met de verbinding. Probeer opnieuw.','#f87171');
+    });
+  });
+}
+function pfPasOnlineSpelerToe(){
+  if(!pfOnline||!P1)return;
+  const s=PF_ONLINE_SPELERS[pfOnline.naam]||PF_ONLINE_SPELERS.Armin;
+  P1.name=pfOnline.naam;P1.color=s.kleur;P1.broek=s.broek;P1.haar=s.haar;
+}
+function pfOnlineStuur(){
+  if(!pfOnline||!pfOnline.conn||!pfOnline.conn.open||!P1)return;
+  if(pfFrame%3!==0)return;
+  try{pfOnline.conn.send({t:'pos',naam:pfOnline.naam,x:Math.round(P1.x),y:Math.round(P1.y),h:P1.h,dir:P1.dir,duck:P1.duck,
+    frame:P1.frame,grond:P1.onGround,vx:+P1.vx.toFixed(1),groot:P1.groot,ster:P1.ster>0,dead:P1.dead||P1.inUfo,
+    lvl:pfLevelIdx,kelder:pfInKelder,score:P1.score});}catch(e){}
+}
+// De andere speler tekenen als "geest" die meeloopt
+function pfTekenAnder(ctx,cam,viewW){
+  const a=pfAnder;if(!a||a.x===undefined||a.dead)return;
+  if(a.lvl!==pfLevelIdx||!!a.kelder!==!!pfInKelder)return;
+  a.tx=(a.tx===undefined?a.x:a.tx+(a.x-a.tx)*0.35);
+  a.ty=(a.ty===undefined?a.y:a.ty+(a.y-a.ty)*0.35);
+  const s=PF_ONLINE_SPELERS[a.naam]||PF_ONLINE_SPELERS.Faro;
+  const g={x:a.tx,y:a.ty,w:26,h:a.h||PF_H,dir:a.dir||1,frame:a.frame||0,onGround:a.grond,vx:a.vx||0,duck:a.duck,groot:a.groot,
+    ster:a.ster?1:0,hurtT:0,dead:false,inUfo:false,color:s.kleur,broek:s.broek,haar:s.haar,name:a.naam};
+  drawPlayer(ctx,g,cam,viewW);
+  const sx=g.x-cam;
+  if(sx>-60&&sx<viewW+60){
+    const tw=(a.naam||'').length*6+22;
+    ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(sx+13-tw/2,g.y-17,tw,13);
+    ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('🌐 '+a.naam,sx+13,g.y-7);
+  }
+}
+function pfAnderInfo(){
+  const a=pfAnder;if(!a||!a.naam)return '';
+  if(a.lvl!==undefined&&a.lvl!==pfLevelIdx)return '🌐 '+a.naam+' is in level '+(a.lvl+1)+' · '+(a.score||0)+' punten';
+  if(!!a.kelder!==!!pfInKelder)return '🌐 '+a.naam+(a.kelder?' is in het geheime level':' is in het level');
+  return '🌐 '+a.naam+': '+(a.score||0)+' punten';
 }
 
 
