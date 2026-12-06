@@ -1106,16 +1106,24 @@ function resetAlleGebruikers(){
   <div style="position:relative;z-index:1;text-align:center;max-width:600px;width:100%">
 
     <!-- Spring & Loop online: code invullen om mee te doen -->
-    <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:420px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
-      <div style="font-size:14px;font-weight:900;color:#fff">🌐 Samen Spring &amp; Loop spelen</div>
-      <div style="font-size:12px;color:#e2e8f0;margin-top:6px">Jouw spelcode:</div>
-      <div id="homeMijnCode" style="font-size:40px;font-weight:900;letter-spacing:8px;color:#fde047;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.4)">⏳</div>
-      <div id="homeMijnCodeUitleg" style="font-size:11px;color:#cbd5e1;margin-bottom:10px">Code maken...</div>
-      <div style="font-size:12px;color:#e2e8f0;margin-bottom:6px">Meedoen met iemand anders? Typ zijn code:</div>
-      <div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap">
-        <input id="homeSpelCode" inputmode="numeric" maxlength="4" placeholder="code" onkeydown="if(event.key==='Enter')pfOnlineVanStart(false)" style="width:90px;text-align:center;font-size:18px;font-weight:900;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff">
-        <button onclick="pfOnlineVanStart(false)" style="background:#0ea5e9;border:none;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;cursor:pointer">🤝 Doe mee</button>
+    <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:500px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
+      <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px">🌐 Samen Spring &amp; Loop spelen</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
+        <div style="background:rgba(0,0,0,.25);border-radius:14px;padding:8px">
+          <div style="font-size:12px;font-weight:900;color:#fde047">1️⃣ Jouw code</div>
+          <div id="homeMijnCode" style="font-size:34px;font-weight:900;letter-spacing:6px;color:#fde047;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.4)">⏳</div>
+          <div style="font-size:11px;color:#e2e8f0">Geef deze code aan je vriend.<br>Hij typt hem op <b>zijn</b> apparaat.</div>
+        </div>
+        <div style="background:rgba(0,0,0,.25);border-radius:14px;padding:8px">
+          <div style="font-size:12px;font-weight:900;color:#7dd3fc">2️⃣ Code van je vriend</div>
+          <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin:6px 0 4px">
+            <input id="homeSpelCode" inputmode="numeric" maxlength="4" placeholder="_ _ _ _" autocomplete="off" onkeydown="if(event.key==='Enter')pfOnlineVanStart(false)" style="width:84px;text-align:center;font-size:18px;font-weight:900;padding:7px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff">
+            <button onclick="pfOnlineVanStart(false)" style="white-space:nowrap;background:#0ea5e9;border:none;color:#fff;padding:9px 12px;border-radius:10px;font-weight:800;cursor:pointer">🤝 Doe mee</button>
+          </div>
+          <div style="font-size:11px;color:#e2e8f0">Typ de code die op het scherm van je vriend staat.</div>
+        </div>
       </div>
+      <div id="homeMijnCodeUitleg" style="font-size:12px;color:#fff;font-weight:700;margin-top:8px;min-height:15px">Verbinden...</div>
     </div>
 
     <!-- Klok, weer en kalender -->
@@ -6744,9 +6752,13 @@ function pfOnlineStatus(txt,kleur){
   const el=document.getElementById('pfOnlineStatus');
   if(el){el.textContent=txt;el.style.color=kleur||'#a78bfa';}
 }
+// Bovenaan staat altijd JOUW eigen code; de regel eronder vertelt wat er gebeurt
+function pfEigenCode(){try{return localStorage.getItem('la_spelcode')||'';}catch(e){return '';}}
 function pfOnlineThuisToon(code,uitleg){
   const c=document.getElementById('homeMijnCode'),u=document.getElementById('homeMijnCodeUitleg');
-  if(c)c.textContent=code;if(u)u.textContent=uitleg;
+  const eigen=pfEigenCode();
+  if(c)c.textContent=/^\d{4}$/.test(eigen)?eigen:code;
+  if(u)u.textContent=uitleg;
 }
 function pfOnlineOpen(forceer){
   const p=document.getElementById('pfOnlinePanel');
@@ -6804,7 +6816,7 @@ function pfOnlineThuisCode(){
   const mijn=pfOnline;
   pfOnlineThuisToon('⏳','Verbinden...');
   pfNetStart(code,mijn.id,m=>pfOnlineBericht(mijn,m),
-    ()=>{if(pfOnline!==mijn)return;mijn.klaar=true;pfOnlineThuisToon(code,'Geef deze code aan de anderen. Zij typen hem bij "Doe mee".');
+    ()=>{if(pfOnline!==mijn)return;mijn.klaar=true;pfOnlineThuisToon(code,'✅ Klaar! Wacht tot je vriend jouw code intypt, of typ zelf zijn code bij 2️⃣.');
       if(!mijn.gestart)pfOnlineStatus('📣 Jouw code is '+code+'. Typ deze code op het andere apparaat bij "Doe mee". Dan begint het spel meteen.','#fde047');},
     ()=>{if(pfOnline!==mijn)return;pfOnlineThuisToon('—','Geen verbinding. Heb je internet? Ververs dan de pagina.');
       pfOnlineStatus('❌ Kan geen verbinding maken. Heb je internet?','#f87171');});
@@ -6862,6 +6874,7 @@ function pfOnlineBericht(mijn,m){
     if(mijn.hoiTimer){clearInterval(mijn.hoiTimer);mijn.hoiTimer=null;}
     const eerste=!mijn.gestart;
     mijn.naam=m.jij;mijn.lijst=m.lijst;pfOnlineKiesNaam(m.jij);pfOnlineToonLobby(m.lijst);
+    pfOnlineThuisToon('','✅ Je speelt mee met je vriend (code '+mijn.code+')');
     if(eerste){pfOnlineBegin();setTimeout(()=>pfMelding('🌐 Je speelt online als '+m.jij+'!'),400);}
     return;
   }
@@ -6892,7 +6905,8 @@ function pfOnlineDoeMee(codeVan){
   pfOnline={id:pfMijnId(),code,host:false,naam:wil||'',gestart:false,lijst:[]};
   const mijn=pfOnline;
   pfOnlineStatus('⏳ Verbinden met spel '+code+'...');
-  pfOnlineThuisToon(code,'Je doet mee met spel '+code);
+  pfOnlineThuisToon('','⏳ Verbinden met je vriend (code '+code+')...');
+  const hin=document.getElementById('homeSpelCode');if(hin)hin.value='';
   let pogingen=0;
   const zegHoi=()=>{
     if(pfOnline!==mijn||mijn.gestart){clearInterval(mijn.hoiTimer);return;}
@@ -6913,7 +6927,7 @@ function pfOnlineVanStart(maak){
     const el=document.getElementById('homeSpelCode');if(el){el.focus();el.placeholder='4 cijfers';}
     return;
   }
-  if(!maak&&pfOnline&&pfOnline.host&&code===pfOnline.code){pfOnlineThuisToon(code,'Dit is je eigen code! Typ hem op het ANDERE apparaat.');return;}
+  if(!maak&&pfOnline&&pfOnline.host&&code===pfOnline.code){pfOnlineThuisToon(code,'🙂 Dat is je eigen code! Typ bij 2️⃣ de code van je VRIEND.');document.getElementById('homeSpelCode').value='';return;}
   startSpelDirect('platform');
   setTimeout(()=>{
     if(pfRunning)platformStop();pfOnlineOpen(true);
