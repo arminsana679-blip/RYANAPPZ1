@@ -760,6 +760,8 @@ function maakNieuweGebruiker(){
 }
 // Enter toets inloggen
 document.addEventListener('keydown',function(e){
+  const ls=document.getElementById('loginScreen');
+  if(!ls||getComputedStyle(ls).display==='none')return;
   if(e.key==='Enter'){
     if(document.getElementById('nieuweGebruikerForm').style.display!=='none') maakNieuweGebruiker();
     else probeerInloggen();
@@ -2669,7 +2671,9 @@ function changeOctave(d){octOff=Math.max(-2,Math.min(2,octOff+d));buildPiano();}
 buildPiano();
 const pressed=new Set();
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  // Alleen als de piano echt open staat, en nooit tijdens typen (notities, zoekvakken).
+  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+  const pt=document.getElementById('tab-piano');if(!pt||!pt.classList.contains('active')||pt.offsetParent===null) return;
   const k=e.key.toLowerCase();
   if(k==='z'){changeOctave(-1);return;}if(k==='x'){changeOctave(1);return;}
   if(!pressed.has(k)&&window.pianoMap&&window.pianoMap[k]){pressed.add(k);const{n,o}=window.pianoMap[k];playNote(n,o);document.querySelectorAll('.key').forEach(el=>{if(el.dataset.n===n&&+el.dataset.o===o)el.classList.add('pressed');});}
