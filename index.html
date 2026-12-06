@@ -365,7 +365,7 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .intro-dot.intro-dot-klaar .intro-dot-fill{right:0}
 </style>
 <style>
-.kwk-kaart{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px)}
+.kwk-kaart{background:rgba(15,15,30,.55);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px)}
 .kwk-titel{font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:6px}
 .kwk-pijl{background:rgba(255,255,255,.12);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;font-weight:900;cursor:pointer}
 .kwk-dag{padding:5px 0;border-radius:8px;color:#e2e8f0;position:relative}
@@ -1056,6 +1056,18 @@ function resetAlleGebruikers(){
         <div style="font-size:15px;font-weight:800;color:#e2e8f0">🎨 Achtergrond aanpassen</div>
         <button onclick="sluitBgKiezer()" style="background:rgba(255,255,255,.1);border:none;color:#e2e8f0;font-size:16px;cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center">✕</button>
       </div>
+
+      <div style="font-size:11px;color:#9a9ab0;margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px">📷 Eigen achtergronden</div>
+      <div id="fotoAchtergronden" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+        <label style="background:#7c3aed;color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer">➕ Foto's toevoegen
+          <input type="file" accept="image/*" multiple style="display:none" onchange="fotoBgToevoegen(this.files);this.value=''">
+        </label>
+        <label style="font-size:12px;color:#e2e8f0;display:flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="fotoBgWissel" onchange="fotoBgWisselZet(this.checked)"> 🔀 Elke keer een andere
+        </label>
+      </div>
+      <div id="fotoBgMelding" style="font-size:11px;color:#fde047;margin:-10px 0 12px;min-height:0"></div>
 
       <div style="font-size:11px;color:#9a9ab0;margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px">🌈 Achtergrond kleur</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
@@ -3673,6 +3685,7 @@ function laadWelcomeKleur(){
   const hk=localStorage.getItem('la_heroKleur');
   const ws=document.getElementById('welcomeScreen');
   if(ws)ws.style.background=k;
+  try{if(localStorage.getItem('la_welcomeFoto'))fotoBgBijStart();}catch(e){}
   if(hk){const hero=document.getElementById('nfHero');if(hero)hero.style.background=hk;}
   _bgAnimNaam=a;
   _startWelkomAnim(a);
@@ -3683,6 +3696,7 @@ function openBgKiezer(){
   if(!o)return;
   o.style.display='flex';
   _updateBgKiezerActief();
+  fotoBgToonLijst();
 }
 function sluitBgKiezer(){
   const o=document.getElementById('welkomBgKiezerOverlay');
@@ -3693,6 +3707,91 @@ function kiesWelkomKleur(kleur){
   const ws=document.getElementById('welcomeScreen');
   if(ws)ws.style.background=kleur;
   localStorage.setItem('la_welcomeKleur',kleur);
+  // Een kleur kiezen = geen foto meer
+  try{localStorage.setItem('la_welcomeFoto','');localStorage.setItem('la_welcomeFotoWissel','0');}catch(e){}
+  fotoBgToonLijst();
+}
+
+// ── EIGEN FOTO-ACHTERGRONDEN (opgeslagen op dit apparaat, in IndexedDB) ──
+function fotoBgDB(){
+  return new Promise((ok,nee)=>{
+    const r=indexedDB.open('ryanappz1_achtergronden',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('fotos',{keyPath:'id'});
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>nee(r.error);
+  });
+}
+function fotoBgAlle(){
+  return fotoBgDB().then(db=>new Promise(ok=>{
+    const q=db.transaction('fotos').objectStore('fotos').getAll();
+    q.onsuccess=()=>ok((q.result||[]).sort((a,b)=>a.t-b.t));q.onerror=()=>ok([]);
+  })).catch(()=>[]);
+}
+function fotoBgBewaar(f){return fotoBgDB().then(db=>new Promise(ok=>{const tx=db.transaction('fotos','readwrite');tx.objectStore('fotos').put(f);tx.oncomplete=()=>ok();tx.onerror=()=>ok();}));}
+function fotoBgVerwijderDB(id){return fotoBgDB().then(db=>new Promise(ok=>{const tx=db.transaction('fotos','readwrite');tx.objectStore('fotos').delete(id);tx.oncomplete=()=>ok();tx.onerror=()=>ok();}));}
+// Foto kleiner maken zodat hij snel laadt en weinig ruimte kost
+function fotoBgVerklein(bestand){
+  return new Promise((ok,nee)=>{
+    const url=URL.createObjectURL(bestand),img=new Image();
+    img.onload=()=>{
+      const max=1920,sc=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      ok({data:c.toDataURL('image/jpeg',0.85),klein:(()=>{const k=document.createElement('canvas'),s2=Math.min(1,240/Math.max(c.width,c.height));k.width=Math.round(c.width*s2);k.height=Math.round(c.height*s2);k.getContext('2d').drawImage(c,0,0,k.width,k.height);return k.toDataURL('image/jpeg',0.7);})()});
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);nee();};
+    img.src=url;
+  });
+}
+async function fotoBgToevoegen(lijst){
+  const m=document.getElementById('fotoBgMelding');
+  const bestanden=[...(lijst||[])].filter(f=>/^image\//.test(f.type));
+  if(!bestanden.length){if(m)m.textContent='Kies een of meer foto\'s (jpg, png...).';return;}
+  let n=0,laatste=null;
+  for(const f of bestanden){
+    if(m)m.textContent='⏳ Foto '+(n+1)+' van '+bestanden.length+' toevoegen...';
+    try{const v=await fotoBgVerklein(f);laatste={id:'f'+Date.now()+Math.random().toString(36).slice(2,6),t:Date.now(),data:v.data,klein:v.klein};await fotoBgBewaar(laatste);n++;}catch(e){}
+  }
+  if(m)m.textContent=n?('✅ '+n+' foto'+(n>1?'\'s':'')+' toegevoegd!'):'❌ Dat lukte niet. Is het wel een foto?';
+  if(laatste)fotoBgKies(laatste.id);else fotoBgToonLijst();
+}
+function fotoBgZetOpScherm(f){
+  const ws=document.getElementById('welcomeScreen');if(!ws)return;
+  const k=localStorage.getItem('la_welcomeKleur')||'#1a1a2e';
+  ws.style.background=f?('url("'+f.data+'") center/cover no-repeat, '+k):k;
+}
+function fotoBgKies(id){
+  try{localStorage.setItem('la_welcomeFoto',id);}catch(e){}
+  if(!id){fotoBgZetOpScherm(null);fotoBgToonLijst();return;}
+  fotoBgAlle().then(l=>{fotoBgZetOpScherm(l.find(f=>f.id===id));fotoBgToonLijst();});
+}
+function fotoBgVerwijder(id,ev){
+  if(ev)ev.stopPropagation();
+  fotoBgVerwijderDB(id).then(()=>{
+    if(localStorage.getItem('la_welcomeFoto')===id)fotoBgKies('');else fotoBgToonLijst();
+  });
+}
+function fotoBgWisselZet(aan){try{localStorage.setItem('la_welcomeFotoWissel',aan?'1':'0');}catch(e){}}
+function fotoBgToonLijst(){
+  const el=document.getElementById('fotoAchtergronden');if(!el)return;
+  const gekozen=localStorage.getItem('la_welcomeFoto')||'';
+  const w=document.getElementById('fotoBgWissel');if(w)w.checked=localStorage.getItem('la_welcomeFotoWissel')==='1';
+  fotoBgAlle().then(l=>{
+    el.innerHTML=l.length?l.map(f=>'<div onclick="fotoBgKies(\''+f.id+'\')" style="position:relative;aspect-ratio:16/10;border-radius:10px;cursor:pointer;background:url(\''+f.klein+'\') center/cover;border:3px solid '+(f.id===gekozen?'#fde047':'transparent')+'">'+
+      '<button onclick="fotoBgVerwijder(\''+f.id+'\',event)" title="Weghalen" style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer;line-height:20px;padding:0">✕</button></div>').join('')
+      :'<div style="grid-column:1/-1;font-size:12px;color:#cbd5e1">Nog geen foto\'s. Druk op ➕ en kies foto\'s van je telefoon of computer.</div>';
+  });
+}
+// Bij het opstarten: gekozen foto tonen (of elke keer een andere)
+function fotoBgBijStart(){
+  fotoBgAlle().then(l=>{
+    if(!l.length)return;
+    let id=localStorage.getItem('la_welcomeFoto')||'';
+    if(localStorage.getItem('la_welcomeFotoWissel')==='1'&&l.length>1){
+      const andere=l.filter(f=>f.id!==id);id=andere[Math.floor(Math.random()*andere.length)].id;
+      try{localStorage.setItem('la_welcomeFoto',id);}catch(e){}
+    }
+    const f=l.find(x=>x.id===id);if(f)fotoBgZetOpScherm(f);
+  });
 }
 
 function kiesHeroKleur(kleur){
@@ -8643,6 +8742,7 @@ const INLOGGEN_AAN=false;
   try{pasToeOpNaam(g);}catch(e){}
   try{introNaLogin();}catch(e){}
   setTimeout(()=>{try{pfOnlineThuisCode();}catch(e){}},300);
+  try{laadWelcomeKleur();}catch(e){}
 })();
 </script>
 <div style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
