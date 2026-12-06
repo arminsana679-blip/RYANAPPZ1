@@ -9,4 +9,4 @@ na de Apple-look (PR #23).
 Terugzetten: kopieer `index.html` en de map `achtergronden` uit deze map
 terug naar de hoofdmap van de repo.
 
-Er is ook een git-tag `backup-2026-12-06` die naar precies deze versie wijst.
+Deze versie is ook in de geschiedenis van GitHub te vinden: commit `d7a60b1`.
