@@ -9083,5 +9083,50 @@ const INLOGGEN_AAN=false;
 })();
 </script>
 <div style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
+<style id="appleLook">
+/* ══════════ APPLE-LOOK (rustig, iOS-achtig donker) voor de hele app ══════════ */
+:root{--ios-blauw:#0a84ff;--ios-groen:#30d158;--ios-rood:#ff453a;--ios-vul:rgba(118,118,128,.24);--ios-vul2:rgba(118,118,128,.36);--ios-kaart:rgba(44,44,46,.62);--ios-rand:rgba(255,255,255,.1);--ios-tekst2:#98989d}
+html,body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,"Segoe UI",Roboto,Arial,sans-serif!important}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.01em}
+button{transition:transform .15s ease,background .2s ease,opacity .2s ease}
+button:active{transform:scale(.97)}
+/* Bovenbalk en tabbladen */
+header{background:rgba(28,28,30,.72)!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid rgba(255,255,255,.12)!important}
+.logo{color:#f5f5f7!important;font-weight:700!important;letter-spacing:-.02em!important}
+.tabs{background:rgba(28,28,30,.6)!important;border-bottom:.5px solid rgba(255,255,255,.1)!important;padding:6px 8px;gap:4px}
+.tab{border:none!important;border-radius:10px;padding:8px 14px!important;font-size:13px!important;font-weight:500;color:var(--ios-tekst2)!important}
+.tab:hover{background:rgba(118,118,128,.16)!important;color:#f5f5f7!important}
+.tab.active{background:var(--ios-vul2)!important;color:#fff!important;font-weight:600}
+.section-title,.glass-section-label{color:var(--ios-tekst2)!important;font-weight:600!important;letter-spacing:.06em!important}
+/* Knoppen */
+.btn{border-radius:10px!important;font-weight:600!important;padding:8px 14px}
+.btn-sm{border-radius:8px!important}
+.btn-purple,.btn-save,.btn-blue{background:var(--ios-blauw)!important;color:#fff!important}
+.btn-green,.btn-play{background:var(--ios-groen)!important;color:#fff!important}
+.btn-red,.btn-play.active{background:var(--ios-rood)!important;color:#fff!important}
+.btn-stop,.btn-new{background:var(--ios-vul)!important;color:#f5f5f7!important}
+.home-mini,.nf-pill,.sp-knop,.sp-tegel{background:var(--ios-vul)!important;border:none!important;color:#fff!important;font-weight:600!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.home-mini:hover,.nf-pill:hover,.sp-knop:hover{background:var(--ios-vul2)!important}
+.sp-knop{border-radius:12px!important}
+button[style*="#3b0764"],button[style*="124,58,237"],button[style*="#7c3aed"],button[style*="#a78bfa"],button[style*="#8b5cf6"]{background:var(--ios-blauw)!important;border:none!important;color:#fff!important;font-weight:600!important;border-radius:999px!important}
+.sp-enter-knop{font-weight:600!important;letter-spacing:.02em!important;background:rgba(30,30,32,.4)!important;border:.5px solid rgba(255,255,255,.35)!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+/* Tegels en kaarten */
+.glass-tile{background:var(--ios-kaart)!important;border:.5px solid var(--ios-rand)!important;border-radius:22px!important;box-shadow:0 8px 28px rgba(0,0,0,.28)!important;backdrop-filter:saturate(180%) blur(20px)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important}
+.glass-tile:hover{border-color:rgba(255,255,255,.22)!important;box-shadow:0 14px 36px rgba(0,0,0,.36)!important;transform:translateY(-3px)!important}
+.glass-tile>div:nth-child(2){color:#f5f5f7!important;font-weight:600!important}
+.glass-tile>div:nth-child(3){color:var(--ios-tekst2)!important}
+.glass-panel{background:var(--ios-kaart)!important;border:.5px solid var(--ios-rand)!important;color:#f5f5f7}
+.home-tegel{background:var(--ios-kaart)!important;border:.5px solid var(--ios-rand)!important;border-radius:22px!important;font-weight:600!important;backdrop-filter:saturate(180%) blur(20px)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.home-tegel:hover{background:rgba(58,58,60,.72)!important}
+.kwk-kaart,.nf-hero{background:var(--ios-kaart)!important;border:.5px solid var(--ios-rand)!important;border-radius:22px!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.kwk-vandaag{background:var(--ios-rood)!important}
+.kwk-pijl{background:var(--ios-vul)!important}
+/* Invoervakken */
+input[type=text],input[type=search],input[type=number],input:not([type]),select,textarea{background:var(--ios-vul)!important;border:none!important;border-radius:10px!important;color:#fff!important}
+input::placeholder,textarea::placeholder{color:var(--ios-tekst2)!important}
+input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--ios-blauw)!important}
+/* Pijltjes */
+#scrollPijlen button{background:var(--ios-vul2)!important;border:none!important}
+</style>
 </body>
 </html>
