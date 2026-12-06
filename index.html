@@ -4049,7 +4049,21 @@ setInterval(kwkKlok,1000);setTimeout(()=>{kwkKlok();kwkToonKalender();kwkWeer();
 setInterval(kwkWeer,15*60*1000);
 
 // ── STARTPAGINA ──
+// Armins eigen achtergronden (staan in de map achtergronden/). vorm s = staand (telefoon), b = breed (computer)
 const SP_STANDAARD=[
+  {id:'a:boekenwereld',naam:'Boekenwereld',vorm:'s',img:'achtergronden/boekenwereld.jpg',klein:'achtergronden/boekenwereld-klein.jpg'},
+  {id:'a:computerlab',naam:'Computerlab',vorm:'s',img:'achtergronden/computerlab.jpg',klein:'achtergronden/computerlab-klein.jpg'},
+  {id:'a:fietsavontuur',naam:'Fietsavontuur',vorm:'s',img:'achtergronden/fietsavontuur.jpg',klein:'achtergronden/fietsavontuur-klein.jpg'},
+  {id:'a:game-quest',naam:'Game Quest',vorm:'s',img:'achtergronden/game-quest.jpg',klein:'achtergronden/game-quest-klein.jpg'},
+  {id:'a:racecircuit',naam:'Racecircuit',vorm:'s',img:'achtergronden/racecircuit.jpg',klein:'achtergronden/racecircuit-klein.jpg'},
+  {id:'a:stadiondroom',naam:'Stadiondroom',vorm:'s',img:'achtergronden/stadiondroom.jpg',klein:'achtergronden/stadiondroom-klein.jpg'},
+  {id:'a:armins-avonturenwereld',naam:'Armins avonturenwereld',vorm:'b',img:'achtergronden/armins-avonturenwereld.jpg',klein:'achtergronden/armins-avonturenwereld-klein.jpg'},
+  {id:'a:01-boekenmagie',naam:'Boekenmagie',vorm:'b',img:'achtergronden/01-boekenmagie.jpg',klein:'achtergronden/01-boekenmagie-klein.jpg'},
+  {id:'a:02-game-avontuur',naam:'Game-avontuur',vorm:'b',img:'achtergronden/02-game-avontuur.jpg',klein:'achtergronden/02-game-avontuur-klein.jpg'},
+  {id:'a:03-fietsavontuur',naam:'Fietstocht',vorm:'b',img:'achtergronden/03-fietsavontuur.jpg',klein:'achtergronden/03-fietsavontuur-klein.jpg'},
+  {id:'a:04-ruimteontdekkers',naam:'Ruimteontdekkers',vorm:'b',img:'achtergronden/04-ruimteontdekkers.jpg',klein:'achtergronden/04-ruimteontdekkers-klein.jpg'},
+  {id:'a:05-onderwatergeheim',naam:'Onderwatergeheim',vorm:'b',img:'achtergronden/05-onderwatergeheim.jpg',klein:'achtergronden/05-onderwatergeheim-klein.jpg'},
+  {id:'a:06-gezellige-leesplek',naam:'Gezellige leesplek',vorm:'b',img:'achtergronden/06-gezellige-leesplek.jpg',klein:'achtergronden/06-gezellige-leesplek-klein.jpg'},
   {id:'g:0',naam:'Zonsondergang',css:'linear-gradient(160deg,#ff7e5f,#feb47b 45%,#6a3093)'},
   {id:'g:1',naam:'Oceaan',css:'linear-gradient(160deg,#0f2027,#2c5364 50%,#00b4db)'},
   {id:'g:2',naam:'Galaxy',css:'radial-gradient(ellipse at 30% 20%,#7c3aed,transparent 55%),radial-gradient(ellipse at 80% 80%,#0ea5e9,transparent 50%),#0b0b1e'},
@@ -4057,6 +4071,8 @@ const SP_STANDAARD=[
   {id:'g:4',naam:'Snoep',css:'linear-gradient(135deg,#f093fb,#f5576c 50%,#4facfe)'},
   {id:'g:5',naam:'Nacht',css:'linear-gradient(180deg,#000428,#004e92)'}
 ];
+function spStandaardId(){return (window.innerWidth<window.innerHeight)?'a:game-quest':'a:armins-avonturenwereld';}
+function spCss(g){return g.img?('url("'+g.img+'") center/cover no-repeat, #0b1220'):g.css;}
 function spKlok(){
   const t=document.getElementById('spTijd');if(!t)return;const n=new Date();
   t.textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
@@ -4066,10 +4082,10 @@ function spKlok(){
 function spZetAchtergrond(id,fotos){
   const sp=document.getElementById('startPagina');if(!sp)return;
   const g=SP_STANDAARD.find(x=>x.id===id);
-  if(g){sp.style.background=g.css;return;}
+  if(g){sp.style.background=spCss(g);return;}
   const f=(fotos||[]).find(x=>'f:'+x.id===id);
   if(f){sp.style.background='url("'+f.data+'") center/cover no-repeat, #1a1a2e';return;}
-  sp.style.background=SP_STANDAARD[0].css;
+  sp.style.background=spCss(SP_STANDAARD.find(x=>x.id===spStandaardId()));
 }
 function spKies(id){
   try{localStorage.setItem('la_startBg',id);}catch(e){}
@@ -4078,7 +4094,7 @@ function spKies(id){
 function spAlleIds(l){return SP_STANDAARD.map(g=>g.id).concat(l.map(f=>'f:'+f.id));}
 function spBijStart(){
   fotoBgAlle().then(l=>{
-    let id=localStorage.getItem('la_startBg')||'g:0';
+    let id=localStorage.getItem('la_startBg')||spStandaardId();
     if(localStorage.getItem('la_startWissel')==='1'){
       const ids=spAlleIds(l).filter(x=>x!==id);if(ids.length)id=ids[Math.floor(Math.random()*ids.length)];
       try{localStorage.setItem('la_startBg',id);}catch(e){}
@@ -4088,10 +4104,15 @@ function spBijStart(){
 }
 function spToonLijst(l){
   const el=document.getElementById('spLijst');if(!el)return;
-  const gekozen=localStorage.getItem('la_startBg')||'g:0';
+  const gekozen=localStorage.getItem('la_startBg')||spStandaardId();
   const w=document.getElementById('spWissel');if(w)w.checked=localStorage.getItem('la_startWissel')==='1';
   const rand=id=>'3px solid '+(id===gekozen?'#fde047':'transparent');
-  el.innerHTML=SP_STANDAARD.map(g=>'<div onclick="spKies(\''+g.id+'\')" style="aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:'+g.css+';border:'+rand(g.id)+';display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:800;padding-bottom:4px;text-shadow:0 1px 4px #000">'+g.naam+'</div>').join('')+
+  const tegel=g=>'<div onclick="spKies(\''+g.id+'\')" style="aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:'+(g.img?'url(\''+g.klein+'\') center/cover':g.css)+';border:'+rand(g.id)+';display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:800;padding:0 2px 4px;text-align:center;text-shadow:0 1px 4px #000,0 0 2px #000">'+g.naam+'</div>';
+  const kop=t=>'<div style="grid-column:1/-1;font-size:12px;font-weight:800;color:#cbd5e1;margin-top:4px">'+t+'</div>';
+  el.innerHTML=kop('📱 Voor je telefoon')+SP_STANDAARD.filter(g=>g.vorm==='s').map(tegel).join('')+
+    kop('🖥️ Voor een groot scherm')+SP_STANDAARD.filter(g=>g.vorm==='b').map(tegel).join('')+
+    kop('🎨 Kleuren')+SP_STANDAARD.filter(g=>!g.img).map(tegel).join('')+
+    (l.length?kop('📷 Jouw eigen foto\'s'):'')+
     l.map(f=>'<div onclick="spKies(\'f:'+f.id+'\')" style="position:relative;aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:url(\''+f.klein+'\') center/cover;border:'+rand('f:'+f.id)+'">'+
       '<button onclick="spFotoWeg(\''+f.id+'\',event)" title="Weghalen" style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:12px;cursor:pointer;padding:0">✕</button></div>').join('');
 }
@@ -4112,7 +4133,7 @@ async function spFotosToevoegen(lijst){
 function spFotoWeg(id,ev){
   ev.stopPropagation();
   fotoBgVerwijderDB(id).then(()=>{
-    if(localStorage.getItem('la_startBg')==='f:'+id)spKies('g:0');else fotoBgAlle().then(spToonLijst);
+    if(localStorage.getItem('la_startBg')==='f:'+id)spKies(spStandaardId());else fotoBgAlle().then(spToonLijst);
   });
 }
 function spNaarApp(){
