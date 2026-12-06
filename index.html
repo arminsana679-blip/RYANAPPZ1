@@ -206,7 +206,7 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 }
 .nf-hero-top{
   position:relative;z-index:1;
-  display:flex;justify-content:center;gap:8px;margin-bottom:16px;
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:16px;
 }
 .nf-pill{
   background:rgba(255,255,255,.08);
@@ -1149,11 +1149,11 @@ function resetAlleGebruikers(){
     <!-- Netflix-style hero: rustig, chique, geen drukte -->
     <div class="nf-hero" id="nfHero">
       <button onclick="uitloggen()" class="nf-logout" title="Uitloggen" style="display:none">⏻</button>
-      <button onclick="openBgKiezer()" title="Kleur van het startscherm aanpassen" style="position:absolute;top:14px;right:52px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:12px;font-weight:800;cursor:pointer;padding:6px 12px;border-radius:20px;z-index:3">🎨 Kleur</button>
 
       <div class="nf-hero-top">
         <div id="welcomeClock" class="nf-pill"></div>
         <div id="welcomeMunten" class="nf-pill"></div>
+        <button onclick="openBgKiezer()" title="Kleur van het startscherm aanpassen" class="nf-pill" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:800;cursor:pointer;font-family:inherit">🎨 Kleur</button>
       </div>
 
       <!-- Profielfoto verwijderd op verzoek -->
