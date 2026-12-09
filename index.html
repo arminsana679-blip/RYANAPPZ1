@@ -1187,7 +1187,7 @@ function resetAlleGebruikers(){
       </div>
     </div>
     <!-- Home: alleen tegels -->
-    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
+    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('internet')" style="--k:#0a84ff"><div class="ht-ico">🌍</div><div>Internet</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
     <div class="home-pagina" data-pagina="samen" style="display:none">
     <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:500px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
       <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px">🌐 Samen Spring &amp; Loop spelen</div>
@@ -1258,6 +1258,28 @@ function resetAlleGebruikers(){
       </div>
       <div id="kalNotitieLijst" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left"></div>
     
+    </div>
+    <div class="home-pagina" data-pagina="internet" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div class="kwk-titel">🔎 Zoeken of een website openen</div>
+        <div style="display:flex;gap:6px">
+          <input id="netZoek" type="text" placeholder="Typ iets om te zoeken, of een adres zoals nos.nl" autocomplete="off" onkeydown="if(event.key==='Enter')netGa()" style="flex:1;min-width:0;padding:10px 12px;font-size:15px">
+          <button class="sp-knop" style="margin:0" onclick="netGa()">Ga</button>
+        </div>
+        <div style="font-size:11px;color:#98989d;margin-top:6px">De website opent in een nieuw tabblad. Deze app blijft gewoon open.</div>
+      </div>
+      <div class="kwk-kaart" style="text-align:left;margin-top:10px">
+        <div class="kwk-titel">⭐ Kies een website</div>
+        <div id="netLijst" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px"></div>
+      </div>
+      <div class="kwk-kaart" style="text-align:left;margin-top:10px">
+        <div class="kwk-titel">➕ Eigen website toevoegen</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="netNaam" type="text" placeholder="Naam" style="flex:1;min-width:90px;padding:9px 11px">
+          <input id="netAdres" type="text" placeholder="Adres, bv. voetbal.nl" style="flex:2;min-width:140px;padding:9px 11px" onkeydown="if(event.key==='Enter')netToevoegen()">
+          <button class="sp-knop" style="margin:0" onclick="netToevoegen()">Bewaar</button>
+        </div>
+      </div>
     </div>
     <div class="home-pagina" data-pagina="info" style="display:none">
     <!-- Netflix-style hero: rustig, chique, geen drukte -->
@@ -4098,6 +4120,35 @@ function kwkToonKalender(){
   document.getElementById('kwkFeest').textContent=(kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear()&&vf?'Vandaag: '+vf+'  ·  ':'')+(lijst.length?lijst.join('  ·  '):'');
   kalToonLijst();kalBadge();
 }
+// ── Internet: websites kiezen en openen (eigen sites in la_net_sites) ──
+const NET_STANDAARD=[
+  {n:'Google',u:'https://www.google.com',i:'🔎'},{n:'YouTube',u:'https://www.youtube.com',i:'▶️'},
+  {n:'Wikipedia',u:'https://nl.wikipedia.org',i:'📚'},{n:'Jeugdjournaal',u:'https://jeugdjournaal.nl',i:'📰'},
+  {n:'NOS',u:'https://nos.nl',i:'🗞️'},{n:'Schooltv',u:'https://schooltv.nl',i:'🎓'},
+  {n:'Buienradar',u:'https://www.buienradar.nl',i:'🌧️'},{n:'Google Maps',u:'https://maps.google.com',i:'🗺️'},
+  {n:'Vertalen',u:'https://translate.google.com',i:'🌐'},{n:'Squla',u:'https://www.squla.nl',i:'✏️'}
+];
+function netEigen(){try{return JSON.parse(localStorage.getItem('la_net_sites')||'[]')||[];}catch(e){return [];}}
+function netAdres(t){t=String(t||'').trim();if(!t)return '';if(/^https?:\/\//i.test(t))return t;return 'https://'+t;}
+function netOpen(u){window.open(u,'_blank','noopener');}
+function netGa(){
+  const t=document.getElementById('netZoek').value.trim();if(!t)return;
+  const lijktAdres=!/\s/.test(t)&&/^[^.]+\.[a-z]{2,}(\/.*)?$/i.test(t.replace(/^https?:\/\//i,''));
+  netOpen(lijktAdres?netAdres(t):'https://www.google.com/search?q='+encodeURIComponent(t));
+}
+function netToon(){
+  const el=document.getElementById('netLijst');if(!el)return;
+  const eigen=netEigen();
+  const kaart=(s,idx)=>'<div style="position:relative"><button class="sp-knop" style="width:100%;margin:0;padding:12px 6px;text-align:center" data-u="'+kalEsc(s.u)+'" onclick="netOpen(this.dataset.u)"><div style="font-size:24px">'+(s.i||'🌍')+'</div><div style="font-size:12px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+kalEsc(s.n)+'</div></button>'+(idx>=0?'<button onclick="netWeg('+idx+')" title="Weghalen" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#3a3a3c;color:#fff;font-size:11px;cursor:pointer">✕</button>':'')+'</div>';
+  el.innerHTML=eigen.map((s,i)=>kaart(s,i)).join('')+NET_STANDAARD.map(s=>kaart(s,-1)).join('');
+}
+function netToevoegen(){
+  const n=document.getElementById('netNaam').value.trim(),a=netAdres(document.getElementById('netAdres').value);
+  if(!a)return;let naam=n;if(!naam){try{naam=new URL(a).hostname.replace(/^www\./,'');}catch(e){naam=a;}}
+  const l=netEigen();l.unshift({n:naam,u:a,i:'⭐'});localStorage.setItem('la_net_sites',JSON.stringify(l));
+  document.getElementById('netNaam').value='';document.getElementById('netAdres').value='';netToon();
+}
+function netWeg(i){const l=netEigen();l.splice(i,1);localStorage.setItem('la_net_sites',JSON.stringify(l));netToon();}
 // ── Notities / herinneringen per dag (bewaard in dit apparaat: la_kal_notities) ──
 let kalGekozen='';
 function kalNotities(){try{return JSON.parse(localStorage.getItem('la_kal_notities')||'{}')||{};}catch(e){return {};}}
@@ -4351,7 +4402,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info'};
+const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet'};
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
@@ -4360,6 +4411,7 @@ function homePagina(naam){
   document.getElementById('homeTerugKnop').style.display=naam?'inline-block':'none';
   if(naam==='weer'){kwkWeer();spWeerNL();}
   if(naam==='kalender')kwkToonKalender();
+  if(naam==='internet')netToon();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
 }
 function spNaarApp(){
