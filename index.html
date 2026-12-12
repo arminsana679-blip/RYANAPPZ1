@@ -1087,6 +1087,13 @@ function resetAlleGebruikers(){
 </div>
 
 <!-- Panelen van de tegels (Kalender, Weer, Spellen, Info) en de achtergrondkiezer -->
+<div id="belLaag" style="display:none;position:fixed;inset:0;z-index:10006;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(12,12,16,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:#fff;text-align:center;padding:20px">
+  <div id="belIcoon" style="font-size:64px">📞</div>
+  <div id="belNaam" style="font-size:26px;font-weight:700"></div>
+  <div id="belStatus" style="font-size:15px;color:#aeaeb2;min-height:20px"></div>
+  <audio id="belAudio" autoplay playsinline></audio>
+  <div id="belKnoppen" style="display:flex;gap:28px;margin-top:30px"></div>
+</div>
 <div id="inlogLaag" style="display:none;position:fixed;inset:0;z-index:10005;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);color:#fff;text-align:center">
   <div style="width:min(340px,100%)">
     <div id="inlogStap1">
@@ -1293,6 +1300,7 @@ function resetAlleGebruikers(){
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <div style="font-size:13px">Groep: <b id="chatGroepCode" style="letter-spacing:1px"></b> <span id="chatStatus" style="font-size:11px;color:#98989d"></span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="home-mini" onclick="belStart()" style="background:#30d158!important">📞 Bellen</button>
             <button class="home-mini" onclick="chatDeel()">📤 Deel code</button>
             <button class="home-mini" onclick="chatInstOpen()">⚙️</button>
           </div>
@@ -4205,6 +4213,7 @@ function chatVerbind(){
     if(m.t==='msg')chatVoegToe([m]);
     else if(m.t==='hoi'){const l=chatBerichten().slice(-30);if(l.length)setTimeout(()=>chatZend({t:'hist',lijst:l}),300+Math.random()*700);}
     else if(m.t==='hist')chatVoegToe(m.lijst);
+    else if(m.t&&m.t.indexOf('bel')===0)belBericht(m);
   };
   const verbind=(url,poging)=>{
     const l=pfMqttVerbind(url,'ra1c-'+net.mijn+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
@@ -4253,6 +4262,100 @@ function chatDeel(){
   try{navigator.clipboard.writeText(t);chatStatus('📋 gekopieerd','#30d158');}catch(e){prompt('Kopieer dit:',t);}
 }
 setTimeout(()=>{try{chatBadge();chatVerbind();}catch(e){}},2500);
+// ── Bellen in de chat (spraak via WebRTC; het 'aanbellen' gaat via de chat-verbinding) ──
+const BEL_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+let bel=null; // {id, rol:'beller'|'gebelde', ander, pc, stream, staat, start, timer, bel}
+function belLaag(aan){document.getElementById('belLaag').style.display=aan?'flex':'none';}
+function belKnoppen(lijst){document.getElementById('belKnoppen').innerHTML=lijst.map(k=>'<div><button onclick="'+k.f+'" style="width:68px;height:68px;border-radius:50%;border:none;font-size:28px;cursor:pointer;background:'+k.k+';color:#fff">'+k.i+'</button><div style="font-size:12px;margin-top:6px;color:#d1d1d6">'+k.t+'</div></div>').join('');}
+function belZet(naam,status){document.getElementById('belNaam').textContent=naam;document.getElementById('belStatus').textContent=status;}
+function belRingel(aan){
+  clearInterval(belRingel.t);if(!aan)return;
+  const piep=()=>{try{const c=belRingel.c||(belRingel.c=new (window.AudioContext||window.webkitAudioContext)());[0,0.25].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=aan==='uit'?425:880;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.18);});}catch(e){}};
+  piep();belRingel.t=setInterval(piep,aan==='uit'?3000:1500);
+  if(aan==='in')try{navigator.vibrate&&navigator.vibrate([300,200,300]);}catch(e){}
+}
+async function belMicro(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('geen micro');
+  return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+}
+function belStart(){
+  if(bel)return;
+  if(!chatNet||!chatNet.lijnen.some(l=>l.open)){alert('Geen verbinding met de chat. Probeer het zo nog eens.');return;}
+  bel={id:chatMijnId()+'-'+Date.now().toString(36),rol:'beller',staat:'bellen'};
+  belLaag(true);belZet('Bellen...','Wachten tot iemand opneemt');document.getElementById('belIcoon').textContent='📞';
+  belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);belRingel('uit');
+  belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;chatZend({t:'bel',id:bel.id,naam:chatNaam()});})
+    .catch(()=>{belEinde('Je microfoon mag niet gebruikt worden. Sta de microfoon toe en probeer opnieuw.');});
+  bel.timer=setTimeout(()=>{if(bel&&bel.staat==='bellen'){chatZend({t:'bel-uit',id:bel.id});belEinde('Niemand nam op');}},45000);
+}
+function belPc(){
+  const pc=new RTCPeerConnection({iceServers:BEL_ICE});bel.pc=pc;
+  bel.stream.getTracks().forEach(t=>pc.addTrack(t,bel.stream));
+  pc.ontrack=e=>{const a=document.getElementById('belAudio');a.srcObject=e.streams[0];a.play&&a.play().catch(()=>{});};
+  pc.onconnectionstatechange=()=>{
+    if(!bel||bel.pc!==pc)return;
+    if(pc.connectionState==='connected')belVerbonden();
+    if(pc.connectionState==='failed')belEinde('Verbinding mislukt. Probeer het op wifi.',true);
+  };
+  return pc;
+}
+function belIceKlaar(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,3500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r();}};});}
+async function belBericht(m){
+  if(m.t==='bel'){
+    if(bel){return;} // al in gesprek
+    bel={id:m.id,rol:'gebelde',ander:m.naam,beller:m.van,staat:'gaat'};
+    belLaag(true);document.getElementById('belIcoon').textContent='📲';belZet(m.naam||'Iemand','belt je...');belRingel('in');
+    belKnoppen([{i:'✕',t:'Weigeren',k:'#ff453a',f:'belOphangen()'},{i:'📞',t:'Opnemen',k:'#30d158',f:'belOpnemen()'}]);
+    bel.timer=setTimeout(()=>{if(bel&&bel.staat==='gaat')belEinde('Gemist gesprek');},45000);
+    return;
+  }
+  if(!bel||m.id!==bel.id)return;
+  if(m.t==='bel-uit'){belEinde((bel.ander||'De ander')+' heeft opgehangen');return;}
+  if(m.t==='bel-ok'&&bel.rol==='beller'&&bel.staat==='bellen'){
+    if(m.aan!==chatMijnId())return;
+    bel.staat='verbinden';bel.ander=m.naam;bel.gebelde=m.van;clearTimeout(bel.timer);belRingel(false);belZet(m.naam,'Verbinden...');
+    const pc=belPc();await pc.setLocalDescription(await pc.createOffer());await belIceKlaar(pc);
+    chatZend({t:'bel-sdp',id:bel.id,aan:bel.gebelde,sdp:pc.localDescription.sdp,soort:'offer'});
+    return;
+  }
+  if(m.t==='bel-sdp'&&m.aan===chatMijnId()){
+    if(m.soort==='offer'&&bel.rol==='gebelde'){
+      const pc=belPc();await pc.setRemoteDescription({type:'offer',sdp:m.sdp});
+      await pc.setLocalDescription(await pc.createAnswer());await belIceKlaar(pc);
+      chatZend({t:'bel-sdp',id:bel.id,aan:bel.beller,sdp:pc.localDescription.sdp,soort:'answer'});
+    } else if(m.soort==='answer'&&bel.rol==='beller'&&bel.pc){await bel.pc.setRemoteDescription({type:'answer',sdp:m.sdp});}
+    return;
+  }
+  if(m.t==='bel-bezet'&&bel.rol==='gebelde'&&m.aan!==chatMijnId()&&bel.staat==='gaat'){belEinde('Iemand anders nam op');}
+}
+function belOpnemen(){
+  if(!bel||bel.staat!=='gaat')return;
+  bel.staat='verbinden';clearTimeout(bel.timer);belRingel(false);belZet(bel.ander,'Verbinden...');
+  belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
+  belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;chatZend({t:'bel-ok',id:bel.id,aan:bel.beller,naam:chatNaam()});chatZend({t:'bel-bezet',id:bel.id,aan:chatMijnId()});})
+    .catch(()=>{chatZend({t:'bel-uit',id:bel.id});belEinde('Je microfoon mag niet gebruikt worden. Sta de microfoon toe en probeer opnieuw.');});
+  setTimeout(()=>{if(bel&&bel.staat==='verbinden')belEinde('Verbinding mislukt. Probeer het op wifi.',true);},25000);
+}
+function belVerbonden(){
+  if(!bel)return;bel.staat='praten';bel.start=Date.now();belRingel(false);
+  belKnoppen([{i:'🎙️',t:'Dempen',k:'rgba(255,255,255,.2)',f:'belDemp(this)'},{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
+  const tik=()=>{if(!bel||bel.staat!=='praten')return;const s=Math.floor((Date.now()-bel.start)/1000);belZet(bel.ander||'',Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));};
+  tik();bel.klok=setInterval(tik,1000);
+}
+function belDemp(knop){if(!bel||!bel.stream)return;const t=bel.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;knop.style.background=t.enabled?'rgba(255,255,255,.2)':'#fff';knop.textContent=t.enabled?'🎙️':'🔇';}
+function belOphangen(){if(!bel)return;chatZend({t:'bel-uit',id:bel.id});belEinde('Opgehangen');}
+function belEinde(tekst,stuurUit){
+  if(!bel)return;const b=bel;bel=null;
+  if(stuurUit)chatZend({t:'bel-uit',id:b.id});
+  clearTimeout(b.timer);clearInterval(b.klok);belRingel(false);
+  try{b.pc&&b.pc.close();}catch(e){}try{b.stream&&b.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+  document.getElementById('belAudio').srcObject=null;
+  belZet(b.ander||'',tekst||'Gesprek beëindigd');belKnoppen([]);
+  const duur=b.start?Math.round((Date.now()-b.start)/1000):0;
+  if(b.rol==='beller'||duur)try{chatVoegToe([{id:b.id+'-log',naam:chatNaam(),tekst:'📞 '+(duur?'Gebeld ('+Math.floor(duur/60)+':'+String(duur%60).padStart(2,'0')+')':'Gemiste oproep'),tijd:Date.now(),van:b.rol==='beller'?chatMijnId():'x'}]);}catch(e){}
+  setTimeout(()=>{if(!bel)belLaag(false);},1800);
+}
 // ── Internet: websites kiezen en openen (eigen sites in la_net_sites) ──
 const NET_STANDAARD=[
   {n:'Google',u:'https://www.google.com',i:'🔎'},{n:'YouTube',u:'https://www.youtube.com',i:'▶️'},
@@ -9326,7 +9429,7 @@ function scrollPagina(richting){
     const wrap=document.getElementById('scrollPijlen'); if(!wrap)return;
     const els=[document.getElementById('mainContent'),document.querySelector('.content'),document.documentElement,document.body];
     const kanScrollen=els.some(el=>el&&el.scrollHeight>el.clientHeight+20);
-    const toon=kanScrollen&&!zichtbaar('loginScreen')&&!zichtbaar('introScherm')&&!zichtbaar('startPagina');
+    const toon=kanScrollen&&!zichtbaar('loginScreen')&&!zichtbaar('introScherm')&&!zichtbaar('startPagina')&&!zichtbaar('belLaag')&&!zichtbaar('inlogLaag');
     wrap.style.display=toon?'flex':'none';
   }
   setInterval(check,700);
