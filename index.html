@@ -1298,7 +1298,7 @@ function resetAlleGebruikers(){
     <div class="home-pagina" data-pagina="chat" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div style="font-size:13px">Groep: <b id="chatGroepCode" style="letter-spacing:1px"></b> <span id="chatStatus" style="font-size:11px;color:#98989d"></span></div>
+          <div style="font-size:13px">Groep: <b id="chatGroepCode" style="letter-spacing:1px"></b> <span id="chatStatus" style="font-size:11px;color:#98989d"></span><div id="chatOnline" style="font-size:12px;color:#98989d;margin-top:3px"></div></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="home-mini" onclick="belStart()" style="background:#30d158!important">📞 Bellen</button>
             <button class="home-mini" onclick="chatDeel()">📤 Deel code</button>
@@ -4211,13 +4211,14 @@ function chatVerbind(){
     if(chatNet!==net||!m||m.van===net.mijn)return;
     const k=m.van+':'+m.nr;if(net.gezien.has(k))return;net.gezien.add(k);
     if(m.t==='msg')chatVoegToe([m]);
-    else if(m.t==='hoi'){const l=chatBerichten().slice(-30);if(l.length)setTimeout(()=>chatZend({t:'hist',lijst:l}),300+Math.random()*700);}
+    else if(m.t==='hoi'){chatZend({t:'hier',naam:chatNaam()});const l=chatBerichten().slice(-30);if(l.length)setTimeout(()=>chatZend({t:'hist',lijst:l}),300+Math.random()*700);}
     else if(m.t==='hist')chatVoegToe(m.lijst);
+    else if(m.t==='hier'){chatOnline[m.van]={naam:String(m.naam||'?').slice(0,20),t:Date.now()};chatOnlineToon();}
     else if(m.t&&m.t.indexOf('bel')===0)belBericht(m);
   };
   const verbind=(url,poging)=>{
     const l=pfMqttVerbind(url,'ra1c-'+net.mijn+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
-      ()=>{if(chatNet!==net)return;chatStatus('🟢 verbonden','#30d158');if(!net.klaar){net.klaar=true;setTimeout(()=>chatZend({t:'hoi'}),400);}},
+      ()=>{if(chatNet!==net)return;chatStatus('🟢 verbonden','#30d158');if(!net.klaar){net.klaar=true;setTimeout(()=>{chatZend({t:'hoi'});chatZend({t:'hier',naam:chatNaam()});},400);}},
       ()=>{if(chatNet!==net)return;net.lijnen=net.lijnen.filter(x=>x!==l);if(!net.lijnen.some(x=>x.open))chatStatus('🔴 geen verbinding','#ff453a');
         setTimeout(()=>{if(chatNet===net)verbind(url,(poging||0)+1);},Math.min(20000,3000*((poging||0)+1)));});
     net.lijnen.push(l);
@@ -4243,21 +4244,30 @@ function chatToon(){
   }).join('');
   el.scrollTop=el.scrollHeight;
 }
-function chatOpen(){
+function chatOpen(){setTimeout(chatOnlineToon,0);
   document.getElementById('chatGroepCode').textContent=chatGroep();
   document.getElementById('chatNaamIn').value=chatNaam();
   localStorage.setItem('la_chat_ongelezen','0');chatBadge();chatToon();chatVerbind();
   if(chatNet&&chatNet.lijnen.some(l=>l.open))chatStatus('🟢 verbonden','#30d158');
 }
 function chatInstOpen(){const v=document.getElementById('chatInst');v.style.display=v.style.display==='none'?'block':'none';}
-function chatGroepWissel(){
+function chatGroepWissel(){chatOnline={};
   const g=(document.getElementById('chatGroepIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!/^[A-Z0-9]{6,12}$/.test(g)){alert('Een groepscode heeft 6 tot 12 letters/cijfers.');return;}
   localStorage.setItem('la_chat_groep',g);document.getElementById('chatGroepIn').value='';chatStop();chatOpen();
   document.getElementById('chatInst').style.display='none';
 }
+// Wie is er nu online in deze groep? (iedereen stuurt elke 15 s een 'hier')
+let chatOnline={};
+function chatOnlineLijst(){const nu=Date.now();return Object.keys(chatOnline).filter(k=>nu-chatOnline[k].t<40000).map(k=>chatOnline[k].naam);}
+function chatOnlineToon(){const e=document.getElementById('chatOnline');if(!e)return;const l=[...new Set(chatOnlineLijst())];
+  e.innerHTML=l.length?'<span style="color:#30d158">● '+kalEsc(l.join(', '))+' '+(l.length>1?'zijn':'is')+' online</span>':'Niemand anders is nu online in deze groep';}
+setInterval(()=>{try{if(chatNet&&chatNet.lijnen.some(l=>l.open))chatZend({t:'hier',naam:chatNaam()});chatOnlineToon();}catch(e){}},15000);
+// Uitnodigingslink: ?groep=CODE zet dit apparaat meteen in die groep
+(function(){try{const q=new URLSearchParams(location.search),g=(q.get('groep')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(/^[A-Z0-9]{6,12}$/.test(g)){localStorage.setItem('la_chat_groep',g);q.delete('groep');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}})();
 function chatDeel(){
-  const g=chatGroep(),t='Chat mee in de app! Open '+location.origin+location.pathname+' → 💬 Chat → ⚙️ en typ groepscode: '+g;
+  const g=chatGroep(),t='Chat en bel met mij in de app! Tik op deze link: '+location.origin+location.pathname+'?groep='+g;
   if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
   try{navigator.clipboard.writeText(t);chatStatus('📋 gekopieerd','#30d158');}catch(e){prompt('Kopieer dit:',t);}
 }
@@ -4284,7 +4294,8 @@ function belStart(){
   bel={id:chatMijnId()+'-'+Date.now().toString(36),rol:'beller',staat:'bellen'};
   belLaag(true);document.getElementById('belIcoon').textContent='📞';belZet('Bellen...','Microfoon aanzetten...');
   belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
-  if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){belEinde('Bellen werkt niet in deze browser. Open de app in Chrome of Safari.',false,4000);return;}
+  if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){let inFrame=false;try{inFrame=window.top!==window;}catch(e){inFrame=true;}
+    belEinde(inFrame||!window.isSecureContext?'Bellen werkt hier niet. Open de app zelf in Safari of Chrome: ryanappz1.vercel.app':'Bellen werkt niet in deze browser. Zet Safari of Chrome op de nieuwste versie.',false,8000);return;}
   try{chatVerbind();}catch(e){}
   const b=bel;
   belMicro().then(st=>{
@@ -4292,7 +4303,7 @@ function belStart(){
     b.stream=st;belZet('Bellen...','Verbinden met de chat...');
     let n=0;const wacht=()=>{
       if(bel!==b)return;
-      if(chatNet&&chatNet.lijnen.some(l=>l.open)){belZet('Bellen...','Gaat over bij de ander...');belRingel('uit');chatZend({t:'bel',id:b.id,naam:chatNaam()});return;}
+      if(chatNet&&chatNet.lijnen.some(l=>l.open)){const on=chatOnlineLijst();belZet(on.length?'Bellen naar '+on.join(', ')+'...':'Bellen...',on.length?'Gaat over...':'Niemand anders is nu online. Heeft de ander de app open, in dezelfde groep?');belRingel('uit');chatZend({t:'bel',id:b.id,naam:chatNaam()});return;}
       if(++n>20){belEinde('Geen internetverbinding met de chat. Probeer het zo nog eens.',false,4000);return;}
       setTimeout(wacht,500);
     };wacht();
