@@ -383,6 +383,14 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 #startPagina{isolation:isolate}
 #startPagina.sp-vul::before{content:'';position:fixed;inset:-40px;z-index:-1;background:var(--spvaag) center/cover no-repeat;filter:blur(28px) brightness(.65);pointer-events:none}
 #startPagina.sp-vul::after{content:'';position:fixed;inset:0;z-index:-1;background:var(--spvaag) center/contain no-repeat;pointer-events:none}
+.inlog-persoon{display:flex;flex-direction:column;align-items:center;gap:6px;width:120px;padding:18px 8px;border-radius:24px;border:.5px solid rgba(255,255,255,.3);background:rgba(44,44,46,.55);color:#fff;font-size:17px;font-weight:600;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.inlog-persoon span{font-size:44px}
+.inlog-persoon:hover{background:rgba(72,72,74,.65)}
+.inlog-toets{width:72px;height:72px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:28px;font-weight:400;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.inlog-toets:active{background:rgba(255,255,255,.4)}
+.inlog-bol{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff}
+.inlog-bol.vol{background:#fff}
+@keyframes inlogSchud{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .sp-enter-knop:hover{background:rgba(0,0,0,.55)}
 .home-tegel{background:rgba(15,15,30,.55);border:1px solid rgba(255,255,255,.2);border-top:3px solid var(--k);border-radius:18px;padding:16px 6px;cursor:pointer;color:#fff;font-weight:800;font-size:13px;backdrop-filter:blur(6px);transition:transform .15s,background .15s}
 .home-tegel:hover{transform:translateY(-2px);background:rgba(15,15,30,.7)}
@@ -1079,6 +1087,26 @@ function resetAlleGebruikers(){
 </div>
 
 <!-- Panelen van de tegels (Kalender, Weer, Spellen, Info) en de achtergrondkiezer -->
+<div id="inlogLaag" style="display:none;position:fixed;inset:0;z-index:10005;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);color:#fff;text-align:center">
+  <div style="width:min(340px,100%)">
+    <div id="inlogStap1">
+      <div style="font-size:22px;font-weight:700;margin-bottom:18px;text-shadow:0 1px 6px rgba(0,0,0,.5)">Wie ben jij?</div>
+      <div style="display:flex;gap:14px;justify-content:center">
+        <button class="inlog-persoon" onclick="inlogKies('Armin')"><span>🦁</span>Armin</button>
+        <button class="inlog-persoon" onclick="inlogKies('Faro')"><span>🐯</span>Faro</button>
+      </div>
+      <button class="home-mini" style="margin-top:22px" onclick="inlogDicht()">← Terug</button>
+    </div>
+    <div id="inlogStap2" style="display:none">
+      <div id="inlogWie" style="font-size:40px"></div>
+      <div id="inlogTitel" style="font-size:18px;font-weight:700;margin:6px 0 4px;text-shadow:0 1px 6px rgba(0,0,0,.5)"></div>
+      <div id="inlogUitleg" style="font-size:13px;color:rgba(255,255,255,.8);min-height:18px"></div>
+      <div id="inlogBolletjes" style="display:flex;gap:14px;justify-content:center;margin:16px 0 18px"></div>
+      <div id="inlogToetsen" style="display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center"></div>
+      <button class="home-mini" style="margin-top:18px" onclick="inlogTerug()">← Andere naam</button>
+    </div>
+  </div>
+</div>
 <div id="spLagen" style="position:relative;z-index:10003;color:#fff">
   <div id="spPaneelBg" onclick="if(event.target===this)spPaneelDicht()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10003;align-items:center;justify-content:center;padding:14px">
     <div style="background:rgba(17,17,30,.97);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:16px;width:min(560px,100%);max-height:88vh;overflow-y:auto;text-align:left">
@@ -1182,6 +1210,7 @@ function resetAlleGebruikers(){
     <div id="homeKop" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
       <div id="homeKopTitel" style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);text-align:left">✨ Home</div>
       <div style="display:flex;gap:6px">
+        <button class="home-mini" id="inlogWieKnop" onclick="inlogUit()" title="Uitloggen" style="display:none"></button>
         <button class="home-mini" onclick="spOpenStartpagina()">🏁 Startpagina</button>
         <button class="home-mini" id="homeTerugKnop" onclick="homePagina('')" style="display:none">🏠 Home</button>
       </div>
@@ -4519,12 +4548,73 @@ function homePagina(naam){
   chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
 }
-function spNaarApp(){
+function spNaarApp(ingelogd){
+  if(ingelogd!==true){inlogOpen();return;}
   spPaneelDicht();
   const sp=document.getElementById('startPagina');
   sp.style.opacity='0';setTimeout(()=>{sp.style.display='none';},400);
   try{terugNaarStartpagina();}catch(e){}
 }
+// ── Inloggen na Enter: Armin of Faro met een eigen code van 4 cijfers ──
+// De eerste keer kiest ieder zelf een code (bewaard op dit apparaat: la_inlog_codes).
+const INLOG_NAMEN={Armin:'🦁',Faro:'🐯'};
+let inlog={naam:'',invoer:'',stap:'',eerste:''};
+function inlogCodes(){try{return JSON.parse(localStorage.getItem('la_inlog_codes')||'{}')||{};}catch(e){return {};}}
+function inlogOpen(){
+  const l=document.getElementById('inlogLaag');l.style.display='flex';
+  document.getElementById('inlogStap1').style.display='block';document.getElementById('inlogStap2').style.display='none';
+  if(!document.getElementById('inlogToetsen').children.length){
+    document.getElementById('inlogToetsen').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?'<button class="inlog-toets" onclick="inlogToets(\''+k+'\')"'+(k==='⌫'?' style="background:none;font-size:22px"':'')+'>'+k+'</button>':'<span></span>').join('');
+  }
+}
+function inlogDicht(){document.getElementById('inlogLaag').style.display='none';}
+function inlogTerug(){document.getElementById('inlogStap1').style.display='block';document.getElementById('inlogStap2').style.display='none';}
+function inlogKies(naam){
+  const heeft=!!inlogCodes()[naam];
+  inlog={naam,invoer:'',stap:heeft?'code':'nieuw',eerste:''};
+  document.getElementById('inlogStap1').style.display='none';document.getElementById('inlogStap2').style.display='block';
+  document.getElementById('inlogWie').textContent=INLOG_NAMEN[naam]||'🙂';
+  inlogTekst();inlogBol();
+}
+function inlogTekst(u){
+  const t={code:'Hoi '+inlog.naam+'! Typ je code',nieuw:'Kies een code, '+inlog.naam,herhaal:'Typ je nieuwe code nog een keer'}[inlog.stap];
+  document.getElementById('inlogTitel').textContent=t;
+  document.getElementById('inlogUitleg').textContent=u||(inlog.stap==='nieuw'?'4 cijfers die alleen jij weet':'');
+}
+function inlogBol(){document.getElementById('inlogBolletjes').innerHTML=[0,1,2,3].map(i=>'<div class="inlog-bol'+(i<inlog.invoer.length?' vol':'')+'"></div>').join('');}
+function inlogFout(u){
+  const b=document.getElementById('inlogBolletjes');b.style.animation='none';void b.offsetWidth;b.style.animation='inlogSchud .4s';
+  try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}
+  inlog.invoer='';setTimeout(inlogBol,250);inlogTekst(u);
+}
+function inlogToets(k){
+  if(k==='⌫'){inlog.invoer=inlog.invoer.slice(0,-1);inlogBol();return;}
+  if(inlog.invoer.length>=4)return;
+  inlog.invoer+=k;inlogBol();
+  if(inlog.invoer.length<4)return;
+  const c=inlog.invoer;
+  setTimeout(()=>{
+    if(inlog.stap==='code'){
+      if(inlogCodes()[inlog.naam]===c)inlogKlaar();else inlogFout('Verkeerde code, probeer opnieuw');
+    } else if(inlog.stap==='nieuw'){
+      inlog.eerste=c;inlog.stap='herhaal';inlog.invoer='';inlogBol();inlogTekst();
+    } else if(inlog.stap==='herhaal'){
+      if(c===inlog.eerste){const o=inlogCodes();o[inlog.naam]=c;localStorage.setItem('la_inlog_codes',JSON.stringify(o));inlogKlaar();}
+      else{inlog.stap='nieuw';inlogFout('De codes waren niet hetzelfde. Kies opnieuw.');}
+    }
+  },150);
+}
+document.addEventListener('keydown',e=>{
+  const l=document.getElementById('inlogLaag');if(!l||l.style.display==='none')return;
+  if(document.getElementById('inlogStap2').style.display==='none'){if(e.key==='Escape')inlogDicht();return;}
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();inlogToets(e.key);}else if(e.key==='Backspace'){e.preventDefault();inlogToets('⌫');}else if(e.key==='Escape')inlogTerug();
+});
+function inlogKlaar(){
+  try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);}catch(e){}
+  inlogWieToon();inlogDicht();spNaarApp(true);
+}
+function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&INLOG_NAMEN[n]){b.textContent=INLOG_NAMEN[n]+' '+n+' · Uitloggen';b.style.display='inline-block';}}
+function inlogUit(){inlogDicht();const b=document.getElementById('inlogWieKnop');if(b)b.style.display='none';spOpenStartpagina();}
 function spOpenStartpagina(){
   const sp=document.getElementById('startPagina');
   sp.style.display='flex';requestAnimationFrame(()=>{sp.style.opacity='1';});
