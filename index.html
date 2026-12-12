@@ -4272,6 +4272,9 @@ function chatDeel(){
   try{navigator.clipboard.writeText(t);chatStatus('📋 gekopieerd','#30d158');}catch(e){prompt('Kopieer dit:',t);}
 }
 setTimeout(()=>{try{chatBadge();chatVerbind();}catch(e){}},2500);
+// Telefoon weer aan / app weer op voorgrond: chat opnieuw verbinden als de lijn dicht is
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+  try{if(!chatNet||!chatNet.lijnen.some(l=>l.open)){chatStop();chatVerbind();}setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}});
 // ── Bellen in de chat (spraak via WebRTC; het 'aanbellen' gaat via de chat-verbinding) ──
 const BEL_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
@@ -4304,7 +4307,9 @@ function belStart(){
     b.stream=st;belZet('Bellen...','Verbinden met de chat...');
     let n=0;const wacht=()=>{
       if(bel!==b)return;
-      if(chatNet&&chatNet.lijnen.some(l=>l.open)){const on=chatOnlineLijst();belZet(on.length?'Bellen naar '+on.join(', ')+'...':'Bellen...',on.length?'Gaat over...':'Niemand anders is nu online. Heeft de ander de app open, in dezelfde groep?');belRingel('uit');chatZend({t:'bel',id:b.id,naam:chatNaam()});return;}
+      if(chatNet&&chatNet.lijnen.some(l=>l.open)){const on=chatOnlineLijst();belZet(on.length?'Bellen naar '+on.join(', ')+'...':'Bellen...',on.length?'Gaat over...':'Niemand anders is nu online. Heeft de ander de app open, in dezelfde groep?');belRingel('uit');chatZend({t:'bel',id:b.id,naam:chatNaam()});
+        // Oproep elke 3 s herhalen: telefoons die net (weer) verbinden krijgen hem dan ook
+        b.herhaal=setInterval(()=>{if(bel!==b||b.staat!=='bellen'){clearInterval(b.herhaal);return;}chatZend({t:'bel',id:b.id,naam:chatNaam()});},3000);return;}
       if(++n>20){belEinde('Geen internetverbinding met de chat. Probeer het zo nog eens.',false,4000);return;}
       setTimeout(wacht,500);
     };wacht();
@@ -4346,9 +4351,10 @@ function belSpeel(){
   });
 }
 function belIceKlaar(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,3500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r();}};});}
+const belKlaarIds=new Set();
 async function belBericht(m){
   if(m.t==='bel'){
-    if(bel){return;} // al in gesprek
+    if(bel||belKlaarIds.has(m.id)){return;} // al in gesprek of al afgelopen
     bel={id:m.id,rol:'gebelde',ander:m.naam,beller:m.van,staat:'gaat'};
     belLaag(true);document.getElementById('belIcoon').textContent='📲';belZet(m.naam||'Iemand','belt je...');belRingel('in');
     belKnoppen([{i:'✕',t:'Weigeren',k:'#ff453a',f:'belOphangen()'},{i:'📞',t:'Opnemen',k:'#30d158',f:'belOpnemen()'}]);
@@ -4395,7 +4401,7 @@ function belVerbonden(){
 function belDemp(knop){if(!bel||!bel.stream)return;const t=bel.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;knop.style.background=t.enabled?'rgba(255,255,255,.2)':'#fff';knop.textContent=t.enabled?'🎙️':'🔇';}
 function belOphangen(){if(!bel)return;chatZend({t:'bel-uit',id:bel.id});belEinde('Opgehangen');}
 function belEinde(tekst,stuurUit,wachtMs){
-  if(!bel)return;const b=bel;bel=null;
+  if(!bel)return;const b=bel;bel=null;belKlaarIds.add(b.id);
   if(stuurUit)chatZend({t:'bel-uit',id:b.id});
   clearTimeout(b.timer);clearInterval(b.klok);belRingel(false);
   try{b.pc&&b.pc.close();}catch(e){}try{b.stream&&b.stream.getTracks().forEach(t=>t.stop());}catch(e){}
