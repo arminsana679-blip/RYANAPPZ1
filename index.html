@@ -4291,6 +4291,7 @@ async function belMicro(){
 }
 function belStart(){
   if(bel){belLaag(true);return;}
+  belOntgrendel();
   bel={id:chatMijnId()+'-'+Date.now().toString(36),rol:'beller',staat:'bellen'};
   belLaag(true);document.getElementById('belIcoon').textContent='📞';belZet('Bellen...','Microfoon aanzetten...');
   belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
@@ -4313,13 +4314,36 @@ function belStart(){
 function belPc(){
   const pc=new RTCPeerConnection({iceServers:BEL_ICE});bel.pc=pc;
   bel.stream.getTracks().forEach(t=>pc.addTrack(t,bel.stream));
-  pc.ontrack=e=>{const a=document.getElementById('belAudio');a.srcObject=e.streams[0];a.play&&a.play().catch(()=>{});};
+  pc.ontrack=e=>{
+    const a=document.getElementById('belAudio');
+    let st=e.streams&&e.streams[0];
+    if(!st){st=a.srcObject instanceof MediaStream?a.srcObject:new MediaStream();st.addTrack(e.track);}
+    a.srcObject=st;a.muted=false;a.volume=1;belSpeel();
+  };
   pc.onconnectionstatechange=()=>{
     if(!bel||bel.pc!==pc)return;
     if(pc.connectionState==='connected')belVerbonden();
     if(pc.connectionState==='failed')belEinde('Verbinding mislukt. Probeer het op wifi.',true);
   };
   return pc;
+}
+// Telefoons (vooral iPhone/Safari) spelen geluid alleen af na een tik. Daarom 'ontgrendelen' we
+// de audio bij Bellen/Opnemen, en tonen we een knop als het toch geblokkeerd is.
+function belOntgrendel(){
+  const a=document.getElementById('belAudio');
+  try{a.muted=false;const p=a.play();p&&p.catch(()=>{});}catch(e){}
+  try{const c=belRingel.c||(belRingel.c=new (window.AudioContext||window.webkitAudioContext)());c.resume&&c.resume();}catch(e){}
+}
+function belSpeel(){
+  const a=document.getElementById('belAudio');if(!a.srcObject)return;
+  const p=a.play&&a.play();
+  if(p&&p.then)p.then(()=>{const k=document.getElementById('belGeluidKnop');if(k)k.remove();}).catch(()=>{
+    if(document.getElementById('belGeluidKnop'))return;
+    const k=document.createElement('button');k.id='belGeluidKnop';k.textContent='🔊 Tik hier om de ander te horen';
+    k.style.cssText='margin-top:14px;padding:12px 18px;border-radius:999px;border:none;background:#0a84ff;color:#fff;font-size:16px;font-weight:600;cursor:pointer';
+    k.onclick=()=>{a.muted=false;a.play().then(()=>k.remove()).catch(()=>{});};
+    document.getElementById('belLaag').appendChild(k);
+  });
 }
 function belIceKlaar(pc){return new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,3500);pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r();}};});}
 async function belBericht(m){
@@ -4352,6 +4376,7 @@ async function belBericht(m){
 }
 function belOpnemen(){
   if(!bel||bel.staat!=='gaat')return;
+  belOntgrendel();
   bel.staat='verbinden';clearTimeout(bel.timer);belRingel(false);belZet(bel.ander,'Verbinden...');
   belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
   belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;chatZend({t:'bel-ok',id:bel.id,aan:bel.beller,naam:chatNaam()});chatZend({t:'bel-bezet',id:bel.id,aan:chatMijnId()});})
@@ -4359,7 +4384,10 @@ function belOpnemen(){
   setTimeout(()=>{if(bel&&bel.staat==='verbinden')belEinde('Verbinding mislukt. Probeer het op wifi.',true);},25000);
 }
 function belVerbonden(){
-  if(!bel)return;bel.staat='praten';bel.start=Date.now();belRingel(false);
+  if(!bel)return;belSpeel();
+  // Na 6 s controleren of er echt geluid binnenkomt
+  const b=bel;setTimeout(async()=>{try{if(bel!==b||!b.pc)return;let bytes=0;(await b.pc.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&(r.kind==='audio'||r.mediaType==='audio'))bytes+=r.bytesReceived||0;});
+    if(!bytes){const e=document.getElementById('belStatus');if(e)e.textContent+=' · ⚠️ er komt geen geluid binnen';}}catch(e){}},6000);bel.staat='praten';bel.start=Date.now();belRingel(false);
   belKnoppen([{i:'🎙️',t:'Dempen',k:'rgba(255,255,255,.2)',f:'belDemp(this)'},{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
   const tik=()=>{if(!bel||bel.staat!=='praten')return;const s=Math.floor((Date.now()-bel.start)/1000);belZet(bel.ander||'',Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));};
   tik();bel.klok=setInterval(tik,1000);
@@ -4371,7 +4399,7 @@ function belEinde(tekst,stuurUit,wachtMs){
   if(stuurUit)chatZend({t:'bel-uit',id:b.id});
   clearTimeout(b.timer);clearInterval(b.klok);belRingel(false);
   try{b.pc&&b.pc.close();}catch(e){}try{b.stream&&b.stream.getTracks().forEach(t=>t.stop());}catch(e){}
-  document.getElementById('belAudio').srcObject=null;
+  document.getElementById('belAudio').srcObject=null;{const k=document.getElementById('belGeluidKnop');if(k)k.remove();}
   belZet(b.ander||'',tekst||'Gesprek beëindigd');belKnoppen([]);
   const duur=b.start?Math.round((Date.now()-b.start)/1000):0;
   if(b.stream&&(b.rol==='beller'||duur))try{chatVoegToe([{id:b.id+'-log',naam:chatNaam(),tekst:'📞 '+(duur?'Gebeld ('+Math.floor(duur/60)+':'+String(duur%60).padStart(2,'0')+')':'Gemiste oproep'),tijd:Date.now(),van:b.rol==='beller'?chatMijnId():'x'}]);}catch(e){}
