@@ -4558,6 +4558,7 @@ function spNaarApp(ingelogd){
 // ── Inloggen na Enter: Armin of Faro met een eigen code van 4 cijfers ──
 // De eerste keer kiest ieder zelf een code (bewaard op dit apparaat: la_inlog_codes).
 const INLOG_NAMEN={Armin:'🦁',Faro:'🐯'};
+const INLOG_STANDAARD_CODE='1234'; // vaste code voor Armin en Faro (zelf gekozen code op dit apparaat gaat voor)
 let inlog={naam:'',invoer:'',stap:'',eerste:''};
 function inlogCodes(){try{return JSON.parse(localStorage.getItem('la_inlog_codes')||'{}')||{};}catch(e){return {};}}
 function inlogOpen(){
@@ -4570,8 +4571,7 @@ function inlogOpen(){
 function inlogDicht(){document.getElementById('inlogLaag').style.display='none';}
 function inlogTerug(){document.getElementById('inlogStap1').style.display='block';document.getElementById('inlogStap2').style.display='none';}
 function inlogKies(naam){
-  const heeft=!!inlogCodes()[naam];
-  inlog={naam,invoer:'',stap:heeft?'code':'nieuw',eerste:''};
+  inlog={naam,invoer:'',stap:'code',eerste:''};
   document.getElementById('inlogStap1').style.display='none';document.getElementById('inlogStap2').style.display='block';
   document.getElementById('inlogWie').textContent=INLOG_NAMEN[naam]||'🙂';
   inlogTekst();inlogBol();
@@ -4595,7 +4595,7 @@ function inlogToets(k){
   const c=inlog.invoer;
   setTimeout(()=>{
     if(inlog.stap==='code'){
-      if(inlogCodes()[inlog.naam]===c)inlogKlaar();else inlogFout('Verkeerde code, probeer opnieuw');
+      if(c===INLOG_STANDAARD_CODE||inlogCodes()[inlog.naam]===c)inlogKlaar();else inlogFout('Verkeerde code, probeer opnieuw');
     } else if(inlog.stap==='nieuw'){
       inlog.eerste=c;inlog.stap='herhaal';inlog.invoer='';inlogBol();inlogTekst();
     } else if(inlog.stap==='herhaal'){
