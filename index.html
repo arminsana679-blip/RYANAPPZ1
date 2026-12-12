@@ -4276,6 +4276,16 @@ setTimeout(()=>{try{chatBadge();chatVerbind();}catch(e){}},2500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
   try{if(!chatNet||!chatNet.lijnen.some(l=>l.open)){chatStop();chatVerbind();}setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}});
 // ── Bellen in de chat (spraak via WebRTC; het 'aanbellen' gaat via de chat-verbinding) ──
+// Eigen TURN-server (Cloudflare) via /api/turn op Vercel; tijdelijke gegevens, 12 uur bewaard
+const BEL_ICE_TURN={lijst:[],tijd:0};
+function belIceLaad(){
+  if(Date.now()-BEL_ICE_TURN.tijd<12*3600e3)return;
+  fetch('/api/turn',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    const l=[].concat(d.iceServers||[]).filter(x=>x&&x.urls);
+    if(l.length){BEL_ICE_TURN.lijst=l;BEL_ICE_TURN.tijd=Date.now();}
+  }).catch(()=>{});
+}
+setTimeout(()=>{try{belIceLaad();}catch(e){}},3000);
 const BEL_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 let bel=null; // {id, rol:'beller'|'gebelde', ander, pc, stream, staat, start, timer, bel}
@@ -4294,7 +4304,7 @@ async function belMicro(){
 }
 function belStart(){
   if(bel){belLaag(true);return;}
-  belOntgrendel();
+  belOntgrendel();belIceLaad();
   bel={id:chatMijnId()+'-'+Date.now().toString(36),rol:'beller',staat:'bellen'};
   belLaag(true);document.getElementById('belIcoon').textContent='📞';belZet('Bellen...','Microfoon aanzetten...');
   belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
@@ -4317,7 +4327,7 @@ function belStart(){
   b.timer=setTimeout(()=>{if(bel===b&&b.staat==='bellen'){chatZend({t:'bel-uit',id:b.id});belEinde('Niemand nam op. Staat de app open bij de ander?',false,4000);}},45000);
 }
 function belPc(){
-  const pc=new RTCPeerConnection({iceServers:BEL_ICE});bel.pc=pc;
+  const pc=new RTCPeerConnection({iceServers:BEL_ICE_TURN.lijst.concat(BEL_ICE)});bel.pc=pc;
   bel.stream.getTracks().forEach(t=>pc.addTrack(t,bel.stream));
   pc.ontrack=e=>{
     const a=document.getElementById('belAudio');
@@ -4382,7 +4392,7 @@ async function belBericht(m){
 }
 function belOpnemen(){
   if(!bel||bel.staat!=='gaat')return;
-  belOntgrendel();
+  belOntgrendel();belIceLaad();
   bel.staat='verbinden';clearTimeout(bel.timer);belRingel(false);belZet(bel.ander,'Verbinden...');
   belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
   belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;chatZend({t:'bel-ok',id:bel.id,aan:bel.beller,naam:chatNaam()});chatZend({t:'bel-bezet',id:bel.id,aan:chatMijnId()});})
