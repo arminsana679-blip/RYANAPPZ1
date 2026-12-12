@@ -4734,8 +4734,11 @@ document.addEventListener('keydown',e=>{
   if(document.getElementById('inlogStap2').style.display==='none'){if(e.key==='Escape')inlogDicht();return;}
   if(/^[0-9]$/.test(e.key)){e.preventDefault();inlogToets(e.key);}else if(e.key==='Backspace'){e.preventDefault();inlogToets('⌫');}else if(e.key==='Escape')inlogTerug();
 });
+const FAMILIE_GROEP='SANAFAM7Q2X'; // Armin en Faro zitten na inloggen vanzelf samen in deze chatgroep
 function inlogKlaar(){
-  try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);}catch(e){}
+  try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);
+    if(localStorage.getItem('la_chat_groep')!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}
+    chatVerbind();setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}
   inlogWieToon();inlogDicht();spNaarApp(true);
 }
 function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&INLOG_NAMEN[n]){b.textContent=INLOG_NAMEN[n]+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';}}
