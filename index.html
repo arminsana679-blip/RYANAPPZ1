@@ -1187,7 +1187,7 @@ function resetAlleGebruikers(){
       </div>
     </div>
     <!-- Home: alleen tegels -->
-    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('internet')" style="--k:#0a84ff"><div class="ht-ico">🌍</div><div>Internet</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
+    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('chat')" style="--k:#30d158;position:relative"><span id="chatTegelBadge" class="ht-badge" style="display:none"></span><div class="ht-ico">💬</div><div>Chat</div></div><div class="home-tegel" onclick="homePagina('internet')" style="--k:#0a84ff"><div class="ht-ico">🌍</div><div>Internet</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
     <div class="home-pagina" data-pagina="samen" style="display:none">
     <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:500px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
       <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px">🌐 Samen Spring &amp; Loop spelen</div>
@@ -1258,6 +1258,29 @@ function resetAlleGebruikers(){
       </div>
       <div id="kalNotitieLijst" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left"></div>
     
+    </div>
+    <div class="home-pagina" data-pagina="chat" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="font-size:13px">Groep: <b id="chatGroepCode" style="letter-spacing:1px"></b> <span id="chatStatus" style="font-size:11px;color:#98989d"></span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="home-mini" onclick="chatDeel()">📤 Deel code</button>
+            <button class="home-mini" onclick="chatInstOpen()">⚙️</button>
+          </div>
+        </div>
+        <div id="chatInst" style="display:none;margin-top:10px;border-top:.5px solid rgba(255,255,255,.12);padding-top:10px">
+          <div style="font-size:12px;color:#98989d;margin-bottom:4px">Jouw naam in de chat</div>
+          <input id="chatNaamIn" type="text" maxlength="20" placeholder="Jouw naam" style="width:100%;padding:9px 11px" onchange="chatNaamZet(this.value)">
+          <div style="font-size:12px;color:#98989d;margin:10px 0 4px">Meedoen met een andere groep? Typ de code van je vriend:</div>
+          <div style="display:flex;gap:6px"><input id="chatGroepIn" type="text" maxlength="12" placeholder="bv. K7P2QX9M" style="flex:1;min-width:0;padding:9px 11px;text-transform:uppercase" onkeydown="if(event.key==='Enter')chatGroepWissel()"><button class="sp-knop" style="margin:0" onclick="chatGroepWissel()">Doe mee</button></div>
+          <div style="font-size:11px;color:#98989d;margin-top:8px">Iedereen met dezelfde groepscode ziet dezelfde berichten. Deel de code alleen met familie en vrienden, en zet geen geheime dingen in de chat.</div>
+        </div>
+      </div>
+      <div id="chatLijst" class="kwk-kaart" style="margin-top:10px;height:min(52vh,460px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;text-align:left"></div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <input id="chatTyp" type="text" maxlength="300" placeholder="Typ een bericht..." autocomplete="off" style="flex:1;min-width:0;padding:11px 14px;font-size:15px;border-radius:999px!important" onkeydown="if(event.key==='Enter')chatStuur()">
+        <button class="sp-knop" style="margin:0;border-radius:999px!important;background:#0a84ff!important" onclick="chatStuur()">Stuur</button>
+      </div>
     </div>
     <div class="home-pagina" data-pagina="internet" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
@@ -4120,6 +4143,87 @@ function kwkToonKalender(){
   document.getElementById('kwkFeest').textContent=(kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear()&&vf?'Vandaag: '+vf+'  ·  ':'')+(lijst.length?lijst.join('  ·  '):'');
   kalToonLijst();kalBadge();
 }
+// ── Chat tussen apparaten (via dezelfde gratis MQTT-servers als online spelen) ──
+// Berichten per groep bewaard in la_chat_<groep>; wie binnenkomt krijgt de laatste berichten van de anderen.
+let chatNet=null,chatPaginaOpen=false;
+function chatGroep(){let g='';try{g=localStorage.getItem('la_chat_groep')||'';}catch(e){}
+  if(!/^[A-Z0-9]{6,12}$/.test(g)){const t='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';g='';for(let i=0;i<8;i++)g+=t[Math.floor(Math.random()*t.length)];try{localStorage.setItem('la_chat_groep',g);}catch(e){}}
+  return g;}
+function chatNaam(){let n='';try{n=localStorage.getItem('la_chat_naam')||localStorage.getItem('la_actieve_gebruiker')||'';}catch(e){}return n||'Ik';}
+function chatNaamZet(v){v=String(v||'').trim().slice(0,20);if(v)localStorage.setItem('la_chat_naam',v);}
+function chatMijnId(){let i=localStorage.getItem('la_chat_id');if(!i){i=Math.random().toString(36).slice(2,10);localStorage.setItem('la_chat_id',i);}return i;}
+function chatBerichten(){try{return JSON.parse(localStorage.getItem('la_chat_'+chatGroep())||'[]')||[];}catch(e){return [];}}
+function chatBewaar(l){l.sort((a,b)=>a.tijd-b.tijd);if(l.length>200)l=l.slice(-200);localStorage.setItem('la_chat_'+chatGroep(),JSON.stringify(l));}
+function chatVoegToe(lijst){
+  const l=chatBerichten(),ids=new Set(l.map(m=>m.id));let nieuw=0;
+  (lijst||[]).forEach(m=>{if(m&&m.id&&typeof m.tekst==='string'&&!ids.has(m.id)){ids.add(m.id);l.push({id:String(m.id).slice(0,40),naam:String(m.naam||'?').slice(0,20),tekst:m.tekst.slice(0,300),tijd:+m.tijd||Date.now(),van:String(m.van||'')});if(m.van!==chatMijnId())nieuw++;}});
+  if(!nieuw&&!(lijst||[]).some(m=>m&&m.van===chatMijnId()))return;
+  chatBewaar(l);
+  if(nieuw&&!chatPaginaOpen){const n=(+localStorage.getItem('la_chat_ongelezen')||0)+nieuw;localStorage.setItem('la_chat_ongelezen',n);}
+  chatToon();chatBadge();
+}
+function chatBadge(){const b=document.getElementById('chatTegelBadge');if(!b)return;const n=+localStorage.getItem('la_chat_ongelezen')||0;b.style.display=n?'inline-block':'none';b.textContent=n>9?'9+':n;}
+function chatStatus(t,k){const e=document.getElementById('chatStatus');if(e){e.textContent=t;e.style.color=k||'#98989d';}}
+function chatVerbind(){
+  if(chatNet&&chatNet.groep===chatGroep())return;
+  chatStop();
+  const net={groep:chatGroep(),lijnen:[],gezien:new Set(),nr:0,klaar:false,mijn:chatMijnId()};chatNet=net;
+  const topic='ryanappz1/chat/v1/'+net.groep;
+  chatStatus('⏳ verbinden...');
+  const ontvang=m=>{
+    if(chatNet!==net||!m||m.van===net.mijn)return;
+    const k=m.van+':'+m.nr;if(net.gezien.has(k))return;net.gezien.add(k);
+    if(m.t==='msg')chatVoegToe([m]);
+    else if(m.t==='hoi'){const l=chatBerichten().slice(-30);if(l.length)setTimeout(()=>chatZend({t:'hist',lijst:l}),300+Math.random()*700);}
+    else if(m.t==='hist')chatVoegToe(m.lijst);
+  };
+  const verbind=(url,poging)=>{
+    const l=pfMqttVerbind(url,'ra1c-'+net.mijn+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
+      ()=>{if(chatNet!==net)return;chatStatus('🟢 verbonden','#30d158');if(!net.klaar){net.klaar=true;setTimeout(()=>chatZend({t:'hoi'}),400);}},
+      ()=>{if(chatNet!==net)return;net.lijnen=net.lijnen.filter(x=>x!==l);if(!net.lijnen.some(x=>x.open))chatStatus('🔴 geen verbinding','#ff453a');
+        setTimeout(()=>{if(chatNet===net)verbind(url,(poging||0)+1);},Math.min(20000,3000*((poging||0)+1)));});
+    net.lijnen.push(l);
+  };
+  PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
+}
+function chatZend(obj){if(!chatNet)return;obj.van=chatNet.mijn;obj.nr=++chatNet.nr;chatNet.lijnen.forEach(l=>l.stuur&&l.stuur(obj));}
+function chatStop(){if(!chatNet)return;const n=chatNet;chatNet=null;n.lijnen.forEach(l=>{try{l.sluit();}catch(e){}});}
+function chatStuur(){
+  const i=document.getElementById('chatTyp'),t=(i.value||'').trim().slice(0,300);if(!t)return;
+  const m={t:'msg',id:chatMijnId()+'-'+Date.now().toString(36),naam:chatNaam(),tekst:t,tijd:Date.now(),van:chatMijnId()};
+  i.value='';chatVoegToe([m]);chatZend(Object.assign({},m));
+}
+function chatToon(){
+  const el=document.getElementById('chatLijst');if(!el)return;
+  const l=chatBerichten(),ik=chatMijnId();
+  if(!l.length){el.innerHTML='<div style="margin:auto;text-align:center;color:#98989d;font-size:13px">Nog geen berichten. Stuur het eerste! 👋<br><br>Deel je groepscode zodat anderen mee kunnen chatten.</div>';return;}
+  let dag='';
+  el.innerHTML=l.map(m=>{
+    const d=new Date(m.tijd),mij=m.van===ik,dg=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+    const kop=dg!==dag?'<div style="text-align:center;font-size:11px;color:#98989d;margin:6px 0">'+kalEsc(dag=dg)+'</div>':'';
+    return kop+'<div style="display:flex;flex-direction:column;align-items:'+(mij?'flex-end':'flex-start')+'"><div style="background:'+(mij?'#0a84ff':'rgba(118,118,128,.3)')+';color:#fff;border-radius:18px;padding:7px 12px;max-width:80%;word-break:break-word;white-space:pre-wrap">'+(mij?'':'<div style="font-size:11px;font-weight:700;color:#30d158;margin-bottom:1px">'+kalEsc(m.naam)+'</div>')+kalEsc(m.tekst)+'</div><div style="font-size:10px;color:#98989d;margin:2px 6px 0">'+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function chatOpen(){
+  document.getElementById('chatGroepCode').textContent=chatGroep();
+  document.getElementById('chatNaamIn').value=chatNaam();
+  localStorage.setItem('la_chat_ongelezen','0');chatBadge();chatToon();chatVerbind();
+  if(chatNet&&chatNet.lijnen.some(l=>l.open))chatStatus('🟢 verbonden','#30d158');
+}
+function chatInstOpen(){const v=document.getElementById('chatInst');v.style.display=v.style.display==='none'?'block':'none';}
+function chatGroepWissel(){
+  const g=(document.getElementById('chatGroepIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-Z0-9]{6,12}$/.test(g)){alert('Een groepscode heeft 6 tot 12 letters/cijfers.');return;}
+  localStorage.setItem('la_chat_groep',g);document.getElementById('chatGroepIn').value='';chatStop();chatOpen();
+  document.getElementById('chatInst').style.display='none';
+}
+function chatDeel(){
+  const g=chatGroep(),t='Chat mee in de app! Open '+location.origin+location.pathname+' → 💬 Chat → ⚙️ en typ groepscode: '+g;
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
+  try{navigator.clipboard.writeText(t);chatStatus('📋 gekopieerd','#30d158');}catch(e){prompt('Kopieer dit:',t);}
+}
+setTimeout(()=>{try{chatBadge();chatVerbind();}catch(e){}},2500);
 // ── Internet: websites kiezen en openen (eigen sites in la_net_sites) ──
 const NET_STANDAARD=[
   {n:'Google',u:'https://www.google.com',i:'🔎'},{n:'YouTube',u:'https://www.youtube.com',i:'▶️'},
@@ -4402,7 +4506,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet'};
+const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat'};
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
@@ -4412,6 +4516,7 @@ function homePagina(naam){
   if(naam==='weer'){kwkWeer();spWeerNL();}
   if(naam==='kalender')kwkToonKalender();
   if(naam==='internet')netToon();
+  chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
 }
 function spNaarApp(){
@@ -4759,6 +4864,7 @@ function getChatBerichten(){
 function slaChBOp(b){localStorage.setItem('la_chat',JSON.stringify(b));}
 
 function toggleChatPanel(){
+  try{const ss=document.getElementById('startPagina');terugNaarStartpagina();homePagina('chat');return;}catch(e){}
   const p=document.getElementById('chatPanel');
   if(!p)return;
   if(p.style.display==='none'){
