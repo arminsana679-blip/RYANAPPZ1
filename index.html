@@ -4280,14 +4280,24 @@ async function belMicro(){
   return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
 }
 function belStart(){
-  if(bel)return;
-  if(!chatNet||!chatNet.lijnen.some(l=>l.open)){alert('Geen verbinding met de chat. Probeer het zo nog eens.');return;}
+  if(bel){belLaag(true);return;}
   bel={id:chatMijnId()+'-'+Date.now().toString(36),rol:'beller',staat:'bellen'};
-  belLaag(true);belZet('Bellen...','Wachten tot iemand opneemt');document.getElementById('belIcoon').textContent='📞';
-  belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);belRingel('uit');
-  belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;chatZend({t:'bel',id:bel.id,naam:chatNaam()});})
-    .catch(()=>{belEinde('Je microfoon mag niet gebruikt worden. Sta de microfoon toe en probeer opnieuw.');});
-  bel.timer=setTimeout(()=>{if(bel&&bel.staat==='bellen'){chatZend({t:'bel-uit',id:bel.id});belEinde('Niemand nam op');}},45000);
+  belLaag(true);document.getElementById('belIcoon').textContent='📞';belZet('Bellen...','Microfoon aanzetten...');
+  belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
+  if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){belEinde('Bellen werkt niet in deze browser. Open de app in Chrome of Safari.',false,4000);return;}
+  try{chatVerbind();}catch(e){}
+  const b=bel;
+  belMicro().then(st=>{
+    if(bel!==b)return st.getTracks().forEach(t=>t.stop());
+    b.stream=st;belZet('Bellen...','Verbinden met de chat...');
+    let n=0;const wacht=()=>{
+      if(bel!==b)return;
+      if(chatNet&&chatNet.lijnen.some(l=>l.open)){belZet('Bellen...','Gaat over bij de ander...');belRingel('uit');chatZend({t:'bel',id:b.id,naam:chatNaam()});return;}
+      if(++n>20){belEinde('Geen internetverbinding met de chat. Probeer het zo nog eens.',false,4000);return;}
+      setTimeout(wacht,500);
+    };wacht();
+  }).catch(err=>{belEinde('De microfoon mag niet gebruikt worden. Tik bij de adresbalk op 🔒 en zet Microfoon op Toestaan.',false,6000);});
+  b.timer=setTimeout(()=>{if(bel===b&&b.staat==='bellen'){chatZend({t:'bel-uit',id:b.id});belEinde('Niemand nam op. Staat de app open bij de ander?',false,4000);}},45000);
 }
 function belPc(){
   const pc=new RTCPeerConnection({iceServers:BEL_ICE});bel.pc=pc;
@@ -4345,7 +4355,7 @@ function belVerbonden(){
 }
 function belDemp(knop){if(!bel||!bel.stream)return;const t=bel.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;knop.style.background=t.enabled?'rgba(255,255,255,.2)':'#fff';knop.textContent=t.enabled?'🎙️':'🔇';}
 function belOphangen(){if(!bel)return;chatZend({t:'bel-uit',id:bel.id});belEinde('Opgehangen');}
-function belEinde(tekst,stuurUit){
+function belEinde(tekst,stuurUit,wachtMs){
   if(!bel)return;const b=bel;bel=null;
   if(stuurUit)chatZend({t:'bel-uit',id:b.id});
   clearTimeout(b.timer);clearInterval(b.klok);belRingel(false);
@@ -4353,8 +4363,9 @@ function belEinde(tekst,stuurUit){
   document.getElementById('belAudio').srcObject=null;
   belZet(b.ander||'',tekst||'Gesprek beëindigd');belKnoppen([]);
   const duur=b.start?Math.round((Date.now()-b.start)/1000):0;
-  if(b.rol==='beller'||duur)try{chatVoegToe([{id:b.id+'-log',naam:chatNaam(),tekst:'📞 '+(duur?'Gebeld ('+Math.floor(duur/60)+':'+String(duur%60).padStart(2,'0')+')':'Gemiste oproep'),tijd:Date.now(),van:b.rol==='beller'?chatMijnId():'x'}]);}catch(e){}
-  setTimeout(()=>{if(!bel)belLaag(false);},1800);
+  if(b.stream&&(b.rol==='beller'||duur))try{chatVoegToe([{id:b.id+'-log',naam:chatNaam(),tekst:'📞 '+(duur?'Gebeld ('+Math.floor(duur/60)+':'+String(duur%60).padStart(2,'0')+')':'Gemiste oproep'),tijd:Date.now(),van:b.rol==='beller'?chatMijnId():'x'}]);}catch(e){}
+  belKnoppen([{i:'✓',t:'Sluiten',k:'rgba(255,255,255,.2)',f:'belLaag(false)'}]);
+  setTimeout(()=>{if(!bel)belLaag(false);},wachtMs||1800);
 }
 // ── Internet: websites kiezen en openen (eigen sites in la_net_sites) ──
 const NET_STANDAARD=[
