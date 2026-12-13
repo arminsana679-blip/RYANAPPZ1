@@ -4199,6 +4199,18 @@ function chatVoegToe(lijst){
   if(nieuw&&!chatPaginaOpen){const n=(+localStorage.getItem('la_chat_ongelezen')||0)+nieuw;localStorage.setItem('la_chat_ongelezen',n);}
   chatToon();chatBadge();
 }
+// Oude berichten uit eerdere (willekeurige) groepen samenvoegen in de familiegroep. Oude kopie blijft staan.
+function chatOudeSamenvoegen(){try{
+  const doel='la_chat_'+FAMILIE_GROEP;let l=[];try{l=JSON.parse(localStorage.getItem(doel)||'[]')||[];}catch(e){}
+  const ids=new Set(l.map(m=>m.id));let extra=0;
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(!/^la_chat_[A-Z0-9]{6,12}$/.test(k)||k===doel)continue;
+    let o=[];try{o=JSON.parse(localStorage.getItem(k)||'[]')||[];}catch(e){}
+    if(Array.isArray(o))o.forEach(m=>{if(m&&m.id&&typeof m.tekst==='string'&&!ids.has(m.id)){ids.add(m.id);l.push(m);extra++;}});}
+  if(!extra)return;
+  l.sort((a,b)=>a.tijd-b.tijd);if(l.length>200)l=l.slice(-200);localStorage.setItem(doel,JSON.stringify(l));
+  if(typeof chatToon==='function')chatToon();
+}catch(e){}}
 function chatBadge(){const b=document.getElementById('chatTegelBadge');if(!b)return;const n=+localStorage.getItem('la_chat_ongelezen')||0;b.style.display=n?'inline-block':'none';b.textContent=n>9?'9+':n;}
 function chatStatus(t,k){const e=document.getElementById('chatStatus');if(e){e.textContent=t;e.style.color=k||'#98989d';}}
 function chatVerbind(){
@@ -4271,7 +4283,7 @@ function chatDeel(){
   if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
   try{navigator.clipboard.writeText(t);chatStatus('📋 gekopieerd','#30d158');}catch(e){prompt('Kopieer dit:',t);}
 }
-setTimeout(()=>{try{chatBadge();chatVerbind();}catch(e){}},2500);
+setTimeout(()=>{try{chatOudeSamenvoegen();chatBadge();chatVerbind();}catch(e){}},2500);
 // Telefoon weer aan / app weer op voorgrond: chat opnieuw verbinden als de lijn dicht is
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
   try{if(!chatNet||!chatNet.lijnen.some(l=>l.open)){chatStop();chatVerbind();}setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}});
@@ -4781,7 +4793,7 @@ document.addEventListener('keydown',e=>{
 const FAMILIE_GROEP='SANAFAM7Q2X'; // Armin en Faro zitten na inloggen vanzelf samen in deze chatgroep
 function inlogKlaar(){
   try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);
-    if(localStorage.getItem('la_chat_groep')!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}
+    if(localStorage.getItem('la_chat_groep')!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}chatOudeSamenvoegen();
     chatVerbind();setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}
   inlogWieToon();inlogDicht();spNaarApp(true);
 }
