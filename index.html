@@ -1229,17 +1229,7 @@ function resetAlleGebruikers(){
       </div>
     </div>
     <!-- Home: alleen tegels -->
-    <div id="homeBericht" class="home-pagina" data-pagina="" style="margin-bottom:12px">
-      <div id="homeBerichtToon" onclick="homeBerichtBewerk()" style="cursor:pointer;padding:12px 14px;border-radius:18px;background:rgba(28,28,30,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:17px;text-align:center;white-space:pre-wrap;word-break:break-word"></div>
-      <div id="homeBerichtBewerk" style="display:none;padding:10px;border-radius:18px;background:rgba(28,28,30,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)">
-        <textarea id="homeBerichtIn" rows="2" maxlength="200" placeholder="Schrijf hier wat je wilt, bijv. Het is mijn verjaardag! 🎂" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;padding:9px;font-size:16px;font-family:inherit;resize:none"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap">
-          <button class="home-mini" onclick="homeBerichtOpslaan()">✅ Klaar</button>
-          <button class="home-mini" onclick="homeBerichtWis()">🗑️ Weghalen</button>
-        </div>
-      </div>
-    </div>
-    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('chat')" style="--k:#30d158;position:relative"><span id="chatTegelBadge" class="ht-badge" style="display:none"></span><div class="ht-ico">💬</div><div>Chat</div></div><div class="home-tegel" onclick="homePagina('internet')" style="--k:#0a84ff"><div class="ht-ico">🌍</div><div>Internet</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
+    <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('tekst')" style="--k:#ec4899"><div class="ht-ico">✏️</div><div>Mijn tekst</div><div id="homeTekstVoorbeeld" style="font-size:11px;font-weight:600;opacity:.85;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%"></div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('chat')" style="--k:#30d158;position:relative"><span id="chatTegelBadge" class="ht-badge" style="display:none"></span><div class="ht-ico">💬</div><div>Chat</div></div><div class="home-tegel" onclick="homePagina('internet')" style="--k:#0a84ff"><div class="ht-ico">🌍</div><div>Internet</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
     <div class="home-pagina" data-pagina="samen" style="display:none">
     <div id="homeSpelCodeVak" style="margin:0 auto 14px;max-width:500px;background:linear-gradient(135deg,rgba(14,165,233,.3),rgba(124,58,237,.3));border:2px solid rgba(253,224,71,.6);border-radius:18px;padding:12px 14px;text-align:center">
       <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px">🌐 Samen Spring &amp; Loop spelen</div>
@@ -1346,6 +1336,17 @@ function resetAlleGebruikers(){
       <div style="display:flex;gap:6px;margin-top:10px">
         <input id="chatTyp" type="text" maxlength="300" placeholder="Typ een bericht..." autocomplete="off" style="flex:1;min-width:0;padding:11px 14px;font-size:15px;border-radius:999px!important" onkeydown="if(event.key==='Enter')chatStuur()">
         <button class="sp-knop" style="margin:0;border-radius:999px!important;background:#0a84ff!important" onclick="chatStuur()">Stuur</button>
+      </div>
+    </div>
+    <div class="home-pagina" data-pagina="tekst" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div id="homeBerichtToon" style="padding:16px;border-radius:16px;background:rgba(236,72,153,.22);color:#fff;font-weight:900;font-size:22px;text-align:center;white-space:pre-wrap;word-break:break-word;margin-bottom:12px"></div>
+        <textarea id="homeBerichtIn" rows="4" maxlength="300" placeholder="Schrijf hier wat je wilt, bijv. Het is mijn verjaardag! 🎂" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;padding:10px;font-size:16px;font-family:inherit;resize:vertical"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <button class="sp-knop" onclick="homeBerichtOpslaan()">💾 Opslaan</button>
+          <button class="sp-knop" onclick="homeBerichtWis()">🗑️ Wissen</button>
+          <span id="homeBerichtMelding" style="font-size:12px;color:#86efac"></span>
+        </div>
       </div>
     </div>
     <div class="home-pagina" data-pagina="internet" style="display:none">
@@ -4790,21 +4791,16 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat'};
+const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
-  const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon');if(!el)return;
-  el.textContent=t||'✏️ Tik hier om iets te schrijven';
-  el.style.fontSize=t?'17px':'13px';el.style.opacity=t?'1':'.7';el.style.fontWeight=t?'800':'600';
-  el.style.display='block';document.getElementById('homeBerichtBewerk').style.display='none';
+  const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
+  if(v)v.textContent=t.split('\n')[0];
+  if(!el)return;el.textContent=t;el.style.display=t?'block':'none';
+  const i=document.getElementById('homeBerichtIn');if(i&&document.activeElement!==i)i.value=t;
 }
-function homeBerichtBewerk(){
-  document.getElementById('homeBerichtToon').style.display='none';
-  document.getElementById('homeBerichtBewerk').style.display='block';
-  const i=document.getElementById('homeBerichtIn');i.value=localStorage.getItem('la_home_tekst')||'';setTimeout(()=>i.focus(),30);
-}
-function homeBerichtOpslaan(){localStorage.setItem('la_home_tekst',document.getElementById('homeBerichtIn').value.trim().slice(0,200));homeBerichtToon();}
-function homeBerichtWis(){localStorage.removeItem('la_home_tekst');homeBerichtToon();}
+function homeBerichtOpslaan(){localStorage.setItem('la_home_tekst',document.getElementById('homeBerichtIn').value.trim().slice(0,300));homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='✅ Opgeslagen';}
+function homeBerichtWis(){localStorage.removeItem('la_home_tekst');document.getElementById('homeBerichtIn').value='';homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='🗑️ Gewist';}
 setTimeout(()=>{try{homeBerichtToon();}catch(e){}},500);
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
@@ -4814,6 +4810,7 @@ function homePagina(naam){
   document.getElementById('homeTerugKnop').style.display=naam?'inline-block':'none';
   if(naam==='weer'){kwkWeer();spWeerNL();}
   if(naam==='kalender')kwkToonKalender();
+  if(naam==='tekst'){homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='';}
   if(naam==='internet')netToon();
   chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
