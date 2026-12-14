@@ -378,6 +378,12 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .kwk-notitie{background:rgba(34,197,94,.28);font-weight:900}
 .kwk-notitie::before{content:'📝';position:absolute;top:-4px;right:0;font-size:9px}
 .kwk-gekozen{outline:2px solid #fde047}
+.kwk-emo{position:absolute;top:-5px;left:-1px;font-size:10px;line-height:1}
+.kwk-speciaal{background:rgba(236,72,153,.32);font-weight:900}
+.kal-soort{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+.kal-soort.aan{background:#0a84ff;border-color:#0a84ff}
+.kal-rij{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;margin-top:5px;background:rgba(255,255,255,.08);cursor:pointer}
+#kalVandaagBanner{display:none;margin-top:10px;padding:12px;border-radius:16px;text-align:center;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(135deg,#ec4899,#f59e0b)}
 .ht-badge{position:absolute;top:6px;right:8px;background:#22c55e;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:900}
 .sp-enter-knop{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:16px;font-weight:800;letter-spacing:1px;padding:10px 26px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000;transition:background .2s}
 #startPagina{isolation:isolate}
@@ -1278,13 +1284,25 @@ function resetAlleGebruikers(){
         </div>
         <div id="kwkKalender" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px"></div>
         <div id="kwkFeest" style="font-size:12px;color:#fde047;font-weight:700;margin-top:6px;min-height:14px"></div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px">👆 Tik op een dag om een notitie of herinnering te schrijven.</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px">👆 Tik op een dag om een verjaardag, feest of notitie toe te voegen.</div>
       </div>
+      <div id="kalVandaagBanner"></div>
       <div id="kalNotitieVak" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <div class="kwk-titel" style="margin:0">📝 <span id="kalNotitieDatum"></span></div>
           <button class="kwk-pijl" onclick="kalNotitieDicht()" title="Sluiten">✕</button>
         </div>
+        <div id="kalDagSpeciaal"></div>
+        <div style="background:rgba(255,255,255,.06);border-radius:12px;padding:9px;margin-bottom:10px">
+          <div style="font-weight:800;font-size:14px;margin-bottom:6px">✨ Speciale dag toevoegen</div>
+          <div id="kalSoorten" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          <input id="kalDagTitel" maxlength="60" placeholder="Bijv. Mijn verjaardag!" style="width:100%;box-sizing:border-box;margin-top:8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;padding:8px;font-size:14px;font-family:inherit" onkeydown="if(event.key==='Enter')kalDagToevoegen()">
+          <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+            <label style="font-size:13px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="kalDagJaarlijks"> 🔁 Elk jaar</label>
+            <button class="sp-knop" onclick="kalDagToevoegen()">➕ Toevoegen</button>
+          </div>
+        </div>
+        <div style="font-weight:800;font-size:14px;margin-bottom:6px">📝 Notitie</div>
         <textarea id="kalNotitieTekst" rows="4" placeholder="Schrijf hier je herinnering of notitie..." style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;padding:8px;font-size:14px;font-family:inherit;resize:vertical"></textarea>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
           <button class="sp-knop" onclick="kalNotitieOpslaan()">💾 Opslaan</button>
@@ -1292,6 +1310,7 @@ function resetAlleGebruikers(){
           <span id="kalNotitieMelding" style="font-size:12px;color:#86efac;align-self:center"></span>
         </div>
       </div>
+      <div id="kalBinnenkort" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left"></div>
       <div id="kalNotitieLijst" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left"></div>
     
     </div>
@@ -4172,13 +4191,15 @@ function kwkToonKalender(){
   for(let d=1;d<=aantal;d++){
     const vandaag=d===nu.getDate()&&kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear();
     const fd=feest[kwkMnd+'-'+d];if(fd)lijst.push(d+' '+KWK_MAANDEN[kwkMnd].slice(0,3)+': '+fd);
-    const sl=kalSleutel(kwkJaar,kwkMnd,d),nt=notities[sl];
-    h+='<div class="kwk-dag'+(vandaag?' kwk-vandaag':'')+(fd?' kwk-feest':'')+(nt?' kwk-notitie':'')+(sl===kalGekozen?' kwk-gekozen':'')+'" onclick="kalDagKlik(\''+sl+'\')"'+(fd||nt?' title="'+kalEsc((fd?fd+' ':'')+(nt||''))+'"':'')+'>'+d+'</div>';
+    const sl=kalSleutel(kwkJaar,kwkMnd,d),nt=notities[sl],sp=kalDagenOp(kwkJaar,kwkMnd,d);
+    sp.forEach(x=>lijst.push(d+' '+KWK_MAANDEN[kwkMnd].slice(0,3)+': '+kalSoort(x.soort).e+' '+x.titel));
+    const tip=(fd?fd+' ':'')+sp.map(x=>kalSoort(x.soort).e+' '+x.titel).join(' ')+(nt?' '+nt:'');
+    h+='<div class="kwk-dag'+(vandaag?' kwk-vandaag':'')+(fd?' kwk-feest':'')+(nt?' kwk-notitie':'')+(sp.length&&!vandaag?' kwk-speciaal':'')+(sl===kalGekozen?' kwk-gekozen':'')+'" onclick="kalDagKlik(\''+sl+'\')"'+(tip.trim()?' title="'+kalEsc(tip.trim())+'"':'')+'>'+(sp.length?'<span class="kwk-emo">'+kalSoort(sp[0].soort).e+'</span>':'')+d+'</div>';
   }
   el.innerHTML=h;
   const vf=feest[nu.getMonth()+'-'+nu.getDate()];
   document.getElementById('kwkFeest').textContent=(kwkMnd===nu.getMonth()&&kwkJaar===nu.getFullYear()&&vf?'Vandaag: '+vf+'  ·  ':'')+(lijst.length?lijst.join('  ·  '):'');
-  kalToonLijst();kalBadge();
+  kalToonLijst();kalToonBinnenkort();kalBadge();
 }
 // ── Chat tussen apparaten (via dezelfde gratis MQTT-servers als online spelen) ──
 // Berichten per groep bewaard in la_chat_<groep>; wie binnenkomt krijgt de laatste berichten van de anderen.
@@ -4476,8 +4497,9 @@ function kalDagKlik(sl){
   document.getElementById('kalNotitieDatum').textContent=kalDatumTekst(sl);
   const t=document.getElementById('kalNotitieTekst');t.value=kalNotities()[sl]||'';
   document.getElementById('kalNotitieMelding').textContent='';
+  kalDagTitelLeeg();kalToonDagSpeciaal();
   kwkToonKalender();
-  setTimeout(()=>{t.focus();document.getElementById('kalNotitieVak').scrollIntoView({behavior:'smooth',block:'nearest'});},50);
+  setTimeout(()=>{document.getElementById('kalNotitieVak').scrollIntoView({behavior:'smooth',block:'nearest'});},50);
 }
 function kalNotitieOpslaan(){
   if(!kalGekozen)return;const n=kalNotities(),v=document.getElementById('kalNotitieTekst').value.trim();
@@ -4499,11 +4521,53 @@ function kalToonLijst(){
   el.style.display='block';
   el.innerHTML='<div class="kwk-titel">🔔 Komende herinneringen</div>'+keys.map(k=>'<div onclick="kalNaarDag(\''+k+'\')" style="cursor:pointer;padding:6px 8px;border-radius:10px;margin-top:4px;background:'+(k===vandaag?'rgba(34,197,94,.3)':'rgba(255,255,255,.08)')+'"><b>'+(k===vandaag?'Vandaag':kalDatumTekst(k))+'</b><div style="font-size:13px;white-space:pre-wrap">'+kalEsc(n[k])+'</div></div>').join('');
 }
+// ── Speciale dagen (verjaardag, feest, ...) — bewaard in la_kal_dagen, kunnen elk jaar terugkomen ──
+const KAL_SOORTEN=[{k:'verjaardag',e:'🎂',n:'Verjaardag'},{k:'feest',e:'🎉',n:'Feest'},{k:'uitje',e:'🏖️',n:'Uitje'},{k:'school',e:'🏫',n:'School'},{k:'belangrijk',e:'⭐',n:'Belangrijk'}];
+let kalSoortKeuze='verjaardag';
+function kalSoort(k){return KAL_SOORTEN.find(x=>x.k===k)||KAL_SOORTEN[4];}
+function kalDagen(){try{const l=JSON.parse(localStorage.getItem('la_kal_dagen')||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
+function kalDagenBewaar(l){localStorage.setItem('la_kal_dagen',JSON.stringify(l));}
+function kalDagenOp(j,m,d){const sl=kalSleutel(j,m,d),md=sl.slice(5);
+  return kalDagen().filter(x=>x.jaarlijks?(x.datum.slice(5)===md&&x.datum.slice(0,4)<=String(j)):x.datum===sl);}
+function kalDagTitelLeeg(){document.getElementById('kalDagTitel').value='';kalSoortKies(kalSoortKeuze);}
+function kalSoortKies(k){kalSoortKeuze=k;
+  document.getElementById('kalSoorten').innerHTML=KAL_SOORTEN.map(x=>'<button class="kal-soort'+(x.k===k?' aan':'')+'" onclick="kalSoortKies(\''+x.k+'\')">'+x.e+' '+x.n+'</button>').join('');
+  document.getElementById('kalDagJaarlijks').checked=(k==='verjaardag');
+  document.getElementById('kalDagTitel').placeholder=k==='verjaardag'?'Bijv. Mijn verjaardag! of Verjaardag van Faro':'Bijv. '+kalSoort(k).n.toLowerCase()+'...';}
+function kalDagToevoegen(){
+  if(!kalGekozen)return;const inp=document.getElementById('kalDagTitel');let t=inp.value.trim();
+  if(!t)t=kalSoort(kalSoortKeuze).n;
+  const l=kalDagen();l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),soort:kalSoortKeuze,titel:t.slice(0,60),datum:kalGekozen,jaarlijks:document.getElementById('kalDagJaarlijks').checked});
+  kalDagenBewaar(l);inp.value='';document.getElementById('kalNotitieMelding').textContent='';
+  kalToonDagSpeciaal();kwkToonKalender();
+}
+function kalDagWeg(id){kalDagenBewaar(kalDagen().filter(x=>x.id!==id));kalToonDagSpeciaal();kwkToonKalender();}
+function kalToonDagSpeciaal(){
+  const el=document.getElementById('kalDagSpeciaal');if(!el||!kalGekozen)return;
+  const [j,m,d]=kalGekozen.split('-').map(Number),sp=kalDagenOp(j,m-1,d);
+  el.innerHTML=sp.map(x=>'<div class="kal-rij" style="cursor:default;margin:0 0 6px;background:rgba(236,72,153,.22)"><span style="font-size:22px">'+kalSoort(x.soort).e+'</span><div style="flex:1"><b>'+kalEsc(x.titel)+'</b>'+(x.jaarlijks?'<div style="font-size:11px;opacity:.75">🔁 elk jaar</div>':'')+'</div><button class="kwk-pijl" title="Weghalen" onclick="kalDagWeg(\''+x.id+'\')">🗑️</button></div>').join('');
+}
+function kalVolgende(x,van){ // eerstvolgende datum (Date) van dit item vanaf 'van'
+  const [j,m,d]=x.datum.split('-').map(Number);
+  if(!x.jaarlijks)return new Date(j,m-1,d);
+  let dt=new Date(van.getFullYear(),m-1,d);if(dt<van)dt=new Date(van.getFullYear()+1,m-1,d);return dt;}
+function kalToonBinnenkort(){
+  const el=document.getElementById('kalBinnenkort'),ban=document.getElementById('kalVandaagBanner');if(!el)return;
+  const nu=new Date(),van=new Date(nu.getFullYear(),nu.getMonth(),nu.getDate());
+  const l=kalDagen().map(x=>({x,dt:kalVolgende(x,van)})).filter(o=>o.dt>=van).sort((a,b)=>a.dt-b.dt).slice(0,6);
+  const vandaag=l.filter(o=>+o.dt===+van);
+  if(ban){ban.style.display=vandaag.length?'block':'none';
+    ban.innerHTML=vandaag.map(o=>kalSoort(o.x.soort).e+' Vandaag: '+kalEsc(o.x.titel)+(o.x.soort==='verjaardag'?' 🎉 Gefeliciteerd!':'')).join('<br>');}
+  if(!l.length){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML='<div class="kwk-titel">🎈 Binnenkort</div>'+l.map(o=>{const n=Math.round((o.dt-van)/864e5);const sl=kalSleutel(o.dt.getFullYear(),o.dt.getMonth(),o.dt.getDate());
+    return '<div class="kal-rij" onclick="kalNaarDag(\''+sl+'\')"><span style="font-size:22px">'+kalSoort(o.x.soort).e+'</span><div style="flex:1"><b>'+kalEsc(o.x.titel)+'</b><div style="font-size:12px;opacity:.8">'+kalDatumTekst(sl)+'</div></div><div style="font-weight:900;font-size:13px;white-space:nowrap">'+(n===0?'Vandaag!':n===1?'Morgen':'nog '+n+' dagen')+'</div></div>';}).join('');
+}
 function kalNaarDag(sl){const [j,m]=sl.split('-').map(Number);kwkJaar=j;kwkMnd=m-1;kalDagKlik(sl);}
 function kalBadge(){
   const b=document.getElementById('kalTegelBadge');if(!b)return;
-  const nu=new Date(),t=kalNotities()[kalSleutel(nu.getFullYear(),nu.getMonth(),nu.getDate())];
-  b.style.display=t?'inline-block':'none';b.textContent='📝';b.title=t||'';
+  const nu=new Date(),t=kalNotities()[kalSleutel(nu.getFullYear(),nu.getMonth(),nu.getDate())],sp=kalDagenOp(nu.getFullYear(),nu.getMonth(),nu.getDate());
+  b.style.display=(t||sp.length)?'inline-block':'none';b.textContent=sp.length?kalSoort(sp[0].soort).e:'📝';b.title=sp.map(x=>x.titel).join(', ')||t||'';
 }
 // Weer (Open-Meteo, gratis, geen account)
 const KWK_WEER={0:['☀️','Zonnig'],1:['🌤️','Bijna onbewolkt'],2:['⛅','Half bewolkt'],3:['☁️','Bewolkt'],45:['🌫️','Mist'],48:['🌫️','Mist'],
