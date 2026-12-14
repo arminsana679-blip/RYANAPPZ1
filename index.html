@@ -1221,7 +1221,7 @@ function resetAlleGebruikers(){
   <div style="position:relative;z-index:1;text-align:center;max-width:600px;width:100%">
     <!-- Bovenbalk: titel van de pagina + knopjes terug -->
     <div id="homeKop" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px">
-      <div id="homeKopTitel" style="white-space:nowrap;font-size:18px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);text-align:left">✨ Home</div>
+      <div id="homeKopTitel" style="white-space:nowrap;font-size:18px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);text-align:left">✨ Welkom bij Polaroid</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
         <button class="home-mini" id="inlogWieKnop" onclick="inlogUit()" title="Uitloggen" style="display:none"></button>
         <button class="home-mini" onclick="spOpenStartpagina()">🏁 Startpagina</button>
@@ -4791,7 +4791,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Home',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
