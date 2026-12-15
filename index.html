@@ -1151,6 +1151,24 @@ function resetAlleGebruikers(){
 <div id="welcomeScreen" style="position:fixed;inset:0;z-index:9999;background:#1a1a2e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;overflow-y:auto;transition:background .6s">
   <!-- Achtergrond animatie canvas -->
   <canvas id="welcomeBgCanvas"></canvas>
+  <nav id="zijBalk">
+    <button class="zb-item" data-zb="" onclick="homePagina('')"><span class="zb-ico">🏠</span><span class="zb-tekst">Home</span></button>
+    <button class="zb-item" data-zb="samen" onclick="homePagina('samen')"><span class="zb-ico">🌐</span><span class="zb-tekst">Samen</span></button>
+    <button class="zb-item" data-zb="klok" onclick="homePagina('klok')"><span class="zb-ico">🕐</span><span class="zb-tekst">Klok</span></button>
+    <button class="zb-item" data-zb="weer" onclick="homePagina('weer')"><span class="zb-ico">🌤️</span><span class="zb-tekst">Weer</span></button>
+    <button class="zb-item" data-zb="kalender" onclick="homePagina('kalender')"><span class="zb-ico">📅</span><span class="zb-tekst">Kalender</span></button>
+    <button class="zb-item" data-zb="spellen" onclick="homePagina('spellen')"><span class="zb-ico">🎮</span><span class="zb-tekst">Spellen</span></button>
+    <button class="zb-item" data-zb="tekst" onclick="homePagina('tekst')"><span class="zb-ico">✏️</span><span class="zb-tekst">Mijn tekst</span></button>
+    <button class="zb-item" data-zb="leren" onclick="homePagina('leren')"><span class="zb-ico">📖</span><span class="zb-tekst">Leren</span></button>
+    <button class="zb-item" data-zb="extra" onclick="homePagina('extra')"><span class="zb-ico">✨</span><span class="zb-tekst">Extra</span></button>
+    <button class="zb-item" data-zb="chat" onclick="homePagina('chat')"><span class="zb-ico">💬</span><span class="zb-tekst">Chat</span></button>
+    <button class="zb-item" data-zb="internet" onclick="homePagina('internet')"><span class="zb-ico">🌍</span><span class="zb-tekst">Internet</span></button>
+    <button class="zb-item" data-zb="info" onclick="homePagina('info')"><span class="zb-ico">ℹ️</span><span class="zb-tekst">Info</span></button>
+    <div class="zb-lijn"></div>
+    <button class="zb-item" onclick="spKiezerOpen()"><span class="zb-ico">🖼️</span><span class="zb-tekst">Foto</span></button>
+    <button class="zb-item" onclick="spOpenStartpagina()"><span class="zb-ico">🏁</span><span class="zb-tekst">Start</span></button>
+  </nav>
+
 
   <!-- Achtergrond kiezer overlay -->
   <div id="welkomBgKiezerOverlay" style="display:none" onclick="if(event.target===this)sluitBgKiezer()">
@@ -4807,6 +4825,7 @@ function homePagina(naam){
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
   });
   document.getElementById('homeKopTitel').textContent=HOME_TITELS[naam]||'';
+  document.querySelectorAll('#zijBalk .zb-item[data-zb]').forEach(b=>b.classList.toggle('aan',b.dataset.zb===naam));
   document.getElementById('homeTerugKnop').style.display=naam?'inline-block':'none';
   if(naam==='weer'){kwkWeer();spWeerNL();}
   if(naam==='kalender')kwkToonKalender();
@@ -9624,6 +9643,19 @@ const INLOGGEN_AAN=false;
 </script>
 <div style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
 <style id="appleLook">
+/* Zijbalk links op Home (alle onderdelen onder elkaar) */
+#zijBalk{position:fixed;left:0;top:0;bottom:0;width:80px;z-index:5;background:rgba(22,30,52,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:12px 6px;overflow-y:auto;box-sizing:border-box;scrollbar-width:none}
+#zijBalk::-webkit-scrollbar{display:none}
+#welcomeScreen{padding-left:96px!important}
+.zb-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:#cbd5e1;padding:8px 2px;border-radius:12px;cursor:pointer;font-family:inherit;position:relative;flex-shrink:0}
+.zb-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.zb-ico{font-size:22px;line-height:1}
+.zb-tekst{font-size:10px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;text-align:center;line-height:1.1}
+.zb-item.aan{background:#2d4a8a;color:#fff}
+.zb-item.aan::before{content:'';position:absolute;left:-6px;top:10px;bottom:10px;width:3px;border-radius:2px;background:#60a5fa}
+.zb-lijn{height:1px;background:rgba(255,255,255,.1);margin:6px 8px;flex-shrink:0}
+@media (max-width:600px){#zijBalk{width:60px;padding:8px 4px}#welcomeScreen{padding-left:70px!important;padding-right:12px!important}.zb-ico{font-size:19px}.zb-tekst{font-size:8px;letter-spacing:0}.zb-item{padding:7px 1px}}
+
 /* ══════════ APPLE-LOOK (rustig, iOS-achtig donker) voor de hele app ══════════ */
 :root{--ios-blauw:#0a84ff;--ios-groen:#30d158;--ios-rood:#ff453a;--ios-vul:rgba(118,118,128,.24);--ios-vul2:rgba(118,118,128,.36);--ios-kaart:rgba(44,44,46,.62);--ios-rand:rgba(255,255,255,.1);--ios-tekst2:#98989d}
 html,body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,"Segoe UI",Roboto,Arial,sans-serif!important}
