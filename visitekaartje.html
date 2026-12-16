@@ -43,6 +43,20 @@ body{background:#0f1b33;min-height:100vh;font-family:-apple-system,BlinkMacSyste
 .vouw{position:absolute;width:0;height:5mm;border-left:.3mm dashed #666}
 .uitleg{position:absolute;width:170mm;font-size:8.5pt;color:#555;font-family:Arial,sans-serif}
 .pos{position:absolute;width:85mm;height:55mm}
+.wiz{display:grid;gap:12px;max-width:440px;width:100%;background:rgba(255,255,255,.07);padding:16px;border-radius:16px;justify-items:center}
+#stap2{display:none}
+.wstap{display:flex;gap:12px;align-items:flex-start;width:100%;font-size:15px;line-height:1.45}
+.wstap span{color:#b8c4da;font-size:14px}
+.nr{flex:none;width:30px;height:30px;border-radius:50%;background:#d9733f;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.groot{font-size:17px;padding:14px 22px}
+.omdraai{display:flex;align-items:center;gap:14px}
+.pap{display:block;width:44px;height:62px;border-radius:3px;border:1px solid #5b7bb5}
+.pap.b{background:linear-gradient(#f7f5ef 40%,#1d3f7a 40%,#1d3f7a 58%,#f7f5ef 58%)}.pap.w{background:#f7f5ef}
+.omdraai i{font-style:normal;font-size:28px;color:#f0a070}
+.klein{font-size:12.5px;color:#9fb0cc;display:flex;gap:8px;align-items:flex-start;max-width:400px}
+.meer{max-width:440px;width:100%;color:#9fb0cc;font-size:14px}
+.meer summary{cursor:pointer;padding:8px 0}
+.meer .knop{display:block;margin:8px auto;font-size:13px;padding:9px 14px}
 .stappen{display:grid;gap:10px;max-width:420px;width:100%}
 .stap{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4}
 .mini{display:flex;align-items:center;gap:2px;flex:none;width:72px}
@@ -83,20 +97,26 @@ body{background:#0f1b33;min-height:100vh;font-family:-apple-system,BlinkMacSyste
   <div class="pill">SCAN DE QR VOOR DE APP &nbsp;&#8594;</div>
 </div></div></div>
   <div class="label">Achterkant</div>
-  <div class="knoppen">
-    <label class="aantal">Hoeveel kaartjes?
-      <select id="aantal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
-    </label>
-    <button class="knop oranje" onclick="printKaartjes('vouw')">🖨️ Printen op 1 papier</button>
-    <button class="knop" onclick="printKaartjes('dubbel')" style="font-size:13px;padding:9px 14px">Dubbelzijdig (2 pagina's)</button>
+  <label class="aantal">Hoeveel kaartjes?
+    <select id="aantal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+  </label>
+  <div class="wiz">
+    <div class="wstap"><div class="nr">1</div><div><b>Print de voorkant</b><br><span>Je naam komt op het papier.</span></div></div>
+    <button class="knop oranje groot" onclick="printKaartjes('voor')">🖨️ Stap 1: print voorkant</button>
+  </div>
+  <div class="wiz" id="stap2">
+    <div class="wstap"><div class="nr">2</div><div><b>Leg hetzelfde papier terug in de printer</b><br><span>Draai het papier om, zodat de blauwe kant <u>niet</u> nog een keer bedrukt wordt. De lege kant moet geprint worden.</span></div></div>
+    <div class="omdraai"><span class="pap b"></span><i>↻</i><span class="pap w"></span></div>
+    <div class="wstap"><div class="nr">3</div><div><b>Print de achterkant</b><br><span>De QR-code, nummers, e-mail en website komen achter je naam.</span></div></div>
+    <button class="knop oranje groot" onclick="printKaartjes('achter')">🖨️ Stap 3: print achterkant</button>
+    <label class="klein"><input type="checkbox" id="draai"> Stond de achterkant ondersteboven? Vink dit aan en print hem opnieuw.</label>
+    <div class="wstap"><div class="nr">✂</div><div><b>Knip het kaartje uit</b> langs de streepjes. Klaar: voor je naam, achter je gegevens!</div></div>
   </div>
   <div id="nietHier" class="tip" style="display:none;background:#d9733f;color:#fff;padding:12px 14px;border-radius:12px">In dit voorbeeld kan printen niet. <a href="https://ryanappz1.vercel.app/visitekaartje.html" target="_blank" style="color:#fff;font-weight:700">Open de echte pagina</a> en print daar.</div>
-  <div class="stappen">
-    <div class="stap"><div class="mini"><span class="b"></span><span class="w"></span></div>1. Print: naam en achterkant komen naast elkaar op 1 papier</div>
-    <div class="stap"><div class="mini"><span class="b"></span><i>✂</i><span class="w"></span></div>2. Knip het uit langs de streepjes</div>
-    <div class="stap"><div class="mini"><span class="b"></span><i class="v">↶</i></div>3. Vouw dubbel in het midden (stippellijn)</div>
-    <div class="stap"><div class="mini"><span class="b"></span></div>4. Klaar! Net een bankpas: voor de naam, achter je gegevens</div>
-  </div>
+    <details class="meer"><summary>Andere manieren om te printen</summary>
+    <button class="knop" onclick="printKaartjes('dubbel')">Dubbelzijdig (printer draait zelf om)</button>
+    <button class="knop" onclick="printKaartjes('vouw')">Op 1 kant, naast elkaar om te vouwen</button>
+  </details>
 </div>
 <div id="print"></div>
 <template id="tVoor"><div class="card front">
@@ -131,11 +151,12 @@ function schaal(){
   });
 }
 schaal(); window.addEventListener('resize',schaal);
-function blad(sjabloon,n,spiegel){
+function blad(sjabloon,n,spiegel,draai){
   var html='',xs={},ys={},minX=999,maxX=0,minY=999,maxY=0;
   for(var i=0;i<n;i++){
     var x,y;
-    if(n===1){x=62.5;y=20;} else {x=20+85*(i%2);y=11+55*Math.floor(i/2);}
+    var rijen=Math.ceil(n/2), top=(297-55*rijen)/2;
+    if(n===1){x=62.5;y=121;} else {x=20+85*(i%2);y=top+55*Math.floor(i/2);}
     if(spiegel) x=210-x-85;   // achterkant gespiegeld, zodat hij precies achter de voorkant valt
     html+='<div class="pos" style="left:'+x+'mm;top:'+y+'mm">'+sjabloon+'</div>';
     xs[x]=1;xs[x+85]=1;ys[y]=1;ys[y+55]=1;
@@ -148,7 +169,7 @@ function blad(sjabloon,n,spiegel){
   Object.keys(ys).forEach(function(k){k=+k;
     m+='<div class="mark" style="top:'+(k-0.1)+'mm;left:'+(minX-7)+'mm;width:5mm;height:.2mm"></div>';
     m+='<div class="mark" style="top:'+(k-0.1)+'mm;left:'+(maxX+2)+'mm;width:5mm;height:.2mm"></div>';});
-  return '<div class="sheet">'+m+html+'</div>';
+  return '<div class="sheet"'+(draai?' style="transform:rotate(180deg)"':'')+'>'+m+html+'</div>';
 }
 function maakDubbel(){
   var n=+document.getElementById('aantal').value||1;
@@ -177,11 +198,19 @@ function maakVouw(){
   m+='<div class="uitleg" style="left:'+x0+'mm;top:'+(y2+9)+'mm">✂ Knip langs de buitenste streepjes. Vouw dubbel bij de stippellijn in het midden, met de bedrukte kanten naar buiten. Plak de binnenkant eventueel vast met een beetje lijm.</div>';
   document.getElementById('print').innerHTML='<div class="sheet">'+m+html+'</div>';
 }
-var modus='vouw';
-function maakPrint(){ if(modus==='vouw') maakVouw(); else maakDubbel(); }
+var modus='voor';
+function maakEnkel(kant){
+  var n=+document.getElementById('aantal').value||1;
+  var draai=document.getElementById('draai').checked;
+  document.getElementById('print').innerHTML = kant==='voor'
+    ? blad(document.getElementById('tVoor').innerHTML,n,false,false)
+    : blad(document.getElementById('tAchter').innerHTML,n,true,draai);
+}
+function maakPrint(){ if(modus==='vouw') maakVouw(); else if(modus==='dubbel') maakDubbel(); else maakEnkel(modus); }
 var inVoorbeeld=false; try{inVoorbeeld=window.top!==window.self;}catch(e){inVoorbeeld=true;}
 function printKaartjes(m){
-  modus=m||'vouw';
+  modus=m||'voor';
+  if(m==='voor'){ document.getElementById('stap2').style.display='block'; setTimeout(function(){document.getElementById('stap2').scrollIntoView({behavior:'smooth'});},800); }
   maakPrint();
   if(inVoorbeeld){ document.getElementById('nietHier').style.display='block'; }
   try{ window.print(); }catch(e){ document.getElementById('nietHier').style.display='block'; }
