@@ -1090,12 +1090,6 @@ function resetAlleGebruikers(){
   <div style="display:flex;justify-content:center;padding-top:24vh">
     <button onclick="spNaarApp()" class="sp-enter-knop">Enter →</button>
   </div>
-  <div id="spMaker" style="display:flex;justify-content:center;margin-top:4px">
-    <div style="display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18)">
-      <img src="reclame/maker-klein.jpg" alt="Armin Sana" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7)">
-      <span style="text-align:left;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.5)"><span style="display:block;font-size:11px;opacity:.85">Gemaakt door</span><b style="font-size:15px">Armin Sana</b></span>
-    </div>
-  </div>
 </div>
 
 <!-- Panelen van de tegels (Kalender, Weer, Spellen, Info) en de achtergrondkiezer -->
@@ -1257,6 +1251,10 @@ function resetAlleGebruikers(){
     </div>
     <!-- Home: alleen tegels -->
     <div id="homeTelInfo" class="home-pagina" data-pagina="" style="margin-top:6px">
+      <div id="homeMaker" style="max-width:380px;margin-bottom:16px;border-radius:20px;overflow:hidden;background:rgba(28,28,30,.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35)">
+        <img src="reclame/armin-heel.jpg" alt="Armin Sana" style="display:block;width:100%;height:auto">
+        <div style="padding:10px 14px;text-align:left;color:#fff"><span style="display:block;font-size:12px;opacity:.8">Gemaakt door</span><b style="font-size:18px">Armin Sana</b></div>
+      </div>
       <div style="font-size:13px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;text-align:left">📱 Mijn telefoonnummers</div>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
         <a href="https://wa.me/31684275763" target="_blank" rel="noopener" class="tel-kaart"><span style="font-size:26px">💬</span><span><span style="display:block;font-size:12px;opacity:.8">WhatsApp</span>06 84275763</span></a>
