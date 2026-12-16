@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reclame · Armin Ryan Mikael Sana Studio</title>
+<!-- Reclame-scherm: altijd staand (hoog), 20 pagina's, geen geluid, herhaalt steeds. -->
 <style>
   :root{
     --navy:#0b1a33; --navy2:#13284a; --kaart:rgba(255,255,255,.06);
@@ -11,212 +12,236 @@
     --accent:#2fe0c8;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--navy);color:var(--tekst);overflow:hidden;
+  html,body{height:100%;background:#050b16;color:var(--tekst);overflow:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:none}
-  body{background:radial-gradient(120% 80% at 20% 0%,#1c3766 0%,var(--navy2) 40%,var(--navy) 100%)}
+  body{display:flex;align-items:center;justify-content:center}
   .serif{font-family:Georgia,"Times New Roman",Times,serif;font-weight:700;letter-spacing:-.01em}
 
-  /* scherm */
-  #scherm{position:absolute;inset:0;display:flex;flex-direction:column;padding:max(5vh,28px) max(6vw,24px) max(4vh,22px)}
-  #kop{display:flex;align-items:center;gap:14px;flex:0 0 auto}
-  #logo{width:52px;height:52px;border:1.5px solid var(--goud);border-radius:6px;display:grid;place-items:center;
-    color:var(--goud);font-size:22px}
-  #kop .naam{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--goud);opacity:.9}
+  /* het staande scherm: op een breed scherm 9:16 in het midden, op een telefoon helemaal vol */
+  #frame{position:relative;height:100vh;height:100dvh;width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));
+    container-type:size;overflow:hidden;
+    background:radial-gradient(120% 70% at 20% 0%,#1c3766 0%,var(--navy2) 40%,var(--navy) 100%);
+    box-shadow:0 0 80px rgba(0,0,0,.6)}
+  #scherm{position:absolute;inset:0;display:flex;flex-direction:column;padding:7cqw 7cqw 5cqw}
+  #kop{display:flex;align-items:center;gap:3cqw;flex:0 0 auto}
+  #logo{width:11cqw;height:11cqw;border:1.5px solid var(--goud);border-radius:1.4cqw;display:grid;place-items:center;
+    color:var(--goud);font-size:4.6cqw}
+  #kop .naam{font-size:2.7cqw;letter-spacing:.18em;text-transform:uppercase;color:var(--goud);opacity:.9}
 
-  #dia-houder{position:relative;flex:1 1 auto;margin-top:3vh}
-  .dia{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .9s ease}
+  #dia-houder{position:relative;flex:1 1 auto;margin-top:5cqw}
+  .dia{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .9s ease}
   .dia.aan{opacity:1}
+  .dia.midden{justify-content:center}
 
-  .bovenregel{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--goud);margin-bottom:14px}
-  h1{font-size:clamp(34px,6.2vmin,72px);line-height:1.08}
-  h2{font-size:clamp(17px,2.6vmin,26px);line-height:1.2}
-  .onder{font-size:clamp(15px,2.2vmin,22px);color:var(--zacht);line-height:1.45;margin-top:12px}
+  .bovenregel{font-size:2.8cqw;letter-spacing:.16em;text-transform:uppercase;color:var(--goud);margin-bottom:3cqw}
+  h1{font-size:8.6cqw;line-height:1.1}
+  h2{font-size:4.4cqw;line-height:1.2}
+  .onder{font-size:4cqw;color:var(--zacht);line-height:1.45;margin-top:3cqw}
+  .groot h1{font-size:11cqw}
 
   /* stukjes die één voor één binnenkomen */
-  .in{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+  .in{opacity:0;transform:translateY(4cqw);transition:opacity .8s ease,transform .8s ease}
   .in.zichtbaar{opacity:1;transform:none}
 
   /* kaarten zoals het voorbeeld */
-  .raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vmin,22px);margin-top:4vh}
-  @media (min-aspect-ratio:4/3){.raster{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  .kaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:18px;padding:clamp(16px,2.6vmin,28px);
+  .raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3cqw;margin-top:5cqw}
+  .kaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:3.6cqw;padding:3.8cqw 4.2cqw;
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .kaart .ico{font-size:clamp(28px,4.4vmin,44px);margin-bottom:10px;filter:saturate(.85)}
-  .kaart p{font-size:clamp(13px,1.9vmin,19px);color:var(--zacht);margin-top:8px;line-height:1.4}
+  .kaart .ico{font-size:6.8cqw;margin-bottom:1.6cqw}
+  .kaart p{font-size:3.4cqw;color:var(--zacht);margin-top:1.8cqw;line-height:1.4}
 
   /* maker */
-  .maker{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh}
-  .foto-rand{width:clamp(170px,38vmin,380px);aspect-ratio:1;border-radius:50%;padding:6px;
+  .maker{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4cqw}
+  .foto-rand{width:62cqw;aspect-ratio:1;border-radius:50%;padding:1.4cqw;
     background:conic-gradient(from 0deg,var(--goud),var(--accent),var(--goud));box-shadow:0 20px 60px rgba(0,0,0,.45)}
   .foto-rand img,.foto-rand .letters{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--navy2);
-    display:grid;place-items:center;font-family:Georgia,serif;font-size:clamp(60px,12vmin,130px);color:var(--goud)}
-  .maker h1{font-size:clamp(40px,8vmin,90px)}
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:22cqw;color:var(--goud)}
+  .maker h1{font-size:13cqw}
 
-  /* stappen */
-  .stappen{list-style:none;margin-top:4vh;display:flex;flex-direction:column;gap:clamp(12px,2vmin,20px)}
-  .stappen li{display:flex;align-items:center;gap:18px;background:var(--kaart);border:1px solid var(--lijn);border-radius:16px;
-    padding:clamp(12px,2.2vmin,22px) clamp(14px,2.6vmin,26px)}
-  .stappen .nr{flex:0 0 auto;width:clamp(38px,5.4vmin,56px);aspect-ratio:1;border-radius:50%;border:1.5px solid var(--goud);
-    display:grid;place-items:center;color:var(--goud);font-family:Georgia,serif;font-weight:700;font-size:clamp(17px,2.6vmin,26px)}
-  .stappen b{display:block;font-size:clamp(16px,2.4vmin,24px)}
-  .stappen span.u{color:var(--zacht);font-size:clamp(13px,1.9vmin,19px)}
+  /* rijen (stappen en punten) */
+  .rijen{list-style:none;margin-top:5cqw;display:flex;flex-direction:column;gap:2.4cqw}
+  .rijen li{display:flex;align-items:center;gap:4cqw;background:var(--kaart);border:1px solid var(--lijn);border-radius:3.4cqw;padding:3.2cqw 4.2cqw}
+  .rijen .nr{flex:0 0 auto;width:10cqw;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--goud);
+    display:grid;place-items:center;color:var(--goud);font-family:Georgia,serif;font-weight:700;font-size:4.6cqw}
+  .rijen .nr.emo{border:none;font-size:7cqw}
+  .rijen b{display:block;font-size:4.3cqw}
+  .rijen span.u{display:block;color:var(--zacht);font-size:3.4cqw;margin-top:.6cqw;line-height:1.35}
 
   /* contact */
-  .contact{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,2vmin,20px);margin-top:4vh}
-  @media (min-aspect-ratio:4/3){.contact{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .nummer{display:flex;align-items:center;gap:18px;background:var(--kaart);border:1px solid var(--lijn);border-radius:18px;padding:clamp(16px,2.8vmin,28px)}
-  .nummer .ico{font-size:clamp(32px,5vmin,50px)}
-  .nummer small{display:block;color:var(--goud);letter-spacing:.12em;text-transform:uppercase;font-size:clamp(11px,1.6vmin,15px)}
-  .nummer strong{font-size:clamp(26px,5vmin,52px);font-family:Georgia,serif;letter-spacing:.02em}
-  .qr-blok{display:flex;align-items:center;gap:22px;margin-top:3vh}
-  .qr-blok img{width:clamp(110px,20vmin,210px);background:#fff;padding:10px;border-radius:14px}
+  .nummer{display:flex;align-items:center;gap:4cqw;background:var(--kaart);border:1px solid var(--lijn);border-radius:3.6cqw;padding:5cqw;margin-top:3.4cqw}
+  .nummer .ico{font-size:9cqw}
+  .nummer small{display:block;color:var(--goud);letter-spacing:.12em;text-transform:uppercase;font-size:2.8cqw}
+  .nummer strong{font-size:8.4cqw;font-family:Georgia,serif;letter-spacing:.02em}
+  .qr-blok{display:flex;align-items:center;gap:5cqw;margin-top:6cqw}
+  .qr-blok img{width:34cqw;background:#fff;padding:2cqw;border-radius:3cqw}
 
-  /* slot */
-  .slot{flex:1;display:flex;flex-direction:column;justify-content:center}
-  .slot h1{font-size:clamp(40px,8.5vmin,100px)}
-
-  #voet{flex:0 0 auto;border-top:1px solid var(--lijn);padding-top:14px;margin-top:2vh;display:flex;justify-content:space-between;gap:16px;
-    font-size:clamp(11px,1.6vmin,14px);color:var(--zacht)}
-  #balk{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);width:0;box-shadow:0 0 12px var(--accent)}
-  #terug{position:absolute;top:14px;right:14px;z-index:5;font-size:13px;color:var(--zacht);text-decoration:none;
-    padding:6px 12px;border:1px solid var(--lijn);border-radius:20px;background:rgba(0,0,0,.2);opacity:0;transition:opacity .3s;cursor:pointer}
+  #voet{flex:0 0 auto;border-top:1px solid var(--lijn);padding-top:3cqw;margin-top:3cqw;display:flex;justify-content:space-between;gap:3cqw;
+    font-size:2.6cqw;color:var(--zacht)}
+  #balk{position:absolute;left:0;bottom:0;height:.7cqw;background:var(--accent);width:0;box-shadow:0 0 12px var(--accent)}
+  #terug{position:fixed;top:14px;right:14px;z-index:5;font-size:13px;color:var(--zacht);text-decoration:none;
+    padding:6px 12px;border:1px solid var(--lijn);border-radius:20px;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s;cursor:pointer}
   body.muis #terug{opacity:1} body.muis{cursor:default}
 </style>
 </head>
 <body>
 <a id="terug" href="/">← Terug naar de app</a>
-<div id="scherm">
-  <div id="kop">
-    <div id="logo" class="serif">AS</div>
-    <div class="naam">Armin Ryan Mikael Sana Studio</div>
+<div id="frame">
+  <div id="scherm">
+    <div id="kop">
+      <div id="logo" class="serif">AS</div>
+      <div class="naam">Armin Ryan Mikael Sana Studio</div>
+    </div>
+    <div id="dia-houder"></div>
+    <div id="voet">
+      <span>Gemaakt door Armin Sana</span>
+      <span id="teller"></span>
+    </div>
   </div>
-
-  <div id="dia-houder">
-
-    <!-- 1. De maker -->
-    <section class="dia" data-tijd="9000">
-      <div class="maker">
-        <div class="foto-rand in"><img id="makerFoto" src="reclame/maker.jpg" alt="Armin Sana"
-          onerror="this.outerHTML='<div class=&quot;letters&quot;>AS</div>'"></div>
-        <div class="bovenregel in">Bedacht en gemaakt door</div>
-        <h1 class="serif in">Armin Sana</h1>
-        <div class="onder in">Eigenaar en maker van deze app</div>
-      </div>
-    </section>
-
-    <!-- 2. Gezellig -->
-    <section class="dia" data-tijd="8000">
-      <div class="slot">
-        <div class="bovenregel in">Welkom</div>
-        <h1 class="serif in">Hier kun je gezellig<br>samen bezig zijn.</h1>
-        <div class="onder in">Spelen, leren, kletsen en bellen. Met familie en vrienden, op je telefoon, tablet of laptop.</div>
-      </div>
-    </section>
-
-    <!-- 3. Wat zit erin -->
-    <section class="dia" data-tijd="14000">
-      <div class="bovenregel in">Wat zit erin</div>
-      <h1 class="serif in">Alles in één app.<br>Leuk én makkelijk.</h1>
-      <div class="raster">
-        <div class="kaart in"><div class="ico">🎮</div><h2 class="serif">Spellen</h2><p>Spring &amp; Loop en nog veel meer mini-spellen.</p></div>
-        <div class="kaart in"><div class="ico">🌐</div><h2 class="serif">Samen spelen</h2><p>Speel online met een code, tot 4 spelers.</p></div>
-        <div class="kaart in"><div class="ico">💬</div><h2 class="serif">Chat &amp; bellen</h2><p>Berichten sturen en gratis bellen in de app.</p></div>
-        <div class="kaart in"><div class="ico">📖</div><h2 class="serif">Leren</h2><p>Leerspelletjes om slimmer te worden.</p></div>
-        <div class="kaart in"><div class="ico">📅</div><h2 class="serif">Kalender</h2><p>Verjaardagen, feestdagen en eigen notities.</p></div>
-        <div class="kaart in"><div class="ico">🕐</div><h2 class="serif">Klok &amp; weer</h2><p>Altijd de tijd en het weer van jouw plaats.</p></div>
-      </div>
-    </section>
-
-    <!-- 4. Nog meer -->
-    <section class="dia" data-tijd="11000">
-      <div class="bovenregel in">En nog meer</div>
-      <h1 class="serif in">Maak het helemaal<br>van jezelf.</h1>
-      <div class="raster">
-        <div class="kaart in"><div class="ico">🖼️</div><h2 class="serif">Eigen foto</h2><p>Kies een mooie achtergrond of je eigen foto.</p></div>
-        <div class="kaart in"><div class="ico">🎨</div><h2 class="serif">Eigen kleur</h2><p>Geef je scherm en je muis een kleur.</p></div>
-        <div class="kaart in"><div class="ico">✏️</div><h2 class="serif">Mijn tekst</h2><p>Schrijf je eigen bericht op je Home.</p></div>
-        <div class="kaart in"><div class="ico">🌍</div><h2 class="serif">Internet</h2><p>Je favoriete websites snel bij de hand.</p></div>
-      </div>
-    </section>
-
-    <!-- 5. Hoe werkt het -->
-    <section class="dia" data-tijd="14000">
-      <div class="bovenregel in">Hoe werkt het</div>
-      <h1 class="serif in">In 5 stappen<br>gezellig bezig.</h1>
-      <ol class="stappen">
-        <li class="in"><span class="nr">1</span><span><b>Open de app</b><span class="u">Ga naar ryanappz1.vercel.app of scan de QR-code.</span></span></li>
-        <li class="in"><span class="nr">2</span><span><b>Tik op Enter</b><span class="u">Je ziet eerst een mooie startpagina.</span></span></li>
-        <li class="in"><span class="nr">3</span><span><b>Log in</b><span class="u">Kies je naam en vul je code in.</span></span></li>
-        <li class="in"><span class="nr">4</span><span><b>Kies in de zijbalk</b><span class="u">Spellen, chat, kalender, leren en meer.</span></span></li>
-        <li class="in"><span class="nr">5</span><span><b>Doe samen mee</b><span class="u">Deel je code en speel of chat met elkaar.</span></span></li>
-      </ol>
-    </section>
-
-    <!-- 6. Contact -->
-    <section class="dia" data-tijd="12000">
-      <div class="bovenregel in">Contact</div>
-      <h1 class="serif in">Vragen of meedoen?<br>Neem contact op.</h1>
-      <div class="contact">
-        <div class="nummer in"><span class="ico">💬</span><span><small>WhatsApp</small><strong>06 84275763</strong></span></div>
-        <div class="nummer in"><span class="ico">📞</span><span><small>Bellen</small><strong>06 15414946</strong></span></div>
-      </div>
-      <div class="qr-blok in">
-        <img src="reclame/qr.png" alt="QR-code naar de app">
-        <div><h2 class="serif">Scan mij</h2><div class="onder" style="margin-top:6px">ryanappz1.vercel.app</div></div>
-      </div>
-    </section>
-
-    <!-- 7. Slot -->
-    <section class="dia" data-tijd="8000">
-      <div class="slot">
-        <h1 class="serif in">Spelen. Leren.<br>Kletsen. Bellen.</h1>
-        <h1 class="serif in" style="color:var(--goud);margin-top:2vh">Gezellig samen.</h1>
-        <div class="onder in">Een app van Armin Sana · ryanappz1.vercel.app</div>
-      </div>
-    </section>
-
-  </div>
-
-  <div id="voet">
-    <span>Armin Ryan Mikael Sana Studio · gemaakt door Armin Sana</span>
-    <span id="teller"></span>
-  </div>
+  <div id="balk"></div>
 </div>
-<div id="balk"></div>
 
 <script>
+// ===== De 20 pagina's van de reclame =====
+// soort: maker | tekst | kaarten | rijen | stappen | contact
+var PAGINAS = [
+  {soort:'maker', tijd:9000},
+  {soort:'tekst', groot:true, boven:'Welkom', titel:'Hier kun je gezellig<br>samen bezig zijn.',
+    onder:'Spelen, leren, kletsen en bellen. Met familie en vrienden.'},
+  {soort:'kaarten', boven:'Wat zit erin', titel:'Alles in één app.<br>Leuk én makkelijk.', items:[
+    ['🎮','Spellen','Spring &amp; Loop en veel mini-spellen.'],
+    ['🌐','Samen spelen','Online spelen met een code.'],
+    ['💬','Chat','Berichten sturen naar elkaar.'],
+    ['📞','Bellen','Gratis bellen in de app.'],
+    ['📖','Leren','Leerspelletjes en voorlezen.'],
+    ['📅','Kalender','Verjaardagen en feestdagen.']]},
+  {soort:'rijen', boven:'Spel · Spring &amp; Loop', titel:'Rennen, springen<br>en munten zoeken.', items:[
+    ['🌍','3 werelden','Van groen gras tot de woestijn.'],
+    ['⭐','Power-ups','Ster, raket, magneet en extra leven.'],
+    ['🪙','Geheime munten','Vind ze alle 3 en ontdek een geheim level.'],
+    ['🐒','Apen en bananen','Gooi bananen en vang appels.']]},
+  {soort:'rijen', boven:'Samen spelen', titel:'Speel samen,<br>ook op afstand.', items:[
+    ['1️⃣','Jouw code','Iedereen krijgt een eigen code van 4 cijfers.'],
+    ['2️⃣','Code van je vriend','Typ de code van je vriend in.'],
+    ['👥','Tot 4 spelers','Zie elkaar rennen in dezelfde wereld.']]},
+  {soort:'tekst', boven:'Chat', titel:'Kletsen met<br>je familie.',
+    onder:'Stuur berichten naar elkaar, van telefoon naar laptop. Je ziet meteen wie er online is.'},
+  {soort:'tekst', boven:'Bellen', titel:'Bel elkaar<br>gewoon in de app.',
+    onder:'Tik op 📞 in de chat en praat met elkaar. Gratis, via internet.'},
+  {soort:'kaarten', boven:'Leren', titel:'Spelenderwijs<br>slimmer worden.', items:[
+    ['✖️','Tafels','Keersommen leren.'],
+    ['🥦','Gezond eten','Tips en trucs.'],
+    ['🏃','Bewegen','Sport en gym.'],
+    ['📚','Verhaaltje','De app leest voor.']]},
+  {soort:'kaarten', boven:'Mini-spellen', titel:'Even snel<br>een spelletje.', items:[
+    ['🟢','Simon Zegt','Onthoud de kleuren.'],
+    ['🥁','Raad het ritme','Luister goed en raad.'],
+    ['🎵','Raad de noot','Welke toon hoor je?'],
+    ['🏆','Records','Versla je eigen record.']]},
+  {soort:'rijen', boven:'Kalender', titel:'Nooit meer iets<br>vergeten.', items:[
+    ['🎂','Verjaardagen','Zie wie er binnenkort jarig is.'],
+    ['🎉','Feestdagen','Alle Nederlandse feestdagen staan erin.'],
+    ['📝','Notities','Schrijf iets bij elke dag.']]},
+  {soort:'kaarten', boven:'Klok &amp; weer', titel:'Altijd weten<br>hoe laat en hoe warm.', items:[
+    ['🕐','Klok','De tijd, groot en duidelijk.'],
+    ['🌤️','Weer','Het weer van jouw plaats.']]},
+  {soort:'tekst', boven:'Internet', titel:'Je favoriete<br>websites bij de hand.',
+    onder:'Zoek op internet en zet je eigen lievelingssites in de lijst.'},
+  {soort:'tekst', boven:'Eigen foto', titel:'Kies je eigen<br>achtergrond.',
+    onder:'Kies uit mooie eigen achtergronden, of zet je eigen foto erin.'},
+  {soort:'kaarten', boven:'Eigen kleur', titel:'Maak het<br>van jezelf.', items:[
+    ['🎨','Kleur','Geef je Home-scherm een kleur.'],
+    ['🖱️','Muis','Kies de kleur van je muis.'],
+    ['✏️','Mijn tekst','Je eigen bericht op Home.'],
+    ['🧭','Zijbalk','Alles snel te vinden.']]},
+  {soort:'rijen', boven:'Werkt overal', titel:'Op elk scherm.<br>Niks downloaden.', items:[
+    ['📱','Telefoon','iPhone en Samsung.'],
+    ['💻','Laptop','Mac en Windows.'],
+    ['🌐','Gewoon de website','ryanappz1.vercel.app']]},
+  {soort:'stappen', boven:'Hoe werkt het', titel:'In 5 stappen<br>gezellig bezig.', items:[
+    ['Open de app','Ga naar ryanappz1.vercel.app of scan de QR-code.'],
+    ['Tik op Enter','Je ziet eerst een mooie startpagina.'],
+    ['Log in','Kies je naam en vul je code in.'],
+    ['Kies in de zijbalk','Spellen, chat, kalender, leren en meer.'],
+    ['Doe samen mee','Deel je code en speel of chat met elkaar.']]},
+  {soort:'tekst', groot:true, boven:'Voor iedereen', titel:'Voor de hele<br>familie.',
+    onder:'Voor jong en oud. Samen lachen, samen spelen en samen leren.'},
+  {soort:'tekst', boven:'Steeds nieuw', titel:'Er komt steeds<br>iets nieuws bij.',
+    onder:'Armin maakt de app steeds mooier, met nieuwe spellen en nieuwe dingen.'},
+  {soort:'contact', boven:'Contact', titel:'Vragen of meedoen?<br>Neem contact op.'},
+  {soort:'tekst', groot:true, boven:'Tot zo', titel:'Spelen. Leren.<br>Kletsen. Bellen.<br><span style="color:var(--goud)">Gezellig samen.</span>',
+    onder:'Een app van Armin Sana'}
+];
+
 (function(){
-  var dias = Array.prototype.slice.call(document.querySelectorAll('.dia'));
+  var houder = document.getElementById('dia-houder');
+
+  function maak(p){
+    var h = '';
+    if (p.soort === 'maker') {
+      h = '<div class="maker">' +
+        '<div class="foto-rand in"><img src="reclame/maker.jpg" alt="Armin Sana" onerror="this.outerHTML=\'<div class=&quot;letters&quot;>AS</div>\'"></div>' +
+        '<div class="bovenregel in" style="margin:0">Bedacht en gemaakt door</div>' +
+        '<h1 class="serif in">Armin Sana</h1>' +
+        '<div class="onder in" style="margin:0">Eigenaar en maker van deze app</div></div>';
+    } else {
+      h = '<div class="bovenregel in">' + p.boven + '</div><h1 class="serif in">' + p.titel + '</h1>';
+      if (p.onder) h += '<div class="onder in">' + p.onder + '</div>';
+      if (p.soort === 'kaarten') {
+        h += '<div class="raster">' + p.items.map(function(k){
+          return '<div class="kaart in"><div class="ico">' + k[0] + '</div><h2 class="serif">' + k[1] + '</h2><p>' + k[2] + '</p></div>';
+        }).join('') + '</div>';
+      }
+      if (p.soort === 'rijen' || p.soort === 'stappen') {
+        h += '<ol class="rijen">' + p.items.map(function(k, i){
+          var stap = p.soort === 'stappen';
+          return '<li class="in"><span class="nr' + (stap ? '' : ' emo') + '">' + (stap ? i + 1 : k[0]) + '</span><span><b>' +
+            (stap ? k[0] : k[1]) + '</b><span class="u">' + (stap ? k[1] : k[2]) + '</span></span></li>';
+        }).join('') + '</ol>';
+      }
+      if (p.soort === 'contact') {
+        h += '<div style="margin-top:4cqw"></div>' +
+          '<div class="nummer in"><span class="ico">💬</span><span><small>WhatsApp</small><strong>06 84275763</strong></span></div>' +
+          '<div class="nummer in"><span class="ico">📞</span><span><small>Bellen</small><strong>06 15414946</strong></span></div>' +
+          '<div class="qr-blok in"><img src="reclame/qr.png" alt="QR-code naar de app">' +
+          '<div><h2 class="serif">Scan mij</h2><div class="onder" style="margin-top:1cqw">ryanappz1.vercel.app</div></div></div>';
+      }
+    }
+    var s = document.createElement('section');
+    s.className = 'dia' + (p.soort === 'tekst' ? ' midden' : '') + (p.groot ? ' groot' : '');
+    s.innerHTML = h;
+    houder.appendChild(s);
+    return s;
+  }
+
+  var dias = PAGINAS.map(maak);
   var balk = document.getElementById('balk');
   var teller = document.getElementById('teller');
   var nu = -1, timers = [];
 
-  function wis(){ timers.forEach(clearTimeout); timers = []; }
-
   function toon(i){
-    wis();
+    timers.forEach(clearTimeout); timers = [];
     if (nu >= 0) {
       var oud = dias[nu];
       oud.classList.remove('aan');
-      setTimeout(function(){ oud.querySelectorAll('.in').forEach(function(e){ e.classList.remove('zichtbaar'); }); }, 900);
+      setTimeout(function(){ if (!oud.classList.contains('aan')) oud.querySelectorAll('.in').forEach(function(e){ e.classList.remove('zichtbaar'); }); }, 900);
     }
     nu = i;
-    var dia = dias[i], tijd = +dia.dataset.tijd || 10000;
+    var dia = dias[i], stukjes = dia.querySelectorAll('.in');
+    // hoe meer stukjes, hoe langer de pagina blijft staan
+    var tijd = PAGINAS[i].tijd || (4500 + stukjes.length * 1100);
     dia.classList.add('aan');
     teller.textContent = (i + 1) + ' / ' + dias.length;
 
     // stukjes komen één voor één binnen
-    var stukjes = dia.querySelectorAll('.in');
     stukjes.forEach(function(e, k){
       timers.push(setTimeout(function(){ e.classList.add('zichtbaar'); }, 400 + k * 650));
     });
 
-    // voortgangsbalk
     balk.style.transition = 'none'; balk.style.width = '0';
     void balk.offsetWidth;
     balk.style.transition = 'width ' + tijd + 'ms linear'; balk.style.width = '100%';
 
-    // daarna volgende; na de laatste weer opnieuw beginnen
+    // daarna de volgende; na de laatste begint alles weer opnieuw
     timers.push(setTimeout(function(){ toon((i + 1) % dias.length); }, tijd));
   }
 
@@ -227,12 +252,15 @@
   document.addEventListener('mousemove', muis);
   document.addEventListener('touchstart', muis, {passive:true});
 
-  // pijltjes om zelf door te bladeren
+  // pijltjes om zelf door te bladeren, f = volledig scherm
   document.addEventListener('keydown', function(e){
     if (e.key === 'ArrowRight') toon((nu + 1) % dias.length);
     if (e.key === 'ArrowLeft') toon((nu - 1 + dias.length) % dias.length);
-    if (e.key === 'f') { (document.documentElement.requestFullscreen || function(){}).call(document.documentElement); }
+    if (e.key === 'f' && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
   });
+
+  // geen geluid: deze pagina praat niet en speelt niets af
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
 
   toon(0);
 })();
