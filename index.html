@@ -1253,7 +1253,7 @@ function resetAlleGebruikers(){
       <div style="font-size:13px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;text-align:left">📱 Mijn telefoonnummers</div>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
         <a href="https://wa.me/31684275763" target="_blank" rel="noopener" class="tel-kaart"><span style="font-size:26px">💬</span><span><span style="display:block;font-size:12px;opacity:.8">WhatsApp</span>06 84275763</span></a>
-        <a href="tel:+31615414946" class="tel-kaart"><span style="font-size:26px">📞</span><span><span style="display:block;font-size:12px;opacity:.8">Bellen</span>06 15414946</span></a>
+        <a href="tel:+31615414946" class="tel-kaart" onclick="return belNummerTik(event)"><span style="font-size:26px">📞</span><span><span style="display:block;font-size:12px;opacity:.8">Bellen</span>06 15414946</span></a>
       </div>
     </div>
     <div id="homeTegelGrid" class="home-pagina" data-pagina="" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div class="home-tegel" onclick="homePagina('samen')" style="--k:#ec4899"><div class="ht-ico">🌐</div><div>Samen spelen</div></div><div class="home-tegel" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="ht-ico">🕐</div><div>Klok</div></div><div class="home-tegel" onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="ht-ico">🌤️</div><div>Weer</div></div><div class="home-tegel" onclick="homePagina('kalender')" style="--k:#7c3aed;position:relative"><span id="kalTegelBadge" class="ht-badge" style="display:none">📝</span><div class="ht-ico">📅</div><div>Kalender</div></div><div class="home-tegel" onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="ht-ico">🎮</div><div>Spellen</div></div><div class="home-tegel" onclick="homePagina('tekst')" style="--k:#ec4899"><div class="ht-ico">✏️</div><div>Mijn tekst</div><div id="homeTekstVoorbeeld" style="font-size:11px;font-weight:600;opacity:.85;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%"></div></div><div class="home-tegel" onclick="homePagina('leren')" style="--k:#4ade80"><div class="ht-ico">📖</div><div>Leren</div></div><div class="home-tegel" onclick="homePagina('extra')" style="--k:#38bdf8"><div class="ht-ico">✨</div><div>Extra</div></div><div class="home-tegel" onclick="homePagina('chat')" style="--k:#30d158;position:relative"><span id="chatTegelBadge" class="ht-badge" style="display:none"></span><div class="ht-ico">💬</div><div>Chat</div></div><div class="home-tegel" onclick="homePagina('internet')" style="--k:#0a84ff"><div class="ht-ico">🌍</div><div>Internet</div></div><div class="home-tegel" onclick="homePagina('info')" style="--k:#16a34a"><div class="ht-ico">ℹ️</div><div>App-info</div></div><div class="home-tegel" onclick="spKiezerOpen()" style="--k:#64748b"><div class="ht-ico">🖼️</div><div>Achtergrond</div></div></div>
@@ -9738,6 +9738,25 @@ function muisKnoppen(){const k=(localStorage.getItem('la_muis_kleur')||'').toLow
   if(k)document.getElementById('muisEigen').value=k;}
 function muisPaneel(aan){const l=document.getElementById('muisLaag');if(aan===false){l.style.display='none';return;}muisKnoppen();l.style.display='flex';}
 muisToepassen();
+</script>
+<div id="belQrLaag" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,Arial,sans-serif">
+  <div style="background:rgba(28,28,30,.97);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px;width:min(340px,90vw);color:#fff;text-align:center">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">📞 Bellen</b><button onclick="document.getElementById('belQrLaag').style.display='none'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer">✕</button></div>
+    <div style="font-size:28px;font-weight:900;margin:4px 0 12px">06 15414946</div>
+    <div style="background:#fff;border-radius:14px;padding:10px;display:inline-block;line-height:0"><svg width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h23v23H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h1m3 0h7M1 2.5h1m5 0h1m3 0h1m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h2M1 9.5h1m1 0h5m5 0h1m1 0h5M2 10.5h1m2 0h2m4 0h1m1 0h3m1 0h3m1 0h1M1 11.5h4m1 0h2m1 0h1m1 0h2m3 0h1m1 0h3M5 12.5h2m3 0h2m6 0h2M1 13.5h7m1 0h4m2 0h1m1 0h1m2 0h1M9 14.5h3m1 0h2m1 0h3m1 0h2M1 15.5h7m5 0h1m1 0h2m2 0h2M1 16.5h1m5 0h1m1 0h2m2 0h1m1 0h2m2 0h2M1 17.5h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1M1 18.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1M1 19.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1M1 20.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h1M1 21.5h7m1 0h6m1 0h2m2 0h1"/></svg></div>
+    <div style="font-size:14px;margin:10px 0 14px;color:#e2e8f0">📱 Richt de camera van je telefoon op deze code en tik op de melding. Dan belt je telefoon meteen.</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button onclick="belNummerKopieer(this)" style="background:#0a84ff;border:none;color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">📋 Kopieer nummer</button>
+      <a href="tel:+31615414946" style="background:rgba(255,255,255,.12);color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none">💻 Bel via computer</a>
+    </div>
+  </div>
+</div>
+<script>
+// Op een telefoon belt het nummer meteen; op een laptop/computer (kan zelf niet bellen) tonen we een QR-code
+function belIsComputer(){const mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));return !mob;}
+function belNummerTik(e){if(!belIsComputer())return true;e.preventDefault();document.getElementById('belQrLaag').style.display='flex';return false;}
+function belNummerKopieer(b){const t='0615414946';const klaar=()=>{b.textContent='✅ Gekopieerd!';setTimeout(()=>b.textContent='📋 Kopieer nummer',2000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(klaar,()=>{prompt('Kopieer het nummer:',t);});else prompt('Kopieer het nummer:',t);}
 </script>
 </body>
 </html>
