@@ -4633,7 +4633,7 @@ function muzFavs(){try{return JSON.parse(localStorage.getItem('la_muziek_fav')||
 function muzPaginaOpen(){if(!muz.lijst.length&&muzFavs().length)muzToonFav();}
 function muzHaal(term){
   const url='https://itunes.apple.com/search?media=music&entity=song&limit=30&country=NL&term='+encodeURIComponent(term);
-  return fetch(url).then(r=>r.json()).catch(()=>new Promise((ok,fout)=>{
+  return fetch(url).then(r=>r.json()).catch(()=>fetch('/api/zoek?q='+encodeURIComponent(term)).then(r=>r.json()).then(d=>{if(!d||!d.results||d.fout)throw 0;return d;})).catch(()=>new Promise((ok,fout)=>{
     // reserve: JSONP (werkt ook als fetch geblokkeerd wordt)
     const cb='muzCb'+Date.now(),sc=document.createElement('script');
     const klaar=()=>{delete window[cb];sc.remove();};
@@ -4655,7 +4655,7 @@ function muzZoek(){
     muz.lijst=eigen.concat(r);muz.nr=-1;
     m.textContent=muz.lijst.length?('🎶 '+muz.lijst.length+' liedjes gevonden. Tik op een liedje om te luisteren.'):'Niets gevonden. Probeer een ander woord.';
     muzToonLijst();
-  }).catch(()=>{m.textContent=eigen.length?('🎧 '+eigen.length+' eigen liedje(s) gevonden. (Zoeken op internet lukt hier niet.)'):'❌ Zoeken op internet lukt hier niet. Op ryanappz1.vercel.app wel. Hier kun je zoeken in je eigen muziek (🎧).';});
+  }).catch(()=>{m.textContent=eigen.length?('🎧 '+eigen.length+' eigen liedje(s) gevonden.'):(location.hostname.includes('vercel.app')?'❌ Zoeken lukt even niet. Check je internet en probeer het nog eens.':'⚠️ In deze voorbeeldpagina van Claude mag de app niet op internet zoeken. Open de echte app op ryanappz1.vercel.app om te zoeken. Hier kun je wel je eigen muziek kiezen met 🎧.');});
 }
 // Eigen muziekbestanden (mp3 enz.) van het apparaat: speelt het hele liedje, ook in de Claude-voorbeeldpagina
 function muzEigen(inp){
