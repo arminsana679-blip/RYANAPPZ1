@@ -43,6 +43,12 @@ body{background:#0f1b33;min-height:100vh;font-family:-apple-system,BlinkMacSyste
 .vouw{position:absolute;width:0;height:5mm;border-left:.3mm dashed #666}
 .uitleg{position:absolute;width:170mm;font-size:8.5pt;color:#555;font-family:Arial,sans-serif}
 .pos{position:absolute;width:85mm;height:55mm}
+.stappen{display:grid;gap:10px;max-width:420px;width:100%}
+.stap{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4}
+.mini{display:flex;align-items:center;gap:2px;flex:none;width:72px}
+.mini span{display:block;width:32px;height:21px;border-radius:3px}
+.mini .b{background:#1d3f7a;border:1px solid #5b7bb5}.mini .w{background:#f7f5ef}
+.mini i{font-style:normal;font-size:14px;color:#f0a070}
 .tip{font-size:12.5px;color:#9fb0cc;max-width:420px;text-align:center;line-height:1.5}
 #terug{position:fixed;top:14px;left:14px;font-size:13px;color:#cfd8e8;text-decoration:none;background:rgba(255,255,255,.08);padding:7px 12px;border-radius:999px}
 #print{display:none}
@@ -79,21 +85,18 @@ body{background:#0f1b33;min-height:100vh;font-family:-apple-system,BlinkMacSyste
   <div class="label">Achterkant</div>
   <div class="knoppen">
     <label class="aantal">Hoeveel kaartjes?
-      <select id="aantal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+      <select id="aantal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
     </label>
-    <button class="knop oranje" onclick="printKaartjes()">🖨️ Printen</button>
-    <a class="knop" href="visitekaartje/visitekaartjes.pdf" download>⬇️ PDF downloaden</a>
+    <button class="knop oranje" onclick="printKaartjes('vouw')">🖨️ Printen op 1 papier</button>
+    <button class="knop" onclick="printKaartjes('dubbel')" style="font-size:13px;padding:9px 14px">Dubbelzijdig (2 pagina's)</button>
   </div>
   <div id="nietHier" class="tip" style="display:none;background:#d9733f;color:#fff;padding:12px 14px;border-radius:12px">In dit voorbeeld kan printen niet. <a href="https://ryanappz1.vercel.app/visitekaartje.html" target="_blank" style="color:#fff;font-weight:700">Open de echte pagina</a> en print daar.</div>
-  <div class="tip" style="text-align:left;background:rgba(255,255,255,.07);padding:12px 14px;border-radius:12px">
-    <b>Zo print je voor- en achterkant op hetzelfde papier:</b><br>
-    1. Tik op Printen en zet het formaat op <b>100% / ware grootte</b>.<br>
-    2. Kies <b>Dubbelzijdig</b> (of "Beide kanten", "Lange zijde"). Klaar!<br>
-    <b>Kan je printer niet dubbelzijdig?</b><br>
-    3. Print alleen <b>pagina 1</b> (de blauwe voorkant).<br>
-    4. Leg hetzelfde papier <b>omgedraaid</b> terug in de printer.<br>
-    5. Print nu alleen <b>pagina 2</b> (de achterkant).<br>
-    Knip daarna de kaartjes uit langs de streepjes.</div>
+  <div class="stappen">
+    <div class="stap"><div class="mini"><span class="b"></span><span class="w"></span></div>1. Print: naam en achterkant komen naast elkaar op 1 papier</div>
+    <div class="stap"><div class="mini"><span class="b"></span><i>✂</i><span class="w"></span></div>2. Knip het uit langs de streepjes</div>
+    <div class="stap"><div class="mini"><span class="b"></span><i class="v">↶</i></div>3. Vouw dubbel in het midden (stippellijn)</div>
+    <div class="stap"><div class="mini"><span class="b"></span></div>4. Klaar! Net een bankpas: voor de naam, achter je gegevens</div>
+  </div>
 </div>
 <div id="print"></div>
 <template id="tVoor"><div class="card front">
@@ -147,13 +150,38 @@ function blad(sjabloon,n,spiegel){
     m+='<div class="mark" style="top:'+(k-0.1)+'mm;left:'+(maxX+2)+'mm;width:5mm;height:.2mm"></div>';});
   return '<div class="sheet">'+m+html+'</div>';
 }
-function maakPrint(){
+function maakDubbel(){
   var n=+document.getElementById('aantal').value||1;
   document.getElementById('print').innerHTML=
     blad(document.getElementById('tVoor').innerHTML,n,false)+blad(document.getElementById('tAchter').innerHTML,n,true);
 }
+function maakVouw(){
+  var n=Math.min(4,+document.getElementById('aantal').value||1), v=document.getElementById('tVoor').innerHTML, t=document.getElementById('tAchter').innerHTML;
+  var x0=20, html='', m='', y;
+  for(var i=0;i<n;i++){
+    y=15+56*i;
+    html+='<div class="pos" style="left:'+x0+'mm;top:'+y+'mm">'+v+'</div><div class="pos" style="left:'+(x0+85)+'mm;top:'+y+'mm">'+t+'</div>';
+  }
+  var y1=15, y2=15+56*(n-1)+55, ys=[];
+  for(var j=0;j<n;j++){ys.push(15+56*j);ys.push(15+56*j+55);}
+  [x0,x0+170].forEach(function(x){
+    m+='<div class="mark" style="left:'+(x-0.1)+'mm;top:'+(y1-7)+'mm;width:.2mm;height:5mm"></div>';
+    m+='<div class="mark" style="left:'+(x-0.1)+'mm;top:'+(y2+2)+'mm;width:.2mm;height:5mm"></div>';
+  });
+  ys.forEach(function(k){
+    m+='<div class="mark" style="top:'+(k-0.1)+'mm;left:'+(x0-7)+'mm;width:5mm;height:.2mm"></div>';
+    m+='<div class="mark" style="top:'+(k-0.1)+'mm;left:'+(x0+172)+'mm;width:5mm;height:.2mm"></div>';
+  });
+  // vouwlijn in het midden (stippels boven en onder)
+  m+='<div class="vouw" style="left:'+(x0+85-0.1)+'mm;top:'+(y1-7)+'mm"></div><div class="vouw" style="left:'+(x0+85-0.1)+'mm;top:'+(y2+2)+'mm"></div>';
+  m+='<div class="uitleg" style="left:'+x0+'mm;top:'+(y2+9)+'mm">✂ Knip langs de buitenste streepjes. Vouw dubbel bij de stippellijn in het midden, met de bedrukte kanten naar buiten. Plak de binnenkant eventueel vast met een beetje lijm.</div>';
+  document.getElementById('print').innerHTML='<div class="sheet">'+m+html+'</div>';
+}
+var modus='vouw';
+function maakPrint(){ if(modus==='vouw') maakVouw(); else maakDubbel(); }
 var inVoorbeeld=false; try{inVoorbeeld=window.top!==window.self;}catch(e){inVoorbeeld=true;}
-function printKaartjes(){
+function printKaartjes(m){
+  modus=m||'vouw';
   maakPrint();
   if(inVoorbeeld){ document.getElementById('nietHier').style.display='block'; }
   try{ window.print(); }catch(e){ document.getElementById('nietHier').style.display='block'; }
