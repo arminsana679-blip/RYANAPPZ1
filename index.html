@@ -4564,17 +4564,20 @@ function muzZoek(){
   const term=document.getElementById("muzZoekIn").value.trim(),m=document.getElementById('muzMelding');
   if(!term){m.textContent='Typ eerst een liedje of artiest.';return;}
   m.textContent='⏳ Zoeken...';document.getElementById('muzLijst').innerHTML='';
+  // eerst in je eigen gekozen liedjes zoeken (werkt ook in de Claude-voorbeeldpagina)
+  const w=term.toLowerCase(),eigen=(muz.eigen||[]).filter(x=>x.titel.toLowerCase().includes(w));
+  muz.lijst=eigen;muz.nr=-1;muzToonLijst();
   muzHaal(term).then(d=>{
     const r=((d&&d.results)||[]).filter(x=>x.previewUrl).map(x=>({id:x.trackId,titel:x.trackName,artiest:x.artistName,hoes:(x.artworkUrl100||'').replace('100x100','300x300'),url:x.previewUrl}));
-    muz.lijst=r;muz.nr=-1;
-    m.textContent=r.length?('🎶 '+r.length+' liedjes gevonden. Tik op een liedje om te luisteren.'):'Niets gevonden. Probeer een ander woord.';
+    muz.lijst=eigen.concat(r);muz.nr=-1;
+    m.textContent=muz.lijst.length?('🎶 '+muz.lijst.length+' liedjes gevonden. Tik op een liedje om te luisteren.'):'Niets gevonden. Probeer een ander woord.';
     muzToonLijst();
-  }).catch(()=>{m.textContent='❌ Zoeken lukt nu niet. Heb je internet?';});
+  }).catch(()=>{m.textContent=eigen.length?('🎧 '+eigen.length+' eigen liedje(s) gevonden. (Zoeken op internet lukt hier niet.)'):'❌ Zoeken op internet lukt hier niet. Op ryanappz1.vercel.app wel. Hier kun je zoeken in je eigen muziek (🎧).';});
 }
 // Eigen muziekbestanden (mp3 enz.) van het apparaat: speelt het hele liedje, ook in de Claude-voorbeeldpagina
 function muzEigen(inp){
   const f=[...(inp.files||[])];if(!f.length)return;
-  muz.lijst=f.map((x,i)=>({id:'eigen'+Date.now()+i,titel:x.name.replace(/\.[^.]+$/,''),artiest:'Eigen muziek',hoes:'',url:URL.createObjectURL(x),eigen:true}));
+  muz.eigen=(muz.eigen||[]).concat(f.map((x,i)=>({id:'eigen'+Date.now()+i,titel:x.name.replace(/\.[^.]+$/,''),artiest:'Eigen muziek',hoes:'',url:URL.createObjectURL(x),eigen:true})));muz.lijst=muz.eigen.slice(-f.length);
   document.getElementById('muzMelding').textContent='🎧 '+f.length+' eigen liedje(s). Tik om te luisteren.';
   muzToonLijst();muzSpeel(0);inp.value='';
 }
