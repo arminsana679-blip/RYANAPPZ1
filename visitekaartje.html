@@ -82,6 +82,7 @@ body{background:#0f1b33;min-height:100vh;font-family:-apple-system,BlinkMacSyste
     <button class="knop oranje" onclick="printKaartjes()">🖨️ Printen</button>
     <a class="knop" href="visitekaartje/visitekaartjes.pdf" download>⬇️ PDF downloaden</a>
   </div>
+  <div id="nietHier" class="tip" style="display:none;background:#d9733f;color:#fff;padding:12px 14px;border-radius:12px">In dit voorbeeld kan printen niet. <a href="https://ryanappz1.vercel.app/visitekaartje.html" target="_blank" style="color:#fff;font-weight:700">Open de echte pagina</a> en print daar.</div>
   <div class="tip">Print op <b>ware grootte (100%)</b>, dubbelzijdig. Blad 1 is de voorkant, blad 2 de achterkant. Kies hoeveel kaartjes je wilt (1 tot 10, ze passen op één blad). Knip ze uit langs de streepjes.</div>
 </div>
 <div id="print"></div>
@@ -141,7 +142,12 @@ function maakPrint(){
   document.getElementById('print').innerHTML=
     blad(document.getElementById('tVoor').innerHTML,n,false)+blad(document.getElementById('tAchter').innerHTML,n,true);
 }
-function printKaartjes(){ maakPrint(); setTimeout(function(){window.print();},50); }
+var inVoorbeeld=false; try{inVoorbeeld=window.top!==window.self;}catch(e){inVoorbeeld=true;}
+function printKaartjes(){
+  maakPrint();
+  if(inVoorbeeld){ document.getElementById('nietHier').style.display='block'; }
+  try{ window.print(); }catch(e){ document.getElementById('nietHier').style.display='block'; }
+}
 window.addEventListener('beforeprint',maakPrint);
 maakPrint();
 </script>
