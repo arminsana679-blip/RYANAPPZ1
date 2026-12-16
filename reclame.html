@@ -102,6 +102,11 @@
   #grootKnop.weg{opacity:0;pointer-events:none}
   #grootTip{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:6;max-width:88vw;text-align:center;font-size:13px;
     color:#fff;background:rgba(0,0,0,.75);border-radius:12px;padding:10px 14px;display:none}
+  .makers{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;margin-top:7cqw}
+  .maker-kaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:4cqw;overflow:hidden;text-align:center;padding-bottom:4cqw}
+  .maker-kaart img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;margin-bottom:3cqw}
+  .maker-kaart b{display:block;font-size:5.4cqw}
+  .maker-kaart span{display:block;color:var(--goud);font-size:3.4cqw;letter-spacing:.08em;text-transform:uppercase;margin-top:1cqw}
 </style>
 </head>
 <body>
@@ -353,8 +358,7 @@ var PAGINAS = [
   {soort:'maker', tijd:8000, bedankt:true},
   {soort:'tekst', groot:true, boven:'Gezellig samen', titel:'Spelen. Leren.<br>Kletsen. Bellen.<br><span class="goud">Gezellig samen.</span>'},
   {soort:'qr', boven:'Doe mee', titel:'Scan de code<br>en begin.'},
-  {soort:'tekst', groot:true, boven:'Tot zo', titel:'Tot zo in de app!',
-    onder:'Een app van Armin Sana · ryanappz1.vercel.app'}
+  {soort:'makers', tijd:10000}
 ];
 
 
@@ -373,6 +377,14 @@ var PAGINAS = [
       h = '<div class="bg" style="background-image:url(\'' + p.img + '\')"></div>' +
         '<div class="bovenregel in">' + p.boven + '</div><h1 class="serif in">' + p.titel + '</h1>' +
         '<div class="onder in">' + p.onder + '</div>';
+    } else if (p.soort === 'makers') {
+      h = '<div class="bovenregel in">Samen gemaakt</div>' +
+        '<h1 class="serif in">Gemaakt door<br>Armin en Faro.</h1>' +
+        '<div class="makers">' +
+        '<div class="maker-kaart in"><img src="reclame/armin-heel.jpg" alt="Armin Sana"><b class="serif">Armin Sana</b><span>De eigenaar</span></div>' +
+        '<div class="maker-kaart in"><img src="reclame/faro.jpg" alt="Faro Sana"><b class="serif">Faro Sana</b><span>De hulp</span></div>' +
+        '</div>' +
+        '<div class="onder in" style="text-align:center">Tot zo in de app! · ryanappz1.vercel.app</div>';
     } else if (p.soort === 'qr') {
       h = '<div class="bovenregel in">' + p.boven + '</div><h1 class="serif in">' + p.titel + '</h1>' +
         '<div class="qr-groot in"><img src="reclame/qr.png" alt="QR-code naar de app"><h2 class="serif">ryanappz1.vercel.app</h2></div>';
