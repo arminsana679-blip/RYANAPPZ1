@@ -1181,6 +1181,7 @@ function resetAlleGebruikers(){
     <button class="zb-item" data-zb="chat" onclick="homePagina('chat')"><span class="zb-ico">💬</span><span class="zb-tekst">Chat</span></button>
     <button class="zb-item" data-zb="internet" onclick="homePagina('internet')"><span class="zb-ico">🌍</span><span class="zb-tekst">Internet</span></button>
     <button class="zb-item" data-zb="info" onclick="homePagina('info')"><span class="zb-ico">ℹ️</span><span class="zb-tekst">Info</span></button>
+    <button class="zb-item" id="zbMailbox" data-zb="mailbox" onclick="homePagina('mailbox')" style="display:none"><span class="zb-ico">📬</span><span class="zb-tekst">Mailbox</span><span id="zbMailBadge" style="display:none;position:absolute;top:2px;right:6px;background:#ff3b30;color:#fff;border-radius:999px;font-size:10px;font-weight:900;min-width:16px;height:16px;line-height:16px;padding:0 4px"></span></button>
     <div class="zb-lijn"></div>
     <button class="zb-item" onclick="spKiezerOpen()"><span class="zb-ico">🖼️</span><span class="zb-tekst">Foto</span></button>
     <button class="zb-item" onclick="openBgKiezer()"><span class="zb-ico">🎨</span><span class="zb-tekst">Kleur</span></button>
@@ -1396,6 +1397,12 @@ function resetAlleGebruikers(){
           <button class="sp-knop" onclick="homeBerichtWis()">🗑️ Wissen</button>
           <span id="homeBerichtMelding" style="font-size:12px;color:#86efac"></span>
         </div>
+      </div>
+    </div>
+    <div class="home-pagina" data-pagina="mailbox" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px">📧 Armin@vercel.nl</div>
+        <div id="mailboxLijst"></div>
       </div>
     </div>
     <div class="home-pagina" data-pagina="internet" style="display:none">
@@ -4841,7 +4848,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -4863,6 +4870,7 @@ function homePagina(naam){
   if(naam==='kalender')kwkToonKalender();
   if(naam==='tekst'){homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='';}
   if(naam==='internet')netToon();
+  if(naam==='mailbox')mailboxToon();
   chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
 }
@@ -4949,6 +4957,7 @@ function inlogMailBericht(m){
     if(localStorage.getItem('la_actieve_gebruiker')!=='Armin')return;
     if(inlogMailOpen&&inlogMailOpen.id===m.id)return;
     inlogMailOpen={id:m.id,van:m.van,naam:String(m.naam||'Iemand').slice(0,20)};
+    mailboxNieuw(inlogMailOpen);
     document.getElementById('inlogMailTekst').textContent=(INLOG_NAMEN[inlogMailOpen.naam]||'👤')+' '+inlogMailOpen.naam+' wil inloggen in de app. Mag dat?';
     document.getElementById('inlogMailLaag').style.display='flex';
     try{belRingel&&belRingel('in');setTimeout(()=>{try{belRingel(false);}catch(e){}},1500);}catch(e){}
@@ -4956,6 +4965,7 @@ function inlogMailBericht(m){
   }
   if(m.t==='inlog-ok'||m.t==='inlog-nee'){
     inlogMailKlaarIds.add(m.id);
+    mailboxZet(m.id,m.t==='inlog-ok'?'ok':'nee');
     if(inlogMailOpen&&inlogMailOpen.id===m.id){inlogMailOpen=null;document.getElementById('inlogMailLaag').style.display='none';}
     if(inlogMail&&inlogMail.id===m.id){
       inlogMailStop();
@@ -4964,16 +4974,38 @@ function inlogMailBericht(m){
     }
   }
 }
-function inlogMailAntwoord(ok){
-  const o=inlogMailOpen;if(!o)return;inlogMailOpen=null;inlogMailKlaarIds.add(o.id);
-  document.getElementById('inlogMailLaag').style.display='none';
+function inlogMailAntwoord(ok,id){
+  let o=inlogMailOpen;
+  if(id&&(!o||o.id!==id)){const x=mailboxLijst().find(x=>x.id===id);if(!x)return;o={id:x.id,van:x.vanId,naam:x.naam};}
+  if(!o)return;if(inlogMailOpen&&inlogMailOpen.id===o.id){inlogMailOpen=null;document.getElementById('inlogMailLaag').style.display='none';}
+  inlogMailKlaarIds.add(o.id);mailboxZet(o.id,ok?'ok':'nee');
   for(let i=0;i<3;i++)setTimeout(()=>{try{chatZend({t:ok?'inlog-ok':'inlog-nee',id:o.id,aan:o.van});}catch(e){}},i*1200);
 }
+// ── Mailbox voor Armin: alle inlog-mailtjes, met OK/Nee (bewaard in la_mailbox) ──
+function mailboxLijst(){try{const l=JSON.parse(localStorage.getItem('la_mailbox')||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}}
+function mailboxBewaar(l){if(l.length>100)l=l.slice(-100);localStorage.setItem('la_mailbox',JSON.stringify(l));mailboxBadge();if(document.querySelector('[data-pagina="mailbox"]')?.style.display==='block')mailboxToon();}
+function mailboxNieuw(o){const l=mailboxLijst();if(l.some(x=>x.id===o.id))return;l.push({id:o.id,vanId:o.van,naam:o.naam,tijd:Date.now(),status:'nieuw'});mailboxBewaar(l);}
+function mailboxZet(id,st){const l=mailboxLijst(),x=l.find(x=>x.id===id);if(x&&x.status!==st){x.status=st;mailboxBewaar(l);}}
+function mailboxBadge(){const n=mailboxLijst().filter(x=>x.status==='nieuw'&&Date.now()-x.tijd<180000).length,b=document.getElementById('zbMailBadge');if(b){b.style.display=n?'block':'none';b.textContent=n;}}
+function mailboxZichtbaar(){const b=document.getElementById('zbMailbox');if(b)b.style.display=localStorage.getItem('la_actieve_gebruiker')==='Armin'?'flex':'none';mailboxBadge();}
+function mailboxToon(){
+  const el=document.getElementById('mailboxLijst');if(!el)return;
+  const l=mailboxLijst().slice().reverse();
+  if(!l.length){el.innerHTML='<div style="padding:16px;text-align:center;color:#cbd5e1">📭 Nog geen mailtjes.</div>';return;}
+  el.innerHTML=l.map(x=>{const oud=x.status==='nieuw'&&Date.now()-x.tijd>180000;const st=oud?'verlopen':x.status;
+    const d=new Date(x.tijd),tijd=d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    return '<div style="padding:12px;border-radius:14px;margin-bottom:8px;background:'+(st==='nieuw'?'rgba(10,132,255,.25)':'rgba(255,255,255,.07)')+'">'+
+      '<div style="display:flex;justify-content:space-between;gap:8px"><b>'+(st==='nieuw'?'🔵 ':'')+'Iemand wil inloggen</b><span style="font-size:12px;opacity:.75;white-space:nowrap">'+tijd+'</span></div>'+
+      '<div style="margin-top:4px">'+(INLOG_NAMEN[x.naam]||'👤')+' '+kalEsc(x.naam)+' wil inloggen in de app.</div>'+
+      (st==='nieuw'?'<div style="display:flex;gap:8px;margin-top:10px"><button class="sp-knop" style="background:#34c759" onclick="inlogMailAntwoord(true,\''+x.id+'\')">✅ OK</button><button class="sp-knop" style="background:#ff3b30" onclick="inlogMailAntwoord(false,\''+x.id+'\')">❌ Nee</button></div>'
+       :'<div style="margin-top:6px;font-size:13px;font-weight:700">'+(st==='ok'?'✅ Goedgekeurd':st==='nee'?'❌ Geweigerd':'⌛ Verlopen')+'</div>')+'</div>';}).join('');
+}
+setTimeout(()=>{try{mailboxZichtbaar();}catch(e){}},600);
 function inlogKlaar(){
   try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);
     if(localStorage.getItem('la_chat_groep')!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}chatOudeSamenvoegen();
     chatVerbind();setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}
-  inlogWieToon();inlogDicht();spNaarApp(true);
+  inlogWieToon();mailboxZichtbaar();inlogDicht();spNaarApp(true);
 }
 function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&INLOG_NAMEN[n]){b.textContent=INLOG_NAMEN[n]+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';}}
 function inlogUit(){inlogDicht();const b=document.getElementById('inlogWieKnop');if(b)b.style.display='none';spOpenStartpagina();}
