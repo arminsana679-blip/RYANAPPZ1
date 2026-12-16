@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reclame · Armin Ryan Mikael Sana Studio</title>
-<!-- Reclame-scherm: altijd staand (hoog), 20 pagina's, geen geluid, herhaalt steeds. -->
+<!-- Reclame-scherm: altijd staand (hoog), 90 pagina's, geen geluid, herhaalt steeds. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reclame">
+<meta name="theme-color" content="#050b16">
 <style>
   :root{
     --navy:#0b1a33; --navy2:#13284a; --kaart:rgba(255,255,255,.06);
@@ -81,10 +86,28 @@
   #terug{position:fixed;top:14px;right:14px;z-index:5;font-size:13px;color:var(--zacht);text-decoration:none;
     padding:6px 12px;border:1px solid var(--lijn);border-radius:20px;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s;cursor:pointer}
   body.muis #terug{opacity:1} body.muis{cursor:default}
+  .goud{color:var(--goud)}
+  /* foto-pagina: achtergrond over het hele scherm */
+  .dia.foto{margin:-5cqw -7cqw -3cqw;justify-content:flex-end;padding:0 7cqw 8cqw;border-radius:3cqw;overflow:hidden}
+  .dia.foto .bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.08);transition:transform 9s linear}
+  .dia.foto.aan .bg{transform:scale(1)}
+  .dia.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(5,11,22,.92) 0%,rgba(5,11,22,.35) 45%,rgba(5,11,22,0) 70%)}
+  .dia.foto > *:not(.bg){position:relative;z-index:1}
+  .qr-groot{display:flex;flex-direction:column;align-items:center;gap:4cqw;margin-top:8cqw}
+  .qr-groot img{width:64cqw;background:#fff;padding:4cqw;border-radius:5cqw;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  /* knop volledig scherm */
+  #grootKnop{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:6;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:#fff;background:rgba(10,132,255,.92);border:0;border-radius:999px;padding:12px 22px;box-shadow:0 8px 30px rgba(0,0,0,.5);
+    cursor:pointer;transition:opacity .4s}
+  #grootKnop.weg{opacity:0;pointer-events:none}
+  #grootTip{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:6;max-width:88vw;text-align:center;font-size:13px;
+    color:#fff;background:rgba(0,0,0,.75);border-radius:12px;padding:10px 14px;display:none}
 </style>
 </head>
 <body>
 <a id="terug" href="/">← Terug naar de app</a>
+<button id="grootKnop" type="button">⛶ Groot scherm</button>
+<div id="grootTip"></div>
 <div id="frame">
   <div id="scherm">
     <div id="kop">
@@ -103,74 +126,237 @@
 <script>
 // ===== De 20 pagina's van de reclame =====
 // soort: maker | tekst | kaarten | rijen | stappen | contact
+var F = function(bestand, naam, zin){ return {soort:'foto', img:'achtergronden/' + bestand + '.jpg', boven:'Achtergrond', titel:naam, onder:zin}; };
 var PAGINAS = [
+  // ===== Begin: de maker =====
   {soort:'maker', tijd:9000},
   {soort:'tekst', groot:true, boven:'Welkom', titel:'Hier kun je gezellig<br>samen bezig zijn.',
     onder:'Spelen, leren, kletsen en bellen. Met familie en vrienden.'},
   {soort:'kaarten', boven:'Wat zit erin', titel:'Alles in één app.<br>Leuk én makkelijk.', items:[
-    ['🎮','Spellen','Spring &amp; Loop en veel mini-spellen.'],
+    ['🎮','Spellen','Spring &amp; Loop en mini-spellen.'],
     ['🌐','Samen spelen','Online spelen met een code.'],
     ['💬','Chat','Berichten sturen naar elkaar.'],
     ['📞','Bellen','Gratis bellen in de app.'],
     ['📖','Leren','Leerspelletjes en voorlezen.'],
     ['📅','Kalender','Verjaardagen en feestdagen.']]},
-  {soort:'rijen', boven:'Spel · Spring &amp; Loop', titel:'Rennen, springen<br>en munten zoeken.', items:[
-    ['🌍','3 werelden','Van groen gras tot de woestijn.'],
-    ['⭐','Power-ups','Ster, raket, magneet en extra leven.'],
-    ['🪙','Geheime munten','Vind ze alle 3 en ontdek een geheim level.'],
-    ['🐒','Apen en bananen','Gooi bananen en vang appels.']]},
-  {soort:'rijen', boven:'Samen spelen', titel:'Speel samen,<br>ook op afstand.', items:[
-    ['1️⃣','Jouw code','Iedereen krijgt een eigen code van 4 cijfers.'],
-    ['2️⃣','Code van je vriend','Typ de code van je vriend in.'],
-    ['👥','Tot 4 spelers','Zie elkaar rennen in dezelfde wereld.']]},
+  {soort:'tekst', boven:'Zelf gemaakt', titel:'Bedacht door<br>Armin Sana.',
+    onder:'Armin heeft deze app zelf bedacht: de spellen, de kleuren en alles wat erin zit.'},
+  {soort:'tekst', groot:true, boven:'Gezellig', titel:'Samen is<br><span class="goud">gezelliger.</span>'},
+
+  // ===== Spring & Loop =====
+  {soort:'tekst', boven:'Ons eigen spel', titel:'Spring &amp; Loop.',
+    onder:'Een spel dat Armin zelf heeft bedacht. Rennen, springen en munten verzamelen.'},
+  {soort:'rijen', boven:'Spring &amp; Loop', titel:'Drie werelden<br>om te ontdekken.', items:[
+    ['🌳','Wereld 1','Groen gras, bomen en appels.'],
+    ['🏜️','Wereld 2','De hete woestijn met cactussen.'],
+    ['🚪','Wereld 3','Nog meer avontuur achter de deur.']]},
+  {soort:'tekst', boven:'Spring &amp; Loop', titel:'Bij de vlag?<br>Door naar de deur!',
+    onder:'Ren naar de vlag aan de paal. Daarna ga je door de deur naar de volgende wereld.'},
+  {soort:'rijen', boven:'In de woestijn', titel:'Pas op voor<br>de cactussen.', items:[
+    ['🌵','Cactus','Kost je kracht als je ertegenaan loopt.'],
+    ['💧','Waterfles','Geeft je je kracht weer terug.']]},
+  {soort:'kaarten', boven:'Power-ups', titel:'Word supersterk.', items:[
+    ['⭐','Ster','Even onverslaanbaar.'],
+    ['🚀','Raket','Vlieg vooruit.'],
+    ['🧲','Magneet','Munten komen naar je toe.'],
+    ['❤️','Hartje','Een extra leven.']]},
+  {soort:'rijen', boven:'Tegenstanders', titel:'Spring erop!<br>Of juist niet...', items:[
+    ['🟤','Bruine beestjes','Spring erop en ze zijn weg.'],
+    ['🐝','Bijen','Ook op te springen.'],
+    ['🟣','Paarse stekels','Niet op springen! Ga eromheen.']]},
+  {soort:'rijen', boven:'Geheim', titel:'Vind de 3<br>grote munten.', items:[
+    ['🪙','3 grote munten','Ze zijn verstopt in elk level.'],
+    ['🕳️','Kelderluik','Heb je ze alle 3? Dan gaat het luik open.'],
+    ['✨','Sterrenlevel','15 seconden sterren pakken.'],
+    ['🛸','Ufo','Vliegt je daarna naar de vlag.']]},
+  {soort:'rijen', boven:'Appels', titel:'Eet een appel<br>en word groot.', items:[
+    ['🧺','Groene manden','Daar vind je appels.'],
+    ['🍎','Appel','Je wordt groot en krijgt een leven.'],
+    ['😮','Geraakt?','Dan word je weer klein.']]},
+  {soort:'tekst', boven:'Apen en bananen', titel:'Gooi een banaan<br>naar de aap.',
+    onder:'In de bomen zitten apen. Gooi een banaan, dan gooit de aap een appel terug.'},
+  {soort:'rijen', boven:'Hoe speel je', titel:'Makkelijk<br>te leren.', items:[
+    ['⬅️','Lopen','Naar links en naar rechts.'],
+    ['⬆️','Springen','Over gaten en op beestjes.'],
+    ['⬇️','Bukken','Duik onder gevaar door.']]},
+  {soort:'tekst', boven:'Record', titel:'Versla je<br>eigen record.',
+    onder:'De app onthoudt je beste score. Kun jij hem breken?'},
+  {soort:'tekst', groot:true, boven:'Spring &amp; Loop', titel:'Rennen.<br>Springen.<br><span class="goud">Lachen.</span>'},
+
+  // ===== Samen spelen =====
+  {soort:'tekst', boven:'Samen spelen', titel:'Speel samen,<br>ook op afstand.',
+    onder:'Jij thuis, je vriend ergens anders. Toch in hetzelfde spel.'},
+  {soort:'stappen', boven:'Samen spelen', titel:'Zo doe je<br>samen mee.', items:[
+    ['Jouw code','Je krijgt een eigen code van 4 cijfers.'],
+    ['Geef de code','Vertel je code aan je vriend.'],
+    ['Typ de code','Je vriend typt hem in bij Code van je vriend.'],
+    ['Spelen!','Het spel begint meteen bij allebei.']]},
+  {soort:'kaarten', boven:'Tot 4 spelers', titel:'Met z\'n vieren<br>in één wereld.', items:[
+    ['🦁','Armin','Speler 1'],
+    ['🐯','Faro','Speler 2'],
+    ['🙂','Zino','Speler 3'],
+    ['⭐','Speler 4','Nog een vriend erbij']]},
+  {soort:'tekst', groot:true, boven:'Samen', titel:'Samen spelen is<br><span class="goud">dubbel zo leuk.</span>'},
+
+  // ===== Chat en bellen =====
   {soort:'tekst', boven:'Chat', titel:'Kletsen met<br>je familie.',
-    onder:'Stuur berichten naar elkaar, van telefoon naar laptop. Je ziet meteen wie er online is.'},
+    onder:'Stuur berichten naar elkaar, van telefoon naar laptop.'},
+  {soort:'tekst', boven:'Familiegroep', titel:'Meteen in<br>dezelfde groep.',
+    onder:'Armin en Faro komen na het inloggen vanzelf samen in de familiegroep.'},
+  {soort:'tekst', boven:'Wie is er?', titel:'Zie wie er<br>online is.',
+    onder:'Je ziet meteen wie de app ook open heeft. Zo weet je wanneer je kunt kletsen.'},
+  {soort:'tekst', boven:'Uitnodigen', titel:'Deel je code<br>met een link.',
+    onder:'Stuur de link en de ander komt vanzelf in jouw chatgroep.'},
   {soort:'tekst', boven:'Bellen', titel:'Bel elkaar<br>gewoon in de app.',
-    onder:'Tik op 📞 in de chat en praat met elkaar. Gratis, via internet.'},
+    onder:'Gratis bellen via internet. Je hoort elkaar meteen.'},
+  {soort:'stappen', boven:'Bellen', titel:'Zo bel je.', items:[
+    ['Open de chat','Tik in de zijbalk op Chat.'],
+    ['Tik op 📞','De ander krijgt een oproep.'],
+    ['Opnemen','De ander tikt op opnemen.'],
+    ['Praten!','Gezellig bijkletsen.']]},
+  {soort:'rijen', boven:'Bellen', titel:'Op iPhone<br>én Samsung.', items:[
+    ['📱','iPhone','Werkt in Safari.'],
+    ['📱','Samsung','Werkt in Chrome.'],
+    ['💻','Laptop','Ook vanaf de computer.']]},
+  {soort:'tekst', groot:true, boven:'Dichtbij', titel:'Dichtbij,<br><span class="goud">ook als je ver weg bent.</span>'},
+
+  // ===== Leren =====
   {soort:'kaarten', boven:'Leren', titel:'Spelenderwijs<br>slimmer worden.', items:[
     ['✖️','Tafels','Keersommen leren.'],
+    ['🎵','Noten','Raad de noot.'],
     ['🥦','Gezond eten','Tips en trucs.'],
+    ['😴','Slaaptips','Goed slapen.'],
     ['🏃','Bewegen','Sport en gym.'],
     ['📚','Verhaaltje','De app leest voor.']]},
-  {soort:'kaarten', boven:'Mini-spellen', titel:'Even snel<br>een spelletje.', items:[
-    ['🟢','Simon Zegt','Onthoud de kleuren.'],
-    ['🥁','Raad het ritme','Luister goed en raad.'],
-    ['🎵','Raad de noot','Welke toon hoor je?'],
-    ['🏆','Records','Versla je eigen record.']]},
-  {soort:'rijen', boven:'Kalender', titel:'Nooit meer iets<br>vergeten.', items:[
-    ['🎂','Verjaardagen','Zie wie er binnenkort jarig is.'],
-    ['🎉','Feestdagen','Alle Nederlandse feestdagen staan erin.'],
-    ['📝','Notities','Schrijf iets bij elke dag.']]},
-  {soort:'kaarten', boven:'Klok &amp; weer', titel:'Altijd weten<br>hoe laat en hoe warm.', items:[
-    ['🕐','Klok','De tijd, groot en duidelijk.'],
-    ['🌤️','Weer','Het weer van jouw plaats.']]},
-  {soort:'tekst', boven:'Internet', titel:'Je favoriete<br>websites bij de hand.',
-    onder:'Zoek op internet en zet je eigen lievelingssites in de lijst.'},
-  {soort:'tekst', boven:'Eigen foto', titel:'Kies je eigen<br>achtergrond.',
-    onder:'Kies uit mooie eigen achtergronden, of zet je eigen foto erin.'},
-  {soort:'kaarten', boven:'Eigen kleur', titel:'Maak het<br>van jezelf.', items:[
-    ['🎨','Kleur','Geef je Home-scherm een kleur.'],
-    ['🖱️','Muis','Kies de kleur van je muis.'],
-    ['✏️','Mijn tekst','Je eigen bericht op Home.'],
-    ['🧭','Zijbalk','Alles snel te vinden.']]},
-  {soort:'rijen', boven:'Werkt overal', titel:'Op elk scherm.<br>Niks downloaden.', items:[
-    ['📱','Telefoon','iPhone en Samsung.'],
-    ['💻','Laptop','Mac en Windows.'],
-    ['🌐','Gewoon de website','ryanappz1.vercel.app']]},
+  {soort:'tekst', boven:'Leren · Tafels', titel:'Tafels oefenen<br>als een spel.',
+    onder:'Oefen de keersommen tot je ze uit je hoofd kent.'},
+  {soort:'tekst', boven:'Leren · Noten', titel:'Welke noot<br>hoor je?',
+    onder:'Luister goed en raad de noot. Train je oren.'},
+  {soort:'tekst', boven:'Leren · Gezond eten', titel:'Wat is goed<br>voor je lijf?',
+    onder:'Tips en trucs over gezond eten. Waarom zijn groenten zo belangrijk?'},
+  {soort:'tekst', boven:'Leren · Slaaptips', titel:'Lekker uitgerust<br>wakker worden.',
+    onder:'Tips om goed te slapen, zodat je de volgende dag fit bent.'},
+  {soort:'tekst', boven:'Leren · Bewegen', titel:'Blijf in<br>beweging.',
+    onder:'Sport- en gymoefeningen om fit en sterk te blijven.'},
+  {soort:'tekst', boven:'Leren · Verhaaltje', titel:'De app<br>leest voor.',
+    onder:'Druk op Voorlezen en luister naar het verhaaltje.'},
+  {soort:'tekst', groot:true, boven:'Leren', titel:'Leren is leuk<br><span class="goud">als je speelt.</span>'},
+
+  // ===== Mini-spellen =====
+  {soort:'tekst', boven:'Mini-spel', titel:'Simon Zegt.',
+    onder:'Onthoud de kleuren in de goede volgorde. Hoe ver kom jij?'},
+  {soort:'tekst', boven:'Mini-spel', titel:'Raad het ritme.',
+    onder:'Luister goed naar het ritme en raad welke het is.'},
+  {soort:'tekst', groot:true, boven:'Even pauze?', titel:'Even snel<br><span class="goud">een spelletje.</span>'},
+
+  // ===== Kalender =====
+  {soort:'tekst', boven:'Kalender', titel:'Nooit meer iets<br>vergeten.',
+    onder:'Een kalender met alles wat belangrijk is voor jou.'},
+  {soort:'tekst', boven:'Kalender', titel:'🎂 Wie is er<br>bijna jarig?',
+    onder:'Zet verjaardagen erin. Ze komen elk jaar vanzelf terug.'},
+  {soort:'tekst', boven:'Kalender', titel:'🎉 Alle<br>feestdagen.',
+    onder:'Koningsdag, Kerst, Pasen en meer staan er al in.'},
+  {soort:'tekst', boven:'Kalender', titel:'📝 Een notitie<br>bij elke dag.',
+    onder:'Tik op een dag en schrijf erbij wat je wilt onthouden.'},
+  {soort:'tekst', boven:'Kalender', titel:'🎈 Binnenkort.',
+    onder:'Een lijstje met wat eraan komt. En vandaag zie je bovenaan wat er bijzonder is.'},
+  {soort:'kaarten', boven:'Kalender', titel:'Elke soort dag<br>een eigen plaatje.', items:[
+    ['🎂','Verjaardag','Taart erbij!'],
+    ['🎉','Feest','Feestje!'],
+    ['🏖️','Vakantie','Lekker vrij.'],
+    ['🏫','School','Niet vergeten.']]},
+
+  // ===== Klok en weer =====
+  {soort:'tekst', boven:'Klok', titel:'🕐 Hoe laat<br>is het?',
+    onder:'Een grote, duidelijke klok. Altijd op tijd.'},
+  {soort:'tekst', boven:'Weer', titel:'🌤️ Zon of<br>regen?',
+    onder:'Zie het weer van vandaag. Neem je een jas mee?'},
+  {soort:'tekst', boven:'Weer', titel:'📍 Jouw eigen<br>plaats.',
+    onder:'Kies je eigen stad of dorp en zie daar het weer.'},
+
+  // ===== Internet =====
+  {soort:'tekst', boven:'Internet', titel:'🌍 Zoeken op<br>internet.',
+    onder:'Typ wat je zoekt en vind het meteen.'},
+  {soort:'tekst', boven:'Internet', titel:'Je lievelings-<br>websites.',
+    onder:'Zet je eigen websites in de lijst. Eén tik en je bent er.'},
+
+  // ===== Achtergronden =====
+  {soort:'tekst', boven:'Achtergronden', titel:'Kies je eigen<br>achtergrond.',
+    onder:'13 mooie achtergronden, speciaal voor de app. Kijk maar...'},
+  F('game-quest','Game Quest','Voor echte gamers.'),
+  F('boekenwereld','Boekenwereld','Voor wie van lezen houdt.'),
+  F('computerlab','Computerlab','Bouwen en ontdekken.'),
+  F('fietsavontuur','Fietsavontuur','Lekker naar buiten.'),
+  F('racecircuit','Racecircuit','Vol gas vooruit.'),
+  F('stadiondroom','Stadiondroom','Droom groot.'),
+  F('armins-avonturenwereld','Armins avonturenwereld','Armins eigen wereld.'),
+  F('01-boekenmagie','Boekenmagie','Magische verhalen.'),
+  F('02-game-avontuur','Game-avontuur','Op avontuur.'),
+  F('03-fietsavontuur','Fietstocht','Samen op pad.'),
+  F('04-ruimteontdekkers','Ruimteontdekkers','Naar de sterren.'),
+  F('05-onderwatergeheim','Onderwatergeheim','Diep onder water.'),
+  F('06-gezellige-leesplek','Gezellige leesplek','Lekker rustig lezen.'),
+
+  // ===== Van jezelf =====
+  {soort:'tekst', boven:'Eigen foto', titel:'🖼️ Of je eigen<br>foto.',
+    onder:'Zet je eigen foto als achtergrond. Dan is de app echt van jou.'},
+  {soort:'tekst', boven:'Eigen kleur', titel:'🎨 Kies jouw<br>kleur.',
+    onder:'Geef je Home-scherm de kleur die jij mooi vindt.'},
+  {soort:'tekst', boven:'Muis', titel:'🖱️ Zelfs je muis<br>krijgt een kleur.',
+    onder:'Op de laptop kies je de kleur van je muispijltje.'},
+  {soort:'tekst', boven:'Mijn tekst', titel:'✏️ Je eigen<br>bericht.',
+    onder:'Schrijf je eigen tekst. Die zie je elke keer terug.'},
+  {soort:'tekst', boven:'Zijbalk', titel:'🧭 Alles snel<br>te vinden.',
+    onder:'Links in de zijbalk staat alles netjes op een rij.'},
+  {soort:'tekst', boven:'Startpagina', titel:'🏁 Een mooie<br>start.',
+    onder:'De app begint met een mooi plaatje. Tik op Enter en je bent binnen.'},
+  {soort:'kaarten', boven:'Inloggen', titel:'Kies wie<br>je bent.', items:[
+    ['🦁','Armin','Tik op je naam.'],
+    ['🐯','Faro','Vul je code in.']]},
+
+  // ===== Extra =====
+  {soort:'tekst', boven:'Extra', titel:'⏰ De wekker<br>van Faro.',
+    onder:'Zet een wekker in de app. Op tijd opstaan!'},
+  {soort:'tekst', boven:'Extra', titel:'📚 Je eigen<br>bibliotheek.',
+    onder:'Alles wat je bewaart, vind je terug in de bibliotheek.'},
+  {soort:'tekst', groot:true, boven:'Van jou', titel:'Maak het<br><span class="goud">helemaal van jezelf.</span>'},
+
+  // ===== Werkt overal =====
+  {soort:'tekst', boven:'Werkt overal', titel:'📱 Op je<br>telefoon.',
+    onder:'Op iPhone en Samsung. Altijd bij je.'},
+  {soort:'tekst', boven:'Werkt overal', titel:'💻 Op je<br>laptop.',
+    onder:'Op Mac en Windows. Lekker groot scherm.'},
+  {soort:'tekst', boven:'Werkt overal', titel:'Niks<br>downloaden.',
+    onder:'Het is gewoon een website: ryanappz1.vercel.app'},
+  {soort:'qr', boven:'Scan mij', titel:'Scan en<br>doe mee.'},
   {soort:'stappen', boven:'Hoe werkt het', titel:'In 5 stappen<br>gezellig bezig.', items:[
     ['Open de app','Ga naar ryanappz1.vercel.app of scan de QR-code.'],
     ['Tik op Enter','Je ziet eerst een mooie startpagina.'],
     ['Log in','Kies je naam en vul je code in.'],
     ['Kies in de zijbalk','Spellen, chat, kalender, leren en meer.'],
     ['Doe samen mee','Deel je code en speel of chat met elkaar.']]},
+  {soort:'stappen', boven:'Tip voor iPhone', titel:'Zet de app op<br>je beginscherm.', items:[
+    ['Open Safari','Ga naar ryanappz1.vercel.app'],
+    ['Tik op Deel','Het vierkantje met het pijltje.'],
+    ['Zet op beginscherm','Nu staat de app tussen je andere apps.']]},
+
+  // ===== Voor iedereen =====
   {soort:'tekst', groot:true, boven:'Voor iedereen', titel:'Voor de hele<br>familie.',
-    onder:'Voor jong en oud. Samen lachen, samen spelen en samen leren.'},
+    onder:'Samen lachen, samen spelen en samen leren.'},
+  {soort:'tekst', boven:'Voor iedereen', titel:'Voor jong<br>en oud.',
+    onder:'Kinderen spelen en leren. Grote mensen kletsen en bellen mee.'},
   {soort:'tekst', boven:'Steeds nieuw', titel:'Er komt steeds<br>iets nieuws bij.',
     onder:'Armin maakt de app steeds mooier, met nieuwe spellen en nieuwe dingen.'},
+  {soort:'tekst', boven:'Jouw idee', titel:'Heb jij<br>een goed idee?',
+    onder:'Stuur een WhatsApp naar 06 84275763. Misschien zit jouw idee er straks in!'},
   {soort:'contact', boven:'Contact', titel:'Vragen of meedoen?<br>Neem contact op.'},
-  {soort:'tekst', groot:true, boven:'Tot zo', titel:'Spelen. Leren.<br>Kletsen. Bellen.<br><span style="color:var(--goud)">Gezellig samen.</span>',
-    onder:'Een app van Armin Sana'}
+  {soort:'maker', tijd:8000, bedankt:true},
+  {soort:'tekst', groot:true, boven:'Gezellig samen', titel:'Spelen. Leren.<br>Kletsen. Bellen.<br><span class="goud">Gezellig samen.</span>'},
+  {soort:'qr', boven:'Doe mee', titel:'Scan de code<br>en begin.'},
+  {soort:'tekst', groot:true, boven:'Tot zo', titel:'Tot zo in de app!',
+    onder:'Een app van Armin Sana · ryanappz1.vercel.app'}
 ];
+
 
 (function(){
   var houder = document.getElementById('dia-houder');
@@ -182,7 +368,14 @@ var PAGINAS = [
         '<div class="foto-rand in"><img src="reclame/maker.jpg" alt="Armin Sana" onerror="this.outerHTML=\'<div class=&quot;letters&quot;>AS</div>\'"></div>' +
         '<div class="bovenregel in" style="margin:0">Bedacht en gemaakt door</div>' +
         '<h1 class="serif in">Armin Sana</h1>' +
-        '<div class="onder in" style="margin:0">Eigenaar en maker van deze app</div></div>';
+        '<div class="onder in" style="margin:0">' + (p.bedankt ? 'Bedankt voor het kijken!' : 'Eigenaar en maker van deze app') + '</div></div>';
+    } else if (p.soort === 'foto') {
+      h = '<div class="bg" style="background-image:url(\'' + p.img + '\')"></div>' +
+        '<div class="bovenregel in">' + p.boven + '</div><h1 class="serif in">' + p.titel + '</h1>' +
+        '<div class="onder in">' + p.onder + '</div>';
+    } else if (p.soort === 'qr') {
+      h = '<div class="bovenregel in">' + p.boven + '</div><h1 class="serif in">' + p.titel + '</h1>' +
+        '<div class="qr-groot in"><img src="reclame/qr.png" alt="QR-code naar de app"><h2 class="serif">ryanappz1.vercel.app</h2></div>';
     } else {
       h = '<div class="bovenregel in">' + p.boven + '</div><h1 class="serif in">' + p.titel + '</h1>';
       if (p.onder) h += '<div class="onder in">' + p.onder + '</div>';
@@ -207,7 +400,7 @@ var PAGINAS = [
       }
     }
     var s = document.createElement('section');
-    s.className = 'dia' + (p.soort === 'tekst' ? ' midden' : '') + (p.groot ? ' groot' : '');
+    s.className = 'dia' + (p.soort === 'tekst' ? ' midden' : '') + (p.soort === 'foto' ? ' foto' : '') + (p.groot ? ' groot' : '');
     s.innerHTML = h;
     houder.appendChild(s);
     return s;
@@ -256,8 +449,41 @@ var PAGINAS = [
   document.addEventListener('keydown', function(e){
     if (e.key === 'ArrowRight') toon((nu + 1) % dias.length);
     if (e.key === 'ArrowLeft') toon((nu - 1 + dias.length) % dias.length);
-    if (e.key === 'f' && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    if (e.key === 'f') grootAan();
   });
+
+  // ===== groot scherm (volledig scherm, zonder de website eromheen) =====
+  var knop = document.getElementById('grootKnop'), tip = document.getElementById('grootTip');
+  var el = document.documentElement;
+  var kanGroot = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  var alsApp = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  function isGroot(){ return !!(document.fullscreenElement || document.webkitFullscreenElement) || alsApp; }
+  function grootAan(){
+    if (isGroot()) return;
+    if (kanGroot) {
+      try { var r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(function(){}); } catch(e) {}
+    } else {
+      // iPhone: Safari kan een website niet helemaal groot maken, wel als app op je beginscherm
+      tip.innerHTML = 'Op iPhone: tik onderaan op <b>Deel</b> en dan op <b>Zet op beginscherm</b>. Open de reclame daarna vanaf je beginscherm, dan is hij helemaal groot.';
+      tip.style.display = 'block';
+      setTimeout(function(){ tip.style.display = 'none'; }, 9000);
+    }
+  }
+  var knopTimer;
+  function knopBijwerken(){
+    // knop even laten zien, daarna weer weg (komt terug als je de muis beweegt of tikt)
+    clearTimeout(knopTimer);
+    knop.classList.toggle('weg', isGroot());
+    if (!isGroot()) knopTimer = setTimeout(function(){ knop.classList.add('weg'); }, 8000);
+  }
+  document.addEventListener('mousemove', knopBijwerken);
+  document.addEventListener('touchstart', knopBijwerken, {passive:true});
+  knop.addEventListener('click', function(e){ e.stopPropagation(); grootAan(); });
+  // ergens op tikken maakt het scherm ook groot
+  document.getElementById('frame').addEventListener('click', function(){ if (kanGroot) grootAan(); });
+  document.addEventListener('fullscreenchange', knopBijwerken);
+  document.addEventListener('webkitfullscreenchange', knopBijwerken);
+  knopBijwerken();
 
   // geen geluid: deze pagina praat niet en speelt niets af
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
