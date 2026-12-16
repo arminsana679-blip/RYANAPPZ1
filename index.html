@@ -1148,7 +1148,7 @@ function resetAlleGebruikers(){
   </div>
 </div>
 
-<div id="welcomeScreen" style="position:fixed;inset:0;z-index:9999;background:#1a1a2e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;overflow-y:auto;transition:background .6s">
+<div id="welcomeScreen" style="position:fixed;inset:0;z-index:9999;background:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;overflow-y:auto;transition:background .6s">
   <!-- Achtergrond animatie canvas -->
   <canvas id="welcomeBgCanvas"></canvas>
   <nav id="zijBalk">
@@ -1166,6 +1166,7 @@ function resetAlleGebruikers(){
     <button class="zb-item" data-zb="info" onclick="homePagina('info')"><span class="zb-ico">ℹ️</span><span class="zb-tekst">Info</span></button>
     <div class="zb-lijn"></div>
     <button class="zb-item" onclick="spKiezerOpen()"><span class="zb-ico">🖼️</span><span class="zb-tekst">Foto</span></button>
+    <button class="zb-item" onclick="openBgKiezer()"><span class="zb-ico">🎨</span><span class="zb-tekst">Kleur</span></button>
     <button class="zb-item" onclick="muisPaneel()"><span class="zb-ico">🖱️</span><span class="zb-tekst">Muis</span></button>
     <button class="zb-item" onclick="spOpenStartpagina()"><span class="zb-ico">🏁</span><span class="zb-tekst">Start</span></button>
   </nav>
@@ -3931,7 +3932,7 @@ let _bgAnimFrame=null;
 let _bgAnimNaam='geen';
 
 function laadWelcomeKleur(){
-  const k=localStorage.getItem('la_welcomeKleur')||'#1a1a2e';
+  const k=localStorage.getItem('la_welcomeKleur')||'#b91c1c';
   const a=localStorage.getItem('la_welcomeAnim')||'geen';
   const hk=localStorage.getItem('la_heroKleur');
   const ws=document.getElementById('welcomeScreen');
@@ -4007,7 +4008,7 @@ async function fotoBgToevoegen(lijst){
 }
 function fotoBgZetOpScherm(f){
   const ws=document.getElementById('welcomeScreen');if(!ws)return;
-  const k=localStorage.getItem('la_welcomeKleur')||'#1a1a2e';
+  const k=localStorage.getItem('la_welcomeKleur')||'#b91c1c';
   ws.style.background=f?('url("'+f.data+'") center/cover no-repeat, '+k):k;
 }
 function fotoBgKies(id){
