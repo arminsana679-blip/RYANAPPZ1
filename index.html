@@ -1118,7 +1118,11 @@ function resetAlleGebruikers(){
       <div style="font-size:19px;font-weight:800;margin:6px 0 4px;text-shadow:0 1px 6px rgba(0,0,0,.5)">Er is een mailtje naar Armin Sana gestuurd</div>
       <div style="font-size:14px;color:rgba(255,255,255,.85)">aan: <b>Armin@vercel.nl</b></div>
       <div id="inlogMailStatus" style="font-size:14px;margin:16px 0;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35)">⏳ Wacht tot Armin op ✅ OK drukt...</div>
-      <button class="home-mini" onclick="inlogMailStop();inlogTerug()">✕ Annuleren</button>
+      <div id="inlogMailOnline" style="font-size:13px;margin:-6px 0 14px;color:rgba(255,255,255,.85)"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="home-mini" onclick="inlogMailHier()">🦁 Armin is hier bij mij</button>
+        <button class="home-mini" onclick="inlogMailStop();inlogTerug()">✕ Annuleren</button>
+      </div>
     </div>
   </div>
 </div>
@@ -4271,7 +4275,7 @@ function kwkToonKalender(){
 // ── Chat tussen apparaten (via dezelfde gratis MQTT-servers als online spelen) ──
 // Berichten per groep bewaard in la_chat_<groep>; wie binnenkomt krijgt de laatste berichten van de anderen.
 let chatNet=null,chatPaginaOpen=false;
-function chatGroep(){let g='';try{g=localStorage.getItem('la_chat_groep')||'';}catch(e){}
+function chatGroep(){let g='';try{g=localStorage.getItem('la_chat_groep')||'';const u=localStorage.getItem('la_actieve_gebruiker');if((u==='Armin'||u==='Faro')&&typeof FAMILIE_GROEP!=='undefined'&&g!==FAMILIE_GROEP){g=FAMILIE_GROEP;localStorage.setItem('la_chat_groep',g);}}catch(e){}
   if(!/^[A-Z0-9]{6,12}$/.test(g)){const t='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';g='';for(let i=0;i<8;i++)g+=t[Math.floor(Math.random()*t.length)];try{localStorage.setItem('la_chat_groep',g);}catch(e){}}
   return g;}
 function chatNaam(){let n='';try{n=localStorage.getItem('la_chat_naam')||localStorage.getItem('la_actieve_gebruiker')||'';}catch(e){}return n||'Ik';}
@@ -4949,8 +4953,17 @@ function inlogMailVraag(){
     if(Date.now()-v.start>180000){document.getElementById('inlogMailStatus').textContent='⌛ Armin heeft niet geantwoord. Heeft Armin de app open? Probeer het nog eens.';inlogMailStop();return;}
     try{chatZend({t:'inlog-vraag',id:v.id,naam:v.naam});}catch(e){}};
   setTimeout(stuur,800);v.timer=setInterval(stuur,3000);
+  try{setTimeout(()=>chatZend({t:'hoi'}),600);}catch(e){}inlogMailOnlineToon();v.onl=setInterval(inlogMailOnlineToon,2000);
 }
-function inlogMailStop(){if(inlogMail){clearInterval(inlogMail.timer);inlogMail=null;}}
+function inlogMailStop(){if(inlogMail){clearInterval(inlogMail.timer);clearInterval(inlogMail.onl);inlogMail=null;}}
+function inlogArminOnline(){const nu=Date.now();return Object.values(chatOnline||{}).some(o=>o&&o.naam==='Armin'&&nu-o.t<40000);}
+function inlogMailOnlineToon(){const e=document.getElementById('inlogMailOnline');if(!e)return;
+  e.innerHTML=inlogArminOnline()?'<span style="color:#30d158">● Armin is online, de mail komt bij hem aan</span>':'⚪ Armin is nu niet online. Open de app op Armins telefoon of laptop (ingelogd als Armin).';}
+// Armin zit naast je op hetzelfde apparaat: laat de mail hier zien
+function inlogMailHier(){if(!inlogMail)return;
+  inlogMailOpen={id:inlogMail.id,van:chatMijnId(),naam:inlogMail.naam};
+  document.getElementById('inlogMailTekst').textContent=(INLOG_NAMEN[inlogMail.naam]||'👤')+' '+inlogMail.naam+' wil inloggen in de app. Mag dat?';
+  document.getElementById('inlogMailLaag').style.display='flex';}
 function inlogMailBericht(m){
   if(m.t==='inlog-vraag'){
     if(m.van===chatMijnId()||inlogMailKlaarIds.has(m.id))return;
@@ -4979,6 +4992,7 @@ function inlogMailAntwoord(ok,id){
   if(id&&(!o||o.id!==id)){const x=mailboxLijst().find(x=>x.id===id);if(!x)return;o={id:x.id,van:x.vanId,naam:x.naam};}
   if(!o)return;if(inlogMailOpen&&inlogMailOpen.id===o.id){inlogMailOpen=null;document.getElementById('inlogMailLaag').style.display='none';}
   inlogMailKlaarIds.add(o.id);mailboxZet(o.id,ok?'ok':'nee');
+  if(o.van===chatMijnId()){inlogMailBericht({t:ok?'inlog-ok':'inlog-nee',id:o.id});return;}
   for(let i=0;i<3;i++)setTimeout(()=>{try{chatZend({t:ok?'inlog-ok':'inlog-nee',id:o.id,aan:o.van});}catch(e){}},i*1200);
 }
 // ── Mailbox voor Armin: alle inlog-mailtjes, met OK/Nee (bewaard in la_mailbox) ──
