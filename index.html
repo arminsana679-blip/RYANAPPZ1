@@ -1440,6 +1440,7 @@ function resetAlleGebruikers(){
         </div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
           <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" onclick="muzToonFav()">❤️ Mijn favorieten</button>
+          <label class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px;cursor:pointer">🎧 Eigen muziek kiezen<input type="file" accept="audio/*" multiple style="display:none" onchange="muzEigen(this)"></label>
         </div>
       </div>
       <div id="muzSpeler" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left">
@@ -4626,6 +4627,7 @@ function netOpen(u){window.open(u,'_blank','noopener');}
 // ── 🎵 Muziek: liedjes zoeken (gratis iTunes-zoekdienst, 30 sec voorproefje) en luisteren ──
 // Favorieten bewaard in la_muziek_fav. Hele liedje: knop naar YouTube.
 let muz={lijst:[],nr:-1};
+const MUZ_LEEG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><text x="5" y="7" font-size="6" text-anchor="middle">🎵</text></svg>');
 function muzEsc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function muzFavs(){try{return JSON.parse(localStorage.getItem('la_muziek_fav')||'[]')||[];}catch(e){return [];}}
 function muzPaginaOpen(){if(!muz.lijst.length&&muzFavs().length)muzToonFav();}
@@ -4652,6 +4654,13 @@ function muzZoek(){
     muzToonLijst();
   }).catch(()=>{m.textContent='❌ Zoeken lukt nu niet. Heb je internet?';});
 }
+// Eigen muziekbestanden (mp3 enz.) van het apparaat: speelt het hele liedje, ook in de Claude-voorbeeldpagina
+function muzEigen(inp){
+  const f=[...(inp.files||[])];if(!f.length)return;
+  muz.lijst=f.map((x,i)=>({id:'eigen'+Date.now()+i,titel:x.name.replace(/\.[^.]+$/,''),artiest:'Eigen muziek',hoes:'',url:URL.createObjectURL(x),eigen:true}));
+  document.getElementById('muzMelding').textContent='🎧 '+f.length+' eigen liedje(s). Tik om te luisteren.';
+  muzToonLijst();muzSpeel(0);inp.value='';
+}
 function muzToonFav(){
   const f=muzFavs();muz.lijst=f;muz.nr=-1;
   document.getElementById('muzMelding').textContent=f.length?'❤️ Jouw favorieten':'Nog geen favorieten. Tik op 🤍 bij een liedje.';
@@ -4661,7 +4670,7 @@ function muzToonLijst(){
   const favIds=muzFavs().map(x=>x.id);
   document.getElementById('muzLijst').innerHTML=muz.lijst.map((x,i)=>
     '<div class="kwk-kaart" onclick="muzSpeel('+i+')" style="display:flex;gap:10px;align-items:center;cursor:pointer;padding:8px;text-align:left;'+(i===muz.nr?'outline:2px solid #0a84ff':'')+'">'+
-    '<img src="'+muzEsc(x.hoes)+'" alt="" loading="lazy" style="width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1e293b">'+
+    '<img src="'+muzEsc(x.hoes||MUZ_LEEG)+'" alt="" loading="lazy" style="width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1e293b">'+
     '<div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.titel)+'</div>'+
     '<div style="font-size:12px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.artiest)+'</div></div>'+
     '<span style="font-size:18px">'+(i===muz.nr?'🔊':(favIds.includes(x.id)?'❤️':'▶️'))+'</span></div>').join('');
@@ -4704,7 +4713,7 @@ function muzSpeel(i){
   const x=muz.lijst[i];if(!x)return;muz.nr=i;
   const a=document.getElementById('muzAudio');a.pause();a.removeAttribute('src');
   document.getElementById('muzSpeler').style.display='block';
-  document.getElementById('muzHoes').src=x.hoes;
+  document.getElementById('muzHoes').src=x.hoes||MUZ_LEEG;
   document.getElementById('muzTitel').textContent=x.titel;
   document.getElementById('muzArtiest').textContent=x.artiest;
   document.getElementById('muzBalk').style.width='0%';
@@ -4712,6 +4721,7 @@ function muzSpeel(i){
   document.getElementById('muzSpelerInfo').textContent='⏳ Hele liedje laden...';
   muzFavKnopToon();muzToonLijst();
   const nu=Date.now();muz.laatste=nu;
+  if(x.eigen){muzYtStop();a.src=x.url;a.play().catch(()=>{});document.getElementById('muzSpelerInfo').textContent='🎧 Je eigen liedje, helemaal.';return;}
   Promise.all([fetch('/api/yt?q='+encodeURIComponent(x.artiest+' '+x.titel)).then(r=>r.json()),muzYtLaadApi()]).then(([d])=>{
     if(muz.laatste!==nu)return;
     if(!d||!d.ids||!d.ids.length)throw 0;
@@ -4736,7 +4746,7 @@ function muzSpoel(e,el){
 }
 function muzFavKnopToon(){const x=muz.lijst[muz.nr];document.getElementById('muzFavKnop').textContent=x&&muzFavs().some(f=>f.id===x.id)?'❤️':'🤍';}
 function muzFavWissel(){
-  const x=muz.lijst[muz.nr];if(!x)return;let f=muzFavs();
+  const x=muz.lijst[muz.nr];if(!x||x.eigen)return;let f=muzFavs();
   if(f.some(y=>y.id===x.id))f=f.filter(y=>y.id!==x.id);else f.unshift(x);
   localStorage.setItem('la_muziek_fav',JSON.stringify(f.slice(0,200)));muzFavKnopToon();muzToonLijst();
 }
