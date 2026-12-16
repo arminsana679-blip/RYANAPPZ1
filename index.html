@@ -1451,14 +1451,16 @@ function resetAlleGebruikers(){
             <div style="height:5px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:8px;cursor:pointer" onclick="muzSpoel(event,this)"><div id="muzBalk" style="height:100%;width:0;background:#0a84ff;border-radius:3px"></div></div>
           </div>
         </div>
+        <div id="muzYtRand" style="display:none;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:240px"><div id="muzYtVak" style="width:100%;height:100%"></div></div>
         <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center">
           <button class="sp-knop" style="margin:0" onclick="muzVolgende(-1)">⏮</button>
           <button id="muzPlayKnop" class="sp-knop" style="margin:0;min-width:56px;background:#0a84ff!important" onclick="muzPlayPauze()">⏸</button>
           <button class="sp-knop" style="margin:0" onclick="muzVolgende(1)">⏭</button>
           <button id="muzFavKnop" class="sp-knop" style="margin:0" onclick="muzFavWissel()">🤍</button>
-          <a id="muzYT" class="sp-knop" style="margin:0;font-size:12px" target="_blank" rel="noopener">▶️ Hele liedje (YouTube)</a>
+          <button id="muzAnderKnop" class="sp-knop" style="margin:0;font-size:12px;display:none" onclick="muzYtAnder()">🔁 Andere versie</button>
+          <a id="muzYT" class="sp-knop" style="margin:0;font-size:12px" target="_blank" rel="noopener">↗️ YouTube</a>
         </div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:6px">Hier hoor je 30 seconden van elk liedje. Het hele liedje luister je via de YouTube-knop.</div>
+        <div id="muzSpelerInfo" style="font-size:11px;color:#94a3b8;margin-top:6px"></div>
       </div>
       <div id="muzMelding" style="margin-top:10px;font-size:13px;color:#cbd5e1"></div>
       <div id="muzLijst" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>
@@ -4664,20 +4666,74 @@ function muzToonLijst(){
     '<div style="font-size:12px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.artiest)+'</div></div>'+
     '<span style="font-size:18px">'+(i===muz.nr?'🔊':(favIds.includes(x.id)?'❤️':'▶️'))+'</span></div>').join('');
 }
+// Hele liedje: ingebouwde YouTube-speler (video-id's via /api/yt). Lukt dat niet: 30 sec voorproefje.
+let muzYt={speler:null,klaar:false,ids:[],idx:0,aan:false,laad:null,tik:0};
+function muzYtLaadApi(){
+  if(muzYt.laad)return muzYt.laad;
+  muzYt.laad=new Promise((ok,fout)=>{
+    if(window.YT&&YT.Player){ok();return;}
+    const oud=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(oud)try{oud();}catch(e){}ok();};
+    const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{muzYt.laad=null;fout();};document.head.appendChild(sc);
+    setTimeout(()=>{if(!(window.YT&&YT.Player)){muzYt.laad=null;fout();}},12000);
+  });
+  return muzYt.laad;
+}
+function muzYtMaak(id){
+  return new Promise(ok=>{
+    if(muzYt.speler){muzYt.speler.loadVideoById(id);ok();return;}
+    muzYt.speler=new YT.Player('muzYtVak',{videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},events:{
+      onReady:e=>{muzYt.klaar=true;try{e.target.playVideo();}catch(x){}ok();},
+      onStateChange:e=>{const k=document.getElementById('muzPlayKnop');if(e.data===1)k.textContent='⏸';if(e.data===2)k.textContent='▶️';if(e.data===0)muzVolgende(1);},
+      onError:()=>muzYtAnder(true)
+    }});
+  });
+}
+function muzYtStop(){muzYt.aan=false;clearInterval(muzYt.tik);try{if(muzYt.speler&&muzYt.klaar)muzYt.speler.stopVideo();}catch(e){}document.getElementById('muzYtRand').style.display='none';document.getElementById('muzAnderKnop').style.display='none';}
+function muzYtAnder(fout){
+  if(!muzYt.aan)return;
+  muzYt.idx++;
+  if(muzYt.idx>=muzYt.ids.length){muzYtStop();muzSpeelVoorproef(fout?'Dit liedje mag niet in de app spelen. Je hoort nu 30 seconden; tik op ↗️ YouTube voor het hele liedje.':'');return;}
+  muzYt.speler.loadVideoById(muzYt.ids[muzYt.idx]);
+}
+function muzSpeelVoorproef(info){
+  const x=muz.lijst[muz.nr];if(!x)return;
+  const a=document.getElementById('muzAudio');a.src=x.url;a.play().catch(()=>{});
+  document.getElementById('muzSpelerInfo').textContent=info||'Je hoort 30 seconden. Tik op ↗️ YouTube voor het hele liedje.';
+}
 function muzSpeel(i){
   const x=muz.lijst[i];if(!x)return;muz.nr=i;
-  const a=document.getElementById('muzAudio');a.src=x.url;
-  a.play().catch(()=>{});
+  const a=document.getElementById('muzAudio');a.pause();a.removeAttribute('src');
   document.getElementById('muzSpeler').style.display='block';
   document.getElementById('muzHoes').src=x.hoes;
   document.getElementById('muzTitel').textContent=x.titel;
   document.getElementById('muzArtiest').textContent=x.artiest;
+  document.getElementById('muzBalk').style.width='0%';
   document.getElementById('muzYT').href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.artiest+' '+x.titel);
+  document.getElementById('muzSpelerInfo').textContent='⏳ Hele liedje laden...';
   muzFavKnopToon();muzToonLijst();
+  const nu=Date.now();muz.laatste=nu;
+  Promise.all([fetch('/api/yt?q='+encodeURIComponent(x.artiest+' '+x.titel)).then(r=>r.json()),muzYtLaadApi()]).then(([d])=>{
+    if(muz.laatste!==nu)return;
+    if(!d||!d.ids||!d.ids.length)throw 0;
+    muzYt.ids=d.ids;muzYt.idx=0;muzYt.aan=true;
+    document.getElementById('muzYtRand').style.display='block';
+    document.getElementById('muzAnderKnop').style.display='inline-block';
+    document.getElementById('muzSpelerInfo').textContent='🎶 Het hele liedje. Speelt het niet? Tik op de video of op 🔁 Andere versie.';
+    clearInterval(muzYt.tik);
+    muzYt.tik=setInterval(()=>{try{const p=muzYt.speler,d=p.getDuration();if(d)document.getElementById('muzBalk').style.width=(p.getCurrentTime()/d*100)+'%';}catch(e){}},500);
+    return muzYtMaak(d.ids[0]);
+  }).catch(()=>{if(muz.laatste!==nu)return;muzYtStop();muzSpeelVoorproef();});
 }
-function muzPlayPauze(){const a=document.getElementById('muzAudio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause();}
+function muzPlayPauze(){
+  if(muzYt.aan&&muzYt.speler&&muzYt.klaar){const st=muzYt.speler.getPlayerState();if(st===1)muzYt.speler.pauseVideo();else muzYt.speler.playVideo();return;}
+  const a=document.getElementById('muzAudio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause();
+}
 function muzVolgende(st){if(!muz.lijst.length)return;muzSpeel((muz.nr+st+muz.lijst.length)%muz.lijst.length);}
-function muzSpoel(e,el){const a=document.getElementById('muzAudio');if(!a.duration)return;const r=el.getBoundingClientRect();a.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*a.duration;}
+function muzSpoel(e,el){
+  const r=el.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  if(muzYt.aan&&muzYt.speler&&muzYt.klaar){const d=muzYt.speler.getDuration();if(d)muzYt.speler.seekTo(f*d,true);return;}
+  const a=document.getElementById('muzAudio');if(!a.duration)return;a.currentTime=f*a.duration;
+}
 function muzFavKnopToon(){const x=muz.lijst[muz.nr];document.getElementById('muzFavKnop').textContent=x&&muzFavs().some(f=>f.id===x.id)?'❤️':'🤍';}
 function muzFavWissel(){
   const x=muz.lijst[muz.nr];if(!x)return;let f=muzFavs();
@@ -4689,7 +4745,7 @@ function muzFavWissel(){
   a.addEventListener('play',()=>{document.getElementById('muzPlayKnop').textContent='⏸';});
   a.addEventListener('pause',()=>{document.getElementById('muzPlayKnop').textContent='▶️';});
   a.addEventListener('timeupdate',()=>{document.getElementById('muzBalk').style.width=(a.duration?a.currentTime/a.duration*100:0)+'%';});
-  a.addEventListener('ended',()=>muzVolgende(1));
+  a.addEventListener('ended',()=>{if(!muzYt.aan)muzVolgende(1);});
 })();
 function netGa(){
   const t=document.getElementById('netZoek').value.trim();if(!t)return;
