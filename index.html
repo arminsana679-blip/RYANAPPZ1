@@ -4928,7 +4928,7 @@ function inlogToets(k){
   const c=inlog.invoer;
   setTimeout(()=>{
     if(inlog.stap==='code'){
-      if(c===INLOG_STANDAARD_CODE||inlogCodes()[inlog.naam]===c){if(inlog.naam==='Armin')inlogKlaar();else inlogMailVraag();}else inlogFout('Verkeerde code, probeer opnieuw');
+      if(c===INLOG_STANDAARD_CODE||inlogCodes()[inlog.naam]===c){inlogKlaar();/* mail weg (wens): iedereen logt gewoon in */}else inlogFout('Verkeerde code, probeer opnieuw');
     } else if(inlog.stap==='nieuw'){
       inlog.eerste=c;inlog.stap='herhaal';inlog.invoer='';inlogBol();inlogTekst();
     } else if(inlog.stap==='herhaal'){
@@ -4964,7 +4964,7 @@ function inlogBewaarStuur(obj){inlogLijnStart();obj.van=chatMijnId();obj.tijd=Da
   const doe=()=>inlogLijn&&inlogLijn.lijnen.forEach(l=>l.stuur&&l.stuur(obj,true));doe();setTimeout(doe,1500);setTimeout(doe,5000);}
 // Alleen een apparaat waar Armin echt heeft ingelogd (met de code) krijgt de mailtjes
 function inlogIsArmin(){return localStorage.getItem('la_actieve_gebruiker')==='Armin'&&localStorage.getItem('la_inlog_armin')==='1';}
-function inlogLijnNodig(){if(inlogIsArmin()||inlogMail)inlogLijnStart();}
+function inlogLijnNodig(){}/* mail weg */
 setTimeout(()=>{try{inlogLijnNodig();}catch(e){}},1500);
 function inlogMailVraag(){
   inlogMailStop();
@@ -4992,7 +4992,7 @@ function inlogMailBericht(m){
   if(m.t==='inlog-vraag'){
     if(m.van===chatMijnId()||inlogMailKlaarIds.has(m.id))return;
     const oud=mailboxLijst().find(x=>x.id===m.id);if(oud&&oud.status!=='nieuw')return;
-    if(!inlogIsArmin())return;
+    return;/* mail weg */
     if(inlogMailOpen&&inlogMailOpen.id===m.id)return;
     inlogMailOpen={id:m.id,van:m.van,naam:String(m.naam||'Iemand').slice(0,20)};
     mailboxNieuw(inlogMailOpen);
@@ -5027,7 +5027,7 @@ function mailboxBewaar(l){if(l.length>100)l=l.slice(-100);localStorage.setItem('
 function mailboxNieuw(o){const l=mailboxLijst();if(l.some(x=>x.id===o.id))return;l.push({id:o.id,vanId:o.van,naam:o.naam,tijd:Date.now(),status:'nieuw'});mailboxBewaar(l);}
 function mailboxZet(id,st){const l=mailboxLijst(),x=l.find(x=>x.id===id);if(x&&x.status!==st){x.status=st;mailboxBewaar(l);}}
 function mailboxBadge(){const n=mailboxLijst().filter(x=>x.status==='nieuw'&&Date.now()-x.tijd<600000).length,b=document.getElementById('zbMailBadge');if(b){b.style.display=n?'block':'none';b.textContent=n;}}
-function mailboxZichtbaar(){const b=document.getElementById('zbMailbox');if(b)b.style.display=inlogIsArmin()?'flex':'none';mailboxBadge();}
+function mailboxZichtbaar(){const b=document.getElementById('zbMailbox');if(b)b.style.display='none';/* mailbox weg (wens) */}
 function mailboxToon(){
   const el=document.getElementById('mailboxLijst');if(!el)return;
   const l=mailboxLijst().slice().reverse();
