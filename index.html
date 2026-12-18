@@ -1278,9 +1278,26 @@ function resetAlleGebruikers(){
     <!-- Home: alleen tegels -->
     <div id="homeTelInfo" class="home-pagina" data-pagina="" style="margin-top:6px">
       <div id="homeMaker" style="max-width:380px;margin-bottom:16px;border-radius:20px;overflow:hidden;background:rgba(28,28,30,.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35)">
-        <img src="reclame/armin-heel.jpg" alt="Armin Sana" style="display:block;width:100%;height:auto">
-        <div style="padding:10px 14px;text-align:left;color:#fff"><span style="display:block;font-size:12px;opacity:.8">Gemaakt door</span><b style="font-size:18px">Armin Sana</b></div>
+        <div id="homeFotoVak" style="display:flex;justify-content:center"><img id="homeFotoImg" src="reclame/armin-heel.jpg" alt="Armin Sana" style="display:block;width:100%;height:auto"></div>
+        <div style="padding:10px 14px;text-align:left;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div><span style="display:block;font-size:12px;opacity:.8">Gemaakt door</span><b style="font-size:18px">Armin Sana</b></div>
+          <button class="home-mini" onclick="homeFotoKiezerOpen()" title="Andere foto kiezen">🖼️ Foto</button>
+        </div>
+        <div id="homeFotoKiezer" style="display:none;padding:0 14px 12px;color:#fff;text-align:left">
+          <div style="font-size:12px;opacity:.8;margin-bottom:6px">Kies een foto:</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+            <button class="home-foto-keus" data-keus="heel" onclick="homeFotoKies('heel')"><img src="reclame/armin-heel.jpg" alt=""><span>Heel</span></button>
+            <button class="home-foto-keus" data-keus="gezicht" onclick="homeFotoKies('gezicht')"><img src="reclame/maker.jpg" alt=""><span>Gezicht</span></button>
+            <button class="home-foto-keus" data-keus="rond" onclick="homeFotoKies('rond')"><img src="reclame/maker.jpg" alt="" style="border-radius:50%"><span>Rond</span></button>
+            <label class="home-foto-keus" data-keus="eigen" style="cursor:pointer"><img id="homeFotoEigenMini" src="" alt="" style="display:none"><b id="homeFotoEigenPlus" style="font-size:24px;line-height:56px">➕</b><span>Eigen</span><input type="file" accept="image/*" style="display:none" onchange="homeFotoEigen(this.files[0]);this.value=''"></label>
+          </div>
+        </div>
       </div>
+      <style>
+        .home-foto-keus{background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:12px;padding:4px;color:#fff;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+        .home-foto-keus img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+        .home-foto-keus.gekozen{border-color:#0a84ff;background:rgba(10,132,255,.25)}
+      </style>
       <div style="font-size:13px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;text-align:left">📱 Mijn telefoonnummers</div>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:380px">
         <a href="https://wa.me/31684275763" target="_blank" rel="noopener" class="tel-kaart" onclick="return waNummerTik(event)"><span style="font-size:26px">💬</span><span><span style="display:block;font-size:12px;opacity:.8">WhatsApp</span>06 84275763</span></a>
@@ -4867,6 +4884,30 @@ function homeBerichtToon(){
 function homeBerichtOpslaan(){localStorage.setItem('la_home_tekst',document.getElementById('homeBerichtIn').value.trim().slice(0,300));homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='✅ Opgeslagen';}
 function homeBerichtWis(){localStorage.removeItem('la_home_tekst');document.getElementById('homeBerichtIn').value='';homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='🗑️ Gewist';}
 setTimeout(()=>{try{homeBerichtToon();}catch(e){}},500);
+// ── FOTO OP HOME KIEZEN (heel, gezicht, rond of eigen foto) ──
+function homeFotoKiezerOpen(){const k=document.getElementById('homeFotoKiezer');if(k)k.style.display=k.style.display==='none'?'block':'none';}
+function homeFotoToon(){
+  let keus='heel';try{keus=localStorage.getItem('la_homeFoto')||'heel';}catch(e){}
+  let eigen='';try{eigen=localStorage.getItem('la_homeFotoEigen')||'';}catch(e){}
+  if(keus==='eigen'&&!eigen)keus='heel';
+  const img=document.getElementById('homeFotoImg'),vak=document.getElementById('homeFotoVak');if(!img)return;
+  if(keus==='rond'){img.src='reclame/maker.jpg';img.style.cssText='display:block;width:160px;height:160px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.7);margin:16px auto 0';}
+  else{img.src=keus==='gezicht'?'reclame/maker.jpg':keus==='eigen'?eigen:'reclame/armin-heel.jpg';img.style.cssText='display:block;width:100%;height:auto';}
+  const mini=document.getElementById('homeFotoEigenMini'),plus=document.getElementById('homeFotoEigenPlus');
+  if(mini&&plus){if(eigen){mini.src=eigen;mini.style.display='block';plus.style.display='none';}else{mini.style.display='none';plus.style.display='block';}}
+  document.querySelectorAll('.home-foto-keus').forEach(b=>b.classList.toggle('gekozen',b.dataset.keus===keus));
+}
+function homeFotoKies(keus){try{localStorage.setItem('la_homeFoto',keus);}catch(e){}homeFotoToon();}
+function homeFotoEigen(f){
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const max=800,sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    try{localStorage.setItem('la_homeFotoEigen',c.toDataURL('image/jpeg',.82));localStorage.setItem('la_homeFoto','eigen');}catch(e){alert('Deze foto is te groot om te bewaren.');}
+    homeFotoToon();};im.src=r.result;};
+  r.readAsDataURL(f);
+}
+document.addEventListener('DOMContentLoaded',homeFotoToon);
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
