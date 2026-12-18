@@ -1184,7 +1184,6 @@ function resetAlleGebruikers(){
     <button class="zb-item" data-zb="extra" onclick="homePagina('extra')"><span class="zb-ico">✨</span><span class="zb-tekst">Extra</span></button>
     <button class="zb-item" data-zb="chat" onclick="homePagina('chat')"><span class="zb-ico">💬</span><span class="zb-tekst">Chat</span></button>
     <button class="zb-item" data-zb="internet" onclick="homePagina('internet')"><span class="zb-ico">🌍</span><span class="zb-tekst">Internet</span></button>
-    <button class="zb-item" data-zb="bluetooth" onclick="homePagina('bluetooth')"><span class="zb-ico">🔵</span><span class="zb-tekst">Bluetooth</span></button>
     <button class="zb-item" data-zb="info" onclick="homePagina('info')"><span class="zb-ico">ℹ️</span><span class="zb-tekst">Info</span></button>
     <button class="zb-item" onclick="location.href='visitekaartje.html'"><span class="zb-ico">🪪</span><span class="zb-tekst">Kaartje</span></button>
     <button class="zb-item" onclick="location.href='muismat.html'"><span class="zb-ico">🟦</span><span class="zb-tekst">Muismat</span></button>
@@ -1433,22 +1432,6 @@ function resetAlleGebruikers(){
           <input id="netNaam" type="text" placeholder="Naam" style="flex:1;min-width:90px;padding:9px 11px">
           <input id="netAdres" type="text" placeholder="Adres, bv. voetbal.nl" style="flex:2;min-width:140px;padding:9px 11px" onkeydown="if(event.key==='Enter')netToevoegen()">
           <button class="sp-knop" style="margin:0" onclick="netToevoegen()">Bewaar</button>
-        </div>
-      </div>
-    </div>
-    <div class="home-pagina" data-pagina="bluetooth" style="display:none">
-      <div class="kwk-kaart" style="text-align:left">
-        <div class="kwk-titel">🔵 Bluetooth-apparaat verbinden</div>
-        <div id="btSteun" style="font-size:13px;color:#cbd5e1;margin-bottom:10px"></div>
-        <button class="sp-knop" id="btZoekKnop" style="margin:0" onclick="btZoek()">🔍 Zoek apparaat</button>
-        <div id="btMelding" style="font-size:12px;color:#fca5a5;margin-top:8px"></div>
-      </div>
-      <div id="btLijst"></div>
-      <div class="kwk-kaart" style="text-align:left;margin-top:10px">
-        <div class="kwk-titel">💡 Goed om te weten</div>
-        <div style="font-size:12px;color:#cbd5e1;line-height:1.55">
-          Werkt hier: hartslagmeters, sporthorloges en -banden, slimme lampjes, micro:bit, sensoren en speelgoed met Bluetooth Low Energy. Je ziet de batterij, de naam, de hartslag (als het apparaat die heeft) en je kunt tekst sturen naar apparaten die dat kunnen.<br><br>
-          Koptelefoons, oortjes, boxjes, toetsenborden en muizen verbind je via <b>Instellingen → Bluetooth</b> op je telefoon of laptop. Dat kan geen enkele website, dat regelt je apparaat zelf.
         </div>
       </div>
     </div>
@@ -4873,7 +4856,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -4884,107 +4867,6 @@ function homeBerichtToon(){
 function homeBerichtOpslaan(){localStorage.setItem('la_home_tekst',document.getElementById('homeBerichtIn').value.trim().slice(0,300));homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='✅ Opgeslagen';}
 function homeBerichtWis(){localStorage.removeItem('la_home_tekst');document.getElementById('homeBerichtIn').value='';homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='🗑️ Gewist';}
 setTimeout(()=>{try{homeBerichtToon();}catch(e){}},500);
-// ── 🔵 Bluetooth: apparaten zoeken en verbinden (Web Bluetooth, bt* functies) ──
-// Werkt in Chrome/Edge (Android, Windows, Mac, Chromebook). Niet in Safari of op iPhone (Apple blokkeert het; app Bluefy werkt wel).
-const BT_UART='6e400001-b5a3-f393-e0a9-e50e24dcca9e',BT_UART_TX='6e400002-b5a3-f393-e0a9-e50e24dcca9e',BT_UART_RX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-const BT_DIENSTEN=['battery_service','device_information','heart_rate','generic_access','environmental_sensing','cycling_speed_and_cadence','running_speed_and_cadence','health_thermometer','human_interface_device',BT_UART,'e95d93af-251d-470a-a062-fa1922dfa9a8','0000ffe0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb'];
-const BT_NAMEN={'0000180f':'🔋 Batterij','0000180a':'ℹ️ Apparaat-info','0000180d':'❤️ Hartslag','00001800':'📛 Naam','0000181a':'🌡️ Omgeving','00001816':'🚲 Fiets','00001814':'🏃 Hardlopen','00001809':'🌡️ Thermometer','00001812':'⌨️ Knoppen','6e400001':'💬 Tekst sturen','e95d93af':'🟢 micro:bit','0000ffe0':'💡 Lampje/serieel','0000ff00':'💡 Lampje'};
-let btApparaten={}; // id -> {apparaat, server, info:{}, log:[]}
-function btEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function btSteunTekst(){
-  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(navigator.bluetooth)return {ok:true,t:'✅ Je browser kan Bluetooth. Zet Bluetooth aan op dit apparaat, zet je apparaat aan (of in koppelstand) en tik op Zoek apparaat.'};
-  if(ios)return {ok:false,t:'📱 Op iPhone en iPad laat Apple geen Bluetooth toe in websites (ook niet in Chrome). Oplossing: installeer de gratis app <b>Bluefy</b> uit de App Store en open daarin ryanappz1.vercel.app. Dan werkt het wel.'};
-  if(window.top!==window)return {ok:false,t:'🔒 In dit voorbeeld mag Bluetooth niet. Open de app op ryanappz1.vercel.app in Chrome of Edge.'};
-  if(/Safari/.test(ua)&&!/Chrome|Chromium|Edg/.test(ua))return {ok:false,t:'🧭 Safari kan geen Bluetooth in websites. Open ryanappz1.vercel.app in <b>Chrome</b> of <b>Edge</b>, dan werkt het.'};
-  if(/Firefox/.test(ua))return {ok:false,t:'🦊 Firefox kan geen Bluetooth in websites. Open ryanappz1.vercel.app in <b>Chrome</b> of <b>Edge</b>.'};
-  if(!window.isSecureContext)return {ok:false,t:'🔒 Bluetooth werkt alleen via https. Open ryanappz1.vercel.app.'};
-  return {ok:false,t:'Deze browser kan geen Bluetooth. Gebruik Chrome of Edge.'};
-}
-async function btToon(){
-  const s=btSteunTekst(),el=document.getElementById('btSteun');
-  el.innerHTML=s.t;document.getElementById('btZoekKnop').disabled=!s.ok;document.getElementById('btZoekKnop').style.opacity=s.ok?1:.5;
-  if(s.ok&&navigator.bluetooth.getAvailability){try{if(!(await navigator.bluetooth.getAvailability()))el.innerHTML='⚠️ Bluetooth staat uit of dit apparaat heeft geen Bluetooth. Zet Bluetooth aan en probeer opnieuw.';}catch(e){}}
-  btLijstToon();
-}
-async function btZoek(){
-  const m=document.getElementById('btMelding');m.textContent='';
-  if(!navigator.bluetooth){btToon();return;}
-  let apparaat;
-  try{apparaat=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_DIENSTEN});}
-  catch(e){if(e.name!=='NotFoundError')m.textContent='Zoeken lukte niet: '+(e.message||e.name);else m.textContent='Geen apparaat gekozen.';return;}
-  btApparaten[apparaat.id]={apparaat,server:null,info:{status:'Verbinden…'},log:[],handmatigLos:false};
-  apparaat.addEventListener('gattserverdisconnected',()=>btLosGegaan(apparaat.id));
-  btLijstToon();btVerbind(apparaat.id);
-}
-async function btVerbind(id){
-  const a=btApparaten[id];if(!a)return;a.handmatigLos=false;a.info.status='Verbinden…';btLijstToon();
-  try{
-    a.server=await a.apparaat.gatt.connect();a.info.status='Verbonden';a.info.diensten=[];btLijstToon();
-    let diensten=[];try{diensten=await a.server.getPrimaryServices();}catch(e){}
-    a.info.diensten=diensten.map(d=>d.uuid);btLijstToon();
-    for(const d of diensten){try{await btLeesDienst(id,d);}catch(e){}}
-    btLijstToon();
-  }catch(e){a.info.status='Niet gelukt: '+(e.message||e.name)+'. Staat het apparaat aan en dichtbij?';btLijstToon();}
-}
-async function btLeesDienst(id,d){
-  const a=btApparaten[id],u=d.uuid;
-  if(u.startsWith('0000180f')){const c=await d.getCharacteristic('battery_level');a.info.batterij=(await c.readValue()).getUint8(0);
-    try{await c.startNotifications();c.addEventListener('characteristicvaluechanged',ev=>{a.info.batterij=ev.target.value.getUint8(0);btLijstToon();});}catch(e){}}
-  else if(u.startsWith('0000180d')){const c=await d.getCharacteristic('heart_rate_measurement');await c.startNotifications();
-    c.addEventListener('characteristicvaluechanged',ev=>{const v=ev.target.value,f=v.getUint8(0);a.info.hartslag=(f&1)?v.getUint16(1,true):v.getUint8(1);btLijstToon();});}
-  else if(u.startsWith('0000180a')){const dec=new TextDecoder();
-    for(const [k,n] of [['fabrikant','manufacturer_name_string'],['model','model_number_string'],['versie','firmware_revision_string']]){try{a.info[k]=dec.decode(await (await d.getCharacteristic(n)).readValue()).replace(/\0/g,'').trim();}catch(e){}}}
-  else if(u===BT_UART){a.uartTx=await d.getCharacteristic(BT_UART_TX);
-    try{const rx=await d.getCharacteristic(BT_UART_RX);await rx.startNotifications();rx.addEventListener('characteristicvaluechanged',ev=>{btLog(id,'⬅️ '+new TextDecoder().decode(ev.target.value));});}catch(e){}}
-  else if(u.startsWith('0000ffe0')){try{a.uartTx=await d.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
-    try{await a.uartTx.startNotifications();a.uartTx.addEventListener('characteristicvaluechanged',ev=>btLog(id,'⬅️ '+new TextDecoder().decode(ev.target.value)));}catch(e){}}catch(e){}}
-}
-function btLog(id,t){const a=btApparaten[id];if(!a)return;a.log.push(t);if(a.log.length>30)a.log.shift();btLijstToon();}
-async function btStuur(id){
-  const a=btApparaten[id],i=document.getElementById('btIn_'+id);if(!a||!a.uartTx||!i||!i.value)return;
-  const data=new TextEncoder().encode(i.value+'\n');
-  try{for(let p=0;p<data.length;p+=20){const stuk=data.slice(p,p+20);if(a.uartTx.writeValueWithoutResponse&&a.uartTx.properties.writeWithoutResponse)await a.uartTx.writeValueWithoutResponse(stuk);else await a.uartTx.writeValue(stuk);}
-    const t=i.value;i.value='';btLog(id,'➡️ '+t);}catch(e){btLog(id,'⚠️ Sturen lukte niet: '+(e.message||e.name));}
-}
-function btLosGegaan(id){
-  const a=btApparaten[id];if(!a)return;a.info.hartslag=null;
-  if(a.handmatigLos){a.info.status='Losgekoppeld';btLijstToon();return;}
-  a.info.status='Verbinding kwijt, opnieuw proberen…';btLijstToon();
-  setTimeout(()=>{if(btApparaten[id]&&!a.apparaat.gatt.connected&&!a.handmatigLos)btVerbind(id);},1500);
-}
-function btLos(id){const a=btApparaten[id];if(!a)return;a.handmatigLos=true;try{a.apparaat.gatt.disconnect();}catch(e){}a.info.status='Losgekoppeld';btLijstToon();}
-function btVergeet(id){const a=btApparaten[id];if(!a)return;btLos(id);try{a.apparaat.forget&&a.apparaat.forget();}catch(e){}delete btApparaten[id];btLijstToon();}
-function btLijstToon(){
-  const el=document.getElementById('btLijst');if(!el)return;
-  const ids=Object.keys(btApparaten),act=document.activeElement,bewaar={};
-  el.querySelectorAll('input[id^="btIn_"]').forEach(i=>bewaar[i.id]=i.value);
-  const focusId=act&&act.id&&act.id.startsWith('btIn_')?act.id:null,sel=focusId?[act.selectionStart,act.selectionEnd]:null;
-  const logScroll={};el.querySelectorAll('.bt-log').forEach(l=>logScroll[l.dataset.id]=l.scrollTop+l.clientHeight>=l.scrollHeight-4);
-  el.innerHTML=ids.map(id=>{
-    const a=btApparaten[id],i=a.info,aan=a.apparaat.gatt&&a.apparaat.gatt.connected;
-    const regels=[];
-    if(i.batterij!=null)regels.push('🔋 Batterij: <b>'+i.batterij+'%</b>');
-    if(i.hartslag)regels.push('❤️ Hartslag: <b style="font-size:20px">'+i.hartslag+'</b> per minuut');
-    if(i.fabrikant)regels.push('🏭 Merk: '+btEsc(i.fabrikant));
-    if(i.model)regels.push('📦 Model: '+btEsc(i.model));
-    if(i.versie)regels.push('⚙️ Versie: '+btEsc(i.versie));
-    const d=(i.diensten||[]).map(u=>BT_NAMEN[u.slice(0,8)]).filter(Boolean);
-    if(i.diensten&&i.diensten.length)regels.push('🧩 Kan: '+(d.length?d.join(', '):'onbekende functies ('+i.diensten.length+')'));
-    return '<div class="kwk-kaart" style="text-align:left;margin-top:10px">'+
-      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:17px;font-weight:800">'+btEsc(a.apparaat.name||'Apparaat zonder naam')+'</span>'+
-      '<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:'+(aan?'#16a34a':'#475569')+';color:#fff">'+btEsc(i.status||'')+'</span></div>'+
-      (regels.length?'<div style="font-size:13px;color:#e2e8f0;line-height:1.7;margin-top:8px">'+regels.join('<br>')+'</div>':'')+
-      (a.uartTx&&aan?'<div style="display:flex;gap:6px;margin-top:10px"><input id="btIn_'+btEsc(id)+'" type="text" placeholder="Tekst naar apparaat" style="flex:1;min-width:0;padding:9px 11px" onkeydown="if(event.key===\'Enter\')btStuur(\''+btEsc(id)+'\')"><button class="sp-knop" style="margin:0" onclick="btStuur(\''+btEsc(id)+'\')">Stuur</button></div>':'')+
-      (a.log.length?'<div class="bt-log" data-id="'+btEsc(id)+'" style="font-size:12px;color:#cbd5e1;margin-top:8px;max-height:120px;overflow:auto;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px">'+a.log.map(btEsc).join('<br>')+'</div>':'')+
-      '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'+
-      (aan?'<button class="sp-knop" style="margin:0" onclick="btLos(\''+btEsc(id)+'\')">🔌 Loskoppelen</button>':'<button class="sp-knop" style="margin:0" onclick="btVerbind(\''+btEsc(id)+'\')">🔄 Opnieuw verbinden</button>')+
-      '<button class="sp-knop" style="margin:0;background:#475569" onclick="btVergeet(\''+btEsc(id)+'\')">🗑️ Vergeet</button></div></div>';
-  }).join('');
-  for(const k in bewaar){const i=document.getElementById(k);if(i)i.value=bewaar[k];}
-  if(focusId){const i=document.getElementById(focusId);if(i){i.focus();try{i.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
-  el.querySelectorAll('.bt-log').forEach(l=>{if(logScroll[l.dataset.id]!==false)l.scrollTop=l.scrollHeight;});
-}
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
@@ -4996,7 +4878,6 @@ function homePagina(naam){
   if(naam==='kalender')kwkToonKalender();
   if(naam==='tekst'){homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='';}
   if(naam==='internet')netToon();
-  if(naam==='bluetooth')btToon();
   if(naam==='mailbox')mailboxToon();
   chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
