@@ -4939,20 +4939,20 @@ function homeFotoEigen(f){
 document.addEventListener('DOMContentLoaded',homeFotoToon);
 // ── 📻 Radio: live Nederlandse zenders (stream in de browser, speelt door als je een andere pagina kiest) ──
 const RADIO_ZENDERS=[
-  {id:'npo1',naam:'NPO Radio 1',ico:'1️⃣',k:'#e11d48',url:'https://icecast.omroep.nl/radio1-bb-mp3'},
-  {id:'npo2',naam:'NPO Radio 2',ico:'2️⃣',k:'#dc2626',url:'https://icecast.omroep.nl/radio2-bb-mp3'},
-  {id:'3fm',naam:'NPO 3FM',ico:'3️⃣',k:'#16a34a',url:'https://icecast.omroep.nl/3fm-bb-mp3'},
-  {id:'klassiek',naam:'NPO Klassiek',ico:'🎻',k:'#7c3aed',url:'https://icecast.omroep.nl/radio4-bb-mp3'},
-  {id:'npo5',naam:'NPO Radio 5',ico:'5️⃣',k:'#0891b2',url:'https://icecast.omroep.nl/radio5-bb-mp3'},
-  {id:'538',naam:'Radio 538',ico:'🎧',k:'#f59e0b',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3'},
-  {id:'qmusic',naam:'Qmusic',ico:'🔴',k:'#ef4444',url:'https://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_nl_live_96.mp3'},
-  {id:'sky',naam:'Sky Radio',ico:'☁️',k:'#2563eb',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3'},
-  {id:'radio10',naam:'Radio 10',ico:'🔟',k:'#9333ea',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3'},
-  {id:'veronica',naam:'Radio Veronica',ico:'🎸',k:'#db2777',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3'},
+  {id:'npo1',naam:'NPO Radio 1',ico:'1️⃣',k:'#e11d48',url:'https://icecast.omroep.nl/radio1-bb-mp3',extra:['https://icecast.omroep.nl/radio1-sb-mp3','https://icecast.omroep.nl/radio1-bb-aac']},
+  {id:'npo2',naam:'NPO Radio 2',ico:'2️⃣',k:'#dc2626',url:'https://icecast.omroep.nl/radio2-bb-mp3',extra:['https://icecast.omroep.nl/radio2-sb-mp3','https://icecast.omroep.nl/radio2-bb-aac']},
+  {id:'3fm',naam:'NPO 3FM',ico:'3️⃣',k:'#16a34a',url:'https://icecast.omroep.nl/3fm-bb-mp3',extra:['https://icecast.omroep.nl/3fm-sb-mp3','https://icecast.omroep.nl/3fm-bb-aac']},
+  {id:'klassiek',naam:'NPO Klassiek',ico:'🎻',k:'#7c3aed',url:'https://icecast.omroep.nl/radio4-bb-mp3',extra:['https://icecast.omroep.nl/radio4-sb-mp3']},
+  {id:'npo5',naam:'NPO Radio 5',ico:'5️⃣',k:'#0891b2',url:'https://icecast.omroep.nl/radio5-bb-mp3',extra:['https://icecast.omroep.nl/radio5-sb-mp3']},
+  {id:'538',naam:'Radio 538',ico:'🎧',k:'#f59e0b',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3',extra:['https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538AAC.aac']},
+  {id:'qmusic',naam:'Qmusic',ico:'🔴',k:'#ef4444',url:'https://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_nl_live_96.mp3',extra:['https://stream.qmusic.nl/qmusic/mp3']},
+  {id:'sky',naam:'Sky Radio',ico:'☁️',k:'#2563eb',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3',extra:['https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIOAAC.aac']},
+  {id:'radio10',naam:'Radio 10',ico:'🔟',k:'#9333ea',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3',extra:['https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10AAC.aac']},
+  {id:'veronica',naam:'Radio Veronica',ico:'🎸',k:'#db2777',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3',extra:['https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICAAAC.aac']},
   {id:'100nl',naam:'100% NL',ico:'🇳🇱',k:'#ea580c',url:'https://stream.100p.nl/100pctnl.mp3'},
   {id:'slam',naam:'SLAM!',ico:'💥',k:'#111827',url:'https://stream.slam.nl/slam_mp3'},
   {id:'sublime',naam:'Sublime',ico:'🎷',k:'#0f766e',url:'https://stream.sublime.nl/web24_mp3'},
-  {id:'funx',naam:'FunX',ico:'🎤',k:'#be185d',url:'https://icecast.omroep.nl/funx-bb-mp3'}
+  {id:'funx',naam:'FunX',ico:'🎤',k:'#be185d',url:'https://icecast.omroep.nl/funx-bb-mp3',extra:['https://icecast.omroep.nl/funx-sb-mp3']}
 ];
 const RADIO_API=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
 let radioAudio=null,radioNu=null,radioPoging=0;
@@ -4984,7 +4984,7 @@ function radioKop(z){radioNu=z;
   document.getElementById('radioNaam').textContent=z.naam;
   const lg=document.getElementById('radioLogo');lg.textContent=z.ico||'📻';lg.style.background=z.k||'#334155';}
 function radioSpeel(z){
-  const a=radioMaakAudio();radioKop(z);radioPoging=0;
+  const a=radioMaakAudio();radioKop(z);radioPoging=0;z.gezocht=false;
   try{if(z.id)localStorage.setItem('la_radio_laatst',z.id);}catch(e){}
   radioZet('⏳ Laden…');a.src=z.url;
   const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError'){radioZet('Tik op ▶️ om te luisteren');radioKnopZet();}});
@@ -4998,35 +4998,49 @@ function radioPlayStop(){
   radioSpeel(radioNu||RADIO_ZENDERS[1]);
 }
 function radioVolume(v){const a=radioMaakAudio();a.volume=v/100;try{localStorage.setItem('la_radio_volume',String(v));}catch(e){}}
-async function radioApi(pad){
+async function radioApi(q,land){
+  // eerst via onze eigen Vercel-server (werkt altijd op de live site), dan direct
+  if(/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/radio?q='+encodeURIComponent(q)+(land?'&land='+land:''));if(r.ok){const d=await r.json();if(Array.isArray(d))return d;}}catch(e){}}
+  const pad='/json/stations/search?name='+encodeURIComponent(q)+(land?'&countrycode='+land:'')+'&limit=40&order=votes&reverse=true&hidebroken=true';
   for(const b of RADIO_API){try{const r=await fetch(b+pad);if(r.ok)return await r.json();}catch(e){}}
   return null;
+}
+function radioInFrame(){try{return window.top!==window;}catch(e){return true;}}
+function radioMislukt(){
+  try{radioAudio.pause();}catch(e){}
+  radioZet(radioInFrame()?'😕 Hier in het voorbeeld mag geen radio. Open ryanappz1.vercel.app':'😕 Deze zender doet het nu niet. Probeer een andere.');
+  radioKnopZet();
 }
 // Werkt een zender niet? Zoek automatisch een ander adres van dezelfde zender.
 async function radioFout(){
   const z=radioNu;if(!z)return;
-  if(radioPoging>=1){try{radioAudio.pause();}catch(e){}radioZet('😕 Deze zender doet het nu niet. Probeer een andere.');radioKnopZet();return;}
-  radioPoging++;radioZet('⏳ Ander adres zoeken…');
-  const res=await radioApi('/json/stations/search?name='+encodeURIComponent(z.naam)+'&countrycode=NL&limit=8&order=votes&reverse=true&hidebroken=true');
-  const goed=(res||[]).map(x=>x.url_resolved||x.url).find(u=>u&&u.startsWith('https://')&&u!==z.url);
+  // 1) probeer eerst de reserve-adressen van deze zender
+  const lijst=[z.url].concat(z.extra||[]);
+  if(radioPoging<lijst.length-1){radioPoging++;radioZet('⏳ Even een ander adres proberen…');radioAudio.src=lijst[radioPoging];radioAudio.play().catch(()=>{});return;}
+  // 2) zoek de zender op internet op
+  if(z.gezocht||!z.id){radioMislukt();return;}
+  z.gezocht=true;radioZet('⏳ Ander adres zoeken…');
+  const res=await radioApi(z.naam,'NL');
+  const goed=(res||[]).map(x=>x.url_resolved||x.url).filter(u=>u&&u.startsWith('https://')&&!lijst.includes(u));
   if(radioNu!==z)return;
-  if(!goed){try{radioAudio.pause();}catch(e){}radioZet('😕 Deze zender doet het nu niet. Probeer een andere.');radioKnopZet();return;}
-  radioAudio.src=goed;radioAudio.play().catch(()=>{});
+  if(!goed.length){radioMislukt();return;}
+  z.extra=(z.extra||[]).concat(goed.slice(0,3));
+  radioPoging++;radioAudio.src=goed[0];radioAudio.play().catch(()=>{});
 }
 async function radioZoeken(){
   const q=(document.getElementById('radioZoek').value||'').trim();const uit=document.getElementById('radioZoekUit');
   if(!q){uit.innerHTML='';return;}
   uit.innerHTML='<div style="font-size:13px;color:#98989d">⏳ Zoeken…</div>';
-  const res=await radioApi('/json/stations/search?name='+encodeURIComponent(q)+'&limit=30&order=votes&reverse=true&hidebroken=true');
+  const res=await radioApi(q,'');
   const lijst=(res||[]).filter(x=>(x.url_resolved||'').startsWith('https://')).slice(0,12);
   window._radioZoekRes=lijst;
-  if(!res){uit.innerHTML='<div style="font-size:13px;color:#fca5a5">Zoeken lukt nu niet. Is er internet?</div>';return;}
+  if(!res){uit.innerHTML='<div style="font-size:13px;color:#fca5a5">'+(radioInFrame()?'Zoeken kan niet hier in het voorbeeld. Open ryanappz1.vercel.app':'Zoeken lukt nu niet. Probeer het straks nog eens.')+'</div>';return;}
   if(!lijst.length){uit.innerHTML='<div style="font-size:13px;color:#98989d">Niets gevonden. Probeer een ander woord.</div>';return;}
   const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   uit.innerHTML=lijst.map((x,i)=>'<button onclick="radioSpeelZoek('+i+')" style="text-align:left;background:rgba(255,255,255,.08);color:#fff;border:none;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;font-weight:700">▶️ '+esc(x.name).slice(0,60)+' <span style="font-size:11px;color:#98989d;font-weight:600">'+esc(x.country||x.countrycode||'')+'</span></button>').join('');
 }
 function radioSpeelZoek(i){const x=(window._radioZoekRes||[])[i];if(!x)return;
-  radioSpeel({id:'',naam:String(x.name||'Radio').trim().slice(0,40),ico:'📻',k:'#334155',url:x.url_resolved});radioPoging=1;}
+  radioSpeel({id:'',naam:String(x.name||'Radio').trim().slice(0,40),ico:'📻',k:'#334155',url:x.url_resolved});}
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
