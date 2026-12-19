@@ -1182,10 +1182,10 @@ function resetAlleGebruikers(){
     <button class="zb-item" data-zb="tekst" onclick="homePagina('tekst')"><span class="zb-ico">✏️</span><span class="zb-tekst">Mijn tekst</span></button>
     <button class="zb-item" data-zb="leren" onclick="homePagina('leren')"><span class="zb-ico">📖</span><span class="zb-tekst">Leren</span></button>
     <button class="zb-item" data-zb="extra" onclick="homePagina('extra')"><span class="zb-ico">✨</span><span class="zb-tekst">Extra</span></button>
-    <button class="zb-item" data-zb="muziek" onclick="homePagina('muziek')"><span class="zb-ico">🎵</span><span class="zb-tekst">Muziek</span></button>
     <button class="zb-item" data-zb="chat" onclick="homePagina('chat')"><span class="zb-ico">💬</span><span class="zb-tekst">Chat</span></button>
     <button class="zb-item" data-zb="internet" onclick="homePagina('internet')"><span class="zb-ico">🌍</span><span class="zb-tekst">Internet</span></button>
     <button class="zb-item" data-zb="radio" onclick="homePagina('radio')"><span class="zb-ico">📻</span><span class="zb-tekst">Radio</span></button>
+    <button class="zb-item" data-zb="muziek" onclick="homePagina('muziek')"><span class="zb-ico">🎵</span><span class="zb-tekst">Muziek</span></button>
     <button class="zb-item" data-zb="info" onclick="homePagina('info')"><span class="zb-ico">ℹ️</span><span class="zb-tekst">Info</span></button>
     <button class="zb-item" onclick="location.href='visitekaartje.html'"><span class="zb-ico">🪪</span><span class="zb-tekst">Kaartje</span></button>
     <button class="zb-item" onclick="location.href='muismat.html'"><span class="zb-ico">🟦</span><span class="zb-tekst">Muismat</span></button>
@@ -4714,6 +4714,7 @@ function muzSpeelVoorproef(info){
 }
 function muzSpeel(i){
   const x=muz.lijst[i];if(!x)return;muz.nr=i;
+  if(typeof radioStop==='function'&&typeof radioAudio!=='undefined'&&radioAudio&&!radioAudio.paused)radioStop();
   const a=document.getElementById('muzAudio');a.pause();a.removeAttribute('src');
   document.getElementById('muzSpeler').style.display='block';
   document.getElementById('muzHoes').src=x.hoes||MUZ_LEEG;
@@ -5156,6 +5157,7 @@ function radioKop(z){radioNu=z;
   document.getElementById('radioNaam').textContent=z.naam;
   const lg=document.getElementById('radioLogo');lg.textContent=z.ico||'📻';lg.style.background=z.k||'#334155';}
 function radioSpeel(z){
+  try{if(typeof muzYtStop==='function'&&muzYt.aan)muzYtStop();const ma=document.getElementById('muzAudio');if(ma)ma.pause();}catch(e){}
   const a=radioMaakAudio();radioKop(z);radioPoging=0;z.gezocht=false;
   try{if(z.id)localStorage.setItem('la_radio_laatst',z.id);}catch(e){}
   radioZet('⏳ Laden…');a.src=z.url;
