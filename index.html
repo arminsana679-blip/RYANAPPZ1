@@ -1542,7 +1542,7 @@ function resetAlleGebruikers(){
           <input id="netZoek" type="text" placeholder="Typ iets om te zoeken, of een adres zoals nos.nl" autocomplete="off" onkeydown="if(event.key==='Enter')netGa()" style="flex:1;min-width:0;padding:10px 12px;font-size:15px">
           <button class="sp-knop" style="margin:0" onclick="netGa()">Ga</button>
         </div>
-        <div style="font-size:11px;color:#98989d;margin-top:6px">De website opent in een nieuw tabblad. Deze app blijft gewoon open.</div>
+        <div style="font-size:11px;color:#98989d;margin-top:6px">De website opent hier in de app. Je muziek blijft gewoon spelen.</div>
       </div>
       <div class="kwk-kaart" style="text-align:left;margin-top:10px">
         <div class="kwk-titel">⭐ Kies een website</div>
@@ -4691,7 +4691,43 @@ const NET_STANDAARD=[
 ];
 function netEigen(){try{return JSON.parse(localStorage.getItem('la_net_sites')||'[]')||[];}catch(e){return [];}}
 function netAdres(t){t=String(t||'').trim();if(!t)return '';if(/^https?:\/\//i.test(t))return t;return 'https://'+t;}
-function netOpen(u){window.open(u,'_blank','noopener');}
+function netOpen(u){netBrowserOpen(u);}
+// ── 🌍 Browser in de app: website in een venster, je blijft in de app en je muziek speelt door ──
+function netZoekUrl(t){return 'https://www.google.com/search?igu=1&hl=nl&q='+encodeURIComponent(t);}
+function netNaarUrl(t){t=String(t||'').trim();if(!t)return '';
+  const lijktAdres=!/\s/.test(t)&&/^[^.]+\.[a-z]{2,}(\/.*)?$/i.test(t.replace(/^https?:\/\//i,''));
+  return lijktAdres?netAdres(t):netZoekUrl(t);}
+function netBrowserMaak(){
+  let b=document.getElementById('netBrowser');if(b)return b;
+  b=document.createElement('div');b.id='netBrowser';
+  b.style.cssText='display:none;position:fixed;inset:0;z-index:10050;background:#0b0b0f;flex-direction:column';
+  b.innerHTML='<div style="display:flex;gap:6px;align-items:center;padding:8px;background:#1c1c1e;flex-wrap:wrap">'+
+    '<button class="sp-knop" style="margin:0" onclick="netBrowserDicht()">← App</button>'+
+    '<input id="netBrowserIn" type="text" autocomplete="off" placeholder="Zoek of typ een adres" onkeydown="if(event.key===\'Enter\')netBrowserGa()" style="flex:1;min-width:120px;padding:8px 10px;font-size:14px">'+
+    '<button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="netBrowserGa()">Ga</button>'+
+    '<button class="sp-knop" style="margin:0" title="Opnieuw laden" onclick="netBrowserLaad(netBrowserNu)">🔄</button>'+
+    '<button class="sp-knop" style="margin:0;font-size:12px" onclick="window.open(netBrowserNu,\'_blank\',\'noopener\')">↗️ Apart openen</button></div>'+
+    '<div id="netMuziekBalk" style="display:none;align-items:center;gap:6px;padding:6px 10px;background:#111827;color:#fff;font-size:13px">'+
+    '<span>🎵</span><span id="netMuziekTitel" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>'+
+    '<button class="sp-knop" style="margin:0;padding:4px 8px" onclick="muzVolgende(-1);netMuziekToon()">⏮</button>'+
+    '<button id="netMuziekKnop" class="sp-knop" style="margin:0;padding:4px 10px" onclick="netMuziekPauze()">⏸</button>'+
+    '<button class="sp-knop" style="margin:0;padding:4px 8px" onclick="muzVolgende(1);netMuziekToon()">⏭</button></div>'+
+    '<div style="font-size:11px;color:#98989d;padding:4px 10px;background:#1c1c1e">Zie je een lege of grijze pagina? Sommige websites mogen niet in een andere app. Tik dan op ↗️ Apart openen.</div>'+
+    '<iframe id="netBrowserFrame" style="flex:1;width:100%;border:0;background:#fff" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen; clipboard-write"></iframe>';
+  document.body.appendChild(b);return b;
+}
+let netBrowserNu='',netMuziekTik=0;
+function netBrowserLaad(u){if(!u)return;netBrowserNu=u;document.getElementById('netBrowserIn').value=u.includes('google.com/search?igu=1')?decodeURIComponent((u.split('&q=')[1]||'').replace(/\+/g,' ')):u;document.getElementById('netBrowserFrame').src=u;}
+function netBrowserOpen(u){const b=netBrowserMaak();b.style.display='flex';netBrowserLaad(u);netMuziekToon();clearInterval(netMuziekTik);netMuziekTik=setInterval(netMuziekToon,1500);}
+function netBrowserGa(){netBrowserLaad(netNaarUrl(document.getElementById('netBrowserIn').value));}
+function netBrowserDicht(){const b=document.getElementById('netBrowser');if(b)b.style.display='none';clearInterval(netMuziekTik);const f=document.getElementById('netBrowserFrame');if(f)f.src='about:blank';}
+function netMuziekSpeelt(){try{if(typeof muzYt!=='undefined'&&muzYt.aan&&muzYt.speler&&muzYt.klaar)return muzYt.speler.getPlayerState()===1;const a=document.getElementById('muzAudio');return !!(a&&a.src&&!a.paused);}catch(e){return false;}}
+function netMuziekToon(){const bk=document.getElementById('netMuziekBalk');if(!bk)return;
+  const x=(typeof muz!=='undefined'&&muz.nr>=0)?muz.lijst[muz.nr]:null;
+  if(!x){bk.style.display='none';return;}
+  bk.style.display='flex';document.getElementById('netMuziekTitel').textContent=x.titel+' · '+x.artiest;
+  document.getElementById('netMuziekKnop').textContent=netMuziekSpeelt()?'⏸':'▶️';}
+function netMuziekPauze(){try{muzPlayPauze();}catch(e){}setTimeout(netMuziekToon,300);}
 // ── 🎵 Muziek: liedjes zoeken (gratis iTunes-zoekdienst, 30 sec voorproefje) en luisteren ──
 // Opgeslagen liedjes in la_muziek_fav, playlists in la_muziek_playlists. Hele liedje: knop naar YouTube.
 let muz={lijst:[],nr:-1};
@@ -4985,8 +5021,7 @@ function muzFavWissel(){
 })();
 function netGa(){
   const t=document.getElementById('netZoek').value.trim();if(!t)return;
-  const lijktAdres=!/\s/.test(t)&&/^[^.]+\.[a-z]{2,}(\/.*)?$/i.test(t.replace(/^https?:\/\//i,''));
-  netOpen(lijktAdres?netAdres(t):'https://www.google.com/search?q='+encodeURIComponent(t));
+  netOpen(netNaarUrl(t));
 }
 function netToon(){
   const el=document.getElementById('netLijst');if(!el)return;
