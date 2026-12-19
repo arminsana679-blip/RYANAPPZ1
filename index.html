@@ -1348,7 +1348,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="handig" data-zoek="weer het weer van vandaag." onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="hk-boven"><span class="hk-ico">🌤️</span><div><b>Weer</b><span>Het weer van vandaag.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="kalender dagen, verjaardagen en notities." onclick="homePagina('kalender')" style="--k:#7c3aed"><span id="kalTegelBadge" class="hk-badge" style="display:none">📝</span><div class="hk-boven"><span class="hk-ico">📅</span><div><b>Kalender</b><span>Dagen, verjaardagen en notities.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="mijn tekst schrijf je eigen tekst." onclick="homePagina('tekst')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">✏️</span><div><b>Mijn tekst</b><span>Schrijf je eigen tekst.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
-        <div class="hk-kaart" data-tab="handig" data-zoek="winkels open is de winkel open? lidl albert heijn jumbo aldi" onclick="homePagina('winkels')" style="--k:#30d158"><div class="hk-boven"><span class="hk-ico">🏪</span><div><b>Winkels open?</b><span>Is de Lidl nu open?</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="handig" data-zoek="winkels open is de winkel open? lidl albert heijn jumbo aldi makelaar huisarts navigatie route kaart" onclick="homePagina('winkels')" style="--k:#30d158"><div class="hk-boven"><span class="hk-ico">🏪</span><div><b>Winkels open?</b><span>Open? En navigatie erheen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="internet snel naar je websites." onclick="homePagina('internet')" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">🌍</span><div><b>Internet</b><span>Snel naar je websites.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="bluetooth apparaten verbinden hartslag batterij." onclick="homePagina('bluetooth')" style="--k:#3b82f6"><div class="hk-boven"><span class="hk-ico">🔵</span><div><b>Bluetooth</b><span>Apparaten verbinden.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="app-info alles over de app." onclick="homePagina('info')" style="--k:#16a34a"><div class="hk-boven"><span class="hk-ico">ℹ️</span><div><b>App-info</b><span>Alles over de app.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
@@ -1561,10 +1561,11 @@ function resetAlleGebruikers(){
       </div>
     </div>
     <div class="home-pagina" data-pagina="winkels" style="display:none">
+      <div id="wkZoekDeel">
       <div class="kwk-kaart" style="text-align:left">
-        <div class="kwk-titel">🏪 Is de winkel open?</div>
+        <div class="kwk-titel">🏪 Wat zoek je? Is het open?</div>
         <div style="display:flex;gap:6px">
-          <input id="wkZoekIn" type="search" maxlength="40" placeholder="Welke winkel? Bijv. Lidl" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')wkZoek()">
+          <input id="wkZoekIn" type="search" maxlength="40" placeholder="Wat zoek je? Bijv. Lidl of makelaar" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')wkZoek()">
           <button class="sp-knop" style="margin:0" onclick="wkZoek()">🔍 Zoek</button>
         </div>
         <div id="wkSnel" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"></div>
@@ -1580,7 +1581,30 @@ function resetAlleGebruikers(){
       </div>
       <div id="wkStatus" style="text-align:center;font-size:13px;font-weight:700;color:#e2e8f0;margin:6px 0;min-height:18px"></div>
       <div id="wkLijst" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div style="font-size:11px;color:#98989d;text-align:center;margin:10px 0">Openingstijden komen van OpenStreetMap. Feestdagen kunnen anders zijn: kijk bij twijfel even op de site van de winkel.</div>
+      <div style="font-size:11px;color:#98989d;text-align:center;margin:10px 0">Gegevens van OpenStreetMap. Feestdagen kunnen anders zijn: kijk bij twijfel even op de site.</div>
+      </div>
+      <div id="wkNav" style="display:none">
+        <div class="kwk-kaart" style="text-align:left">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div id="wkNavNaam" style="font-size:17px;font-weight:900;color:#fff;min-width:0">🧭 Navigatie</div>
+            <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" onclick="wkNavStop()">✖ Terug</button>
+          </div>
+          <div id="wkNavModus" style="display:flex;gap:6px;margin-top:8px">
+            <button class="sp-knop" data-m="auto" style="margin:0;padding:6px 10px;font-size:13px" onclick="wkNavModus('auto')">🚗 Auto</button>
+            <button class="sp-knop" data-m="fiets" style="margin:0;padding:6px 10px;font-size:13px" onclick="wkNavModus('fiets')">🚲 Fiets</button>
+            <button class="sp-knop" data-m="lopen" style="margin:0;padding:6px 10px;font-size:13px" onclick="wkNavModus('lopen')">🚶 Lopen</button>
+          </div>
+          <div id="wkNavSamen" style="margin-top:8px;font-size:14px;color:#e2e8f0"></div>
+        </div>
+        <div id="wkNavNu" style="display:none;align-items:center;gap:12px;padding:12px 14px;margin:8px 0;border-radius:16px;background:#0a84ff;color:#fff"><span style="font-size:30px">⬆️</span><span style="font-size:17px;font-weight:900"></span></div>
+        <div id="wkKaart" style="display:none;height:320px;border-radius:16px;overflow:hidden;margin:8px 0;background:#1e293b"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
+          <button id="wkNavVolgKnop" class="sp-knop" style="margin:0;background:#30d158;border-color:#30d158" onclick="wkNavVolg()">▶️ Start navigatie</button>
+          <label style="font-size:13px;color:#fff;display:flex;gap:5px;align-items:center"><input type="checkbox" id="wkNavSpreek" checked> 🔊 Spreek mee</label>
+        </div>
+        <div class="kwk-kaart" style="text-align:left"><div class="kwk-titel">🪧 Stap voor stap</div><div id="wkStappen" style="display:flex;flex-direction:column;gap:5px"></div></div>
+        <div style="font-size:11px;color:#98989d;text-align:center;margin:10px 0">Route en kaart van OpenStreetMap. Let altijd zelf op het verkeer!</div>
+      </div>
     </div>
     <div class="home-pagina" data-pagina="tekenen" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
@@ -5816,7 +5840,7 @@ function btLijstToon(){
 }
 // ===== 🏪 Winkels: is de winkel open? (OpenStreetMap / Overpass) =====
 const WK_STANDAARD={naam:'Nijverdal',lat:52.3660,lon:6.4660};
-const WK_SNEL=['Lidl','Albert Heijn','Jumbo','Aldi','Plus','Action','Kruidvat','Etos','Hema','Apotheek'];
+const WK_SNEL=['Lidl','Albert Heijn','Jumbo','Aldi','Action','Kruidvat','Apotheek','Makelaar','Huisarts','Tandarts','Kapper','Tankstation','Snackbar'];
 const WK_DAGEN=['Su','Mo','Tu','We','Th','Fr','Sa'];
 const WK_DAGNAAM=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
 const WK_SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -5826,7 +5850,7 @@ function wkToon(){
   document.getElementById('wkPlekNaam').textContent=wkPlek().naam;
   const s=document.getElementById('wkSnel');
   if(!s.children.length)WK_SNEL.forEach(n=>{const b=document.createElement('button');b.className='sp-knop';b.style.cssText='margin:0;padding:5px 10px;font-size:12px';b.textContent=n;b.onclick=()=>{document.getElementById('wkZoekIn').value=n;wkZoek();};s.appendChild(b);});
-  if(!document.getElementById('wkLijst').children.length)document.getElementById('wkStatus').textContent='Typ een winkel of druk op een knop hierboven.';
+  if(!document.getElementById('wkLijst').children.length)document.getElementById('wkStatus').textContent='Typ wat je zoekt of druk op een knop hierboven.';
 }
 function wkPlekKiezen(){const v=document.getElementById('wkPlekVak');v.style.display=v.style.display==='flex'?'none':'flex';if(v.style.display==='flex')document.getElementById('wkPlekIn').focus();}
 function wkZetPlek(p){try{localStorage.setItem('la_winkel_plek',JSON.stringify(p));}catch(e){}document.getElementById('wkPlekNaam').textContent=p.naam;if(document.getElementById('wkZoekIn').value.trim())wkZoek();}
@@ -5950,51 +5974,260 @@ async function wkNominatim(naam,p,km){
     return {lat:+x.lat,lon:+x.lon,tags:{name:x.name||e.brand,brand:e.brand,opening_hours:e.opening_hours,'addr:street':a.road,'addr:housenumber':a.house_number,'addr:city':a.city||a.town||a.village}};
   });
 }
+// soorten plekken (niet alleen winkels): woord -> OpenStreetMap-label
+const WK_SOORTEN=[
+  [/makelaar/i,'["office"="estate_agent"]','Makelaar'],
+  [/apothe/i,'["amenity"="pharmacy"]','Apotheek'],
+  [/huisarts|dokter|\barts\b/i,'["amenity"="doctors"]','Huisarts'],
+  [/tandarts/i,'["amenity"="dentist"]','Tandarts'],
+  [/ziekenhuis/i,'["amenity"="hospital"]','Ziekenhuis'],
+  [/dierenarts/i,'["amenity"="veterinary"]','Dierenarts'],
+  [/kapper|kapsalon/i,'["shop"="hairdresser"]','Kapper'],
+  [/bakker/i,'["shop"="bakery"]','Bakker'],
+  [/slager/i,'["shop"="butcher"]','Slager'],
+  [/supermarkt/i,'["shop"="supermarket"]','Supermarkt'],
+  [/tankstation|benzine|tanken/i,'["amenity"="fuel"]','Tankstation'],
+  [/snackbar|friet|patat/i,'["amenity"="fast_food"]','Snackbar'],
+  [/restaurant|eten/i,'["amenity"="restaurant"]','Restaurant'],
+  [/caf[eé]\b/i,'["amenity"="cafe"]','Café'],
+  [/pinautomaat|geldautomaat|pinnen/i,'["amenity"="atm"]','Pinautomaat'],
+  [/\bbank\b/i,'["amenity"="bank"]','Bank'],
+  [/bibliotheek/i,'["amenity"="library"]','Bibliotheek'],
+  [/school/i,'["amenity"="school"]','School'],
+  [/post|pakket/i,'["amenity"="post_office"]','Postpunt'],
+  [/fietsenmaker|fietsenwinkel/i,'["shop"="bicycle"]','Fietsenwinkel'],
+  [/garage|autobedrijf/i,'["shop"="car_repair"]','Garage'],
+  [/zwembad/i,'["leisure"="swimming_pool"]["access"!="private"]','Zwembad'],
+  [/speeltuin/i,'["leisure"="playground"]','Speeltuin'],
+  [/kerk|moskee/i,'["amenity"="place_of_worship"]','Kerk/moskee'],
+  [/politie/i,'["amenity"="police"]','Politie'],
+  [/station|trein/i,'["railway"="station"]','Station'],
+  [/bushalte/i,'["highway"="bus_stop"]','Bushalte'],
+  [/kinderopvang|creche/i,'["amenity"="kindergarten"]','Kinderopvang'],
+  [/fysio/i,'["healthcare"="physiotherapist"]','Fysiotherapeut']
+];
+const WK_LABELS={estate_agent:'Makelaar',pharmacy:'Apotheek',doctors:'Huisarts',dentist:'Tandarts',hospital:'Ziekenhuis',supermarket:'Supermarkt',hairdresser:'Kapper',bakery:'Bakker',fuel:'Tankstation',fast_food:'Snackbar',restaurant:'Restaurant',cafe:'Café',bank:'Bank',atm:'Pinautomaat',library:'Bibliotheek',school:'School',post_office:'Postpunt',bicycle:'Fietsen',car_repair:'Garage',chemist:'Drogist',clothes:'Kleding',variety_store:'Winkel',doityourself:'Bouwmarkt',hardware:'IJzerwaren',convenience:'Buurtwinkel',butcher:'Slager',veterinary:'Dierenarts',station:'Station',kindergarten:'Kinderopvang'};
+let wkResultaten=[];
 async function wkZoek(){
   const naam=document.getElementById('wkZoekIn').value.trim().slice(0,40);
   const st=document.getElementById('wkStatus'),lijst=document.getElementById('wkLijst');
-  if(!naam){st.textContent='Typ eerst een winkel, bijv. Lidl.';return;}
+  if(!naam){st.textContent='Typ eerst wat je zoekt, bijv. Lidl of makelaar.';return;}
+  wkNavStop();
   const p=wkPlek(),nr=++wkBezig;wkFout='';
   const re=naam.replace(/[.*+?^${}()|[\]\\"]/g,'\\$&').replace(/\s+/g,'.?');
+  const soort=WK_SOORTEN.find(s=>s[0].test(naam));
   lijst.innerHTML='';st.textContent='⏳ '+naam+' zoeken in de buurt van '+p.naam+'...';
   let gevonden=[],gelukt=false;
   const maak=lijstEl=>{const gezien={};return lijstEl.map(e=>{
       const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};
       return {t,la,lo,km:la!=null?wkAfstand(p.lat,p.lon,la,lo):999};
-    }).filter(x=>x.la!=null&&!isNaN(x.la)&&(x.t.name||x.t.brand)).filter(x=>{const k=(x.t.name||x.t.brand).toLowerCase()+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,15);};
+    }).filter(x=>x.la!=null&&!isNaN(x.la)&&(x.t.name||x.t.brand||soort)).filter(x=>{const k=(x.t.name||x.t.brand||'').toLowerCase()+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,20);};
   for(const straal of [10,30]){
-    // 1) eerst Nominatim, 2) anders Overpass
-    let el=await wkNominatim(naam,p,straal);
-    if(nr!==wkBezig)return;
-    if(el)gelukt=true;
-    if(!el||!el.length){
-      const rond='(around:'+straal*1000+','+p.lat+','+p.lon+')';
-      const q='[out:json][timeout:20];(nwr["shop"]["name"~"'+re+'",i]'+rond+';nwr["shop"]["brand"~"'+re+'",i]'+rond+';'+(/apothe/i.test(naam)?'nwr["amenity"="pharmacy"]'+rond+';':'nwr["amenity"]["name"~"'+re+'",i]'+rond+';')+');out tags center 80;';
-      const d=await wkVraag(q);
+    const rond='(around:'+straal*1000+','+p.lat+','+p.lon+')';
+    let el=[];
+    if(soort){
+      // een soort plek (makelaar, huisarts...): Overpass op soort + Nominatim op naam, tegelijk
+      const [d,n]=await Promise.all([wkVraag('[out:json][timeout:20];nwr'+soort[1]+rond+';out tags center 60;'),wkNominatim(naam,p,straal)]);
       if(nr!==wkBezig)return;
-      if(d){gelukt=true;el=d.elements||[];}
+      if(d){gelukt=true;el=el.concat(d.elements||[]);}
+      if(n){gelukt=true;el=el.concat(n);}
+    }else{
+      let n=await wkNominatim(naam,p,straal);
+      if(nr!==wkBezig)return;
+      if(n){gelukt=true;el=n;}
+      if(!n||!n.length){
+        const sleutels=['shop','amenity','office','craft','healthcare','leisure','tourism'];
+        const q='[out:json][timeout:20];('+sleutels.map(k=>'nwr["'+k+'"]["name"~"'+re+'",i]'+rond+';').join('')+'nwr["shop"]["brand"~"'+re+'",i]'+rond+';);out tags center 80;';
+        const d=await wkVraag(q);
+        if(nr!==wkBezig)return;
+        if(d){gelukt=true;el=d.elements||[];}
+      }
     }
-    gevonden=maak(el||[]);
+    gevonden=maak(el);
     if(gevonden.length)break;
   }
-  if(!gelukt){st.textContent='😕 De winkel-zoeker reageert nu niet. Probeer het zo nog eens. ('+wkFout+')';return;}
+  if(!gelukt){st.textContent='😕 De zoeker reageert nu niet. Probeer het zo nog eens. ('+wkFout+')';return;}
   if(!gevonden.length){st.textContent='Geen '+naam+' gevonden in de buurt van '+p.naam+'.';return;}
+  wkResultaten=gevonden;
   const nu=new Date();let open=0;
-  gevonden.forEach(x=>{
+  gevonden.forEach((x,i)=>{
     const s=wkStatusVan(x.t.opening_hours,nu);if(s.soort==='open')open++;
     const kleur=s.soort==='open'?(s.bijna?'#ff9f0a':'#30d158'):s.soort==='dicht'?'#ff453a':'#8e8e93';
     const adres=[[x.t['addr:street'],x.t['addr:housenumber']].filter(Boolean).join(' '),x.t['addr:city']].filter(Boolean).join(', ');
+    const lab=WK_LABELS[x.t.office||x.t.shop||x.t.amenity||x.t.healthcare||x.t.railway]||(soort&&soort[2])||'';
     const k=document.createElement('div');k.className='kwk-kaart';k.style.cssText='text-align:left;margin:0;border-left:5px solid '+kleur;
-    k.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div style="font-size:16px;font-weight:900;color:#fff"></div><div class="wk-adres" style="font-size:12px;color:#cbd5e1"></div></div><div style="font-size:12px;font-weight:800;color:#e2e8f0;white-space:nowrap">'+(x.km<1?Math.round(x.km*1000)+' m':x.km.toFixed(1).replace('.',',')+' km')+'</div></div>'
+    k.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div class="wk-naam" style="font-size:16px;font-weight:900;color:#fff"></div><div class="wk-adres" style="font-size:12px;color:#cbd5e1"></div></div><div style="font-size:12px;font-weight:800;color:#e2e8f0;white-space:nowrap">'+(x.km<1?Math.round(x.km*1000)+' m':x.km.toFixed(1).replace('.',',')+' km')+'</div></div>'
       +'<div style="margin-top:6px;font-size:15px;font-weight:900;color:'+kleur+'">'+(s.soort==='open'?'🟢 ':s.soort==='dicht'?'🔴 ':'⚪ ')+s.tekst+(s.bijna?' (bijna dicht!)':'')+'</div>'
       +'<div class="wk-tijden" style="font-size:12px;color:#cbd5e1;margin-top:2px"></div>'
-      +'<div style="margin-top:6px"><a class="sp-knop" style="margin:0;padding:5px 10px;font-size:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.la+','+x.lo+'">🗺️ Route</a></div>';
-    k.children[0].children[0].children[0].textContent=x.t.name||x.t.brand;
+      +'<div class="wk-knoppen" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="sp-knop" style="margin:0;padding:6px 12px;font-size:13px;background:#0a84ff;border-color:#0a84ff" onclick="wkNavOpen('+i+')">🧭 Navigatie</button><a class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.la+','+x.lo+'">🗺️ Google Maps</a></div>';
+    k.querySelector('.wk-naam').textContent=(x.t.name||x.t.brand||lab)+(lab&&x.t.name&&!x.t.name.toLowerCase().includes(lab.toLowerCase())?' · '+lab:'');
     k.querySelector('.wk-adres').textContent=adres;
     k.querySelector('.wk-tijden').textContent=s.soort==='onbekend'?(x.t.opening_hours?'Tijden: '+x.t.opening_hours:'Geen openingstijden bekend'):'Vandaag: '+s.vandaag;
+    const tel=x.t.phone||x.t['contact:phone'];
+    if(tel){const a=document.createElement('a');a.className='sp-knop';a.style.cssText='margin:0;padding:6px 10px;font-size:12px';a.href='tel:'+tel.replace(/[^\d+]/g,'');a.textContent='📞 Bel';k.querySelector('.wk-knoppen').appendChild(a);}
     lijst.appendChild(k);
   });
   st.textContent=gevonden.length+' gevonden · '+open+' nu open · '+nu.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+}
+// ===== 🧭 Navigatie: route met kaart en stap-voor-stap uitleg (OSRM / OpenStreetMap) =====
+const WK_ROUTERS={
+  auto:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],
+  fiets:['https://routing.openstreetmap.de/routed-bike/route/v1/driving/'],
+  lopen:['https://routing.openstreetmap.de/routed-foot/route/v1/driving/']
+};
+const wkNav={doel:null,modus:localStorage.getItem('la_nav_modus')||'auto',route:null,stap:0,watch:null,kaart:null,lijn:null,mij:null,eind:null,van:null,gezegd:{},weg:0,laatsteHerberekening:0,wakeLock:null};
+function wkMeter(m){return m<1000?(Math.round(m/10)*10||Math.round(m))+' m':(m/1000).toFixed(1).replace('.',',')+' km';}
+function wkMinuten(s){const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' u '+(m%60)+' min';}
+function wkStapTekst(s){
+  const mn=s.maneuver||{},naam=s.name||s.ref||'',naar=naam?' naar '+naam:'';
+  const r={'left':'Ga linksaf','right':'Ga rechtsaf','slight left':'Houd links aan','slight right':'Houd rechts aan','sharp left':'Ga scherp linksaf','sharp right':'Ga scherp rechtsaf','straight':'Ga rechtdoor','uturn':'Keer om'}[mn.modifier]||'Ga verder';
+  switch(mn.type){
+    case 'depart':return 'Vertrek'+(naam?' via '+naam:'');
+    case 'arrive':return 'Je bent er!'+(mn.modifier==='left'?' (aan je linkerkant)':mn.modifier==='right'?' (aan je rechterkant)':'');
+    case 'roundabout':case 'rotary':case 'exit roundabout':case 'exit rotary':return 'Neem op de rotonde de '+(mn.exit||1)+'e afslag'+naar;
+    case 'roundabout turn':return 'Ga op de rotonde '+r.toLowerCase().replace('ga ','')+naar;
+    case 'merge':return 'Voeg in'+naar;
+    case 'on ramp':return 'Neem de oprit'+naar;
+    case 'off ramp':return 'Neem de afrit'+naar;
+    case 'fork':return (mn.modifier&&mn.modifier.includes('left')?'Houd links aan':'Houd rechts aan')+naar;
+    case 'end of road':return r+' aan het eind van de weg'+naar;
+    case 'continue':case 'new name':return (mn.modifier==='straight'||!mn.modifier?'Ga rechtdoor':r)+naar;
+    default:return r+naar;
+  }
+}
+function wkLeaflet(){
+  if(window.L&&L.map)return Promise.resolve(true);
+  if(wkLeaflet.p)return wkLeaflet.p;
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const laad=src=>new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(!!window.L);s.onerror=()=>ok(false);document.head.appendChild(s);});
+  wkLeaflet.p=laad('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js').then(g=>g||laad('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js')).then(g=>{if(!g)wkLeaflet.p=null;return g;});
+  return wkLeaflet.p;
+}
+function wkMijnPositie(ms){
+  return new Promise(ok=>{
+    if(!navigator.geolocation)return ok(null);
+    navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),()=>ok(null),{timeout:ms||8000,enableHighAccuracy:true,maximumAge:30000});
+  });
+}
+async function wkNavOpen(i){
+  const x=wkResultaten[i];if(!x)return;
+  wkNavStop();
+  wkNav.doel={naam:x.t.name||x.t.brand||'Bestemming',la:x.la,lo:x.lo};
+  document.getElementById('wkZoekDeel').style.display='none';
+  document.getElementById('wkNav').style.display='block';
+  document.getElementById('wkNavNaam').textContent='🧭 Naar '+wkNav.doel.naam;
+  wkNavModusKnoppen();
+  const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
+  document.getElementById('wkNavSamen').textContent='📍 Even kijken waar je bent...';
+  const pos=await wkMijnPositie(8000);
+  wkNav.van=pos?{lat:pos.lat,lon:pos.lon,naam:'jouw plek'}:Object.assign({},wkPlek());
+  wkRoute();
+}
+function wkNavModusKnoppen(){
+  document.querySelectorAll('#wkNavModus button').forEach(b=>{const aan=b.dataset.m===wkNav.modus;b.style.background=aan?'#0a84ff':'';b.style.borderColor=aan?'#0a84ff':'';});
+}
+function wkNavModus(m){wkNav.modus=m;try{localStorage.setItem('la_nav_modus',m);}catch(e){}wkNavModusKnoppen();if(wkNav.doel)wkRoute();}
+async function wkRoute(){
+  const v=wkNav.van,d=wkNav.doel;if(!v||!d)return;
+  const samen=document.getElementById('wkNavSamen'),stappen=document.getElementById('wkStappen');
+  samen.textContent='⏳ Route berekenen...';stappen.innerHTML='';
+  let r=null;
+  for(const basis of WK_ROUTERS[wkNav.modus]||WK_ROUTERS.auto){
+    const j=await wkHaalJson(basis+v.lon.toFixed(6)+','+v.lat.toFixed(6)+';'+d.lo.toFixed(6)+','+d.la.toFixed(6)+'?overview=full&geometries=geojson&steps=true',null,15000);
+    if(j&&j.routes&&j.routes[0]){r=j.routes[0];break;}
+  }
+  if(!r){samen.textContent='😕 Kon geen route maken ('+wkFout+'). Gebruik Google Maps hieronder.';return;}
+  wkNav.route=r;wkNav.stap=0;wkNav.gezegd={};wkNav.weg=0;
+  wkNav.stappen=r.legs.flatMap(l=>l.steps);
+  wkNav.punten=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+  const aankomst=new Date(Date.now()+r.duration*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  samen.innerHTML='';const b=document.createElement('b');b.textContent=wkMinuten(r.duration)+' · '+wkMeter(r.distance);samen.appendChild(b);
+  samen.appendChild(document.createTextNode(' · aankomst ± '+aankomst+' · vanaf '+v.naam));
+  wkNav.stappen.forEach((s,i)=>{
+    const div=document.createElement('div');div.className='wk-stap';div.dataset.i=i;
+    div.style.cssText='display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);cursor:pointer';
+    div.innerHTML='<span style="font-size:20px;width:26px;text-align:center">'+wkPijl(s)+'</span><span style="flex:1;font-size:14px;color:#fff"></span><span style="font-size:12px;color:#cbd5e1;white-space:nowrap">'+(s.distance?wkMeter(s.distance):'')+'</span>';
+    div.children[1].textContent=wkStapTekst(s);
+    div.onclick=()=>{if(wkNav.kaart){const l=s.maneuver.location;wkNav.kaart.setView([l[1],l[0]],17);}};
+    stappen.appendChild(div);
+  });
+  wkNavToonNu();
+  const kaartEl=document.getElementById('wkKaart');
+  const ok=await wkLeaflet();
+  if(!ok){kaartEl.style.display='none';return;}
+  kaartEl.style.display='block';
+  if(!wkNav.kaart){
+    wkNav.kaart=L.map(kaartEl,{zoomControl:true,attributionControl:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(wkNav.kaart);
+  }
+  setTimeout(()=>wkNav.kaart.invalidateSize(),50);
+  if(wkNav.lijn)wkNav.lijn.remove();if(wkNav.eind)wkNav.eind.remove();if(wkNav.mij)wkNav.mij.remove();
+  wkNav.lijn=L.polyline(wkNav.punten,{color:'#0a84ff',weight:6,opacity:.9}).addTo(wkNav.kaart);
+  wkNav.eind=L.marker([d.la,d.lo],{icon:L.divIcon({html:'<div style="font-size:30px;line-height:30px">📍</div>',className:'',iconSize:[30,30],iconAnchor:[15,30]})}).addTo(wkNav.kaart);
+  wkNav.mij=L.circleMarker([v.lat,v.lon],{radius:9,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(wkNav.kaart);
+  wkNav.kaart.fitBounds(wkNav.lijn.getBounds(),{padding:[24,24]});
+}
+function wkPijl(s){
+  const mn=s.maneuver||{};
+  if(mn.type==='depart')return '🚩';if(mn.type==='arrive')return '🏁';
+  if(/roundabout|rotary/.test(mn.type))return '🔄';
+  return {'left':'⬅️','sharp left':'⬅️','slight left':'↖️','right':'➡️','sharp right':'➡️','slight right':'↗️','uturn':'↩️','straight':'⬆️'}[mn.modifier]||'⬆️';
+}
+function wkNavToonNu(afstand){
+  const s=wkNav.stappen&&wkNav.stappen[Math.min(wkNav.stap+1,wkNav.stappen.length-1)];
+  const el=document.getElementById('wkNavNu');
+  if(!s){el.style.display='none';return;}
+  el.style.display='flex';
+  el.children[0].textContent=wkPijl(s);
+  el.children[1].textContent=(afstand!=null?'Over '+wkMeter(afstand)+': ':'')+wkStapTekst(s);
+  document.querySelectorAll('#wkStappen .wk-stap').forEach(d=>{const i=+d.dataset.i;d.style.opacity=i<=wkNav.stap&&wkNav.watch!=null?'.45':'1';d.style.outline=i===wkNav.stap+1?'2px solid #0a84ff':'none';});
+}
+function wkSpreek(t){if(document.getElementById('wkNavSpreek').checked&&typeof spreekNL==='function')spreekNL(t);}
+function wkNavVolg(){
+  if(wkNav.watch!=null){wkNavStopVolgen();return;}
+  if(!navigator.geolocation||!wkNav.route){document.getElementById('wkNavSamen').textContent='Volgen kan niet op dit apparaat.';return;}
+  document.getElementById('wkNavVolgKnop').textContent='⏸️ Stop volgen';
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>wkNav.wakeLock=l).catch(()=>{});}catch(e){}
+  wkSpreek(wkStapTekst(wkNav.stappen[0]));
+  wkNav.watch=navigator.geolocation.watchPosition(wkNavPositie,e=>{if(e&&e.code===1){document.getElementById('wkNavSamen').textContent='📍 Geen toestemming voor je locatie. Zet locatie aan voor deze site.';wkNavStopVolgen();}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  wkNavToonNu();
+}
+function wkNavPositie(p){
+  const la=p.coords.latitude,lo=p.coords.longitude,st=wkNav.stappen;if(!st)return;
+  if(wkNav.mij)wkNav.mij.setLatLng([la,lo]);
+  if(wkNav.kaart)wkNav.kaart.setView([la,lo],Math.max(wkNav.kaart.getZoom(),16),{animate:true});
+  // aangekomen?
+  const totDoel=wkAfstand(la,lo,wkNav.doel.la,wkNav.doel.lo)*1000;
+  if(totDoel<30){wkSpreek('Je bent er! '+wkNav.doel.naam);const el=document.getElementById('wkNavNu');el.style.display='flex';el.children[0].textContent='🏁';el.children[1].textContent='Je bent er! '+wkNav.doel.naam;wkNavStopVolgen();return;}
+  const grens=wkNav.modus==='auto'?40:20;
+  let volgende=st[wkNav.stap+1];
+  while(volgende){
+    const l=volgende.maneuver.location,m=wkAfstand(la,lo,l[1],l[0])*1000;
+    if(m<grens){wkNav.stap++;volgende=st[wkNav.stap+1];continue;}
+    // vooraf aankondigen
+    const vooraf=wkNav.modus==='auto'?250:80;
+    if(m<vooraf&&!wkNav.gezegd[wkNav.stap+1]){wkNav.gezegd[wkNav.stap+1]=1;wkSpreek('Over '+wkMeter(m)+', '+wkStapTekst(volgende));}
+    wkNavToonNu(m);break;
+  }
+  // van de route af? dan opnieuw berekenen
+  let min=1e9;for(const q of wkNav.punten){const d=wkAfstand(la,lo,q[0],q[1])*1000;if(d<min)min=d;}
+  if(min>(wkNav.modus==='auto'?70:45)){wkNav.weg++;}else wkNav.weg=0;
+  if(wkNav.weg>=3&&Date.now()-wkNav.laatsteHerberekening>15000){
+    wkNav.laatsteHerberekening=Date.now();wkNav.weg=0;wkSpreek('Route wordt opnieuw berekend');
+    wkNav.van={lat:la,lon:lo,naam:'jouw plek'};
+    const w=wkNav.watch;wkNav.watch=null;wkRoute().then(()=>{wkNav.watch=w;wkNavToonNu();});
+  }
+}
+function wkNavStopVolgen(){
+  if(wkNav.watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(wkNav.watch);
+  wkNav.watch=null;
+  try{if(wkNav.wakeLock)wkNav.wakeLock.release();}catch(e){}wkNav.wakeLock=null;
+  const k=document.getElementById('wkNavVolgKnop');if(k)k.textContent='▶️ Start navigatie';
+}
+function wkNavStop(){
+  wkNavStopVolgen();
+  const n=document.getElementById('wkNav');if(n)n.style.display='none';
+  const z=document.getElementById('wkZoekDeel');if(z)z.style.display='block';
 }
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
@@ -6011,7 +6244,7 @@ function homePagina(naam){
   if(naam==='internet')netToon();
   if(naam==='bluetooth')btToon();
   if(naam==='radio')radioToon();
-  if(naam==='winkels')wkToon();
+  if(naam==='winkels')wkToon();else if(typeof wkNavStopVolgen==='function')wkNavStopVolgen();
   if(naam==='mailbox')mailboxToon();
   if(naam==='muziek')muzPaginaOpen();
   tk.open=naam==='tekenen';if(tk.open)tkOpen();
