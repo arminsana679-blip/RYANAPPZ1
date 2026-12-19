@@ -6067,7 +6067,7 @@ async function wkZoek(){
     k.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div class="wk-naam" style="font-size:16px;font-weight:900;color:#fff"></div><div class="wk-adres" style="font-size:12px;color:#cbd5e1"></div></div><div style="font-size:12px;font-weight:800;color:#e2e8f0;white-space:nowrap">'+(x.km<1?Math.round(x.km*1000)+' m':x.km.toFixed(1).replace('.',',')+' km')+'</div></div>'
       +'<div style="margin-top:6px;font-size:15px;font-weight:900;color:'+kleur+'">'+(s.soort==='open'?'🟢 ':s.soort==='dicht'?'🔴 ':'⚪ ')+s.tekst+(s.bijna?' (bijna dicht!)':'')+'</div>'
       +'<div class="wk-tijden" style="font-size:12px;color:#cbd5e1;margin-top:2px"></div>'
-      +'<div class="wk-knoppen" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="sp-knop" style="margin:0;padding:6px 12px;font-size:13px;background:#0a84ff;border-color:#0a84ff" onclick="wkNavOpen('+i+')">🧭 Navigatie</button><a class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.la+','+x.lo+'">🗺️ Google Maps</a></div>';
+      +'<div class="wk-knoppen" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="sp-knop" style="margin:0;padding:6px 12px;font-size:13px;background:#0a84ff;border-color:#0a84ff" onclick="wkNavOpen('+i+')">🧭 Route & navigatie</button></div>';
     k.querySelector('.wk-naam').textContent=(x.t.name||x.t.brand||lab)+(lab&&x.t.name&&!x.t.name.toLowerCase().includes(lab.toLowerCase())?' · '+lab:'');
     k.querySelector('.wk-adres').textContent=adres;
     k.querySelector('.wk-tijden').textContent=s.soort==='onbekend'?(x.t.opening_hours?'Tijden: '+x.t.opening_hours:'Geen openingstijden bekend'):'Vandaag: '+s.vandaag;
@@ -6145,7 +6145,7 @@ async function wkRoute(){
     const j=await wkHaalJson(basis+v.lon.toFixed(6)+','+v.lat.toFixed(6)+';'+d.lo.toFixed(6)+','+d.la.toFixed(6)+'?overview=full&geometries=geojson&steps=true',null,15000);
     if(j&&j.routes&&j.routes[0]){r=j.routes[0];break;}
   }
-  if(!r){samen.textContent='😕 Kon geen route maken ('+wkFout+'). Gebruik Google Maps hieronder.';return;}
+  if(!r){samen.textContent='😕 Kon geen route maken ('+wkFout+'). Probeer het zo nog eens.';return;}
   wkNav.route=r;wkNav.stap=0;wkNav.gezegd={};wkNav.weg=0;
   wkNav.stappen=r.legs.flatMap(l=>l.steps);
   wkNav.punten=r.geometry.coordinates.map(c=>[c[1],c[0]]);
