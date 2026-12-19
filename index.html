@@ -1440,7 +1440,8 @@ function resetAlleGebruikers(){
           <button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="muzZoek()">Zoek</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-          <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" onclick="muzToonFav()">❤️ Mijn favorieten</button>
+          <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" onclick="muzToonFav()">💾 Opgeslagen</button>
+          <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" onclick="muzToonPlaylists()">📋 Playlists</button>
           <label class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px;cursor:pointer">🎧 Eigen muziek kiezen<input type="file" accept="audio/*" multiple style="display:none" onchange="muzEigen(this)"></label>
         </div>
       </div>
@@ -1458,7 +1459,8 @@ function resetAlleGebruikers(){
           <button class="sp-knop" style="margin:0" onclick="muzVolgende(-1)">⏮</button>
           <button id="muzPlayKnop" class="sp-knop" style="margin:0;min-width:56px;background:#0a84ff!important" onclick="muzPlayPauze()">⏸</button>
           <button class="sp-knop" style="margin:0" onclick="muzVolgende(1)">⏭</button>
-          <button id="muzFavKnop" class="sp-knop" style="margin:0" onclick="muzFavWissel()">🤍</button>
+          <button id="muzFavKnop" class="sp-knop" style="margin:0;font-size:12px" onclick="muzFavWissel()">💾 Opslaan</button>
+          <button class="sp-knop" style="margin:0;font-size:12px" onclick="muzPlKiesOpen(muz.nr)">➕ Playlist</button>
           <button id="muzAnderKnop" class="sp-knop" style="margin:0;font-size:12px;display:none" onclick="muzYtAnder()">🔁 Andere versie</button>
           <a id="muzYT" class="sp-knop" style="margin:0;font-size:12px" target="_blank" rel="noopener">↗️ YouTube</a>
         </div>
@@ -1466,7 +1468,20 @@ function resetAlleGebruikers(){
       </div>
       <div id="muzMelding" style="margin-top:10px;font-size:13px;color:#cbd5e1"></div>
       <div id="muzLijst" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>
+      <div id="muzPlVak" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>
       <audio id="muzAudio" preload="none" playsinline></audio>
+      <div id="muzPlKies" onclick="if(event.target===this)muzPlKiesDicht()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px">
+        <div class="kwk-kaart" style="max-width:360px;width:100%;text-align:left;background:#1c1c1e!important">
+          <div class="kwk-titel">➕ Zet in een playlist</div>
+          <div id="muzPlKiesTitel" style="font-size:13px;color:#cbd5e1;margin-bottom:8px"></div>
+          <div id="muzPlKiesLijst" style="display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto"></div>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <input id="muzPlNieuwIn2" type="text" placeholder="Nieuwe playlist, bijv. Feest" autocomplete="off" onkeydown="if(event.key==='Enter')muzPlNieuwEnZet()" style="flex:1;min-width:0;padding:8px 10px;font-size:14px">
+            <button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="muzPlNieuwEnZet()">Maak</button>
+          </div>
+          <button class="sp-knop" style="margin:10px 0 0;width:100%" onclick="muzPlKiesDicht()">Klaar</button>
+        </div>
+      </div>
     </div>
     <div class="home-pagina" data-pagina="internet" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
@@ -4626,12 +4641,12 @@ function netEigen(){try{return JSON.parse(localStorage.getItem('la_net_sites')||
 function netAdres(t){t=String(t||'').trim();if(!t)return '';if(/^https?:\/\//i.test(t))return t;return 'https://'+t;}
 function netOpen(u){window.open(u,'_blank','noopener');}
 // ── 🎵 Muziek: liedjes zoeken (gratis iTunes-zoekdienst, 30 sec voorproefje) en luisteren ──
-// Favorieten bewaard in la_muziek_fav. Hele liedje: knop naar YouTube.
+// Opgeslagen liedjes in la_muziek_fav, playlists in la_muziek_playlists. Hele liedje: knop naar YouTube.
 let muz={lijst:[],nr:-1};
 const MUZ_LEEG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><text x="5" y="7" font-size="6" text-anchor="middle">🎵</text></svg>');
 function muzEsc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function muzFavs(){try{return JSON.parse(localStorage.getItem('la_muziek_fav')||'[]')||[];}catch(e){return [];}}
-function muzPaginaOpen(){if(!muz.lijst.length&&muzFavs().length)muzToonFav();}
+function muzPaginaOpen(){if(muz.nr<0)muzToonFav();}
 function muzHaal(term){
   const url='https://itunes.apple.com/search?media=music&entity=song&limit=30&country=NL&term='+encodeURIComponent(term);
   return fetch(url).then(r=>r.json()).catch(()=>fetch('/api/zoek?q='+encodeURIComponent(term)).then(r=>r.json()).then(d=>{if(!d||!d.results||d.fout)throw 0;return d;})).catch(()=>new Promise((ok,fout)=>{
@@ -4647,7 +4662,7 @@ function muzHaal(term){
 function muzZoek(){
   const term=document.getElementById("muzZoekIn").value.trim(),m=document.getElementById('muzMelding');
   if(!term){m.textContent='Typ eerst een liedje of artiest.';return;}
-  m.textContent='⏳ Zoeken...';document.getElementById('muzLijst').innerHTML='';
+  m.textContent='⏳ Zoeken...';document.getElementById('muzLijst').innerHTML='';muz.pl=null;muz.plOpen=false;document.getElementById('muzPlVak').innerHTML='';
   // eerst in je eigen gekozen liedjes zoeken (werkt ook in de Claude-voorbeeldpagina)
   const w=term.toLowerCase(),eigen=(muz.eigen||[]).filter(x=>x.titel.toLowerCase().includes(w));
   muz.lijst=eigen;muz.nr=-1;muzToonLijst();
@@ -4666,10 +4681,66 @@ function muzEigen(inp){
   muzToonLijst();muzSpeel(0);inp.value='';
 }
 function muzToonFav(){
-  const f=muzFavs();muz.lijst=f;muz.nr=-1;
-  document.getElementById('muzMelding').textContent=f.length?'❤️ Jouw favorieten':'Nog geen favorieten. Tik op 🤍 bij een liedje.';
+  const f=muzFavs();muz.lijst=f;muz.nr=-1;muz.pl=null;muz.plOpen=false;document.getElementById('muzPlVak').innerHTML='';
+  document.getElementById('muzMelding').textContent=f.length?'💾 Jouw opgeslagen muziek ('+f.length+')':'Nog geen opgeslagen muziek. Zoek een liedje en tik op 💾 om het op te slaan.';
   muzToonLijst();
 }
+// ── Playlists (bewaard in la_muziek_playlists) ──
+function muzPls(){try{return JSON.parse(localStorage.getItem('la_muziek_playlists')||'[]')||[];}catch(e){return [];}}
+function muzPlsBewaar(l){localStorage.setItem('la_muziek_playlists',JSON.stringify(l));}
+function muzPlMaak(naam){naam=String(naam||'').trim().slice(0,40);if(!naam)return null;const l=muzPls(),pl={id:'pl'+Date.now(),naam,liedjes:[]};l.push(pl);muzPlsBewaar(l);return pl;}
+function muzToonPlaylists(){
+  muz.lijst=[];muz.nr=-1;muz.pl=null;muz.plOpen=true;muzToonLijst();
+  const l=muzPls();
+  document.getElementById('muzMelding').textContent=l.length?'📋 Jouw playlists':'Nog geen playlists. Maak er hieronder een.';
+  document.getElementById('muzPlVak').innerHTML=l.map(pl=>
+    '<div class="kwk-kaart" onclick="muzOpenPlaylist(\''+pl.id+'\')" style="display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px;text-align:left">'+
+    '<span style="font-size:26px">📋</span><div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px">'+muzEsc(pl.naam)+'</div>'+
+    '<div style="font-size:12px;color:#cbd5e1">'+pl.liedjes.length+' liedje'+(pl.liedjes.length===1?'':'s')+'</div></div><span style="font-size:18px">›</span></div>').join('')+
+    '<div class="kwk-kaart" style="display:flex;gap:6px;padding:8px"><input id="muzPlNieuwIn" type="text" placeholder="Naam nieuwe playlist" autocomplete="off" onkeydown="if(event.key===\'Enter\')muzPlNieuw()" style="flex:1;min-width:0;padding:8px 10px;font-size:14px">'+
+    '<button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="muzPlNieuw()">➕ Maak</button></div>';
+}
+function muzPlNieuw(){const i=document.getElementById('muzPlNieuwIn');if(!muzPlMaak(i.value)){i.focus();return;}muzToonPlaylists();}
+function muzOpenPlaylist(id){
+  const pl=muzPls().find(x=>x.id===id);if(!pl){muzToonPlaylists();return;}
+  muz.pl=id;muz.plOpen=true;muz.lijst=pl.liedjes.slice();muz.nr=-1;
+  document.getElementById('muzMelding').textContent='📋 '+pl.naam+(pl.liedjes.length?' ('+pl.liedjes.length+')':' is nog leeg. Zoek een liedje en tik op ➕.');
+  document.getElementById('muzPlVak').innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    (pl.liedjes.length?'<button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="muzSpeel(0)">▶️ Alles afspelen</button>':'')+
+    '<button class="sp-knop" style="margin:0" onclick="muzToonPlaylists()">← Playlists</button>'+
+    '<button class="sp-knop" style="margin:0" onclick="muzPlWeg(\''+id+'\',this)">🗑️ Playlist weg</button></div>';
+  muzToonLijst();
+}
+function muzPlWeg(id,knop){
+  if(knop.dataset.zeker!=='1'){knop.dataset.zeker='1';knop.textContent='🗑️ Zeker weten? Tik nog eens';return;}
+  muzPlsBewaar(muzPls().filter(x=>x.id!==id));muzToonPlaylists();
+}
+function muzPlUit(i){
+  const l=muzPls(),pl=l.find(x=>x.id===muz.pl),x=muz.lijst[i];if(!pl||!x)return;
+  pl.liedjes=pl.liedjes.filter(y=>y.id!==x.id);muzPlsBewaar(l);muzOpenPlaylist(pl.id);
+}
+function muzPlKiesOpen(i){
+  const x=muz.lijst[i];if(!x)return;
+  if(x.eigen){document.getElementById('muzMelding').textContent='Eigen muziekbestanden kun je niet in een playlist zetten.';return;}
+  muz.kies=x;document.getElementById('muzPlKiesTitel').textContent='🎵 '+x.titel+' · '+x.artiest;
+  document.getElementById('muzPlNieuwIn2').value='';muzPlKiesToon();
+  document.getElementById('muzPlKies').style.display='flex';
+}
+function muzPlKiesToon(){
+  const x=muz.kies,l=muzPls();
+  document.getElementById('muzPlKiesLijst').innerHTML=l.length?l.map(pl=>{const zit=pl.liedjes.some(y=>y.id===x.id);
+    return '<button class="sp-knop" style="margin:0;text-align:left;'+(zit?'background:#16a34a!important':'')+'" onclick="muzPlZet(\''+pl.id+'\')">'+(zit?'✅ ':'📋 ')+muzEsc(pl.naam)+' <span style="opacity:.7;font-size:12px">('+pl.liedjes.length+')</span></button>';}).join(''):
+    '<div style="font-size:13px;color:#cbd5e1">Je hebt nog geen playlist. Typ hieronder een naam.</div>';
+}
+function muzPlZet(id){
+  const l=muzPls(),pl=l.find(p=>p.id===id),x=muz.kies;if(!pl||!x)return;
+  if(pl.liedjes.some(y=>y.id===x.id))pl.liedjes=pl.liedjes.filter(y=>y.id!==x.id);
+  else pl.liedjes.push({id:x.id,titel:x.titel,artiest:x.artiest,hoes:x.hoes,url:x.url});
+  muzPlsBewaar(l);muzPlKiesToon();if(muz.pl===id)muzOpenPlaylist(id);
+}
+function muzPlNieuwEnZet(){const i=document.getElementById('muzPlNieuwIn2'),pl=muzPlMaak(i.value);if(!pl){i.focus();return;}i.value='';muzPlZet(pl.id);}
+function muzPlKiesDicht(){document.getElementById('muzPlKies').style.display='none';if(muz.plOpen&&!muz.pl)muzToonPlaylists();}
+function muzRijOpslaan(i){const nr=muz.nr;muz.nr=i;muzFavWissel();muz.nr=nr;muzFavKnopToon();}
 function muzToonLijst(){
   const favIds=muzFavs().map(x=>x.id);
   document.getElementById('muzLijst').innerHTML=muz.lijst.map((x,i)=>
@@ -4677,7 +4748,10 @@ function muzToonLijst(){
     '<img src="'+muzEsc(x.hoes||MUZ_LEEG)+'" alt="" loading="lazy" style="width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1e293b">'+
     '<div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.titel)+'</div>'+
     '<div style="font-size:12px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.artiest)+'</div></div>'+
-    '<span style="font-size:18px">'+(i===muz.nr?'🔊':(favIds.includes(x.id)?'❤️':'▶️'))+'</span></div>').join('');
+    '<span style="font-size:18px">'+(i===muz.nr?'🔊':'▶️')+'</span>'+
+    (x.eigen?'':'<button class="sp-knop" title="Opslaan" onclick="event.stopPropagation();muzRijOpslaan('+i+')" style="margin:0;padding:6px 8px;font-size:15px">'+(favIds.includes(x.id)?'✅':'💾')+'</button>'+
+    (muz.pl?'<button class="sp-knop" title="Uit playlist" onclick="event.stopPropagation();muzPlUit('+i+')" style="margin:0;padding:6px 8px;font-size:15px">🗑️</button>':
+    '<button class="sp-knop" title="In playlist" onclick="event.stopPropagation();muzPlKiesOpen('+i+')" style="margin:0;padding:6px 8px;font-size:15px">➕</button>'))+'</div>').join('');
 }
 // Hele liedje: ingebouwde YouTube-speler (video-id's via /api/yt). Lukt dat niet: 30 sec voorproefje.
 let muzYt={speler:null,klaar:false,ids:[],idx:0,aan:false,laad:null,tik:0};
@@ -4749,7 +4823,7 @@ function muzSpoel(e,el){
   if(muzYt.aan&&muzYt.speler&&muzYt.klaar){const d=muzYt.speler.getDuration();if(d)muzYt.speler.seekTo(f*d,true);return;}
   const a=document.getElementById('muzAudio');if(!a.duration)return;a.currentTime=f*a.duration;
 }
-function muzFavKnopToon(){const x=muz.lijst[muz.nr];document.getElementById('muzFavKnop').textContent=x&&muzFavs().some(f=>f.id===x.id)?'❤️':'🤍';}
+function muzFavKnopToon(){const x=muz.lijst[muz.nr];document.getElementById('muzFavKnop').textContent=x&&muzFavs().some(f=>f.id===x.id)?'✅ Opgeslagen':'💾 Opslaan';}
 function muzFavWissel(){
   const x=muz.lijst[muz.nr];if(!x||x.eigen)return;let f=muzFavs();
   if(f.some(y=>y.id===x.id))f=f.filter(y=>y.id!==x.id);else f.unshift(x);
