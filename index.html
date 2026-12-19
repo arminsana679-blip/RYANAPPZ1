@@ -1589,7 +1589,8 @@ function resetAlleGebruikers(){
             <div id="wkNavNaam" style="font-size:17px;font-weight:900;color:#fff;min-width:0">🧭 Navigatie</div>
             <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:12px" onclick="wkNavStop()">✖ Terug</button>
           </div>
-          <div id="wkNavModus" style="display:flex;gap:6px;margin-top:8px">
+          <div style="font-size:13px;color:#cbd5e1;margin-top:8px">Hoe ga je?</div>
+          <div id="wkNavModus" style="display:flex;gap:6px;margin-top:4px">
             <button class="sp-knop" data-m="auto" style="margin:0;padding:6px 10px;font-size:13px" onclick="wkNavModus('auto')">🚗 Auto</button>
             <button class="sp-knop" data-m="fiets" style="margin:0;padding:6px 10px;font-size:13px" onclick="wkNavModus('fiets')">🚲 Fiets</button>
             <button class="sp-knop" data-m="lopen" style="margin:0;padding:6px 10px;font-size:13px" onclick="wkNavModus('lopen')">🚶 Lopen</button>
@@ -1599,9 +1600,16 @@ function resetAlleGebruikers(){
         <div id="wkNavNu" style="display:none;align-items:center;gap:12px;padding:12px 14px;margin:8px 0;border-radius:16px;background:#0a84ff;color:#fff"><span style="font-size:30px">⬆️</span><span style="font-size:17px;font-weight:900"></span></div>
         <div id="wkKaart" style="display:none;height:320px;border-radius:16px;overflow:hidden;margin:8px 0;background:#1e293b"></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">
-          <button id="wkNavVolgKnop" class="sp-knop" style="margin:0;background:#30d158;border-color:#30d158" onclick="wkNavVolg()">▶️ Start navigatie</button>
+          <button id="wkNavVolgKnop" class="sp-knop" onclick="wkNavVolg()" style="margin:0;background:#30d158;border-color:#30d158;font-size:17px;padding:12px 22px">▶️ Start navigatie</button>
           <label style="font-size:13px;color:#fff;display:flex;gap:5px;align-items:center"><input type="checkbox" id="wkNavSpreek" checked> 🔊 Spreek mee</label>
         </div>
+        <div id="wkNavOnder" style="display:none;align-items:center;gap:10px;padding:12px 14px;margin:8px;border-radius:18px;background:#1e293b;color:#fff">
+          <div style="flex:1;min-width:0"><div id="wkRestTijd" style="font-size:24px;font-weight:900;color:#30d158">-- min</div><div id="wkRestInfo" style="font-size:13px;color:#cbd5e1"></div></div>
+          <div style="display:flex;gap:4px" id="wkNavModus2"><button data-m="auto" onclick="wkNavModus('auto')">🚗</button><button data-m="fiets" onclick="wkNavModus('fiets')">🚲</button><button data-m="lopen" onclick="wkNavModus('lopen')">🚶</button></div>
+          <button id="wkNavGeluid" onclick="wkNavGeluid()" style="font-size:20px">🔊</button>
+          <button onclick="wkNavStopVolgen()" style="background:#ff453a;color:#fff;font-weight:900;padding:10px 14px">Stop</button>
+        </div>
+        <button id="wkNavCentreer" onclick="wkNavCentreer()" style="display:none">🎯</button>
         <div class="kwk-kaart" style="text-align:left"><div class="kwk-titel">🪧 Stap voor stap</div><div id="wkStappen" style="display:flex;flex-direction:column;gap:5px"></div></div>
         <div style="font-size:11px;color:#98989d;text-align:center;margin:10px 0">Route en kaart van OpenStreetMap. Let altijd zelf op het verkeer!</div>
       </div>
@@ -6124,9 +6132,10 @@ async function wkNavOpen(i){
   wkRoute();
 }
 function wkNavModusKnoppen(){
+  document.querySelectorAll('#wkNavModus2 button').forEach(b=>b.classList.toggle('aan',b.dataset.m===wkNav.modus));
   document.querySelectorAll('#wkNavModus button').forEach(b=>{const aan=b.dataset.m===wkNav.modus;b.style.background=aan?'#0a84ff':'';b.style.borderColor=aan?'#0a84ff':'';});
 }
-function wkNavModus(m){wkNav.modus=m;try{localStorage.setItem('la_nav_modus',m);}catch(e){}wkNavModusKnoppen();if(wkNav.doel)wkRoute();}
+function wkNavModus(m){wkNav.modus=m;try{localStorage.setItem('la_nav_modus',m);}catch(e){}wkNavModusKnoppen();if(wkNav.pos&&wkNav.watch!=null)wkNav.van={lat:wkNav.pos[0],lon:wkNav.pos[1],naam:'jouw plek'};if(wkNav.doel)wkRoute().then(()=>{if(wkNav.watch!=null){wkNavToonNu();if(wkNav.pos)wkNav.kaart&&wkNav.kaart.setView(wkNav.pos,17);}});}
 async function wkRoute(){
   const v=wkNav.van,d=wkNav.doel;if(!v||!d)return;
   const samen=document.getElementById('wkNavSamen'),stappen=document.getElementById('wkStappen');
@@ -6140,6 +6149,8 @@ async function wkRoute(){
   wkNav.route=r;wkNav.stap=0;wkNav.gezegd={};wkNav.weg=0;
   wkNav.stappen=r.legs.flatMap(l=>l.steps);
   wkNav.punten=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+  wkNav.cum=[0];for(let i=1;i<wkNav.punten.length;i++)wkNav.cum.push(wkNav.cum[i-1]+wkAfstand(wkNav.punten[i-1][0],wkNav.punten[i-1][1],wkNav.punten[i][0],wkNav.punten[i][1])*1000);
+  wkNavRest(0);
   const aankomst=new Date(Date.now()+r.duration*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
   samen.innerHTML='';const b=document.createElement('b');b.textContent=wkMinuten(r.duration)+' · '+wkMeter(r.distance);samen.appendChild(b);
   samen.appendChild(document.createTextNode(' · aankomst ± '+aankomst+' · vanaf '+v.naam));
@@ -6164,7 +6175,8 @@ async function wkRoute(){
   if(wkNav.lijn)wkNav.lijn.remove();if(wkNav.eind)wkNav.eind.remove();if(wkNav.mij)wkNav.mij.remove();
   wkNav.lijn=L.polyline(wkNav.punten,{color:'#0a84ff',weight:6,opacity:.9}).addTo(wkNav.kaart);
   wkNav.eind=L.marker([d.la,d.lo],{icon:L.divIcon({html:'<div style="font-size:30px;line-height:30px">📍</div>',className:'',iconSize:[30,30],iconAnchor:[15,30]})}).addTo(wkNav.kaart);
-  wkNav.mij=L.circleMarker([v.lat,v.lon],{radius:9,color:'#fff',weight:3,fillColor:'#0a84ff',fillOpacity:1}).addTo(wkNav.kaart);
+  wkNav.mij=L.marker([v.lat,v.lon],{zIndexOffset:1000,icon:L.divIcon({className:'wk-pijl',iconSize:[40,40],iconAnchor:[20,20],html:'<svg width="40" height="40" viewBox="0 0 40 40" style="transform:rotate('+(wkNav.richting||0)+'deg)"><circle cx="20" cy="20" r="17" fill="#0a84ff" stroke="#fff" stroke-width="3"/><path d="M20 8 L29 29 L20 24 L11 29 Z" fill="#fff"/></svg>'})}).addTo(wkNav.kaart);
+  if(!wkNav.kaartEvents){wkNav.kaartEvents=1;wkNav.kaart.on('dragstart',()=>{if(wkNav.watch!=null){wkNav.volgKaart=false;document.getElementById('wkNavCentreer').style.display='block';}});}
   wkNav.kaart.fitBounds(wkNav.lijn.getBounds(),{padding:[24,24]});
 }
 function wkPijl(s){
@@ -6187,6 +6199,7 @@ function wkNavVolg(){
   if(wkNav.watch!=null){wkNavStopVolgen();return;}
   if(!navigator.geolocation||!wkNav.route){document.getElementById('wkNavSamen').textContent='Volgen kan niet op dit apparaat.';return;}
   document.getElementById('wkNavVolgKnop').textContent='⏸️ Stop volgen';
+  wkNavVolScherm(true);
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>wkNav.wakeLock=l).catch(()=>{});}catch(e){}
   wkSpreek(wkStapTekst(wkNav.stappen[0]));
   wkNav.watch=navigator.geolocation.watchPosition(wkNavPositie,e=>{if(e&&e.code===1){document.getElementById('wkNavSamen').textContent='📍 Geen toestemming voor je locatie. Zet locatie aan voor deze site.';wkNavStopVolgen();}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
@@ -6194,8 +6207,13 @@ function wkNavVolg(){
 }
 function wkNavPositie(p){
   const la=p.coords.latitude,lo=p.coords.longitude,st=wkNav.stappen;if(!st)return;
-  if(wkNav.mij)wkNav.mij.setLatLng([la,lo]);
-  if(wkNav.kaart)wkNav.kaart.setView([la,lo],Math.max(wkNav.kaart.getZoom(),16),{animate:true});
+  let h=p.coords.heading;
+  if((h==null||isNaN(h))&&wkNav.vorige&&wkAfstand(wkNav.vorige[0],wkNav.vorige[1],la,lo)*1000>4){const r=Math.PI/180,y=Math.sin((lo-wkNav.vorige[1])*r)*Math.cos(la*r),x=Math.cos(wkNav.vorige[0]*r)*Math.sin(la*r)-Math.sin(wkNav.vorige[0]*r)*Math.cos(la*r)*Math.cos((lo-wkNav.vorige[1])*r);h=(Math.atan2(y,x)/r+360)%360;}
+  if(h!=null&&!isNaN(h))wkNav.richting=h;
+  if(!wkNav.vorige||wkAfstand(wkNav.vorige[0],wkNav.vorige[1],la,lo)*1000>4)wkNav.vorige=[la,lo];
+  wkNav.pos=[la,lo];
+  if(wkNav.mij){wkNav.mij.setLatLng([la,lo]);const e=wkNav.mij.getElement();const svg=e&&e.querySelector('svg');if(svg)svg.style.transform='rotate('+(wkNav.richting||0)+'deg)';}
+  if(wkNav.kaart&&wkNav.volgKaart!==false)wkNav.kaart.setView([la,lo],Math.max(wkNav.kaart.getZoom(),wkNav.modus==='auto'?17:18),{animate:true});
   // aangekomen?
   const totDoel=wkAfstand(la,lo,wkNav.doel.la,wkNav.doel.lo)*1000;
   if(totDoel<30){wkSpreek('Je bent er! '+wkNav.doel.naam);const el=document.getElementById('wkNavNu');el.style.display='flex';el.children[0].textContent='🏁';el.children[1].textContent='Je bent er! '+wkNav.doel.naam;wkNavStopVolgen();return;}
@@ -6210,7 +6228,8 @@ function wkNavPositie(p){
     wkNavToonNu(m);break;
   }
   // van de route af? dan opnieuw berekenen
-  let min=1e9;for(const q of wkNav.punten){const d=wkAfstand(la,lo,q[0],q[1])*1000;if(d<min)min=d;}
+  let min=1e9,mi=0;wkNav.punten.forEach((q,i)=>{const d=wkAfstand(la,lo,q[0],q[1])*1000;if(d<min){min=d;mi=i;}});
+  wkNavRest(mi);
   if(min>(wkNav.modus==='auto'?70:45)){wkNav.weg++;}else wkNav.weg=0;
   if(wkNav.weg>=3&&Date.now()-wkNav.laatsteHerberekening>15000){
     wkNav.laatsteHerberekening=Date.now();wkNav.weg=0;wkSpreek('Route wordt opnieuw berekend');
@@ -6223,7 +6242,26 @@ function wkNavStopVolgen(){
   wkNav.watch=null;
   try{if(wkNav.wakeLock)wkNav.wakeLock.release();}catch(e){}wkNav.wakeLock=null;
   const k=document.getElementById('wkNavVolgKnop');if(k)k.textContent='▶️ Start navigatie';
+  wkNavVolScherm(false);
 }
+function wkNavRest(i){
+  const r=wkNav.route;if(!r||!wkNav.cum)return;
+  const tot=wkNav.cum[wkNav.cum.length-1]||r.distance||1,rest=Math.max(0,tot-(wkNav.cum[i]||0));
+  const sec=r.duration*(rest/tot);
+  const t=document.getElementById('wkRestTijd'),inf=document.getElementById('wkRestInfo');
+  if(t)t.textContent=wkMinuten(sec);
+  if(inf)inf.textContent=wkMeter(rest)+' · aankomst '+new Date(Date.now()+sec*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+}
+function wkNavVolScherm(aan){
+  const n=document.getElementById('wkNav');if(!n)return;
+  if(aan&&!n.classList.contains('wk-volg')){wkNav.plek=[n.parentNode,n.nextSibling];document.body.appendChild(n);n.classList.add('wk-volg');wkNav.volgKaart=true;}
+  else if(!aan&&n.classList.contains('wk-volg')){n.classList.remove('wk-volg');if(wkNav.plek)wkNav.plek[0].insertBefore(n,wkNav.plek[1]);document.getElementById('wkNavCentreer').style.display='none';}
+  document.body.classList.toggle('wk-nav-aan',!!aan);
+  wkNavModusKnoppen();
+  if(wkNav.kaart)setTimeout(()=>{wkNav.kaart.invalidateSize();if(aan&&wkNav.pos)wkNav.kaart.setView(wkNav.pos,wkNav.modus==='auto'?17:18);else if(!aan&&wkNav.lijn)wkNav.kaart.fitBounds(wkNav.lijn.getBounds(),{padding:[24,24]});},80);
+}
+function wkNavCentreer(){wkNav.volgKaart=true;document.getElementById('wkNavCentreer').style.display='none';if(wkNav.kaart&&wkNav.pos)wkNav.kaart.setView(wkNav.pos,wkNav.modus==='auto'?17:18);}
+function wkNavGeluid(){const c=document.getElementById('wkNavSpreek');c.checked=!c.checked;document.getElementById('wkNavGeluid').textContent=c.checked?'🔊':'🔇';if(!c.checked&&window.speechSynthesis)speechSynthesis.cancel();}
 function wkNavStop(){
   wkNavStopVolgen();
   const n=document.getElementById('wkNav');if(n)n.style.display='none';
@@ -11157,7 +11195,7 @@ const INLOGGEN_AAN=false;
   try{homeKaartFilter();}catch(e){}
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
+<div id="versieLabel" style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
 <style id="appleLook">
 /* ══ Nieuwe Home (2026-12-19): geen zijbalk, grote banner met logo + kaarten ══ */
 #zijBalk{display:none!important}
@@ -11323,5 +11361,17 @@ function belNummerKopieer(b,nr){const t=nr||'0615414946';const klaar=()=>{b.text
 <script>
 function waNummerTik(e){if(!belIsComputer())return true;e.preventDefault();document.getElementById('waQrLaag').style.display='flex';return false;}
 </script>
+<style id="wkNavStijl">
+#wkNav.wk-volg{position:fixed;inset:0;z-index:10060;background:#0f172a;display:flex!important;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#wkNav.wk-volg>*:not(#wkNavNu):not(#wkKaart):not(#wkNavOnder):not(#wkNavCentreer){display:none!important}
+#wkNav.wk-volg #wkNavNu{margin:8px;border-radius:18px;font-size:19px}
+#wkNav.wk-volg #wkKaart{flex:1;height:auto!important;margin:0 8px;display:block!important}
+#wkNav.wk-volg #wkNavOnder{display:flex!important}
+#wkNav.wk-volg #wkNavCentreer{position:absolute;right:20px;bottom:110px;z-index:500;width:48px;height:48px;border-radius:50%;border:none;background:#fff;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#wkNavOnder button{border:none;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;padding:8px;font-size:18px;cursor:pointer}
+#wkNavModus2 button.aan{background:#0a84ff}
+body.wk-nav-aan #scrollPijlen,body.wk-nav-aan #versieLabel{display:none!important}
+.wk-pijl svg{transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+</style>
 </body>
 </html>
