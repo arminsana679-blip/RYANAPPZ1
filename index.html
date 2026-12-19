@@ -4646,7 +4646,16 @@ let muz={lijst:[],nr:-1};
 const MUZ_LEEG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><text x="5" y="7" font-size="6" text-anchor="middle">🎵</text></svg>');
 function muzEsc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function muzFavs(){try{return JSON.parse(localStorage.getItem('la_muziek_fav')||'[]')||[];}catch(e){return [];}}
-function muzPaginaOpen(){if(muz.nr<0)muzToonFav();}
+function muzPaginaOpen(){if(muz.nr<0){muzToonFav();muzPlTegels();}}
+// Bij openen van Muziek: je playlists meteen onder je opgeslagen liedjes laten zien
+function muzPlTegels(){
+  const l=muzPls(),v=document.getElementById('muzPlVak');if(!v)return;
+  v.innerHTML='<div style="font-size:13px;color:#cbd5e1;margin:10px 0 2px;text-align:center">📋 Jouw playlists'+(l.length?' ('+l.length+')':'')+'</div>'+
+    (l.length?l.map(pl=>'<div class="kwk-kaart" onclick="muzOpenPlaylist(\''+pl.id+'\')" style="display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px;text-align:left">'+
+    '<span style="font-size:26px">📋</span><div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px">'+muzEsc(pl.naam)+'</div>'+
+    '<div style="font-size:12px;color:#cbd5e1">'+pl.liedjes.length+' liedje'+(pl.liedjes.length===1?'':'s')+'</div></div><span style="font-size:18px">›</span></div>').join(''):
+    '<button class="sp-knop" style="margin:0" onclick="muzToonPlaylists()">➕ Maak je eerste playlist</button>');
+}
 function muzHaal(term){
   const url='https://itunes.apple.com/search?media=music&entity=song&limit=30&country=NL&term='+encodeURIComponent(term);
   return fetch(url).then(r=>r.json()).catch(()=>fetch('/api/zoek?q='+encodeURIComponent(term)).then(r=>r.json()).then(d=>{if(!d||!d.results||d.fout)throw 0;return d;})).catch(()=>new Promise((ok,fout)=>{
