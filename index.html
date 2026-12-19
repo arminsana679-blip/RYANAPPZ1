@@ -1184,6 +1184,7 @@ function resetAlleGebruikers(){
     <button class="zb-item" data-zb="extra" onclick="homePagina('extra')"><span class="zb-ico">✨</span><span class="zb-tekst">Extra</span></button>
     <button class="zb-item" data-zb="chat" onclick="homePagina('chat')"><span class="zb-ico">💬</span><span class="zb-tekst">Chat</span></button>
     <button class="zb-item" data-zb="internet" onclick="homePagina('internet')"><span class="zb-ico">🌍</span><span class="zb-tekst">Internet</span></button>
+    <button class="zb-item" data-zb="radio" onclick="homePagina('radio')"><span class="zb-ico">📻</span><span class="zb-tekst">Radio</span></button>
     <button class="zb-item" data-zb="info" onclick="homePagina('info')"><span class="zb-ico">ℹ️</span><span class="zb-tekst">Info</span></button>
     <button class="zb-item" onclick="location.href='visitekaartje.html'"><span class="zb-ico">🪪</span><span class="zb-tekst">Kaartje</span></button>
     <button class="zb-item" onclick="location.href='muismat.html'"><span class="zb-ico">🟦</span><span class="zb-tekst">Muismat</span></button>
@@ -1450,6 +1451,34 @@ function resetAlleGebruikers(){
           <input id="netAdres" type="text" placeholder="Adres, bv. voetbal.nl" style="flex:2;min-width:140px;padding:9px 11px" onkeydown="if(event.key==='Enter')netToevoegen()">
           <button class="sp-knop" style="margin:0" onclick="netToevoegen()">Bewaar</button>
         </div>
+      </div>
+    </div>
+    <div class="home-pagina" data-pagina="radio" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div class="kwk-titel">📻 Nu op de radio</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div id="radioLogo" style="width:56px;height:56px;border-radius:14px;background:#334155;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">📻</div>
+          <div style="flex:1;min-width:0">
+            <div id="radioNaam" style="font-size:18px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Kies een zender</div>
+            <div id="radioStatus" style="font-size:12px;color:#a5b4fc;font-weight:700;min-height:15px"></div>
+          </div>
+          <button id="radioKnop" class="sp-knop" style="margin:0;font-size:20px;min-width:56px" onclick="radioPlayStop()">▶️</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+          <span>🔈</span><input id="radioVolume" type="range" min="0" max="100" value="80" oninput="radioVolume(this.value)" style="flex:1"><span>🔊</span>
+        </div>
+      </div>
+      <div class="kwk-kaart" style="text-align:left;margin-top:10px">
+        <div class="kwk-titel">🇳🇱 Kies een zender</div>
+        <div id="radioLijst" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px"></div>
+      </div>
+      <div class="kwk-kaart" style="text-align:left;margin-top:10px">
+        <div class="kwk-titel">🔎 Andere zender zoeken</div>
+        <div style="display:flex;gap:6px">
+          <input id="radioZoek" type="text" placeholder="Bv. Radio Oost, BBC, Funx" autocomplete="off" onkeydown="if(event.key==='Enter')radioZoeken()" style="flex:1;min-width:0;padding:10px 12px;font-size:15px">
+          <button class="sp-knop" style="margin:0" onclick="radioZoeken()">Zoek</button>
+        </div>
+        <div id="radioZoekUit" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
       </div>
     </div>
     <div class="home-pagina" data-pagina="info" style="display:none">
@@ -4873,7 +4902,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -4908,6 +4937,96 @@ function homeFotoEigen(f){
   r.readAsDataURL(f);
 }
 document.addEventListener('DOMContentLoaded',homeFotoToon);
+// ── 📻 Radio: live Nederlandse zenders (stream in de browser, speelt door als je een andere pagina kiest) ──
+const RADIO_ZENDERS=[
+  {id:'npo1',naam:'NPO Radio 1',ico:'1️⃣',k:'#e11d48',url:'https://icecast.omroep.nl/radio1-bb-mp3'},
+  {id:'npo2',naam:'NPO Radio 2',ico:'2️⃣',k:'#dc2626',url:'https://icecast.omroep.nl/radio2-bb-mp3'},
+  {id:'3fm',naam:'NPO 3FM',ico:'3️⃣',k:'#16a34a',url:'https://icecast.omroep.nl/3fm-bb-mp3'},
+  {id:'klassiek',naam:'NPO Klassiek',ico:'🎻',k:'#7c3aed',url:'https://icecast.omroep.nl/radio4-bb-mp3'},
+  {id:'npo5',naam:'NPO Radio 5',ico:'5️⃣',k:'#0891b2',url:'https://icecast.omroep.nl/radio5-bb-mp3'},
+  {id:'538',naam:'Radio 538',ico:'🎧',k:'#f59e0b',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3'},
+  {id:'qmusic',naam:'Qmusic',ico:'🔴',k:'#ef4444',url:'https://icecast-qmusicnl-cdp.triple-it.nl/Qmusic_nl_live_96.mp3'},
+  {id:'sky',naam:'Sky Radio',ico:'☁️',k:'#2563eb',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SKYRADIO.mp3'},
+  {id:'radio10',naam:'Radio 10',ico:'🔟',k:'#9333ea',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3'},
+  {id:'veronica',naam:'Radio Veronica',ico:'🎸',k:'#db2777',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3'},
+  {id:'100nl',naam:'100% NL',ico:'🇳🇱',k:'#ea580c',url:'https://stream.100p.nl/100pctnl.mp3'},
+  {id:'slam',naam:'SLAM!',ico:'💥',k:'#111827',url:'https://stream.slam.nl/slam_mp3'},
+  {id:'sublime',naam:'Sublime',ico:'🎷',k:'#0f766e',url:'https://stream.sublime.nl/web24_mp3'},
+  {id:'funx',naam:'FunX',ico:'🎤',k:'#be185d',url:'https://icecast.omroep.nl/funx-bb-mp3'}
+];
+const RADIO_API=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+let radioAudio=null,radioNu=null,radioPoging=0;
+function radioZet(t){const e=document.getElementById('radioStatus');if(e)e.textContent=t;}
+function radioKnopZet(){const k=document.getElementById('radioKnop');if(k)k.textContent=(radioAudio&&!radioAudio.paused)?'⏹️':'▶️';
+  document.querySelectorAll('#radioLijst .radio-z').forEach(b=>b.style.outline=(radioNu&&b.dataset.id===radioNu.id&&radioAudio&&!radioAudio.paused)?'3px solid #fff':'none');}
+function radioMaakAudio(){
+  if(radioAudio)return radioAudio;
+  radioAudio=new Audio();radioAudio.preload='none';
+  let v=80;try{v=+(localStorage.getItem('la_radio_volume')||80);}catch(e){}
+  radioAudio.volume=Math.max(0,Math.min(1,v/100));
+  radioAudio.addEventListener('playing',()=>{radioZet('🔴 Live');radioKnopZet();});
+  radioAudio.addEventListener('waiting',()=>radioZet('⏳ Laden…'));
+  radioAudio.addEventListener('pause',()=>{const e=document.getElementById('radioStatus');if(!(e&&e.textContent.startsWith('😕')))radioZet(radioNu?'⏸️ Gestopt':'');radioKnopZet();});
+  radioAudio.addEventListener('error',()=>{if(radioNu&&radioAudio.src)radioFout();});
+  return radioAudio;
+}
+function radioToon(){
+  const l=document.getElementById('radioLijst');
+  if(l&&!l.children.length){
+    l.innerHTML=RADIO_ZENDERS.map(z=>'<button class="radio-z" data-id="'+z.id+'" onclick="radioKies(\''+z.id+'\')" style="background:'+z.k+';color:#fff;border:none;border-radius:14px;padding:12px 6px;cursor:pointer;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:24px">'+z.ico+'</span>'+z.naam+'</button>').join('');
+  }
+  let v=80;try{v=+(localStorage.getItem('la_radio_volume')||80);}catch(e){}
+  const vol=document.getElementById('radioVolume');if(vol)vol.value=v;
+  if(!radioNu){try{const id=localStorage.getItem('la_radio_laatst');const z=RADIO_ZENDERS.find(x=>x.id===id);if(z)radioKop(z);}catch(e){}}
+  radioKnopZet();
+}
+function radioKop(z){radioNu=z;
+  document.getElementById('radioNaam').textContent=z.naam;
+  const lg=document.getElementById('radioLogo');lg.textContent=z.ico||'📻';lg.style.background=z.k||'#334155';}
+function radioSpeel(z){
+  const a=radioMaakAudio();radioKop(z);radioPoging=0;
+  try{if(z.id)localStorage.setItem('la_radio_laatst',z.id);}catch(e){}
+  radioZet('⏳ Laden…');a.src=z.url;
+  const p=a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotAllowedError'){radioZet('Tik op ▶️ om te luisteren');radioKnopZet();}});
+}
+function radioKies(id){const z=RADIO_ZENDERS.find(x=>x.id===id);if(!z)return;
+  if(radioNu&&radioNu.id===id&&radioAudio&&!radioAudio.paused){radioStop();return;}
+  radioSpeel(z);}
+function radioStop(){if(!radioAudio)return;radioAudio.pause();radioAudio.removeAttribute('src');radioAudio.load();radioZet('⏸️ Gestopt');radioKnopZet();}
+function radioPlayStop(){
+  if(radioAudio&&!radioAudio.paused){radioStop();return;}
+  radioSpeel(radioNu||RADIO_ZENDERS[1]);
+}
+function radioVolume(v){const a=radioMaakAudio();a.volume=v/100;try{localStorage.setItem('la_radio_volume',String(v));}catch(e){}}
+async function radioApi(pad){
+  for(const b of RADIO_API){try{const r=await fetch(b+pad);if(r.ok)return await r.json();}catch(e){}}
+  return null;
+}
+// Werkt een zender niet? Zoek automatisch een ander adres van dezelfde zender.
+async function radioFout(){
+  const z=radioNu;if(!z)return;
+  if(radioPoging>=1){try{radioAudio.pause();}catch(e){}radioZet('😕 Deze zender doet het nu niet. Probeer een andere.');radioKnopZet();return;}
+  radioPoging++;radioZet('⏳ Ander adres zoeken…');
+  const res=await radioApi('/json/stations/search?name='+encodeURIComponent(z.naam)+'&countrycode=NL&limit=8&order=votes&reverse=true&hidebroken=true');
+  const goed=(res||[]).map(x=>x.url_resolved||x.url).find(u=>u&&u.startsWith('https://')&&u!==z.url);
+  if(radioNu!==z)return;
+  if(!goed){try{radioAudio.pause();}catch(e){}radioZet('😕 Deze zender doet het nu niet. Probeer een andere.');radioKnopZet();return;}
+  radioAudio.src=goed;radioAudio.play().catch(()=>{});
+}
+async function radioZoeken(){
+  const q=(document.getElementById('radioZoek').value||'').trim();const uit=document.getElementById('radioZoekUit');
+  if(!q){uit.innerHTML='';return;}
+  uit.innerHTML='<div style="font-size:13px;color:#98989d">⏳ Zoeken…</div>';
+  const res=await radioApi('/json/stations/search?name='+encodeURIComponent(q)+'&limit=30&order=votes&reverse=true&hidebroken=true');
+  const lijst=(res||[]).filter(x=>(x.url_resolved||'').startsWith('https://')).slice(0,12);
+  window._radioZoekRes=lijst;
+  if(!res){uit.innerHTML='<div style="font-size:13px;color:#fca5a5">Zoeken lukt nu niet. Is er internet?</div>';return;}
+  if(!lijst.length){uit.innerHTML='<div style="font-size:13px;color:#98989d">Niets gevonden. Probeer een ander woord.</div>';return;}
+  const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  uit.innerHTML=lijst.map((x,i)=>'<button onclick="radioSpeelZoek('+i+')" style="text-align:left;background:rgba(255,255,255,.08);color:#fff;border:none;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;font-weight:700">▶️ '+esc(x.name).slice(0,60)+' <span style="font-size:11px;color:#98989d;font-weight:600">'+esc(x.country||x.countrycode||'')+'</span></button>').join('');
+}
+function radioSpeelZoek(i){const x=(window._radioZoekRes||[])[i];if(!x)return;
+  radioSpeel({id:'',naam:String(x.name||'Radio').trim().slice(0,40),ico:'📻',k:'#334155',url:x.url_resolved});radioPoging=1;}
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
@@ -4919,6 +5038,7 @@ function homePagina(naam){
   if(naam==='kalender')kwkToonKalender();
   if(naam==='tekst'){homeBerichtToon();document.getElementById('homeBerichtMelding').textContent='';}
   if(naam==='internet')netToon();
+  if(naam==='radio')radioToon();
   if(naam==='mailbox')mailboxToon();
   chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
