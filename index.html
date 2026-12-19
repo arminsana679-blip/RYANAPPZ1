@@ -5819,7 +5819,7 @@ const WK_STANDAARD={naam:'Nijverdal',lat:52.3660,lon:6.4660};
 const WK_SNEL=['Lidl','Albert Heijn','Jumbo','Aldi','Plus','Action','Kruidvat','Etos','Hema','Apotheek'];
 const WK_DAGEN=['Su','Mo','Tu','We','Th','Fr','Sa'];
 const WK_DAGNAAM=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
-const WK_SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const WK_SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 let wkBezig=0;
 function wkPlek(){try{const p=JSON.parse(localStorage.getItem('la_winkel_plek')||'null');if(p&&p.lat)return p;}catch(e){}return WK_STANDAARD;}
 function wkToon(){
@@ -5919,40 +5919,65 @@ function wkStatusVan(oh,nu){
 }
 // --- zoeken ---
 function wkAfstand(a,b,c,d){const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R;}
+let wkFout='';
+async function wkHaalJson(url,opt,ms){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
+  try{
+    const r=await fetch(url,Object.assign({signal:ctl.signal},opt||{}));
+    if(!r.ok){wkFout=new URL(url,location.href).hostname+' '+r.status;return null;}
+    return await r.json();
+  }catch(e){wkFout=new URL(url,location.href).hostname+' '+(e&&e.name==='AbortError'?'te traag':'geblokkeerd');return null;}
+  finally{clearTimeout(to);}
+}
 async function wkVraag(q){
-  const body='data='+encodeURIComponent(q);
   for(const s of WK_SERVERS){
-    try{
-      const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
-      const r=await fetch(s,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:ctl.signal});
-      clearTimeout(to);
-      if(r.ok)return await r.json();
-    }catch(e){}
+    const d=await wkHaalJson(s+'?data='+encodeURIComponent(q),null,15000);
+    if(d&&d.elements)return d;
   }
-  try{const r=await fetch('/api/winkels?q='+encodeURIComponent(q));if(r.ok){const d=await r.json();if(d)return d;}}catch(e){}
-  return null;
+  const d=await wkHaalJson('/api/winkels?q='+encodeURIComponent(q),null,25000);
+  return d&&d.elements?d:null;
+}
+// Nominatim (OpenStreetMap zoeken): snel, en geeft openingstijden mee via extratags
+async function wkNominatim(naam,p,km){
+  const dl=km/111,dn=km/(111*Math.cos(p.lat*Math.PI/180));
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&addressdetails=1&limit=40&bounded=1&accept-language=nl&countrycodes=nl,de,be'
+    +'&viewbox='+(p.lon-dn).toFixed(4)+','+(p.lat+dl).toFixed(4)+','+(p.lon+dn).toFixed(4)+','+(p.lat-dl).toFixed(4)+'&q='+encodeURIComponent(naam);
+  let d=await wkHaalJson(url,null,12000);
+  if(!Array.isArray(d))d=await wkHaalJson('/api/winkels?nom='+encodeURIComponent(url.split('?')[1]),null,15000);
+  if(!Array.isArray(d))return null;
+  return d.filter(x=>x.name||(x.extratags&&x.extratags.brand)).map(x=>{
+    const a=x.address||{},e=x.extratags||{};
+    return {lat:+x.lat,lon:+x.lon,tags:{name:x.name||e.brand,brand:e.brand,opening_hours:e.opening_hours,'addr:street':a.road,'addr:housenumber':a.house_number,'addr:city':a.city||a.town||a.village}};
+  });
 }
 async function wkZoek(){
   const naam=document.getElementById('wkZoekIn').value.trim().slice(0,40);
   const st=document.getElementById('wkStatus'),lijst=document.getElementById('wkLijst');
   if(!naam){st.textContent='Typ eerst een winkel, bijv. Lidl.';return;}
-  const p=wkPlek(),nr=++wkBezig;
+  const p=wkPlek(),nr=++wkBezig;wkFout='';
   const re=naam.replace(/[.*+?^${}()|[\]\\"]/g,'\\$&').replace(/\s+/g,'.?');
   lijst.innerHTML='';st.textContent='⏳ '+naam+' zoeken in de buurt van '+p.naam+'...';
-  let gevonden=[];
-  for(const straal of [10000,30000]){
-    const rond='(around:'+straal+','+p.lat+','+p.lon+')';
-    const q='[out:json][timeout:25];(nwr["shop"]["name"~"'+re+'",i]'+rond+';nwr["shop"]["brand"~"'+re+'",i]'+rond+';nwr["amenity"]["name"~"'+re+'",i]'+rond+';'+(/apothe/i.test(naam)?'nwr["amenity"="pharmacy"]'+rond+';':'')+');out center tags 80;';
-    const d=await wkVraag(q);
-    if(nr!==wkBezig)return;
-    if(!d){st.textContent='😕 Kan nu niet zoeken. Heb je internet? Probeer het zo nog eens.';return;}
-    const gezien={};
-    gevonden=(d.elements||[]).map(e=>{
+  let gevonden=[],gelukt=false;
+  const maak=lijstEl=>{const gezien={};return lijstEl.map(e=>{
       const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};
       return {t,la,lo,km:la!=null?wkAfstand(p.lat,p.lon,la,lo):999};
-    }).filter(x=>x.la!=null&&(x.t.name||x.t.brand)).filter(x=>{const k=(x.t.name||x.t.brand)+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,15);
+    }).filter(x=>x.la!=null&&!isNaN(x.la)&&(x.t.name||x.t.brand)).filter(x=>{const k=(x.t.name||x.t.brand).toLowerCase()+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,15);};
+  for(const straal of [10,30]){
+    // 1) eerst Nominatim, 2) anders Overpass
+    let el=await wkNominatim(naam,p,straal);
+    if(nr!==wkBezig)return;
+    if(el)gelukt=true;
+    if(!el||!el.length){
+      const rond='(around:'+straal*1000+','+p.lat+','+p.lon+')';
+      const q='[out:json][timeout:20];(nwr["shop"]["name"~"'+re+'",i]'+rond+';nwr["shop"]["brand"~"'+re+'",i]'+rond+';'+(/apothe/i.test(naam)?'nwr["amenity"="pharmacy"]'+rond+';':'nwr["amenity"]["name"~"'+re+'",i]'+rond+';')+');out tags center 80;';
+      const d=await wkVraag(q);
+      if(nr!==wkBezig)return;
+      if(d){gelukt=true;el=d.elements||[];}
+    }
+    gevonden=maak(el||[]);
     if(gevonden.length)break;
   }
+  if(!gelukt){st.textContent='😕 De winkel-zoeker reageert nu niet. Probeer het zo nog eens. ('+wkFout+')';return;}
   if(!gevonden.length){st.textContent='Geen '+naam+' gevonden in de buurt van '+p.naam+'.';return;}
   const nu=new Date();let open=0;
   gevonden.forEach(x=>{
