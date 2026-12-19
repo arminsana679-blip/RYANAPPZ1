@@ -4706,10 +4706,52 @@ function muzOpenPlaylist(id){
   muz.pl=id;muz.plOpen=true;muz.lijst=pl.liedjes.slice();muz.nr=-1;
   document.getElementById('muzMelding').textContent='📋 '+pl.naam+(pl.liedjes.length?' ('+pl.liedjes.length+')':' is nog leeg. Zoek een liedje en tik op ➕.');
   document.getElementById('muzPlVak').innerHTML='<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    '<button class="sp-knop" style="margin:0;background:#16a34a!important" onclick="muzPlToevoegOpen()">➕ Muziek toevoegen</button>'+
     (pl.liedjes.length?'<button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="muzSpeel(0)">▶️ Alles afspelen</button>':'')+
     '<button class="sp-knop" style="margin:0" onclick="muzToonPlaylists()">← Playlists</button>'+
-    '<button class="sp-knop" style="margin:0" onclick="muzPlWeg(\''+id+'\',this)">🗑️ Playlist weg</button></div>';
+    '<button class="sp-knop" style="margin:0" onclick="muzPlWeg(\''+id+'\',this)">🗑️ Playlist weg</button></div>'+
+    '<div id="muzPlToevoeg" class="kwk-kaart" style="display:none;text-align:left;margin-top:8px">'+
+    '<div class="kwk-titel">➕ Muziek toevoegen aan '+muzEsc(pl.naam)+'</div>'+
+    '<div style="display:flex;gap:6px"><input id="muzPlZoekIn" type="text" placeholder="Zoek een liedje of artiest" autocomplete="off" onkeydown="if(event.key===\'Enter\')muzPlZoek()" style="flex:1;min-width:0;padding:8px 10px;font-size:14px">'+
+    '<button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="muzPlZoek()">Zoek</button></div>'+
+    '<div id="muzPlZoekMeld" style="font-size:12px;color:#cbd5e1;margin-top:6px"></div>'+
+    '<div id="muzPlZoekLijst" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:50vh;overflow:auto"></div>'+
+    '<button class="sp-knop" style="margin:8px 0 0;width:100%" onclick="muzOpenPlaylist(muz.pl)">Klaar</button></div>';
   muzToonLijst();
+}
+// Binnen een playlist: zoeken of uit je opgeslagen liedjes kiezen en meteen toevoegen
+function muzPlToevoegOpen(){
+  const v=document.getElementById('muzPlToevoeg');if(!v)return;v.style.display='block';
+  muz.plZoek=muzFavs();
+  document.getElementById('muzPlZoekMeld').textContent=muz.plZoek.length?'💾 Uit je opgeslagen muziek. Of zoek hierboven een ander liedje.':'Zoek hierboven een liedje en tik op ➕.';
+  muzPlZoekToon();document.getElementById('muzPlZoekIn').focus();
+}
+function muzPlZoek(){
+  const term=document.getElementById('muzPlZoekIn').value.trim(),m=document.getElementById('muzPlZoekMeld');
+  if(!term){m.textContent='Typ eerst een liedje of artiest.';return;}
+  m.textContent='⏳ Zoeken...';
+  muzHaal(term).then(d=>{
+    muz.plZoek=((d&&d.results)||[]).filter(x=>x.previewUrl).map(x=>({id:x.trackId,titel:x.trackName,artiest:x.artistName,hoes:(x.artworkUrl100||'').replace('100x100','300x300'),url:x.previewUrl}));
+    m.textContent=muz.plZoek.length?'Tik op ➕ om een liedje toe te voegen.':'Niets gevonden. Probeer een ander woord.';muzPlZoekToon();
+  }).catch(()=>{m.textContent=location.hostname.includes('vercel.app')?'❌ Zoeken lukt even niet. Probeer het nog eens.':'⚠️ Zoeken werkt alleen in de echte app op ryanappz1.vercel.app.';});
+}
+function muzPlZoekToon(){
+  const pl=muzPls().find(x=>x.id===muz.pl);if(!pl)return;
+  document.getElementById('muzPlZoekLijst').innerHTML=(muz.plZoek||[]).map((x,i)=>{const zit=pl.liedjes.some(y=>y.id===x.id);
+    return '<div onclick="muzPlZoekZet('+i+')" style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px;border-radius:10px;background:rgba(255,255,255,.06)">'+
+    '<img src="'+muzEsc(x.hoes||MUZ_LEEG)+'" alt="" loading="lazy" style="width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#1e293b">'+
+    '<div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.titel)+'</div>'+
+    '<div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+muzEsc(x.artiest)+'</div></div>'+
+    '<span class="sp-knop" style="margin:0;padding:6px 10px;font-size:15px;'+(zit?'background:#16a34a!important':'')+'">'+(zit?'✅':'➕')+'</span></div>';}).join('');
+}
+function muzPlZoekZet(i){
+  const x=(muz.plZoek||[])[i],l=muzPls(),pl=l.find(p=>p.id===muz.pl);if(!x||!pl)return;
+  if(pl.liedjes.some(y=>y.id===x.id))pl.liedjes=pl.liedjes.filter(y=>y.id!==x.id);
+  else pl.liedjes.push({id:x.id,titel:x.titel,artiest:x.artiest,hoes:x.hoes,url:x.url});
+  muzPlsBewaar(l);muzPlZoekToon();
+  // lijst van de playlist bijwerken zonder het toevoeg-vak te sluiten
+  muz.lijst=pl.liedjes.slice();muz.nr=-1;muzToonLijst();
+  document.getElementById('muzMelding').textContent='📋 '+pl.naam+' ('+pl.liedjes.length+')';
 }
 function muzPlWeg(id,knop){
   if(knop.dataset.zeker!=='1'){knop.dataset.zeker='1';knop.textContent='🗑️ Zeker weten? Tik nog eens';return;}
