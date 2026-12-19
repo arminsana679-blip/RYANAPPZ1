@@ -1335,6 +1335,7 @@ function resetAlleGebruikers(){
         </div>
         <div class="hk-grid" id="hkGrid">
         <div class="hk-kaart" data-tab="spelen" data-zoek="spellen spring &amp; loop en meer spelletjes." onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="hk-boven"><span class="hk-ico">🎮</span><div><b>Spellen</b><span>Spring &amp; Loop en meer spelletjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="spelen" data-zoek="tekenen en raden teken iets, de ander raadt wat het is." onclick="homePagina('tekenen')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">🎨</span><div><b>Tekenen &amp; raden</b><span>Teken iets, de ander raadt wat het is.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="samen spelen speel online met je vriend." onclick="homePagina('samen')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">🌐</span><div><b>Samen spelen</b><span>Speel online met je vriend.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="leren leer spelenderwijs." onclick="homePagina('leren')" style="--k:#4ade80"><div class="hk-boven"><span class="hk-ico">📖</span><div><b>Leren</b><span>Leer spelenderwijs.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="extra nog meer leuke dingen." onclick="homePagina('extra')" style="--k:#38bdf8"><div class="hk-boven"><span class="hk-ico">✨</span><div><b>Extra</b><span>Nog meer leuke dingen.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
@@ -1555,6 +1556,37 @@ function resetAlleGebruikers(){
           <input id="netAdres" type="text" placeholder="Adres, bv. voetbal.nl" style="flex:2;min-width:140px;padding:9px 11px" onkeydown="if(event.key==='Enter')netToevoegen()">
           <button class="sp-knop" style="margin:0" onclick="netToevoegen()">Bewaar</button>
         </div>
+      </div>
+    </div>
+    <div class="home-pagina" data-pagina="tekenen" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div id="tkRol" style="flex:1;min-width:160px;font-size:15px;font-weight:900;color:#fff">🎨 Tekenen &amp; raden</div>
+          <span id="tkStatus" style="font-size:12px;font-weight:700;color:#98989d">⏳ verbinden...</span>
+        </div>
+        <div id="tkOpdracht" style="margin-top:8px;padding:12px;border-radius:14px;background:rgba(10,132,255,.18);border:1px solid rgba(10,132,255,.45);font-size:17px;font-weight:900;color:#fff;text-align:center">Wie gaat er tekenen? Druk op 🖌️ Ik ga tekenen.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="sp-knop" style="margin:0" onclick="tkIkTeken()">🖌️ Ik ga tekenen</button>
+          <button id="tkAnderKnop" class="sp-knop" style="margin:0;display:none" onclick="tkIkTeken()">⏭️ Ander woord</button>
+        </div>
+      </div>
+      <div class="kwk-kaart" style="padding:8px">
+        <canvas id="tkDoek" width="800" height="600" style="display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair"></canvas>
+        <div id="tkGereedschap" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+          <span id="tkKleuren" style="display:flex;gap:5px;flex-wrap:wrap"></span>
+          <select id="tkDikte" style="padding:6px;border-radius:10px"><option value="4">Dun</option><option value="9" selected>Normaal</option><option value="20">Dik</option></select>
+          <button class="sp-knop" style="margin:0;padding:7px 10px" onclick="tkGum()">🧽 Gum</button>
+          <button class="sp-knop" style="margin:0;padding:7px 10px" onclick="tkWisAlles(true)">🗑️ Alles weg</button>
+        </div>
+      </div>
+      <div class="kwk-kaart" style="text-align:left">
+        <div id="tkRaadVak" style="display:none;gap:6px;margin-bottom:8px">
+          <input id="tkRaadIn" type="text" maxlength="40" placeholder="Wat wordt er getekend? Typ hier..." style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px" onkeydown="if(event.key==='Enter')tkRaad()">
+          <button class="sp-knop" style="margin:0" onclick="tkRaad()">Raad!</button>
+        </div>
+        <div class="kwk-titel">💭 Wat er geraden is</div>
+        <div id="tkGeraden" style="display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;font-size:14px;color:#fff"><span style="color:#98989d">Nog niks geraden.</span></div>
+        <div id="tkPunten" style="margin-top:8px;font-size:13px;font-weight:800;color:#ffd60a"></div>
       </div>
     </div>
     <div class="home-pagina" data-pagina="radio" style="display:none">
@@ -4840,6 +4872,157 @@ function muzSyncStart(){
   PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
 }
 setTimeout(()=>{try{muzSyncStart();}catch(e){}},2500);
+// ── Tekenen & raden: één tekent (krijgt een opdracht), de ander ziet het live en typt wat het is ──
+// Via dezelfde gratis MQTT-servers als de chat, topic ryanappz1/teken/v1/<familiegroep>.
+const TK_WOORDEN=[['ijsje','🍦',['ijs']],['huis','🏠'],['zon','☀️'],['auto','🚗'],['boom','🌳'],['kat','🐱',['poes']],['hond','🐶'],['vis','🐟'],['bloem','🌸'],['appel','🍎'],['banaan','🍌'],['taart','🎂'],['fiets','🚲'],['vliegtuig','✈️'],['boot','⛵',['schip']],['maan','🌙'],['ster','⭐'],['hart','❤️'],['bal','⚽',['voetbal']],['regenboog','🌈'],['sneeuwpop','⛄'],['pizza','🍕'],['raket','🚀'],['slang','🐍'],['spin','🕷️'],['olifant','🐘'],['giraf','🦒'],['bril','👓'],['schoen','👟'],['paraplu','☂️'],['trein','🚂'],['kasteel','🏰'],['wolk','☁️'],['muis','🐭'],['eend','🦆'],['vlinder','🦋'],['kerstboom','🎄'],['telefoon','📱'],['brood','🍞'],['robot','🤖'],['snoep','🍬'],['tafel','🪑'],['vuur','🔥'],['lamp','💡'],['gitaar','🎸'],['sleutel','🔑'],['cadeau','🎁',['kado']],['spook','👻'],['dino','🦖',['dinosaurus']],['berg','⛰️']];
+const TK_KLEUREN=['#111111','#ff3b30','#ff9500','#ffcc00','#34c759','#0a84ff','#af52de','#ff2d55','#8b5a2b','#8e8e93'];
+let tk={net:null,ronde:null,lijnen:[],huidig:null,kleur:'#111111',gum:false,stuurBuf:[],stuurTimer:null,geraden:[],open:false};
+function tkIk(){return chatNaam();}
+function tkIsTekenaar(){return !!(tk.ronde&&tk.ronde.van===chatMijnId());}
+function tkNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+function tkKlopt(gok,ronde){
+  const g=tkNorm(gok);if(!g||!ronde)return false;
+  const goed=[ronde.woord].concat(ronde.ook||[]).map(tkNorm);
+  return goed.some(w=>g===w||g===w+'je'||g===w+'tje'||g===w+'s'||g===w+'en'||(w.length>=4&&g.includes(w)));
+}
+function tkStatus(t,k){const e=document.getElementById('tkStatus');if(e){e.textContent=t;e.style.color=k||'#98989d';}}
+function tkVerbind(){
+  if(tk.net)return;
+  if(typeof pfMqttVerbind!=='function')return;
+  const net={lijnen:[],gezien:new Set(),nr:0,klaar:false,mijn:chatMijnId()};tk.net=net;
+  const topic='ryanappz1/teken/v1/'+(typeof FAMILIE_GROEP!=='undefined'?FAMILIE_GROEP:chatGroep());
+  tkStatus('⏳ verbinden...');
+  const ontvang=m=>{
+    if(tk.net!==net||!m||m.van===net.mijn)return;
+    const k=m.van+':'+m.nr;if(net.gezien.has(k))return;net.gezien.add(k);
+    if(net.gezien.size>2000)net.gezien=new Set([...net.gezien].slice(-1000));
+    tkBericht(m);
+  };
+  const verbind=(url,poging)=>{
+    const l=pfMqttVerbind(url,'ra1t-'+net.mijn+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
+      ()=>{if(tk.net!==net)return;tkStatus('🟢 verbonden','#30d158');if(!net.klaar){net.klaar=true;setTimeout(()=>tkZend({t:'hoi',naam:tkIk()}),400);}},
+      ()=>{if(tk.net!==net)return;net.lijnen=net.lijnen.filter(x=>x!==l);if(!net.lijnen.some(x=>x.open))tkStatus('🔴 geen verbinding','#ff453a');
+        setTimeout(()=>{if(tk.net===net)verbind(url,(poging||0)+1);},Math.min(20000,3000*((poging||0)+1)));});
+    net.lijnen.push(l);
+  };
+  PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
+}
+function tkZend(obj){if(!tk.net)return;obj.van=tk.net.mijn;obj.nr=++tk.net.nr;tk.net.lijnen.forEach(l=>l.stuur&&l.stuur(obj));}
+function tkStop(){if(!tk.net)return;const n=tk.net;tk.net=null;n.lijnen.forEach(l=>{try{l.sluit();}catch(e){}});}
+function tkBericht(m){
+  if(m.t==='hoi'){ // nieuwkomer: tekenaar stuurt de ronde + de tekening tot nu toe
+    if(tkIsTekenaar())setTimeout(()=>tkZend({t:'stand',ronde:tk.ronde,lijnen:tk.lijnen.slice(-400),geraden:tk.geraden.slice(-20)}),200+Math.random()*400);
+  } else if(m.t==='ronde'&&m.ronde){
+    tk.ronde=m.ronde;tk.lijnen=[];tk.geraden=[];tkTeken();tkToon();
+  } else if(m.t==='stand'&&m.ronde){
+    if(tk.ronde&&tk.ronde.id===m.ronde.id&&tk.lijnen.length)return;
+    if(tkIsTekenaar())return;
+    tk.ronde=m.ronde;tk.lijnen=Array.isArray(m.lijnen)?m.lijnen:[];tk.geraden=Array.isArray(m.geraden)?m.geraden:[];tkTeken();tkToon();
+  } else if(m.t==='lijn'){
+    if(!tk.ronde||m.ronde!==tk.ronde.id||!Array.isArray(m.p))return;
+    let l=tk.lijnen.find(x=>x.id===m.id);
+    if(!l){l={id:m.id,k:m.k,d:m.d,p:[]};tk.lijnen.push(l);}
+    const van=Math.max(0,l.p.length-1);l.p=l.p.concat(m.p);tkTekenLijn(l,van);
+  } else if(m.t==='wis'){
+    if(tk.ronde&&m.ronde===tk.ronde.id){tk.lijnen=[];tkTeken();}
+  } else if(m.t==='raad'){
+    if(!tk.ronde||m.ronde!==tk.ronde.id)return;
+    const goed=tkIsTekenaar()?tkKlopt(m.tekst,tk.ronde):false;
+    tk.geraden.push({naam:String(m.naam||'?').slice(0,20),tekst:String(m.tekst||'').slice(0,40),goed});tkToonGeraden();
+    if(goed)tkGoed(m.naam);
+  } else if(m.t==='goed'){
+    if(!tk.ronde||m.ronde!==tk.ronde.id)return;
+    tk.ronde.klaar={naam:m.naam};tk.ronde.woord=m.woord;tk.ronde.emoji=m.emoji;
+    const g=tk.geraden.filter(x=>x.naam===m.naam).pop();if(g)g.goed=true;
+    tkPunt(m.naam);tkToon();tkToonGeraden();
+  }
+}
+function tkGoedNr(i){const g=tk.geraden[i];if(g){g.goed=true;tkGoed(g.naam);}}
+// Tekenaar beslist of het goed is (alleen hij kent het woord)
+function tkGoed(naam){
+  if(!tkIsTekenaar()||tk.ronde.klaar)return;
+  tk.ronde.klaar={naam};tkPunt(naam);
+  tkZend({t:'goed',ronde:tk.ronde.id,naam,woord:tk.ronde.woord,emoji:tk.ronde.emoji});
+  tkToon();tkToonGeraden();
+}
+function tkPunten(){try{return JSON.parse(localStorage.getItem('la_teken_punten')||'{}')||{};}catch(e){return {};}}
+function tkPunt(naam){const p=tkPunten();naam=String(naam||'?').slice(0,20);p[naam]=(p[naam]||0)+1;localStorage.setItem('la_teken_punten',JSON.stringify(p));tkToonPunten();}
+function tkToonPunten(){const e=document.getElementById('tkPunten');if(!e)return;const p=tkPunten(),k=Object.keys(p);e.textContent=k.length?'🏆 Goed geraden: '+k.map(n=>n+' '+p[n]).join(' · '):'';}
+function tkIkTeken(){
+  let w;do{w=TK_WOORDEN[Math.floor(Math.random()*TK_WOORDEN.length)];}while(tk.ronde&&tk.ronde.woord===w[0]&&TK_WOORDEN.length>1);
+  tk.ronde={id:chatMijnId()+'-'+Date.now().toString(36),van:chatMijnId(),naam:tkIk(),woord:w[0],emoji:w[1],ook:w[2]||[],letters:w[0].length};
+  tk.lijnen=[];tk.geraden=[];tkTeken();tkToon();
+  // de rader krijgt het woord niet te zien (alleen hoeveel letters)
+  tkZend({t:'ronde',ronde:{id:tk.ronde.id,van:tk.ronde.van,naam:tk.ronde.naam,letters:tk.ronde.letters}});
+}
+function tkToon(){
+  const rol=document.getElementById('tkRol');if(!rol)return;
+  const opd=document.getElementById('tkOpdracht'),r=tk.ronde,ik=tkIsTekenaar();
+  document.getElementById('tkGereedschap').style.display=ik&&!(r&&r.klaar)?'flex':'none';
+  document.getElementById('tkRaadVak').style.display=r&&!ik&&!r.klaar?'flex':'none';
+  document.getElementById('tkAnderKnop').style.display=ik&&!(r&&r.klaar)?'inline-block':'none';
+  document.getElementById('tkDoek').style.cursor=ik?'crosshair':'default';
+  if(!r){rol.textContent='🎨 Tekenen & raden';opd.innerHTML='Wie gaat er tekenen? Druk op 🖌️ Ik ga tekenen.<br><span style="font-size:13px;font-weight:700;color:#cbd5e1">De ander opent ook 🎨 Tekenen &amp; raden en ziet je tekening meteen.</span>';return;}
+  if(r.klaar){
+    rol.textContent='🎉 Geraden!';
+    opd.innerHTML='🎉 <b>'+kalEsc(r.klaar.naam)+'</b> heeft het goed geraden: <b>'+kalEsc(r.woord||'')+' '+(r.emoji||'')+'</b><br><span style="font-size:13px;font-weight:700;color:#cbd5e1">Druk op 🖌️ Ik ga tekenen voor een nieuwe ronde.</span>';
+    return;
+  }
+  if(ik){rol.textContent='🖌️ Jij tekent';opd.innerHTML='Jij moet een <span style="font-size:22px">'+kalEsc(r.woord)+' '+r.emoji+'</span> tekenen!<br><span style="font-size:13px;font-weight:700;color:#cbd5e1">Niet zeggen wat het is! De ander typt wat het is.</span>';}
+  else{rol.textContent='🤔 Jij raadt';opd.innerHTML='<b>'+kalEsc(r.naam)+'</b> is aan het tekenen...<br>Wat is het? <span style="letter-spacing:4px">'+'_ '.repeat(r.letters||0)+'</span> <span style="font-size:13px;color:#cbd5e1">('+(r.letters||'?')+' letters)</span>';}
+}
+function tkToonGeraden(){
+  const e=document.getElementById('tkGeraden');if(!e)return;
+  if(!tk.geraden.length){e.innerHTML='<span style="color:#98989d">Nog niks geraden.</span>';return;}
+  const ik=tkIsTekenaar()&&tk.ronde&&!tk.ronde.klaar;
+  const o=Math.max(0,tk.geraden.length-30);
+  e.innerHTML=tk.geraden.slice(-30).map((g,i)=>'<div style="display:flex;align-items:center;gap:6px">'+(g.goed?'✅':'❌')+' <b>'+kalEsc(g.naam)+':</b> '+kalEsc(g.tekst)+(ik&&!g.goed?' <button class="sp-knop" style="margin:0 0 0 auto;padding:3px 8px;font-size:12px" onclick="tkGoedNr('+(o+i)+')">Toch goed 👍</button>':'')+'</div>').join('');
+  e.scrollTop=e.scrollHeight;
+}
+function tkRaad(){
+  const i=document.getElementById('tkRaadIn'),t=(i.value||'').trim().slice(0,40);
+  if(!t||!tk.ronde||tkIsTekenaar()||tk.ronde.klaar)return;
+  i.value='';tk.geraden.push({naam:tkIk(),tekst:t,goed:false});tkToonGeraden();
+  tkZend({t:'raad',ronde:tk.ronde.id,naam:tkIk(),tekst:t});
+}
+// ── Het tekenvel ──
+function tkCtx(){const c=document.getElementById('tkDoek');return c&&c.getContext('2d');}
+function tkTeken(){const c=document.getElementById('tkDoek'),x=tkCtx();if(!x)return;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);tk.lijnen.forEach(l=>tkTekenLijn(l,0));}
+function tkTekenLijn(l,van){
+  const c=document.getElementById('tkDoek'),x=tkCtx();if(!x||!l.p.length)return;
+  x.strokeStyle=l.k||'#111';x.fillStyle=l.k||'#111';x.lineWidth=+l.d||9;x.lineCap='round';x.lineJoin='round';
+  const W=c.width,H=c.height,p=l.p;
+  if(p.length===1){x.beginPath();x.arc(p[0][0]*W,p[0][1]*H,(+l.d||9)/2,0,Math.PI*2);x.fill();return;}
+  x.beginPath();x.moveTo(p[van][0]*W,p[van][1]*H);for(let i=van+1;i<p.length;i++)x.lineTo(p[i][0]*W,p[i][1]*H);x.stroke();
+}
+function tkKies(k){tk.kleur=k;tk.gum=false;tkKleurKnoppen();}
+function tkGum(){tk.gum=true;tkKleurKnoppen();}
+function tkKleurKnoppen(){const e=document.getElementById('tkKleuren');if(!e)return;e.innerHTML=TK_KLEUREN.map(k=>'<button onclick="tkKies(\''+k+'\')" style="width:28px;height:28px;border-radius:50%;background:'+k+';border:'+(k===tk.kleur&&!tk.gum?'3px solid #fff':'2px solid rgba(255,255,255,.3)')+';cursor:pointer;padding:0"></button>').join('');}
+function tkWisAlles(stuur){if(!tkIsTekenaar())return;tk.lijnen=[];tkTeken();if(stuur)tkZend({t:'wis',ronde:tk.ronde.id});}
+function tkStuurBuf(){tk.stuurTimer=null;const l=tk.huidig;if(!l||!tk.stuurBuf.length)return;
+  tkZend({t:'lijn',ronde:tk.ronde.id,id:l.id,k:l.k,d:l.d,p:tk.stuurBuf});tk.stuurBuf=[];}
+function tkPos(ev){const c=document.getElementById('tkDoek'),r=c.getBoundingClientRect();
+  return [Math.round(Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))*1000)/1000,Math.round(Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))*1000)/1000];}
+function tkDoekKlaar(){
+  const c=document.getElementById('tkDoek');if(!c||c.dataset.klaar)return;c.dataset.klaar='1';
+  c.addEventListener('pointerdown',ev=>{
+    if(!tkIsTekenaar()||tk.ronde.klaar)return;ev.preventDefault();try{c.setPointerCapture(ev.pointerId);}catch(e){}
+    if(tk.huidig)tkStuurBuf();
+    const l={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),k:tk.gum?'#ffffff':tk.kleur,d:tk.gum?28:+document.getElementById('tkDikte').value,p:[tkPos(ev)]};
+    tk.huidig=l;tk.lijnen.push(l);tk.stuurBuf=[l.p[0]];tkTekenLijn(l,0);
+    if(!tk.stuurTimer)tk.stuurTimer=setTimeout(tkStuurBuf,60);
+  });
+  c.addEventListener('pointermove',ev=>{
+    const l=tk.huidig;if(!l)return;ev.preventDefault();
+    const p=tkPos(ev),v=l.p[l.p.length-1];if(Math.abs(p[0]-v[0])+Math.abs(p[1]-v[1])<0.003)return;
+    l.p.push(p);tk.stuurBuf.push(p);tkTekenLijn(l,l.p.length-2);
+    if(!tk.stuurTimer)tk.stuurTimer=setTimeout(tkStuurBuf,60);
+  });
+  const eind=()=>{if(!tk.huidig)return;if(tk.stuurTimer){clearTimeout(tk.stuurTimer);}tkStuurBuf();tk.huidig=null;};
+  c.addEventListener('pointerup',eind);c.addEventListener('pointercancel',eind);
+}
+function tkOpen(){tk.open=true;tkDoekKlaar();tkKleurKnoppen();tkTeken();tkToon();tkToonGeraden();tkToonPunten();tkVerbind();
+  if(tk.net&&tk.net.lijnen.some(l=>l.open)){tkStatus('🟢 verbonden','#30d158');tkZend({t:'hoi',naam:tkIk()});}}
 function muzPlMaak(naam){naam=String(naam||'').trim().slice(0,40);if(!naam)return null;const l=muzPls(),pl={id:'pl'+Date.now(),naam,liedjes:[]};l.push(pl);muzPlsBewaar(l);return pl;}
 function muzToonPlaylists(){
   muz.lijst=[];muz.nr=-1;muz.pl=null;muz.plOpen=true;muzToonLijst();
@@ -5343,7 +5526,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',muziek:'🎵 Muziek'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -5506,6 +5689,7 @@ function homePagina(naam){
   if(naam==='radio')radioToon();
   if(naam==='mailbox')mailboxToon();
   if(naam==='muziek')muzPaginaOpen();
+  tk.open=naam==='tekenen';if(tk.open)tkOpen();
   chatPaginaOpen=naam==='chat';if(chatPaginaOpen)chatOpen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
 }
