@@ -4646,7 +4646,7 @@ let muz={lijst:[],nr:-1};
 const MUZ_LEEG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#1e293b"/><text x="5" y="7" font-size="6" text-anchor="middle">🎵</text></svg>');
 function muzEsc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function muzFavs(){try{return JSON.parse(localStorage.getItem('la_muziek_fav')||'[]')||[];}catch(e){return [];}}
-function muzPaginaOpen(){if(muz.nr<0){muzToonFav();muzPlTegels();}}
+function muzPaginaOpen(){try{muzSyncStart();}catch(e){}if(muz.nr<0){muzToonFav();muzPlTegels();}}
 // Bij openen van Muziek: je playlists meteen onder je opgeslagen liedjes laten zien
 function muzPlTegels(){
   const l=muzPls(),v=document.getElementById('muzPlVak');if(!v)return;
@@ -4696,7 +4696,42 @@ function muzToonFav(){
 }
 // ── Playlists (bewaard in la_muziek_playlists) ──
 function muzPls(){try{return JSON.parse(localStorage.getItem('la_muziek_playlists')||'[]')||[];}catch(e){return [];}}
-function muzPlsBewaar(l){localStorage.setItem('la_muziek_playlists',JSON.stringify(l));}
+function muzPlsBewaar(l){localStorage.setItem('la_muziek_playlists',JSON.stringify(l));muzSyncGewijzigd();}
+// ── Sync: opgeslagen liedjes + playlists per gebruiker (Armin/Faro) op al je apparaten ──
+// Via dezelfde gratis MQTT-servers als de chat; het nieuwste lijstje wint (la_muziek_tijd).
+let muzSync=null;
+function muzSyncGebruiker(){return String(localStorage.getItem('la_actieve_gebruiker')||'Armin').replace(/[^\w-]/g,'_').slice(0,30)||'Armin';}
+function muzSyncTijd(){return +localStorage.getItem('la_muziek_tijd')||0;}
+function muzSyncData(){return {t:'muziek',fav:muzFavs(),pls:muzPls(),tijd:muzSyncTijd()};}
+function muzSyncStuur(){if(!muzSync)return;const d=muzSyncData();if(!d.tijd)return;muzSync.lijnen.forEach(l=>l.stuur&&l.stuur(d,true));}
+function muzSyncGewijzigd(){try{localStorage.setItem('la_muziek_tijd',String(Date.now()));}catch(e){}try{muzSyncStart();}catch(e){}muzSyncStuur();setTimeout(muzSyncStuur,2000);}
+function muzSyncOntvang(m){
+  if(!m||m.t!=='muziek'||!Array.isArray(m.fav)||!Array.isArray(m.pls))return;
+  const mijn=muzSyncTijd();
+  if((+m.tijd||0)>mijn){
+    localStorage.setItem('la_muziek_fav',JSON.stringify(m.fav.slice(0,200)));
+    localStorage.setItem('la_muziek_playlists',JSON.stringify(m.pls.slice(0,100)));
+    localStorage.setItem('la_muziek_tijd',String(+m.tijd));
+    const pg=document.querySelector('[data-pagina="muziek"]');
+    if(pg&&pg.style.display!=='none'&&muz.nr<0){if(muz.pl)muzOpenPlaylist(muz.pl);else if(muz.plOpen)muzToonPlaylists();else{muzToonFav();muzPlTegels();}}
+  } else if((+m.tijd||0)<mijn)muzSyncStuur();
+}
+function muzSyncStart(){
+  if(typeof pfMqttVerbind!=='function'||typeof FAMILIE_GROEP==='undefined')return;
+  const topic='ryanappz1/muziek/v1/'+FAMILIE_GROEP+'/'+muzSyncGebruiker();
+  if(muzSync&&muzSync.topic===topic)return;
+  if(muzSync){const o=muzSync;muzSync=null;o.lijnen.forEach(l=>l.sluit&&l.sluit());}
+  // oude lijstjes (van voor de sync) krijgen een tijd, zodat ze naar je andere apparaten gaan
+  if(!muzSyncTijd()&&(muzFavs().length||muzPls().length))localStorage.setItem('la_muziek_tijd',String(Date.now()));
+  const n={topic,lijnen:[]};muzSync=n;
+  const verbind=(url,poging)=>{
+    const l=pfMqttVerbind(url,'ra1m-'+Math.random().toString(36).slice(2,10),topic,muzSyncOntvang,
+      ()=>{setTimeout(()=>{if(muzSync===n&&l.open&&muzSyncTijd())l.stuur(muzSyncData(),true);},3000);},
+      ()=>{if(muzSync!==n)return;n.lijnen=n.lijnen.filter(x=>x!==l);setTimeout(()=>{if(muzSync===n)verbind(url,(poging||0)+1);},Math.min(30000,3000*((poging||0)+1)));});
+    n.lijnen.push(l);};
+  PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
+}
+setTimeout(()=>{try{muzSyncStart();}catch(e){}},2500);
 function muzPlMaak(naam){naam=String(naam||'').trim().slice(0,40);if(!naam)return null;const l=muzPls(),pl={id:'pl'+Date.now(),naam,liedjes:[]};l.push(pl);muzPlsBewaar(l);return pl;}
 function muzToonPlaylists(){
   muz.lijst=[];muz.nr=-1;muz.pl=null;muz.plOpen=true;muzToonLijst();
@@ -4878,7 +4913,7 @@ function muzFavKnopToon(){const x=muz.lijst[muz.nr];document.getElementById('muz
 function muzFavWissel(){
   const x=muz.lijst[muz.nr];if(!x||x.eigen)return;let f=muzFavs();
   if(f.some(y=>y.id===x.id))f=f.filter(y=>y.id!==x.id);else f.unshift(x);
-  localStorage.setItem('la_muziek_fav',JSON.stringify(f.slice(0,200)));muzFavKnopToon();muzToonLijst();
+  localStorage.setItem('la_muziek_fav',JSON.stringify(f.slice(0,200)));muzSyncGewijzigd();muzFavKnopToon();muzToonLijst();
 }
 (function(){
   const a=document.getElementById('muzAudio');if(!a)return;
