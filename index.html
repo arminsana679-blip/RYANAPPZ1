@@ -1348,6 +1348,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="handig" data-zoek="weer het weer van vandaag." onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="hk-boven"><span class="hk-ico">🌤️</span><div><b>Weer</b><span>Het weer van vandaag.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="kalender dagen, verjaardagen en notities." onclick="homePagina('kalender')" style="--k:#7c3aed"><span id="kalTegelBadge" class="hk-badge" style="display:none">📝</span><div class="hk-boven"><span class="hk-ico">📅</span><div><b>Kalender</b><span>Dagen, verjaardagen en notities.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="mijn tekst schrijf je eigen tekst." onclick="homePagina('tekst')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">✏️</span><div><b>Mijn tekst</b><span>Schrijf je eigen tekst.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="handig" data-zoek="winkels open is de winkel open? lidl albert heijn jumbo aldi" onclick="homePagina('winkels')" style="--k:#30d158"><div class="hk-boven"><span class="hk-ico">🏪</span><div><b>Winkels open?</b><span>Is de Lidl nu open?</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="internet snel naar je websites." onclick="homePagina('internet')" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">🌍</span><div><b>Internet</b><span>Snel naar je websites.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="bluetooth apparaten verbinden hartslag batterij." onclick="homePagina('bluetooth')" style="--k:#3b82f6"><div class="hk-boven"><span class="hk-ico">🔵</span><div><b>Bluetooth</b><span>Apparaten verbinden.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="app-info alles over de app." onclick="homePagina('info')" style="--k:#16a34a"><div class="hk-boven"><span class="hk-ico">ℹ️</span><div><b>App-info</b><span>Alles over de app.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
@@ -1558,6 +1559,28 @@ function resetAlleGebruikers(){
           <button class="sp-knop" style="margin:0" onclick="netToevoegen()">Bewaar</button>
         </div>
       </div>
+    </div>
+    <div class="home-pagina" data-pagina="winkels" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div class="kwk-titel">🏪 Is de winkel open?</div>
+        <div style="display:flex;gap:6px">
+          <input id="wkZoekIn" type="search" maxlength="40" placeholder="Welke winkel? Bijv. Lidl" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')wkZoek()">
+          <button class="sp-knop" style="margin:0" onclick="wkZoek()">🔍 Zoek</button>
+        </div>
+        <div id="wkSnel" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"></div>
+        <div style="margin-top:8px;font-size:13px;color:#e2e8f0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span>In de buurt van <b id="wkPlekNaam">Nijverdal</b></span>
+          <button class="sp-knop" style="margin:0;padding:5px 9px;font-size:12px" onclick="wkMijnPlek(this)">📍 Mijn plek</button>
+          <button class="sp-knop" style="margin:0;padding:5px 9px;font-size:12px" onclick="wkPlekKiezen()">✏️ Andere plaats</button>
+        </div>
+        <div id="wkPlekVak" style="display:none;margin-top:6px;gap:6px">
+          <input id="wkPlekIn" placeholder="Plaats, bijv. Hellendoorn" onkeydown="if(event.key==='Enter')wkPlekZoek()" style="flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:14px">
+          <button class="sp-knop" style="margin:0;padding:6px 10px" onclick="wkPlekZoek()">OK</button>
+        </div>
+      </div>
+      <div id="wkStatus" style="text-align:center;font-size:13px;font-weight:700;color:#e2e8f0;margin:6px 0;min-height:18px"></div>
+      <div id="wkLijst" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div style="font-size:11px;color:#98989d;text-align:center;margin:10px 0">Openingstijden komen van OpenStreetMap. Feestdagen kunnen anders zijn: kijk bij twijfel even op de site van de winkel.</div>
     </div>
     <div class="home-pagina" data-pagina="tekenen" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
@@ -5543,7 +5566,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -5791,6 +5814,163 @@ function btLijstToon(){
   if(focusId){const i=document.getElementById(focusId);if(i){i.focus();try{i.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
   el.querySelectorAll('.bt-log').forEach(l=>{if(logScroll[l.dataset.id]!==false)l.scrollTop=l.scrollHeight;});
 }
+// ===== 🏪 Winkels: is de winkel open? (OpenStreetMap / Overpass) =====
+const WK_STANDAARD={naam:'Nijverdal',lat:52.3660,lon:6.4660};
+const WK_SNEL=['Lidl','Albert Heijn','Jumbo','Aldi','Plus','Action','Kruidvat','Etos','Hema','Apotheek'];
+const WK_DAGEN=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const WK_DAGNAAM=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const WK_SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+let wkBezig=0;
+function wkPlek(){try{const p=JSON.parse(localStorage.getItem('la_winkel_plek')||'null');if(p&&p.lat)return p;}catch(e){}return WK_STANDAARD;}
+function wkToon(){
+  document.getElementById('wkPlekNaam').textContent=wkPlek().naam;
+  const s=document.getElementById('wkSnel');
+  if(!s.children.length)WK_SNEL.forEach(n=>{const b=document.createElement('button');b.className='sp-knop';b.style.cssText='margin:0;padding:5px 10px;font-size:12px';b.textContent=n;b.onclick=()=>{document.getElementById('wkZoekIn').value=n;wkZoek();};s.appendChild(b);});
+  if(!document.getElementById('wkLijst').children.length)document.getElementById('wkStatus').textContent='Typ een winkel of druk op een knop hierboven.';
+}
+function wkPlekKiezen(){const v=document.getElementById('wkPlekVak');v.style.display=v.style.display==='flex'?'none':'flex';if(v.style.display==='flex')document.getElementById('wkPlekIn').focus();}
+function wkZetPlek(p){try{localStorage.setItem('la_winkel_plek',JSON.stringify(p));}catch(e){}document.getElementById('wkPlekNaam').textContent=p.naam;if(document.getElementById('wkZoekIn').value.trim())wkZoek();}
+function wkPlekZoek(){
+  const inp=document.getElementById('wkPlekIn'),q=inp.value.trim();if(!q)return;
+  fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{
+    const r=d.results&&d.results[0];
+    if(!r){inp.value='';inp.placeholder='Niet gevonden, probeer opnieuw';return;}
+    document.getElementById('wkPlekVak').style.display='none';inp.value='';
+    wkZetPlek({naam:r.name,lat:r.latitude,lon:r.longitude});
+  }).catch(()=>{inp.value='';inp.placeholder='Geen internet?';});
+}
+function wkMijnPlek(knop){
+  if(!navigator.geolocation){knop.textContent='Kan niet op dit apparaat';return;}
+  knop.textContent='⏳ Zoeken...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    knop.textContent='📍 Mijn plek';
+    wkZetPlek({naam:'mijn plek',lat:+pos.coords.latitude.toFixed(4),lon:+pos.coords.longitude.toFixed(4)});
+  },()=>{knop.textContent='📍 Geen toestemming';},{timeout:12000});
+}
+// --- openingstijden lezen (bijv. "Mo-Sa 08:00-21:00; Su 12:00-18:00; PH off") ---
+function wkIsFeestdag(d){
+  const f=kwkFeestdagen(d.getFullYear())[d.getMonth()+'-'+d.getDate()];
+  return !!f&&!/Sinterklaas|Oudejaars|Bevrijding/.test(f);
+}
+function wkTijdenVoorDag(oh,datum){
+  // geeft [[begin,eind],...] in minuten, of null als we het niet snappen
+  oh=String(oh||'').replace(/"[^"]*"/g,'').trim();
+  if(!oh)return null;
+  if(/^24\/7$/.test(oh))return [[0,1440]];
+  const dag=datum.getDay(),fd=wkIsFeestdag(datum);
+  const regels=oh.replace(/(\d)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g,'$1;').split(/;|\|\|/).map(r=>r.trim()).filter(Boolean);
+  let uit=null,iets=false;
+  for(const regel of regels){
+    let m=regel.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)(.*)$/);
+    let dagDeel='',tijdDeel=regel;
+    if(m){dagDeel=m[1].trim();tijdDeel=m[2].trim();}
+    if(/^24\/7$/.test(tijdDeel)||tijdDeel===''&&dagDeel)tijdDeel='00:00-24:00';
+    let geldt;
+    if(!dagDeel)geldt=true;
+    else{
+      geldt=false;let heeftPH=false,heeftDag=false;
+      for(const st of dagDeel.split(',').map(s=>s.trim()).filter(Boolean)){
+        if(st==='PH'){heeftPH=true;if(fd)geldt=true;continue;}
+        heeftDag=true;
+        const [a,b]=st.split('-').map(s=>WK_DAGEN.indexOf(s.trim()));
+        if(a<0||(b!==undefined&&b<0))return null;
+        if(b===undefined){if(a===dag)geldt=true;}
+        else{let i=a;for(let n=0;n<7;n++){if(i===dag)geldt=true;if(i===b)break;i=(i+1)%7;}}
+      }
+      if(heeftPH&&!heeftDag&&!fd)geldt=false;
+      // gewone dag-regels gelden niet meer op een feestdag als er een PH-regel bestaat (die komt meestal achteraan)
+    }
+    let tijden;
+    if(/^(off|closed|gesloten)$/i.test(tijdDeel))tijden=[];
+    else{
+      tijden=[];
+      for(const t of tijdDeel.split(',').map(s=>s.trim())){
+        const x=t.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/),y=t.match(/^(\d{1,2}):(\d{2})\+$/);
+        if(x){const b=+x[1]*60+ +x[2];let e=+x[3]*60+ +x[4];if(e<=b)e+=1440;tijden.push([b,e]);}
+        else if(y){tijden.push([+y[1]*60+ +y[2],1440]);}
+        else return null;
+      }
+    }
+    iets=true;
+    if(geldt)uit=tijden;
+  }
+  if(!iets)return null;
+  return uit||[];
+}
+function wkKlok(min){min=min%1440;return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');}
+function wkStatusVan(oh,nu){
+  nu=nu||new Date();
+  const vandaag=wkTijdenVoorDag(oh,nu);
+  if(vandaag===null)return {soort:'onbekend',tekst:'Tijden onbekend'};
+  const gister=new Date(nu);gister.setDate(gister.getDate()-1);
+  const tg=wkTijdenVoorDag(oh,gister)||[];
+  const m=nu.getHours()*60+nu.getMinutes();
+  const vandaagTekst=vandaag.length?vandaag.map(([b,e])=>wkKlok(b)+' - '+(e>=1440&&e%1440===0?'24:00':wkKlok(e))).join(', '):'vandaag dicht';
+  if(vandaag.length===1&&vandaag[0][0]===0&&vandaag[0][1]>=1440)return {soort:'open',tekst:'Open, 24 uur',vandaag:'hele dag open'};
+  for(const [b,e] of tg)if(e>1440&&m<e-1440)return {soort:'open',tekst:'Open tot '+wkKlok(e),vandaag:vandaagTekst,bijna:e-1440-m<=30};
+  for(const [b,e] of vandaag)if(m>=b&&m<e)return {soort:'open',tekst:'Open tot '+(e===1440?'24:00':wkKlok(e)),vandaag:vandaagTekst,bijna:e-m<=30};
+  for(const [b] of vandaag.slice().sort((p,q)=>p[0]-q[0]))if(b>m)return {soort:'dicht',tekst:'Dicht · gaat vandaag open om '+wkKlok(b),vandaag:vandaagTekst};
+  for(let n=1;n<=7;n++){
+    const d=new Date(nu);d.setDate(d.getDate()+n);
+    const t=wkTijdenVoorDag(oh,d);
+    if(t&&t.length){const b=Math.min(...t.map(x=>x[0]));return {soort:'dicht',tekst:'Dicht · gaat '+(n===1?'morgen':WK_DAGNAAM[d.getDay()])+' open om '+wkKlok(b),vandaag:vandaagTekst};}
+  }
+  return {soort:'dicht',tekst:'Dicht',vandaag:vandaagTekst};
+}
+// --- zoeken ---
+function wkAfstand(a,b,c,d){const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R;}
+async function wkVraag(q){
+  const body='data='+encodeURIComponent(q);
+  for(const s of WK_SERVERS){
+    try{
+      const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+      const r=await fetch(s,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:ctl.signal});
+      clearTimeout(to);
+      if(r.ok)return await r.json();
+    }catch(e){}
+  }
+  try{const r=await fetch('/api/winkels?q='+encodeURIComponent(q));if(r.ok){const d=await r.json();if(d)return d;}}catch(e){}
+  return null;
+}
+async function wkZoek(){
+  const naam=document.getElementById('wkZoekIn').value.trim().slice(0,40);
+  const st=document.getElementById('wkStatus'),lijst=document.getElementById('wkLijst');
+  if(!naam){st.textContent='Typ eerst een winkel, bijv. Lidl.';return;}
+  const p=wkPlek(),nr=++wkBezig;
+  const re=naam.replace(/[.*+?^${}()|[\]\\"]/g,'\\$&').replace(/\s+/g,'.?');
+  lijst.innerHTML='';st.textContent='⏳ '+naam+' zoeken in de buurt van '+p.naam+'...';
+  let gevonden=[];
+  for(const straal of [10000,30000]){
+    const rond='(around:'+straal+','+p.lat+','+p.lon+')';
+    const q='[out:json][timeout:25];(nwr["shop"]["name"~"'+re+'",i]'+rond+';nwr["shop"]["brand"~"'+re+'",i]'+rond+';nwr["amenity"]["name"~"'+re+'",i]'+rond+';'+(/apothe/i.test(naam)?'nwr["amenity"="pharmacy"]'+rond+';':'')+');out center tags 80;';
+    const d=await wkVraag(q);
+    if(nr!==wkBezig)return;
+    if(!d){st.textContent='😕 Kan nu niet zoeken. Heb je internet? Probeer het zo nog eens.';return;}
+    const gezien={};
+    gevonden=(d.elements||[]).map(e=>{
+      const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};
+      return {t,la,lo,km:la!=null?wkAfstand(p.lat,p.lon,la,lo):999};
+    }).filter(x=>x.la!=null&&(x.t.name||x.t.brand)).filter(x=>{const k=(x.t.name||x.t.brand)+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,15);
+    if(gevonden.length)break;
+  }
+  if(!gevonden.length){st.textContent='Geen '+naam+' gevonden in de buurt van '+p.naam+'.';return;}
+  const nu=new Date();let open=0;
+  gevonden.forEach(x=>{
+    const s=wkStatusVan(x.t.opening_hours,nu);if(s.soort==='open')open++;
+    const kleur=s.soort==='open'?(s.bijna?'#ff9f0a':'#30d158'):s.soort==='dicht'?'#ff453a':'#8e8e93';
+    const adres=[[x.t['addr:street'],x.t['addr:housenumber']].filter(Boolean).join(' '),x.t['addr:city']].filter(Boolean).join(', ');
+    const k=document.createElement('div');k.className='kwk-kaart';k.style.cssText='text-align:left;margin:0;border-left:5px solid '+kleur;
+    k.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div style="font-size:16px;font-weight:900;color:#fff"></div><div class="wk-adres" style="font-size:12px;color:#cbd5e1"></div></div><div style="font-size:12px;font-weight:800;color:#e2e8f0;white-space:nowrap">'+(x.km<1?Math.round(x.km*1000)+' m':x.km.toFixed(1).replace('.',',')+' km')+'</div></div>'
+      +'<div style="margin-top:6px;font-size:15px;font-weight:900;color:'+kleur+'">'+(s.soort==='open'?'🟢 ':s.soort==='dicht'?'🔴 ':'⚪ ')+s.tekst+(s.bijna?' (bijna dicht!)':'')+'</div>'
+      +'<div class="wk-tijden" style="font-size:12px;color:#cbd5e1;margin-top:2px"></div>'
+      +'<div style="margin-top:6px"><a class="sp-knop" style="margin:0;padding:5px 10px;font-size:12px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+x.la+','+x.lo+'">🗺️ Route</a></div>';
+    k.children[0].children[0].children[0].textContent=x.t.name||x.t.brand;
+    k.querySelector('.wk-adres').textContent=adres;
+    k.querySelector('.wk-tijden').textContent=s.soort==='onbekend'?(x.t.opening_hours?'Tijden: '+x.t.opening_hours:'Geen openingstijden bekend'):'Vandaag: '+s.vandaag;
+    lijst.appendChild(k);
+  });
+  st.textContent=gevonden.length+' gevonden · '+open+' nu open · '+nu.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+}
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
@@ -5806,6 +5986,7 @@ function homePagina(naam){
   if(naam==='internet')netToon();
   if(naam==='bluetooth')btToon();
   if(naam==='radio')radioToon();
+  if(naam==='winkels')wkToon();
   if(naam==='mailbox')mailboxToon();
   if(naam==='muziek')muzPaginaOpen();
   tk.open=naam==='tekenen';if(tk.open)tkOpen();
