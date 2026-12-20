@@ -5679,6 +5679,7 @@ function tvMaakLaag(){
     '<div id="tvWat" style="font-size:13px;color:#cbd5e1;margin-bottom:8px"></div>'+
     '<div id="tvLijstVak" style="display:flex;flex-direction:column;gap:6px"></div>'+
     '<div id="tvMeld" style="font-size:12px;color:#a5b4fc;margin-top:8px;min-height:15px"></div>'+
+    '<div id="tvVerb" style="font-size:11px;color:#98989d;margin-top:2px"></div>'+
     '<button id="tvCastKnop" class="sp-knop" style="margin:8px 0 0;width:100%" onclick="tvCast()">📡 Chromecast / AirPlay</button>'+
     '<div style="font-size:11px;color:#98989d;margin-top:10px;line-height:1.4">Staat je tv er niet bij? Open op de tv de internet-app (browser) en ga naar <b>ryanappz1.vercel.app/tv.html</b>. Druk daar op Start en laat het open staan.</div>'+
     '<button class="sp-knop" style="margin:10px 0 0;width:100%" onclick="tvKiezerDicht()">Klaar</button></div>';
@@ -5702,6 +5703,7 @@ function tvKiezerOpen(soort){tvSoort=soort;tvVerbind();const b=tvMaakLaag();b.st
 function tvKiezerDicht(){const b=document.getElementById('tvLaag');if(b)b.style.display='none';clearInterval(tvTik);}
 function tvOnline(){const nu=Date.now();return Object.entries(tvLijst).filter(([id,v])=>nu-v.t<25000);}
 function tvToon(){const v=document.getElementById('tvLijstVak');if(!v)return;const l=tvOnline();
+  const vb=document.getElementById('tvVerb');if(vb&&tvNet){const n=tvNet.lijnen.filter(x=>x.open).length;vb.textContent=n?('🟢 App verbonden met '+n+' van '+PF_MQTT_BROKERS.length+' servers'):'⏳ App maakt verbinding…';}
   v.innerHTML=l.length?l.map(([id,x])=>'<div style="display:flex;gap:6px"><button class="sp-knop" style="margin:0;flex:1;text-align:left;'+(tvGekozen===id?'background:#16a34a!important':'')+'" onclick="tvSpeelOp(\''+id+'\')">📺 '+kalEsc(x.naam)+' <span style="font-size:11px;color:#30d158">● online</span>'+(x.speelt?'<br><span style="font-size:11px;opacity:.8">🎶 '+kalEsc(x.speelt)+'</span>':'')+'</button>'+
     '<button class="sp-knop" style="margin:0" title="Stop op tv" onclick="tvStopOp(\''+id+'\')">⏹</button></div>').join(''):
     '<div style="font-size:13px;color:#cbd5e1">⏳ Zoeken naar tv\'s… Nog geen tv online.</div>';}
