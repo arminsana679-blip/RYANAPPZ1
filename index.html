@@ -1516,6 +1516,7 @@ function resetAlleGebruikers(){
           <button class="sp-knop" style="margin:0" onclick="muzVolgende(1)">⏭</button>
           <button id="muzFavKnop" class="sp-knop" style="margin:0;font-size:12px" onclick="muzFavWissel()">💾 Opslaan</button>
           <button class="sp-knop" style="margin:0;font-size:12px" onclick="muzPlKiesOpen(muz.nr)">➕ Playlist</button>
+          <button class="sp-knop" style="margin:0;font-size:12px" onclick="tvKiezerOpen('muziek')">📺 TV</button>
           <button id="muzAnderKnop" class="sp-knop" style="margin:0;font-size:12px;display:none" onclick="muzYtAnder()">🔁 Andere versie</button>
           <a id="muzYT" class="sp-knop" style="margin:0;font-size:12px" target="_blank" rel="noopener">↗️ YouTube</a>
         </div>
@@ -1655,6 +1656,7 @@ function resetAlleGebruikers(){
             <div id="radioStatus" style="font-size:12px;color:#a5b4fc;font-weight:700;min-height:15px"></div>
           </div>
           <button id="radioKnop" class="sp-knop" style="margin:0;font-size:20px;min-width:56px" onclick="radioPlayStop()">▶️</button>
+          <button class="sp-knop" style="margin:0;font-size:14px" onclick="tvKiezerOpen('radio')">📺 TV</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
           <span>🔈</span><input id="radioVolume" type="range" min="0" max="100" value="80" oninput="radioVolume(this.value)" style="flex:1"><span>🔊</span>
@@ -5655,6 +5657,68 @@ let radioAudio=null,radioNu=null,radioPoging=0;
 function radioZet(t){const e=document.getElementById('radioStatus');if(e)e.textContent=t;}
 function radioKnopZet(){const k=document.getElementById('radioKnop');if(k)k.textContent=(radioAudio&&!radioAudio.paused)?'⏹️':'▶️';
   document.querySelectorAll('#radioLijst .radio-z').forEach(b=>b.style.outline=(radioNu&&b.dataset.id===radioNu.id&&radioAudio&&!radioAudio.paused)?'3px solid #fff':'none');}
+// ── 📺 Muziek/radio naar de tv: tv opent ryanappz1.vercel.app/tv.html en is dan 'online' ──
+function tvTopic(){return 'ryanappz1/tv/v1/'+FAMILIE_GROEP;}
+let tvNet=null,tvLijst={},tvSoort='muziek',tvGekozen=null,tvTik=0;
+function tvVerbind(){
+  if(tvNet)return;tvNet={lijnen:[]};const n=tvNet;
+  const ontvang=m=>{if(m&&m.t==='tv-hier'&&m.id){tvLijst[m.id]={naam:String(m.naam||'TV').slice(0,30),t:Date.now(),speelt:m.speelt||''};tvToon();}};
+  const verbind=(url,p)=>{const l=pfMqttVerbind(url,'ra1tvk-'+Math.random().toString(36).slice(2,8),tvTopic(),ontvang,()=>{},
+    ()=>{if(tvNet!==n)return;n.lijnen=n.lijnen.filter(x=>x!==l);setTimeout(()=>{if(tvNet===n)verbind(url,(p||0)+1);},Math.min(20000,3000*((p||0)+1)));});n.lijnen.push(l);};
+  PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
+}
+function tvStuur(o){if(!tvNet)return;o.nr=Date.now()+'-'+Math.random().toString(36).slice(2,6);
+  const doe=()=>tvNet&&tvNet.lijnen.forEach(l=>l.stuur&&l.stuur(o,false));doe();setTimeout(doe,700);}
+function tvMaakLaag(){
+  let b=document.getElementById('tvLaag');if(b)return b;
+  b=document.createElement('div');b.id='tvLaag';
+  b.style.cssText='display:none;position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px';
+  b.onclick=e=>{if(e.target===b)tvKiezerDicht();};
+  b.innerHTML='<div class="kwk-kaart" style="max-width:400px;width:100%;text-align:left;background:#1c1c1e!important">'+
+    '<div class="kwk-titel">📺 Speel op de tv</div>'+
+    '<div id="tvWat" style="font-size:13px;color:#cbd5e1;margin-bottom:8px"></div>'+
+    '<div id="tvLijstVak" style="display:flex;flex-direction:column;gap:6px"></div>'+
+    '<div id="tvMeld" style="font-size:12px;color:#a5b4fc;margin-top:8px;min-height:15px"></div>'+
+    '<button id="tvCastKnop" class="sp-knop" style="margin:8px 0 0;width:100%" onclick="tvCast()">📡 Chromecast / AirPlay</button>'+
+    '<div style="font-size:11px;color:#98989d;margin-top:10px;line-height:1.4">Staat je tv er niet bij? Open op de tv de internet-app (browser) en ga naar <b>ryanappz1.vercel.app/tv.html</b>. Druk daar op Start en laat het open staan.</div>'+
+    '<button class="sp-knop" style="margin:10px 0 0;width:100%" onclick="tvKiezerDicht()">Klaar</button></div>';
+  document.body.appendChild(b);return b;
+}
+function tvWatNu(){
+  if(tvSoort==='radio'){const a=typeof radioAudio!=='undefined'?radioAudio:null;if(!radioNu||!a||!a.src)return null;
+    return {titel:radioNu.naam,artiest:'📻 Radio',hoes:'',url:a.src};}
+  const x=(typeof muz!=='undefined'&&muz.nr>=0)?muz.lijst[muz.nr]:null;if(!x)return null;
+  if(x.eigen)return {fout:'Je eigen muziekbestand staat alleen op dit apparaat, dat kan niet naar de tv.'};
+  const o={titel:x.titel,artiest:x.artiest,hoes:x.hoes||'',url:x.url};
+  if(muzYt.aan&&muzYt.ids&&muzYt.ids[muzYt.idx])o.yt=muzYt.ids[muzYt.idx];
+  return o;
+}
+function tvKiezerOpen(soort){tvSoort=soort;tvVerbind();const b=tvMaakLaag();b.style.display='flex';
+  const w=tvWatNu();document.getElementById('tvWat').textContent=w&&!w.fout?('🎶 '+w.titel+' · '+w.artiest):(w&&w.fout?w.fout:(soort==='radio'?'Zet eerst een zender aan.':'Zet eerst een liedje aan.'));
+  document.getElementById('tvMeld').textContent='';
+  const el=tvSoort==='radio'?(typeof radioAudio!=='undefined'?radioAudio:null):document.getElementById('muzAudio');
+  document.getElementById('tvCastKnop').style.display=(el&&(el.remote||el.webkitShowPlaybackTargetPicker))?'block':'none';
+  tvToon();clearInterval(tvTik);tvTik=setInterval(tvToon,2000);}
+function tvKiezerDicht(){const b=document.getElementById('tvLaag');if(b)b.style.display='none';clearInterval(tvTik);}
+function tvOnline(){const nu=Date.now();return Object.entries(tvLijst).filter(([id,v])=>nu-v.t<25000);}
+function tvToon(){const v=document.getElementById('tvLijstVak');if(!v)return;const l=tvOnline();
+  v.innerHTML=l.length?l.map(([id,x])=>'<div style="display:flex;gap:6px"><button class="sp-knop" style="margin:0;flex:1;text-align:left;'+(tvGekozen===id?'background:#16a34a!important':'')+'" onclick="tvSpeelOp(\''+id+'\')">📺 '+kalEsc(x.naam)+' <span style="font-size:11px;color:#30d158">● online</span>'+(x.speelt?'<br><span style="font-size:11px;opacity:.8">🎶 '+kalEsc(x.speelt)+'</span>':'')+'</button>'+
+    '<button class="sp-knop" style="margin:0" title="Stop op tv" onclick="tvStopOp(\''+id+'\')">⏹</button></div>').join(''):
+    '<div style="font-size:13px;color:#cbd5e1">⏳ Zoeken naar tv\'s… Nog geen tv online.</div>';}
+function tvSpeelOp(id){const w=tvWatNu(),m=document.getElementById('tvMeld');
+  if(!w){m.textContent=tvSoort==='radio'?'Zet eerst een zender aan.':'Zet eerst een liedje aan.';return;}
+  if(w.fout){m.textContent=w.fout;return;}
+  tvGekozen=id;tvStuur(Object.assign({t:'tv-speel',naar:id},w));
+  // hier stoppen, het speelt nu op de tv
+  try{if(tvSoort==='radio')radioStop();else{if(muzYt.aan&&muzYt.speler&&muzYt.klaar)muzYt.speler.pauseVideo();document.getElementById('muzAudio').pause();}}catch(e){}
+  m.textContent='✅ Gestuurd naar '+(tvLijst[id]?tvLijst[id].naam:'de tv')+'.';tvToon();}
+function tvStopOp(id){tvStuur({t:'tv-stop',naar:id});document.getElementById('tvMeld').textContent='⏹ Gestopt op '+(tvLijst[id]?tvLijst[id].naam:'de tv')+'.';}
+function tvCast(){const m=document.getElementById('tvMeld');
+  const el=tvSoort==='radio'?(typeof radioAudio!=='undefined'?radioAudio:null):document.getElementById('muzAudio');
+  if(tvSoort==='muziek'&&muzYt.aan){m.textContent='Dit liedje speelt via YouTube: gebruik het cast-icoon in de video, of kies hierboven een tv.';return;}
+  if(!el||!el.src){m.textContent='Zet eerst iets aan.';return;}
+  try{if(el.webkitShowPlaybackTargetPicker){el.webkitShowPlaybackTargetPicker();return;}
+    if(el.remote)el.remote.prompt().catch(e=>{m.textContent='Geen Chromecast gevonden (of geannuleerd).';});}catch(e){m.textContent='Dit kan je browser niet.';}}
 function radioMaakAudio(){
   if(radioAudio)return radioAudio;
   radioAudio=new Audio();radioAudio.preload='none';
