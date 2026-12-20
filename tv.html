@@ -21,7 +21,7 @@ input{font-size:2.4vw;padding:12px 16px;border-radius:12px;border:0;text-align:c
   <button class="k" onclick="tvStart()">▶️ Start TV</button>
 </div>
 <div class="w" id="scherm" style="display:none">
-  <div id="status">🟢 Online. Kies op je telefoon bij Muziek of Radio de knop 📺 TV.</div>
+  <div id="status">⏳ Verbinden…</div><div class="klein" id="verb"></div>
   <img id="hoes" alt="">
   <iframe id="yt" allow="autoplay; encrypted-media; fullscreen"></iframe>
   <div id="titel"></div><div id="artiest"></div>
@@ -99,8 +99,10 @@ function speel(m){
   else if(m.url){au.src=m.url;au.play().then(()=>zet('🎶 Speelt op deze tv')).catch(()=>zet('Druk op ⏯ om te starten'));}
   hier();
 }
+function verbToon(){const n=lijnen.filter(l=>l.open).length;document.getElementById('verb').textContent='Verbonden met '+n+' van '+PF_MQTT_BROKERS.length+' servers';
+  const s=document.getElementById('status');if(n&&!nu&&(s.textContent.startsWith('⏳')||s.textContent.startsWith('❌')))zet('🟢 Online. Kies op je telefoon bij Muziek of Radio de knop 📺 TV.');}
 function tvPauze(){if(yt.style.display==='block'){return;}if(!au.src)return;if(au.paused)au.play().catch(()=>{});else au.pause();}
-function tvStop(){nu=null;au.pause();au.removeAttribute('src');yt.src='about:blank';yt.style.display='none';document.getElementById('hoes').style.display='none';document.getElementById('titel').textContent='';document.getElementById('artiest').textContent='';zet('🟢 Online. Kies op je telefoon bij Muziek of Radio de knop 📺 TV.');hier();}
+function tvStop(){nu=null;au.pause();au.removeAttribute('src');yt.src='about:blank';yt.style.display='none';document.getElementById('hoes').style.display='none';document.getElementById('titel').textContent='';document.getElementById('artiest').textContent='';zet(lijnen.some(l=>l.open)?'🟢 Online. Kies op je telefoon bij Muziek of Radio de knop 📺 TV.':'⏳ Verbinden…');hier();}
 function tvNaam(){document.getElementById('scherm').style.display='none';document.getElementById('start').style.display='flex';}
 function tvStart(){
   const n=document.getElementById('naam').value.trim().slice(0,30)||'TV';localStorage.setItem('tv_naam',n);
@@ -109,9 +111,9 @@ function tvStart(){
   try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';au.play().catch(()=>{});}catch(e){}
   document.getElementById('start').style.display='none';document.getElementById('scherm').style.display='flex';
   if(!lijnen.length){
-    const verbind=(url,p)=>{const l=pfMqttVerbind(url,'ra1tv-'+Math.random().toString(36).slice(2,8),TV_TOPIC,ontvang,()=>hier(),
-      ()=>{lijnen=lijnen.filter(x=>x!==l);setTimeout(()=>verbind(url,(p||0)+1),Math.min(20000,3000*((p||0)+1)));});lijnen.push(l);};
-    PF_MQTT_BROKERS.forEach(u=>verbind(u,0));setInterval(hier,8000);
+    const verbind=(url,p)=>{const l=pfMqttVerbind(url,'ra1tv-'+Math.random().toString(36).slice(2,8),TV_TOPIC,ontvang,()=>{hier();verbToon();},
+      ()=>{lijnen=lijnen.filter(x=>x!==l);verbToon();setTimeout(()=>verbind(url,(p||0)+1),Math.min(20000,3000*((p||0)+1)));});lijnen.push(l);};
+    PF_MQTT_BROKERS.forEach(u=>verbind(u,0));setInterval(hier,8000);setInterval(verbToon,3000);setTimeout(()=>{if(!lijnen.some(l=>l.open))zet('❌ Deze tv krijgt geen verbinding. Probeer een andere browser op de tv (bijv. Chrome) of een ander netwerk.');},15000);
   }else hier();
 }
 au.addEventListener('ended',()=>zet('✅ Klaar'));
