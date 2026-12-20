@@ -1565,7 +1565,7 @@ function resetAlleGebruikers(){
       <div class="kwk-kaart" style="text-align:left">
         <div class="kwk-titel">🏪 Wat zoek je? Is het open?</div>
         <div style="display:flex;gap:6px">
-          <input id="wkZoekIn" type="search" maxlength="40" placeholder="Wat zoek je? Bijv. Lidl of makelaar" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')wkZoek()">
+          <input id="wkZoekIn" type="search" maxlength="40" placeholder="Wat zoek je? Bijv. Lidl, school Almelo" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')wkZoek()">
           <button class="sp-knop" style="margin:0" onclick="wkZoek()">🔍 Zoek</button>
         </div>
         <div id="wkSnel" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"></div>
@@ -5970,11 +5970,11 @@ async function wkVraag(q){
   return d&&d.elements?d:null;
 }
 // Nominatim (OpenStreetMap zoeken): snel, en geeft openingstijden mee via extratags
-async function wkNominatim(naam,p,km){
+async function wkNominatim(naam,p,km,overal){
   const dl=km/111,dn=km/(111*Math.cos(p.lat*Math.PI/180));
-  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&addressdetails=1&limit=40&bounded=1&accept-language=nl&countrycodes=nl,de,be'
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&addressdetails=1&limit='+(overal?20:40)+(overal?'':'&bounded=1')+'&accept-language=nl&countrycodes=nl,de,be'
     +'&viewbox='+(p.lon-dn).toFixed(4)+','+(p.lat+dl).toFixed(4)+','+(p.lon+dn).toFixed(4)+','+(p.lat-dl).toFixed(4)+'&q='+encodeURIComponent(naam);
-  let d=await wkHaalJson(url,null,12000);
+  let d=await wkHaalJson(url,null,8000);
   if(!Array.isArray(d))d=await wkHaalJson('/api/winkels?nom='+encodeURIComponent(url.split('?')[1]),null,15000);
   if(!Array.isArray(d))return null;
   return d.filter(x=>x.name||(x.extratags&&x.extratags.brand)).map(x=>{
@@ -6023,40 +6023,44 @@ async function wkZoek(){
   wkNavStop();
   const p=wkPlek(),nr=++wkBezig;wkFout='';
   const re=naam.replace(/[.*+?^${}()|[\]\\"]/g,'\\$&').replace(/\s+/g,'.?');
-  const soort=WK_SOORTEN.find(s=>s[0].test(naam));
+  const soortW=WK_SOORTEN.find(s=>s[0].test(naam));
+  // alleen een soort-zoekopdracht als er niks anders bij staat ("school" wel, "school Almelo" of "Het Noordik" gewoon op naam)
+  const soort=soortW&&!naam.replace(soortW[0],'').replace(/[^\p{L}\d]/gu,'').trim()?soortW:null;
   lijst.innerHTML='';st.textContent='⏳ '+naam+' zoeken in de buurt van '+p.naam+'...';
   let gevonden=[],gelukt=false;
   const maak=lijstEl=>{const gezien={};return lijstEl.map(e=>{
       const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};
       return {t,la,lo,km:la!=null?wkAfstand(p.lat,p.lon,la,lo):999};
-    }).filter(x=>x.la!=null&&!isNaN(x.la)&&(x.t.name||x.t.brand||soort)).filter(x=>{const k=(x.t.name||x.t.brand||'').toLowerCase()+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,20);};
-  for(const straal of [10,30]){
-    const rond='(around:'+straal*1000+','+p.lat+','+p.lon+')';
-    let el=[];
-    if(soort){
-      // een soort plek (makelaar, huisarts...): Overpass op soort + Nominatim op naam, tegelijk
-      const [d,n]=await Promise.all([wkVraag('[out:json][timeout:20];nwr'+soort[1]+rond+';out tags center 60;'),wkNominatim(naam,p,straal)]);
-      if(nr!==wkBezig)return;
-      if(d){gelukt=true;el=el.concat(d.elements||[]);}
-      if(n){gelukt=true;el=el.concat(n);}
-    }else{
-      let n=await wkNominatim(naam,p,straal);
-      if(nr!==wkBezig)return;
-      if(n){gelukt=true;el=n;}
-      if(!n||!n.length){
-        const sleutels=['shop','amenity','office','craft','healthcare','leisure','tourism'];
-        const q='[out:json][timeout:20];('+sleutels.map(k=>'nwr["'+k+'"]["name"~"'+re+'",i]'+rond+';').join('')+'nwr["shop"]["brand"~"'+re+'",i]'+rond+';);out tags center 80;';
-        const d=await wkVraag(q);
-        if(nr!==wkBezig)return;
-        if(d){gelukt=true;el=d.elements||[];}
-      }
-    }
-    gevonden=maak(el);
-    if(gevonden.length)break;
+    }).filter(x=>x.la!=null&&!isNaN(x.la)&&(x.t.name||x.t.brand||soort)).filter(x=>{const k=(x.t.name||x.t.brand||'').toLowerCase()+'|'+x.la.toFixed(3)+'|'+x.lo.toFixed(3);if(gezien[k])return false;gezien[k]=1;return true;}).sort((a,b)=>a.km-b.km).slice(0,25);};
+  // 1) snel: Nominatim in de buurt én overal tegelijk (zo vind je ook "school Almelo" of een schoolnaam)
+  const [nb,no]=await Promise.all([wkNominatim(naam,p,15),wkNominatim(naam,p,15,true)]);
+  if(nr!==wkBezig)return;
+  let el=[].concat(nb||[],no||[]);
+  if(nb||no)gelukt=true;
+  gevonden=maak(el);
+  // 2) soort plek (school, makelaar...): Overpass erachteraan, lijst wordt aangevuld zodra het binnen is
+  if(soort){
+    const rond='(around:15000,'+p.lat+','+p.lon+')';
+    const extra=wkVraag('[out:json][timeout:15];nwr'+soort[1]+rond+';out tags center 60;').then(d=>{
+      if(nr!==wkBezig||!d)return;
+      gelukt=true;el=el.concat(d.elements||[]);gevonden=maak(el);
+      if(gevonden.length)wkToonLijst(gevonden,soort);
+    });
+    if(!gevonden.length){await extra;if(nr!==wkBezig||gevonden.length)return;}
+  }else if(!gevonden.length){
+    const rond='(around:30000,'+p.lat+','+p.lon+')';
+    const sleutels=['shop','amenity','office','craft','healthcare','leisure','tourism'];
+    const d=await wkVraag('[out:json][timeout:15];('+sleutels.map(k=>'nwr["'+k+'"]["name"~"'+re+'",i]'+rond+';').join('')+'nwr["shop"]["brand"~"'+re+'",i]'+rond+';);out tags center 80;');
+    if(nr!==wkBezig)return;
+    if(d){gelukt=true;gevonden=maak(d.elements||[]);}
   }
   if(!gelukt){st.textContent='😕 De zoeker reageert nu niet. Probeer het zo nog eens. ('+wkFout+')';return;}
-  if(!gevonden.length){st.textContent='Geen '+naam+' gevonden in de buurt van '+p.naam+'.';return;}
-  wkResultaten=gevonden;
+  if(!gevonden.length){st.textContent='Geen '+naam+' gevonden. Probeer het anders te typen, bijv. met de plaats erbij (school Almelo).';return;}
+  wkToonLijst(gevonden,soort);
+}
+function wkToonLijst(gevonden,soort){
+  const st=document.getElementById('wkStatus'),lijst=document.getElementById('wkLijst');
+  wkResultaten=gevonden;lijst.innerHTML='';
   const nu=new Date();let open=0;
   gevonden.forEach((x,i)=>{
     const s=wkStatusVan(x.t.opening_hours,nu);if(s.soort==='open')open++;
@@ -6114,20 +6118,20 @@ function wkLeaflet(){
 function wkMijnPositie(ms){
   return new Promise(ok=>{
     if(!navigator.geolocation)return ok(null);
-    navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),()=>ok(null),{timeout:ms||8000,enableHighAccuracy:true,maximumAge:30000});
+    navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),()=>ok(null),{timeout:ms||4000,enableHighAccuracy:false,maximumAge:120000});
   });
 }
 async function wkNavOpen(i){
   const x=wkResultaten[i];if(!x)return;
   wkNavStop();
-  wkNav.doel={naam:x.t.name||x.t.brand||'Bestemming',la:x.la,lo:x.lo};
+  wkNav.doel={naam:x.t.name||x.t.brand||'Bestemming',la:x.la,lo:x.lo};wkLeaflet();
   document.getElementById('wkZoekDeel').style.display='none';
   document.getElementById('wkNav').style.display='block';
   document.getElementById('wkNavNaam').textContent='🧭 Naar '+wkNav.doel.naam;
   wkNavModusKnoppen();
   const ws=document.getElementById('welcomeScreen');if(ws)ws.scrollTop=0;
   document.getElementById('wkNavSamen').textContent='📍 Even kijken waar je bent...';
-  const pos=await wkMijnPositie(8000);
+  const pos=await wkMijnPositie(4000);
   wkNav.van=pos?{lat:pos.lat,lon:pos.lon,naam:'jouw plek'}:Object.assign({},wkPlek());
   wkRoute();
 }
@@ -6141,10 +6145,9 @@ async function wkRoute(){
   const samen=document.getElementById('wkNavSamen'),stappen=document.getElementById('wkStappen');
   samen.textContent='⏳ Route berekenen...';stappen.innerHTML='';
   let r=null;
-  for(const basis of WK_ROUTERS[wkNav.modus]||WK_ROUTERS.auto){
-    const j=await wkHaalJson(basis+v.lon.toFixed(6)+','+v.lat.toFixed(6)+';'+d.lo.toFixed(6)+','+d.la.toFixed(6)+'?overview=full&geometries=geojson&steps=true',null,15000);
-    if(j&&j.routes&&j.routes[0]){r=j.routes[0];break;}
-  }
+  const pad=v.lon.toFixed(6)+','+v.lat.toFixed(6)+';'+d.lo.toFixed(6)+','+d.la.toFixed(6)+'?overview=full&geometries=geojson&steps=true';
+  // alle route-servers tegelijk vragen, de snelste wint
+  try{r=await Promise.any((WK_ROUTERS[wkNav.modus]||WK_ROUTERS.auto).map(b=>wkHaalJson(b+pad,null,12000).then(j=>{if(j&&j.routes&&j.routes[0])return j.routes[0];throw 0;})));}catch(e){r=null;}
   if(!r){samen.textContent='😕 Kon geen route maken ('+wkFout+'). Gebruik Google Maps hieronder.';return;}
   wkNav.route=r;wkNav.stap=0;wkNav.gezegd={};wkNav.weg=0;
   wkNav.stappen=r.legs.flatMap(l=>l.steps);
