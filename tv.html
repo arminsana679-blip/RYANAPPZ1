@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RYANAPPZ1 TV</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1020;color:#fff;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+.w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
+h1{margin:0;font-size:5vw}
+.k{background:#0a84ff;color:#fff;border:0;border-radius:18px;font-size:3vw;font-weight:800;padding:18px 36px;cursor:pointer}
+.k2{background:#1f2937;color:#fff;border:0;border-radius:14px;font-size:2vw;padding:10px 20px;cursor:pointer}
+input{font-size:2.4vw;padding:12px 16px;border-radius:12px;border:0;text-align:center;width:min(70vw,700px)}
+#hoes{width:32vh;height:32vh;border-radius:24px;object-fit:cover;background:#1e293b;display:none}
+#titel{font-size:4vw;font-weight:900}#artiest{font-size:2.6vw;color:#cbd5e1}
+#status{font-size:2vw;color:#a5b4fc}
+#yt{width:min(90vw,160vh);aspect-ratio:16/9;display:none;border:0;border-radius:16px}
+.klein{font-size:1.6vw;color:#94a3b8}
+</style></head><body>
+<div class="w" id="start">
+  <h1>📺 RYANAPPZ1 TV</h1>
+  <div class="klein">Geef deze tv een naam en druk op Start. Laat deze pagina open staan.</div>
+  <input id="naam" placeholder="Naam van deze tv, bijv. Woonkamer" maxlength="30">
+  <button class="k" onclick="tvStart()">▶️ Start TV</button>
+</div>
+<div class="w" id="scherm" style="display:none">
+  <div id="status">🟢 Online. Kies op je telefoon bij Muziek of Radio de knop 📺 TV.</div>
+  <img id="hoes" alt="">
+  <iframe id="yt" allow="autoplay; encrypted-media; fullscreen"></iframe>
+  <div id="titel"></div><div id="artiest"></div>
+  <div style="display:flex;gap:10px"><button class="k2" onclick="tvPauze()">⏯</button><button class="k2" onclick="tvStop()">⏹</button><button class="k2" onclick="tvNaam()">✏️ Naam</button></div>
+  <div class="klein" id="tvnaamtekst"></div>
+  <audio id="au" playsinline></audio>
+</div>
+<script>
+const FAMILIE_GROEP='SANAFAM7Q2X';
+const PF_MQTT_BROKERS=window.PF_MQTT_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+function pfMqttStr(s){const b=new TextEncoder().encode(s);return [b.length>>8,b.length&255,...b];}
+function pfMqttPakket(type,body){
+  const len=[];let x=body.length;
+  do{let d=x%128;x=Math.floor(x/128);if(x>0)d|=128;len.push(d);}while(x>0);
+  return new Uint8Array([type,...len,...body]);
+}
+function pfMqttVerbind(url,clientId,topic,opBericht,opKlaar,opWeg){
+  const v={url,open:false,buf:new Uint8Array(0),ping:null,dicht:false};
+  let ws;
+  try{ws=new WebSocket(url,'mqtt');}catch(e){setTimeout(()=>opWeg(v),0);return v;}
+  ws.binaryType='arraybuffer';v.ws=ws;
+  ws.onopen=()=>{
+    const body=[...pfMqttStr('MQTT'),4,0x02,0,30,...pfMqttStr(clientId)];
+    ws.send(pfMqttPakket(0x10,body));
+  };
+  ws.onmessage=ev=>{
+    const nieuw=new Uint8Array(ev.data);
+    const b=new Uint8Array(v.buf.length+nieuw.length);b.set(v.buf);b.set(nieuw,v.buf.length);v.buf=b;
+    while(v.buf.length>=2){
+      let mult=1,len=0,i=1,d;
+      do{if(i>=v.buf.length)return;d=v.buf[i++];len+=(d&127)*mult;mult*=128;}while(d&128);
+      if(v.buf.length<i+len)return;
+      const type=v.buf[0],p=v.buf.slice(i,i+len);v.buf=v.buf.slice(i+len);
+      if((type>>4)===2){ // CONNACK
+        if(p[1]!==0){try{ws.close();}catch(e){}return;}
+        ws.send(pfMqttPakket(0x82,[0,1,...pfMqttStr(topic),0])); // SUBSCRIBE
+      } else if((type>>4)===9){ // SUBACK
+        v.open=true;opKlaar(v);
+        v.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]));}catch(e){}},20000);
+      } else if((type>>4)===3){ // PUBLISH
+        const tl=(p[0]<<8)|p[1];let s=2+tl;if((type>>1)&3)s+=2;
+        try{opBericht(JSON.parse(new TextDecoder().decode(p.slice(s))));}catch(e){}
+      }
+    }
+  };
+  ws.onclose=ws.onerror=()=>{
+    if(v.dicht)return;v.dicht=true;v.open=false;clearInterval(v.ping);opWeg(v);
+  };
+  v.stuur=(obj,bewaar)=>{if(!v.open)return;try{ws.send(pfMqttPakket(bewaar?0x31:0x30,[...pfMqttStr(topic),...new TextEncoder().encode(JSON.stringify(obj))]));}catch(e){}};
+  v.sluit=()=>{v.dicht=true;v.open=false;clearInterval(v.ping);try{ws.send(new Uint8Array([0xE0,0]));}catch(e){}try{ws.close();}catch(e){}};
+  return v;
+}
+
+const TV_TOPIC='ryanappz1/tv/v1/'+FAMILIE_GROEP;
+let tvId=localStorage.getItem('tv_id');if(!tvId){tvId='tv'+Math.random().toString(36).slice(2,10);localStorage.setItem('tv_id',tvId);}
+document.getElementById('naam').value=localStorage.getItem('tv_naam')||'';
+let lijnen=[],nu=null,gezien=new Set();
+const au=document.getElementById('au'),yt=document.getElementById('yt');
+function stuur(o){lijnen.forEach(l=>l.stuur&&l.stuur(o,false));}
+function naam(){return localStorage.getItem('tv_naam')||'TV';}
+function hier(){stuur({t:'tv-hier',id:tvId,naam:naam(),speelt:nu?nu.titel:''});}
+function zet(t){document.getElementById('status').textContent=t;}
+function ontvang(m){
+  if(!m||m.naar!==tvId)return;
+  if(m.nr){if(gezien.has(m.nr))return;gezien.add(m.nr);}
+  if(m.t==='tv-speel')speel(m);
+  else if(m.t==='tv-pauze')tvPauze();
+  else if(m.t==='tv-stop')tvStop();
+}
+function speel(m){
+  nu=m;au.pause();yt.src='about:blank';yt.style.display='none';
+  const h=document.getElementById('hoes');if(m.hoes){h.src=m.hoes;h.style.display='block';}else h.style.display='none';
+  document.getElementById('titel').textContent=m.titel||'';document.getElementById('artiest').textContent=m.artiest||'';
+  if(m.yt){h.style.display='none';yt.style.display='block';yt.src='https://www.youtube.com/embed/'+encodeURIComponent(m.yt)+'?autoplay=1&playsinline=1&rel=0';zet('🎶 Speelt op deze tv');}
+  else if(m.url){au.src=m.url;au.play().then(()=>zet('🎶 Speelt op deze tv')).catch(()=>zet('Druk op ⏯ om te starten'));}
+  hier();
+}
+function tvPauze(){if(yt.style.display==='block'){return;}if(!au.src)return;if(au.paused)au.play().catch(()=>{});else au.pause();}
+function tvStop(){nu=null;au.pause();au.removeAttribute('src');yt.src='about:blank';yt.style.display='none';document.getElementById('hoes').style.display='none';document.getElementById('titel').textContent='';document.getElementById('artiest').textContent='';zet('🟢 Online. Kies op je telefoon bij Muziek of Radio de knop 📺 TV.');hier();}
+function tvNaam(){document.getElementById('scherm').style.display='none';document.getElementById('start').style.display='flex';}
+function tvStart(){
+  const n=document.getElementById('naam').value.trim().slice(0,30)||'TV';localStorage.setItem('tv_naam',n);
+  document.getElementById('tvnaamtekst').textContent='Deze tv heet: '+n;
+  // geluid 'ontgrendelen' met deze klik, zodat liedjes later vanzelf mogen spelen
+  try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';au.play().catch(()=>{});}catch(e){}
+  document.getElementById('start').style.display='none';document.getElementById('scherm').style.display='flex';
+  if(!lijnen.length){
+    const verbind=(url,p)=>{const l=pfMqttVerbind(url,'ra1tv-'+Math.random().toString(36).slice(2,8),TV_TOPIC,ontvang,()=>hier(),
+      ()=>{lijnen=lijnen.filter(x=>x!==l);setTimeout(()=>verbind(url,(p||0)+1),Math.min(20000,3000*((p||0)+1)));});lijnen.push(l);};
+    PF_MQTT_BROKERS.forEach(u=>verbind(u,0));setInterval(hier,8000);
+  }else hier();
+}
+au.addEventListener('ended',()=>zet('✅ Klaar'));
+au.addEventListener('error',()=>{if(nu)zet('😕 Dit kan de tv niet afspelen');});
+if(localStorage.getItem('tv_naam'))document.getElementById('naam').value=localStorage.getItem('tv_naam');
+</script></body></html>
