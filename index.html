@@ -1586,6 +1586,7 @@ function resetAlleGebruikers(){
           <div class="kwk-titel" style="margin:0">📚 Bibliotheek Nijverdal</div>
           <button class="sp-knop" style="margin:0 0 0 auto;padding:6px 10px;font-size:13px" onclick="biebMijnBoeken()">🎒 Mijn boeken <span id="biebMijnTel"></span></button>
           <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebBonnetje()">🧾 Mag ik het bonnetje?</button>
+          <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebInstOpen()">⚙️ Instellingen</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px">
           <input id="biebZoekIn" type="search" maxlength="60" placeholder="Zoek een boek, bijv. Borre" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')biebZoek()">
@@ -4999,7 +5000,12 @@ const BIEB_TERMIJN=21; // dagen lenen
 function biebIk(){return localStorage.getItem('la_actieve_gebruiker')||'Armin';}
 function biebEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function biebHash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;}
-function biebStaat(){try{const s=JSON.parse(localStorage.getItem('la_bieb_staat')||'null');if(s&&Array.isArray(s.lenen)&&Array.isArray(s.res))return s;}catch(e){}return {lenen:[],res:[],tijd:0};}
+function biebStaat(){try{const s=JSON.parse(localStorage.getItem('la_bieb_staat')||'null');if(s&&Array.isArray(s.lenen)&&Array.isArray(s.res)){s.inst=biebInstGoed(s.inst);return s;}}catch(e){}return {lenen:[],res:[],inst:biebInstGoed(),tijd:0};}
+function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{}};}
+// Elk boek heeft een sleutel uit de titel, zodat dezelfde titel overal hetzelfde aantal / verwijderd is
+function biebSleutel(b){return String(b.titel||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().slice(0,80);}
+function biebStuks(b,s){const n=(s||biebStaat()).inst.aantal[biebSleutel(b)];return n>0?{stuks:n,anderen:0}:{stuks:b.stuks,anderen:b.anderen};}
+function biebIsWeg(b,s){return !!(s||biebStaat()).inst.weg[biebSleutel(b)];}
 function biebBewaar(s){s.tijd=Date.now();localStorage.setItem('la_bieb_staat',JSON.stringify(s));biebSyncStuur();biebMijnTelZet();}
 // Welke groep? Uit de tekst (groep 5, AVI E4, vanaf 7 jaar) of anders uit het aantal bladzijden.
 function biebGroep(tekst,paginas){
@@ -5088,7 +5094,7 @@ function biebAlleenGoed(lijst,q){
   return lijst.filter(b=>{const t=biebNorm(b.titel+' '+b.auteurs.join(' '));return w.every(x=>t.includes(x));});
 }
 function biebInfo(t){document.getElementById('biebInfo').textContent=t;}
-function biebGefilterd(){return BIEB.res.filter(b=>(!BIEB.groep||(b.groep[0]<=BIEB.groep&&BIEB.groep<=b.groep[1]))&&(!BIEB.auteur||b.auteurs.includes(BIEB.auteur)));}
+function biebGefilterd(){const s=biebStaat();return BIEB.res.filter(b=>!biebIsWeg(b,s)&&(!BIEB.groep||(b.groep[0]<=BIEB.groep&&BIEB.groep<=b.groep[1]))&&(!BIEB.auteur||b.auteurs.includes(BIEB.auteur)));}
 function biebAuteursVul(){
   const tel={};BIEB.res.forEach(b=>b.auteurs.forEach(a=>tel[a]=(tel[a]||0)+1));
   const sel=document.getElementById('biebAuteur');
@@ -5103,10 +5109,10 @@ function biebGroepenToon(){
 // Hoeveel exemplaren zijn er in Nijverdal en wie heeft ze?
 function biebExemplaren(b){
   const s=biebStaat();const geleend=s.lenen.filter(l=>l.id===b.id);
-  const rijen=[];
-  for(let i=0;i<b.stuks;i++){
+  const rijen=[];const st=biebStuks(b,s);
+  for(let i=0;i<Math.max(st.stuks,geleend.length);i++){
     if(i<geleend.length)rijen.push({weg:true,wie:geleend[i].wie,terug:geleend[i].terug});
-    else if(i<geleend.length+b.anderen)rijen.push({weg:true,wie:'',terug:new Date(Date.now()+(5+biebHash(b.id)%14)*864e5).toISOString().slice(0,10)});
+    else if(i<geleend.length+st.anderen)rijen.push({weg:true,wie:'',terug:new Date(Date.now()+(5+biebHash(b.id)%14)*864e5).toISOString().slice(0,10)});
     else rijen.push({weg:false});
   }
   return {rijen,vrij:rijen.filter(r=>!r.weg).length,res:s.res.filter(r=>r.id===b.id)};
@@ -5119,7 +5125,8 @@ function biebToon(){
   const lijst=biebGefilterd();const n=Math.max(1,Math.ceil(lijst.length/BIEB.per));
   if(BIEB.pagina>n)BIEB.pagina=n;
   const stuk=lijst.slice((BIEB.pagina-1)*BIEB.per,BIEB.pagina*BIEB.per);
-  biebInfo(BIEB.res.length?(lijst.length?`📚 ${lijst.length} boeken gevonden voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''} · bladzijde ${BIEB.pagina} van ${n}`:`Geen boeken voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''}. Kies een andere groep of auteur.`):(BIEB.q?`Niets gevonden voor "${BIEB.q}".`:'Zoek een boek, of tik op een naam hierboven.'));
+  const nietWeg=BIEB.res.filter(b=>!biebIsWeg(b)).length;
+  biebInfo(BIEB.res.length&&!nietWeg?`Geen boeken gevonden met "${BIEB.q}".`:BIEB.res.length?(lijst.length?`📚 ${lijst.length} boeken gevonden voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''} · bladzijde ${BIEB.pagina} van ${n}`:`Geen boeken voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''}. Kies een andere groep of auteur.`):(BIEB.q?`Niets gevonden voor "${BIEB.q}".`:'Zoek een boek, of tik op een naam hierboven.'));
   document.getElementById('biebLijst').innerHTML=stuk.map(b=>{const ex=biebExemplaren(b);const i=BIEB.res.indexOf(b);
     return `<div class="bieb-boek" onclick="biebOpen(${i})">${biebOmslag(b)}<div class="bieb-titel">${biebEsc(b.titel)}</div><div class="bieb-klein">${biebEsc(b.auteurs.join(', ')||'Onbekende auteur')}</div><div><span class="bieb-groep">${biebGroepTekst(b.groep)}</span></div>${ex.vrij?`<div class="bieb-ok">✅ Nijverdal: ${ex.vrij}× aanwezig</div>`:'<div class="bieb-weg">📤 Uitgeleend</div>'}</div>`;}).join('');
   const p=document.getElementById('biebPaginas');
@@ -5242,12 +5249,12 @@ function biebBonnetje(){
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){const w=window.open('','_blank');if(w){w.document.write(biebBonnetjeHtml());w.document.close();w.print();}}},400);
 }
 // Samen dezelfde bibliotheek: laatste wijziging wint, via MQTT (retained).
-function biebSyncData(){const s=biebStaat();return {t:'bieb',s:{lenen:s.lenen.slice(0,60),res:s.res.slice(0,60)},tijd:s.tijd||0};}
+function biebSyncData(){const s=biebStaat();return {t:'bieb',s:{lenen:s.lenen.slice(0,60),res:s.res.slice(0,60),inst:s.inst},tijd:s.tijd||0};}
 function biebSyncStuur(){if(!BIEB.sync)return;const d=biebSyncData();if(!d.tijd)return;BIEB.sync.lijnen.forEach(l=>l.stuur&&l.stuur(d,true));}
 function biebSyncOntvang(m){
   if(!m||m.t!=='bieb'||!m.s||!Array.isArray(m.s.lenen)||!Array.isArray(m.s.res))return;
   const mijn=biebStaat().tijd||0;
-  if((+m.tijd||0)>mijn){localStorage.setItem('la_bieb_staat',JSON.stringify({lenen:m.s.lenen,res:m.s.res,tijd:+m.tijd}));biebMijnTelZet();
+  if((+m.tijd||0)>mijn){localStorage.setItem('la_bieb_staat',JSON.stringify({lenen:m.s.lenen,res:m.s.res,inst:biebInstGoed(m.s.inst),tijd:+m.tijd}));biebMijnTelZet();
     const pg=document.querySelector('[data-pagina="bieb"]');if(pg&&pg.style.display!=='none'){biebToon();if(BIEB.open)biebDetail(BIEB.open);}}
   else if((+m.tijd||0)<mijn)biebSyncStuur();
 }
@@ -5261,6 +5268,46 @@ function biebSyncStart(){
     n.lijnen.push(l);};
   PF_MQTT_BROKERS.forEach(u=>verbind(u,0));
 }
+// ⚙️ Instellingen (code 2580): per boek kiezen hoeveel er zijn, en boeken verwijderen (dan kun je ze niet meer vinden)
+const BIEB_CODE='2580';
+function biebInstOpen(){
+  document.getElementById('biebPopIn').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">⚙️ Instellingen</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
+    <div style="margin-top:12px;font-size:14px;color:#cbd5e1">Druk op Boeken bewerken en vul de code in.</div>
+    <input id="biebCodeIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••" oninput="if(this.value.length===4)biebInstCode()" style="margin-top:10px;width:100%;box-sizing:border-box;font-size:26px;letter-spacing:10px;text-align:center;padding:8px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:#fff">
+    <div id="biebCodeFout" style="color:#f87171;min-height:18px;margin-top:6px;font-size:13px"></div>
+    <button class="sp-knop" style="margin:4px 0 0;width:100%" onclick="biebInstCode()">📝 Boeken bewerken</button>`;
+  BIEB.open=null;document.getElementById('biebPop').style.display='flex';
+  setTimeout(()=>{const i=document.getElementById('biebCodeIn');if(i)i.focus();},50);
+}
+function biebInstCode(){
+  const i=document.getElementById('biebCodeIn');
+  if(i&&i.value===BIEB_CODE){BIEB.instQ=BIEB.q||'';biebInstBewerk();}
+  else{document.getElementById('biebCodeFout').textContent='❌ Verkeerde code, probeer opnieuw.';if(i){i.value='';i.focus();}}
+}
+function biebInstBewerk(){
+  const s=biebStaat();const lijst=BIEB.res.filter(b=>!biebIsWeg(b,s));
+  const weg=Object.keys(s.inst.weg);
+  const rij=b=>{const k=biebSleutel(b);const n=biebStuks(b,s).stuks;const j=BIEB.res.indexOf(b);
+    return `<div class="bieb-ex" style="align-items:center"><div style="width:38px;flex-shrink:0">${biebOmslag(b)}</div><div style="flex:1;min-width:0;font-size:13px"><b>${biebEsc(b.titel)}</b><div class="bieb-klein">${biebEsc(b.auteurs.join(', '))}</div></div>
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0"><button class="sp-knop" style="margin:0;padding:4px 9px" onclick="biebInstAantal(${j},-1)">−</button><b style="min-width:22px;text-align:center">${n}</b><button class="sp-knop" style="margin:0;padding:4px 9px" onclick="biebInstAantal(${j},1)">+</button>
+      <button class="sp-knop" title="Verwijderen" style="margin:0 0 0 4px;padding:4px 9px;background:#dc2626" onclick="biebInstWeg(${j})">✕</button></div></div>`;};
+  document.getElementById('biebPopIn').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">📝 Boeken bewerken</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
+    <div style="font-size:13px;color:#cbd5e1;margin-top:6px">Zoek boeken. Met − en + kies je hoeveel er in Nijverdal zijn. Met ✕ verwijder je een boek uit je bibliotheek, dan kun je het niet meer vinden.</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><input id="biebInstZoek" type="search" value="${biebEsc(BIEB.instQ||'')}" placeholder="Zoek, bijv. Borre of Harry Potter" onkeydown="if(event.key==='Enter')biebInstZoek()" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;font-size:15px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0" onclick="biebInstZoek()">🔍</button></div>
+    <div id="biebInstInfo" style="font-size:13px;margin-top:8px;color:#e2e8f0">${BIEB.res.length?lijst.length+' boeken'+(BIEB.q?' voor "'+biebEsc(BIEB.q)+'"':''):'Zoek eerst een boek.'}</div>
+    ${lijst.length>1?`<button class="sp-knop" style="margin:6px 0 0;background:#dc2626;font-size:13px;padding:6px 10px" onclick="biebInstAllesWeg()">✕ Al deze ${lijst.length} boeken verwijderen</button>`:''}
+    <div style="max-height:46vh;overflow:auto;margin-top:6px">${lijst.map(rij).join('')}</div>
+    <div style="margin-top:14px;font-weight:800">🗑️ Verwijderde boeken (${weg.length})</div>
+    ${weg.length?weg.map(k=>`<div class="bieb-ex" style="align-items:center"><span style="font-size:13px">${biebEsc(s.inst.weg[k].titel||k)}</span><button class="sp-knop" style="margin:0;padding:4px 9px;font-size:12px" onclick="biebInstTerug('${biebEsc(k)}')">↩️ Terugzetten</button></div>`).join(''):'<div class="bieb-klein" style="margin-top:4px">Nog geen boeken verwijderd.</div>'}`;
+  document.getElementById('biebPop').style.display='flex';
+}
+async function biebInstZoek(){const q=(document.getElementById('biebInstZoek').value||'').trim();if(!q)return;BIEB.instQ=q;document.getElementById('biebInstInfo').textContent='⏳ Zoeken…';await biebZoek(q);biebInstBewerk();}
+function biebInstAantal(j,d){const b=BIEB.res[j];if(!b)return;const s=biebStaat();const k=biebSleutel(b);s.inst.aantal[k]=Math.max(1,Math.min(20,biebStuks(b,s).stuks+d));biebBewaar(s);biebInstBewerk();biebToon();}
+function biebInstWeg(j){const b=BIEB.res[j];if(!b)return;const s=biebStaat();s.inst.weg[biebSleutel(b)]={titel:b.titel,auteur:b.auteurs[0]||''};biebBewaar(s);biebInstBewerk();biebToon();showToast('🗑️ '+b.titel+' verwijderd');}
+function biebInstAllesWeg(){const s=biebStaat();BIEB.res.forEach(b=>{if(!biebIsWeg(b,s))s.inst.weg[biebSleutel(b)]={titel:b.titel,auteur:b.auteurs[0]||''};});biebBewaar(s);biebInstBewerk();biebToon();showToast('🗑️ Boeken verwijderd');}
+function biebInstTerug(k){const s=biebStaat();delete s.inst.weg[k];biebBewaar(s);biebInstBewerk();biebToon();}
 function biebToonPagina(){
   try{biebSyncStart();}catch(e){}
   biebMijnTelZet();biebGroepenToon();
