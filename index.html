@@ -5001,12 +5001,16 @@ function biebIk(){return localStorage.getItem('la_actieve_gebruiker')||'Armin';}
 function biebEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function biebHash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;}
 function biebStaat(){try{const s=JSON.parse(localStorage.getItem('la_bieb_staat')||'null');if(s&&Array.isArray(s.lenen)&&Array.isArray(s.res)){s.inst=biebInstGoed(s.inst);return s;}}catch(e){}return {lenen:[],res:[],inst:biebInstGoed(),tijd:0};}
-function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{},boeken:Array.isArray(i.boeken)?i.boeken.filter(x=>x&&x.naam):BIEB_STANDAARD.map(x=>Object.assign({},x))};}
+function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{},boeken:Array.isArray(i.boeken)?i.boeken.filter(x=>x&&x.naam):BIEB_STANDAARD.map(x=>Object.assign({},x)),eigen:Array.isArray(i.eigen)?i.eigen.filter(x=>x&&x.titel).slice(0,40):[]};}
+// Eigen boeken: staan altijd in de bibliotheek, ook als ze online niet te vinden zijn
+const BIEB_EIGEN=[{id:'e-zar-vriendenfeest',titel:'Zar en het vriendenfeest',auteurs:['Rian Visser','Mark Baars'],cover:'bieb/zar-en-het-vriendenfeest.jpg',groep:[4,4],over:'Een Zar-boek van Rian Visser en Mark Baars.'}];
+function biebEigenBoeken(){let eigen=[];try{eigen=biebStaat().inst.eigen||[];}catch(e){}
+  return BIEB_EIGEN.concat(eigen).map(x=>{const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||'',over:x.over||''});if(x.groep)b.groep=x.groep;return b;});}
 // Alleen deze boeken/series staan in de bibliotheek (in Instellingen kun je er meer toevoegen)
 const BIEB_STANDAARD=[{naam:'Borre',zoek:'borre'},{naam:'Waar is Wally',zoek:'wally'}];
 function biebWoorden(t){return biebSleutel({titel:t}).split(' ').filter(w=>w.length>1&&!['de','het','een','en','is','van'].includes(w));}
-function biebToegestaan(b,s){const t=' '+biebSleutel({titel:b.titel+' '+(b.auteurs||[]).join(' ')})+' ';return (s||biebStaat()).inst.boeken.some(e=>{const w=biebWoorden(e.zoek||e.naam);return w.length&&w.every(x=>t.includes(' '+x+' '));});}
-function biebVraagMag(q){const qw=biebWoorden(q);if(!qw.length)return null;return biebStaat().inst.boeken.find(e=>{const ew=biebWoorden(e.naam+' '+(e.zoek||''));return qw.some(x=>ew.includes(x));})||null;}
+function biebToegestaan(b,s){if(String(b.id||'').startsWith('e'))return true;const t=' '+biebSleutel({titel:b.titel+' '+(b.auteurs||[]).join(' ')})+' ';return (s||biebStaat()).inst.boeken.some(e=>{const w=biebWoorden(e.zoek||e.naam);return w.length&&w.every(x=>t.includes(' '+x+' '));});}
+function biebVraagMag(q){const qw=biebWoorden(q);if(!qw.length)return null;return biebStaat().inst.boeken.find(e=>{const ew=biebWoorden(e.naam+' '+(e.zoek||''));return qw.some(x=>ew.includes(x));})||biebAlleenGoed(biebEigenBoeken(),q)[0]||null;}
 // Elk boek heeft een sleutel uit de titel, zodat dezelfde titel overal hetzelfde aantal / verwijderd is
 function biebSleutel(b){return String(b.titel||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().slice(0,80);}
 function biebStuks(b,s){const n=(s||biebStaat()).inst.aantal[biebSleutel(b)];return n>0?{stuks:n,anderen:0}:{stuks:b.stuks,anderen:b.anderen};}
@@ -5072,6 +5076,7 @@ async function biebZoek(woord){
   const [nb,nb2,g,o]=await Promise.all([biebHaalBieb(zq).catch(()=>null),zq!==q?biebHaalBieb(q).catch(()=>null):null,biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null)]);
   if(nr!==BIEB.zoekNr)return;
   let alles=biebAlleenGoed((nb||[]).concat(nb2||[],g||[],o||[]),q);
+  alles=biebAlleenGoed(biebEigenBoeken(),q).concat(alles);
   if(!alles.length){try{alles=biebAlleenGoed(await biebHaalServer(q),q);}catch(e){}}
   if(nr!==BIEB.zoekNr)return;
   if(!alles.length&&!nb&&!g&&!o){biebInfo('😕 Kon niet zoeken. Heb je internet?');return;}
@@ -5318,9 +5323,28 @@ function biebBoekenHtml(s){
   return `<div style="margin-top:12px;font-weight:800">📚 Boeken in je bibliotheek (${s.inst.boeken.length})</div>
     <div class="bieb-klein" style="margin-top:2px">Alleen deze boeken kun je vinden. De rest is weg.</div>
     ${s.inst.boeken.map((e,i)=>`<div class="bieb-ex" style="align-items:center"><b style="font-size:14px">${biebEsc(e.naam)}</b><button class="sp-knop" style="margin:0;padding:4px 9px;background:#dc2626" onclick="biebBoekWeg(${i})">✕</button></div>`).join('')||'<div class="bieb-klein">Nog geen boeken. Voeg er een toe.</div>'}
-    <div style="display:flex;gap:6px;margin-top:6px"><input id="biebBoekNieuw" placeholder="Naam van het boek, bijv. Dikkie Dik" onkeydown="if(event.key==='Enter')biebBoekErbij()" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0;padding:6px 10px;background:#16a34a" onclick="biebBoekErbij()">➕ Boek toevoegen</button></div>`;
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="biebBoekNieuw" placeholder="Naam van het boek, bijv. Dikkie Dik" onkeydown="if(event.key==='Enter')biebBoekErbij()" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0;padding:6px 10px;background:#16a34a" onclick="biebBoekErbij()">➕ Boek toevoegen</button></div>
+    <div style="margin-top:14px;font-weight:800">📷 Eigen boek met foto</div>
+    <div class="bieb-klein" style="margin-top:2px">Staat een boek er niet bij? Zet het er zelf in, met een foto van de kaft.</div>
+    ${(s.inst.eigen||[]).map((e,i)=>`<div class="bieb-ex" style="align-items:center"><div style="width:34px;flex-shrink:0">${biebOmslag(biebMaak({titel:e.titel,cover:e.cover}))}</div><b style="flex:1;font-size:13px">${biebEsc(e.titel)}</b><button class="sp-knop" style="margin:0;padding:4px 9px;background:#dc2626" onclick="biebEigenWeg(${i})">✕</button></div>`).join('')}
+    <input id="biebEigenTitel" placeholder="Titel, bijv. Zar en het vriendenfeest" style="margin-top:6px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff">
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="biebEigenAuteur" placeholder="Schrijver" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff">
+    <select id="biebEigenGroep" style="padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff">${[1,2,3,4,5,6,7,8].map(g=>`<option value="${g}">Groep ${g}</option>`).join('')}</select></div>
+    <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><label class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px">📷 Foto kiezen<input id="biebEigenFoto" type="file" accept="image/*" style="display:none" onchange="document.getElementById('biebEigenFotoNaam').textContent=this.files[0]?'✅ '+this.files[0].name:''"></label><span id="biebEigenFotoNaam" class="bieb-klein"></span>
+    <button class="sp-knop" style="margin:0 0 0 auto;padding:6px 10px;background:#16a34a" onclick="biebEigenErbij()">➕ Toevoegen</button></div>`;
 }
 function biebBoekErbij(){const i=document.getElementById('biebBoekNieuw');const n=(i&&i.value||'').trim().slice(0,60);if(!n)return;const s=biebStaat();if(!s.inst.boeken.some(e=>biebSleutel({titel:e.naam})===biebSleutel({titel:n})))s.inst.boeken.push({naam:n,zoek:n});biebBewaar(s);biebSnelToon();biebInstBewerk();biebToon();showToast('➕ '+n+' toegevoegd');}
+function biebFotoKlein(f){return new Promise((ok,nee)=>{if(!f)return ok('');const r=new FileReader();r.onerror=nee;r.onload=()=>{const im=new Image();im.onerror=()=>ok('');im.onload=()=>{const h=240,w=Math.round(im.width*h/im.height);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/jpeg',.6));};im.src=r.result;};r.readAsDataURL(f);});}
+async function biebEigenErbij(){
+  const titel=(document.getElementById('biebEigenTitel').value||'').trim().slice(0,80);if(!titel){showToast('Vul een titel in');return;}
+  const auteur=(document.getElementById('biebEigenAuteur').value||'').trim().slice(0,60);const g=+document.getElementById('biebEigenGroep').value||3;
+  const f=document.getElementById('biebEigenFoto').files[0];let cover='';try{cover=await biebFotoKlein(f);}catch(e){}
+  const s=biebStaat();s.inst.eigen.push({id:'e'+Date.now(),titel,auteurs:auteur?[auteur]:[],cover,groep:[g,g]});
+  // zorg dat je het boek ook kunt vinden
+  if(!biebToegestaan({titel,auteurs:[auteur]},s))s.inst.boeken.push({naam:titel,zoek:titel});
+  biebBewaar(s);biebSnelToon();biebInstBewerk();showToast('📷 '+titel+' toegevoegd');
+}
+function biebEigenWeg(i){const s=biebStaat();const e=s.inst.eigen[i];if(!e)return;s.inst.eigen.splice(i,1);biebBewaar(s);biebInstBewerk();biebToon();showToast('🗑️ '+e.titel+' weggehaald');}
 function biebBoekWeg(i){const s=biebStaat();const e=s.inst.boeken[i];if(!e)return;s.inst.boeken.splice(i,1);biebBewaar(s);biebSnelToon();biebInstBewerk();biebToon();showToast('🗑️ '+e.naam+' weggehaald');}
 function biebToonPagina(){
   try{biebSyncStart();}catch(e){}
