@@ -5009,7 +5009,7 @@ function biebGroep(tekst,paginas){
   m=t.match(/avi[\s:-]*(start|plus|[me]\s?[3-7])/);
   if(m){const a=m[1].replace(/\s/g,'');if(a==='start')return [3,3];if(a==='plus')return [7,8];const n=+a.slice(1);return [n,n];}
   m=t.match(/(\d{1,2})\s*(?:-|–|tot|t\/m)\s*(\d{1,2})\s*jaar/);if(m)return [k(+m[1]-3),k(+m[2]-3)].sort((a,b)=>a-b);
-  m=t.match(/(?:vanaf|vanaf ca\.?|ca\.?)\s*(\d{1,2})\s*jaar/)||t.match(/(\d{1,2})\s*(?:\+|jaar en ouder)/);if(m&&+m[1]<19){const g=k(+m[1]-3);return [g,Math.min(8,g+1)];}
+  m=t.match(/(?:vanaf|vanaf ca\.?|ca\.?)\s*(\d{1,2})\s*jaar/)||t.match(/(\d{1,2})\s*(?:\+|jaar en ouder)/);if(m&&+m[1]<19){const g=k(+m[1]-3);return [g,g];}
   if(/prentenboek|peuter|kleuter|picture book|board book/.test(t))return [1,2];
   const p=+paginas||0;
   if(!p)return [3,8];
@@ -5037,6 +5037,17 @@ async function biebHaalGoogle(q){
   return lijst.flatMap(biebVanGoogle);
 }
 async function biebHaalOL(q){return biebVanOL(await biebJson('https://openlibrary.org/search.json?limit=100&fields=key,title,subtitle,author_name,cover_i,number_of_pages_median,subject,first_publish_year&q='+encodeURIComponent(q)));}
+// Eerst de catalogus van de Bibliotheek (via onze eigen server), met alle bladzijdes tegelijk.
+const BIEB_API=(/ryanappz1/.test(location.host)||location.protocol==='file:'?'':'https://ryanappz1.vercel.app')+'/api/bieb';
+function biebVanBieb(j){return ((j&&j.items)||[]).map(x=>{const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteur?[x.auteur]:[],cover:x.cover,jaar:x.jaar,paginas:x.blz,over:x.over});b.vorm=x.vorm||'';b.link=x.link||'';return b;});}
+async function biebHaalBieb(q){
+  const u=BIEB_API+'?q='+encodeURIComponent(q);
+  const eerst=await biebJson(u+'&p=1',20000);if(eerst.fout)throw new Error(eerst.fout);
+  const n=Math.min(12,Math.ceil((+eerst.totaal||0)/20));const meer=[];
+  for(let p=2;p<=n;p++)meer.push(biebJson(u+'&p='+p,25000).catch(()=>null));
+  const rest=await Promise.all(meer);
+  return [eerst].concat(rest.filter(Boolean)).flatMap(biebVanBieb);
+}
 async function biebHaalServer(q){const j=await biebJson('/api/boeken?q='+encodeURIComponent(q),20000);return biebVanGoogle(j.google).concat(biebVanOL(j.ol));}
 async function biebZoek(woord){
   const inp=document.getElementById('biebZoekIn');if(woord!=null)inp.value=woord;
@@ -5044,16 +5055,37 @@ async function biebZoek(woord){
   const nr=++BIEB.zoekNr;BIEB.q=q;BIEB.res=[];BIEB.pagina=1;BIEB.auteur='';
   document.getElementById('biebLijst').innerHTML='';document.getElementById('biebPaginas').innerHTML='';
   biebInfo('⏳ Boeken zoeken…');
-  const [g,o]=await Promise.all([biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null)]);
-  let alles=(g||[]).concat(o||[]);
-  if(!alles.length){try{alles=await biebHaalServer(q);}catch(e){}}
+  const zq=BIEB_ZOEK_SLIM[q.toLowerCase()]||q;
+  let g=null,o=null,alles=[];
+  const nb=await biebHaalBieb(zq).catch(()=>null);
   if(nr!==BIEB.zoekNr)return;
-  if(!alles.length&&!g&&!o){biebInfo('😕 Kon niet zoeken. Heb je internet?');return;}
+  alles=biebAlleenGoed(nb||[],q);
+  if(!alles.length){
+    [g,o]=await Promise.all([biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null)]);
+    alles=biebAlleenGoed((g||[]).concat(o||[]),q);
+    if(!alles.length){try{alles=biebAlleenGoed(await biebHaalServer(q),q);}catch(e){}}
+  }
+  if(nr!==BIEB.zoekNr)return;
+  if(!alles.length&&!nb&&!g&&!o){biebInfo('😕 Kon niet zoeken. Heb je internet?');return;}
   // dubbele boeken weg, boeken met de zoekwoorden in de titel eerst, dan boeken met een foto
   const gezien=new Set();const ql=q.toLowerCase();
+  alles.sort((a,b)=>(/gedrukt/i.test(b.vorm||'')?1:0)-(/gedrukt/i.test(a.vorm||'')?1:0));
   BIEB.res=alles.filter(b=>{const k=(b.titel+'|'+(b.auteurs[0]||'')).toLowerCase().replace(/[^a-z0-9|]/g,'');if(gezien.has(k))return false;gezien.add(k);return true;})
     .map((b,i)=>({b,s:(b.titel.toLowerCase().includes(ql)?0:2)+(b.cover?0:1),i})).sort((x,y)=>x.s-y.s||x.i-y.i).map(x=>x.b);
+  // eerst de auteur: heeft één auteur de meeste boeken (zoals Jeroen Aalbers bij Borre), dan alleen die
+  const tel={};BIEB.res.forEach(b=>b.auteurs.slice(0,1).forEach(a=>tel[a]=(tel[a]||0)+1));
+  const top=Object.keys(tel).sort((a,b)=>tel[b]-tel[a])[0];
+  if(top&&tel[top]>=4&&tel[top]>=BIEB.res.length*0.5&&tel[top]<BIEB.res.length)BIEB.auteur=top;
   biebAuteursVul();biebToon();
+}
+// Bekende series: zoek op auteur + naam, zodat alleen de echte boeken komen
+const BIEB_ZOEK_SLIM={borre:'borre jeroen aalbers',borren:'borre jeroen aalbers','dikkie dik':'dikkie dik jet boeke',nijntje:'nijntje dick bruna','dolfje weerwolfje':'dolfje weerwolfje paul van loon','dummie de mummie':'dummie de mummie tosca menten','geronimo stilton':'geronimo stilton'};
+function biebNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+// Alleen boeken waar alle zoekwoorden in de titel of auteur staan ("borren" telt als "borre")
+function biebAlleenGoed(lijst,q){
+  const w=biebNorm(q).split(/[^a-z0-9]+/).filter(x=>x.length>1).map(x=>x==='borren'?'borre':x);
+  if(!w.length)return lijst;
+  return lijst.filter(b=>{const t=biebNorm(b.titel+' '+b.auteurs.join(' '));return w.every(x=>t.includes(x));});
 }
 function biebInfo(t){document.getElementById('biebInfo').textContent=t;}
 function biebGefilterd(){return BIEB.res.filter(b=>(!BIEB.groep||(b.groep[0]<=BIEB.groep&&BIEB.groep<=b.groep[1]))&&(!BIEB.auteur||b.auteurs.includes(BIEB.auteur)));}
@@ -5064,7 +5096,7 @@ function biebAuteursVul(){
   sel.value=BIEB.auteur;
 }
 function biebKiesAuteur(a){BIEB.auteur=a;BIEB.pagina=1;biebToon();}
-function biebKiesGroep(g){BIEB.groep=g;BIEB.pagina=1;biebGroepenToon();biebToon();}
+function biebKiesGroep(g){BIEB.groep=g;BIEB.pagina=1;biebGroepenToon();if(!BIEB.q){biebZoek('Borre');return;}biebToon();}
 function biebGroepenToon(){
   document.getElementById('biebGroepen').innerHTML=[0,1,2,3,4,5,6,7,8].map(g=>`<button class="bieb-chip${BIEB.groep===g?' aan':''}" onclick="biebKiesGroep(${g})">${g?g:'Alle'}</button>`).join('');
 }
@@ -5121,6 +5153,7 @@ function biebDetail(b){
       </div>
     </div>
     ${b.over?`<div style="margin-top:12px;font-size:14px;color:#e2e8f0;line-height:1.45">${biebEsc(b.over)}</div>`:''}
+    ${b.link?`<div style="margin-top:8px;font-size:13px"><a href="${biebEsc(b.link)}" target="_blank" rel="noopener" style="color:#93c5fd">📖 Meer over dit boek bij de Bibliotheek</a></div>`:''}
     <div style="margin-top:12px;display:flex;flex-wrap:wrap">${knoppen}</div>
     <div id="biebMelding" style="margin-top:6px;font-size:14px;font-weight:700;color:#4ade80"></div>`;
   document.getElementById('biebPop').style.display='flex';
