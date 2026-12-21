@@ -5068,15 +5068,11 @@ async function biebZoek(woord){
   biebInfo('⏳ Boeken zoeken…');
   if(!biebVraagMag(q)){BIEB.res=[];biebAuteursVul();document.getElementById('biebPaginas').innerHTML='';biebInfo(`Geen boeken gevonden met "${q}".`);return;}
   const zq=BIEB_ZOEK_SLIM[q.toLowerCase()]||q;
-  let g=null,o=null,alles=[];
-  const nb=await biebHaalBieb(zq).catch(()=>null);
+  // Bibliotheek-catalogus (ook met alleen het zoekwoord) en Google/Open Library tegelijk, zodat er geen boek mist
+  const [nb,nb2,g,o]=await Promise.all([biebHaalBieb(zq).catch(()=>null),zq!==q?biebHaalBieb(q).catch(()=>null):null,biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null)]);
   if(nr!==BIEB.zoekNr)return;
-  alles=biebAlleenGoed(nb||[],q);
-  if(!alles.length){
-    [g,o]=await Promise.all([biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null)]);
-    alles=biebAlleenGoed((g||[]).concat(o||[]),q);
-    if(!alles.length){try{alles=biebAlleenGoed(await biebHaalServer(q),q);}catch(e){}}
-  }
+  let alles=biebAlleenGoed((nb||[]).concat(nb2||[],g||[],o||[]),q);
+  if(!alles.length){try{alles=biebAlleenGoed(await biebHaalServer(q),q);}catch(e){}}
   if(nr!==BIEB.zoekNr)return;
   if(!alles.length&&!nb&&!g&&!o){biebInfo('😕 Kon niet zoeken. Heb je internet?');return;}
   // dubbele boeken weg, boeken met de zoekwoorden in de titel eerst, dan boeken met een foto
@@ -5091,7 +5087,7 @@ async function biebZoek(woord){
   biebAuteursVul();biebToon();
 }
 // Bekende series: zoek op auteur + naam, zodat alleen de echte boeken komen
-const BIEB_ZOEK_SLIM={'waar is wally':'waar is wally martin handford',wally:'waar is wally martin handford',borre:'borre jeroen aalbers',borren:'borre jeroen aalbers','dikkie dik':'dikkie dik jet boeke',nijntje:'nijntje dick bruna','dolfje weerwolfje':'dolfje weerwolfje paul van loon','dummie de mummie':'dummie de mummie tosca menten','geronimo stilton':'geronimo stilton'};
+const BIEB_ZOEK_SLIM={zar:'zar rian visser','waar is wally':'waar is wally martin handford',wally:'waar is wally martin handford',borre:'borre jeroen aalbers',borren:'borre jeroen aalbers','dikkie dik':'dikkie dik jet boeke',nijntje:'nijntje dick bruna','dolfje weerwolfje':'dolfje weerwolfje paul van loon','dummie de mummie':'dummie de mummie tosca menten','geronimo stilton':'geronimo stilton'};
 function biebNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 // Alleen boeken waar alle zoekwoorden in de titel of auteur staan ("borren" telt als "borre")
 function biebAlleenGoed(lijst,q){
