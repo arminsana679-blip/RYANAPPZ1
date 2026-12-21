@@ -1,0 +1,50 @@
+// Zoekt boeken in de catalogus van de Bibliotheek (bibliotheek.nl): titel, auteur, foto, leeftijd, bladzijdes.
+// /api/bieb?q=borre%20jeroen%20aalbers&p=1  ->  { totaal, items:[...] }  (20 per pagina)
+const ent = (s) => String(s || '')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+  .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
+  .replace(/\s+/g, ' ').trim();
+
+function lees(html) {
+  const m = html.match(/<span class="additional">\(van ([\d.]+)\)<\/span>/);
+  const totaal = m ? +m[1].replace(/\./g, '') : 0;
+  const i = html.indexOf('<ul class="plain rich-list"');
+  if (i < 0) return { totaal, items: [] };
+  const lijst = html.slice(i, html.indexOf('</ul>', i));
+  const items = lijst.split(/<li\b[^>]*>/).slice(1).map((li) => {
+    const href = (li.match(/href="(\/catalogus\/titel\.[^"]+)"/) || [])[1] || '';
+    const titel = ent((li.match(/<span class="title">([\s\S]*?)<\/span>/) || [])[1]);
+    if (!titel) return null;
+    const auteur = ent((li.match(/<span class="creator">([\s\S]*?)<\/span>/) || [])[1]);
+    const img = ((li.match(/<img src="([^"]+)"/) || [])[1] || '').replace(/&amp;/g, '&').replace(/width=\d+/, 'width=320');
+    const over = ent((li.match(/<p class="maintext[^"]*">([\s\S]*?)<\/p>/) || [])[1]);
+    const extra = [...li.matchAll(/<p class="additional[^"]*">([\s\S]*?)<\/p>/g)].map((x) => ent(x[1]));
+    const info = extra.join(' | ');
+    const blz = +((info.match(/(\d+) pagina/) || [])[1] || 0);
+    const jaar = (info.match(/\b(19|20)\d\d\b/) || [''])[0];
+    const vorm = extra[extra.length - 1] || '';
+    return { id: 'n' + ((href.match(/titel\.([0-9X]+)/) || [])[1] || titel), titel, auteur, cover: img.startsWith('https://') ? img : '', over, blz, jaar, vorm,
+      link: href ? 'https://www.bibliotheek.nl' + href : '' };
+  }).filter(Boolean);
+  return { totaal, items };
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const q = String((req.query && req.query.q) || '').slice(0, 120).trim();
+  const p = Math.max(1, Math.min(20, parseInt((req.query && req.query.p) || '1', 10) || 1));
+  if (!q) { res.status(200).json({ totaal: 0, items: [] }); return; }
+  const url = 'https://www.bibliotheek.nl/catalogus.catalogus' + (p > 1 ? '.' + p : '') + '.html?q=' + encodeURIComponent(q).replace(/%20/g, '+');
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (RYANAPPZ1 bibliotheek)', 'Accept-Language': 'nl-NL,nl' } });
+    if (!r.ok) throw new Error('status ' + r.status);
+    const data = lees(await r.text());
+    res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=600');
+    res.status(200).json(data);
+  } catch (e) {
+    res.status(200).json({ totaal: 0, items: [], fout: 'mislukt' });
+  }
+};
+module.exports.lees = lees;
