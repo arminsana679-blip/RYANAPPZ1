@@ -5135,7 +5135,7 @@ function biebDetail(b){
   BIEB.open=b;const ex=biebExemplaren(b);const ik=biebIk();const s=biebStaat();
   const mijnLeen=s.lenen.find(l=>l.id===b.id&&l.wie===ik);const mijnRes=ex.res.find(r=>r.wie===ik);
   let knoppen='';
-  if(mijnLeen)knoppen+=`<button class="sp-knop" style="background:#16a34a" onclick="biebInleveren('${b.id}')">✅ Inleveren</button>`;
+  if(mijnLeen)knoppen+=`<button class="sp-knop" style="background:#16a34a" onclick="biebInleveren('${b.id}')">✅ Inleveren</button>`+biebAgendaKnop(mijnLeen);
   else if(ex.vrij)knoppen+=`<button class="sp-knop" style="background:#f59e0b;color:#111" onclick="biebLenen()">📤 Lenen</button>`;
   if(!mijnLeen&&!ex.vrij)knoppen+=mijnRes?`<button class="sp-knop" onclick="biebResWeg('${b.id}')">❌ Reservering weghalen</button>`:`<button class="sp-knop" style="background:#7c3aed" onclick="biebReserveer()">📌 Reserveren</button>`;
   knoppen+=`<button class="sp-knop" onclick="biebBonnetje()">🧾 Bonnetje</button>`;
@@ -5158,6 +5158,15 @@ function biebDetail(b){
     <div id="biebMelding" style="margin-top:6px;font-size:14px;font-weight:700;color:#4ade80"></div>`;
   document.getElementById('biebPop').style.display='flex';
 }
+// Herinnering: zet de terugbreng-datum in Google Agenda (Google stuurt dan een melding of mail)
+function biebAgendaLink(b){
+  const d=String(b.terug||'').replace(/-/g,'');if(!d)return '';
+  const t=new Date(b.terug);const na=new Date(+t+864e5).toISOString().slice(0,10).replace(/-/g,'');
+  const tekst='📚 Boek terugbrengen: '+b.titel;
+  const info='Breng "'+b.titel+'"'+((b.auteurs||[]).length?' van '+b.auteurs.join(', '):'')+' terug naar de Bibliotheek Nijverdal.\nGeleend in RYANAPPZ1: https://ryanappz1.vercel.app';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tekst)+'&dates='+d+'/'+na+'&details='+encodeURIComponent(info)+'&location='+encodeURIComponent('Bibliotheek Nijverdal');
+}
+function biebAgendaKnop(b,klein){const u=biebAgendaLink(b);return u?`<a class="sp-knop" href="${biebEsc(u)}" target="_blank" rel="noopener" style="${klein?'margin:4px 0 0;padding:4px 8px;font-size:12px;':''}background:#1a73e8">📅 ${klein?'Agenda':'Herinnering in Google Agenda'}</a>`:'';}
 function biebSluit(){document.getElementById('biebPop').style.display='none';BIEB.open=null;}
 function biebKort(b){return {id:b.id,titel:b.titel,auteurs:b.auteurs,cover:b.cover,groep:b.groep,stuks:b.stuks,anderen:b.anderen,kleur:b.kleur,jaar:b.jaar,paginas:b.paginas};}
 function biebLenen(){
@@ -5168,7 +5177,7 @@ function biebLenen(){
   s.lenen.push(Object.assign(biebKort(b),{wie:ik,op:nu.toISOString().slice(0,10),terug:new Date(+nu+BIEB_TERMIJN*864e5).toISOString().slice(0,10)}));
   s.res=s.res.filter(r=>!(r.id===b.id&&r.wie===ik));
   biebBewaar(s);biebDetail(b);biebToon();
-  document.getElementById('biebMelding').textContent='📤 Geleend! Terugbrengen voor '+biebDatum(Date.now()+BIEB_TERMIJN*864e5)+'. Tik op 🧾 Bonnetje om hem te printen.';
+  document.getElementById('biebMelding').textContent='📤 Geleend! Terugbrengen voor '+biebDatum(Date.now()+BIEB_TERMIJN*864e5)+'. Tik op 📅 om een herinnering in je Google Agenda te zetten, of op 🧾 Bonnetje om te printen.';
 }
 function biebReserveer(){
   const b=BIEB.open;if(!b)return;const s=biebStaat();const ik=biebIk();
@@ -5191,7 +5200,7 @@ function biebMijnBoeken(){
   document.getElementById('biebPopIn').innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">🎒 Mijn boeken (${biebEsc(ik)})</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
     <div style="margin-top:10px;font-weight:800">📤 Geleend</div>
-    ${L.length?L.map(b=>rij(b,`<div style="text-align:right;font-size:12px">terug<br><b>${biebDatum(b.terug)}</b><br><button class="sp-knop" style="margin:4px 0 0;padding:4px 8px;font-size:12px" onclick="biebInleveren('${b.id}')">Inleveren</button></div>`)).join(''):'<div class="bieb-klein" style="margin-top:4px">Je hebt nog geen boeken geleend.</div>'}
+    ${L.length?L.map(b=>rij(b,`<div style="text-align:right;font-size:12px">terug<br><b>${biebDatum(b.terug)}</b><br><button class="sp-knop" style="margin:4px 0 0;padding:4px 8px;font-size:12px" onclick="biebInleveren('${b.id}')">Inleveren</button><br>${biebAgendaKnop(b,true)}</div>`)).join(''):'<div class="bieb-klein" style="margin-top:4px">Je hebt nog geen boeken geleend.</div>'}
     <div style="margin-top:12px;font-weight:800">📌 Gereserveerd</div>
     ${R.length?R.map(b=>rij(b,`<button class="sp-knop" style="margin:0;padding:4px 8px;font-size:12px" onclick="biebResWeg('${b.id}')">❌</button>`)).join(''):'<div class="bieb-klein" style="margin-top:4px">Geen reserveringen.</div>'}
     <div style="margin-top:12px"><button class="sp-knop" onclick="biebBonnetje()">🧾 Mag ik het bonnetje?</button></div>`;
