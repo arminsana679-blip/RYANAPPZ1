@@ -5001,11 +5001,16 @@ function biebIk(){return localStorage.getItem('la_actieve_gebruiker')||'Armin';}
 function biebEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function biebHash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;}
 function biebStaat(){try{const s=JSON.parse(localStorage.getItem('la_bieb_staat')||'null');if(s&&Array.isArray(s.lenen)&&Array.isArray(s.res)){s.inst=biebInstGoed(s.inst);return s;}}catch(e){}return {lenen:[],res:[],inst:biebInstGoed(),tijd:0};}
-function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{}};}
+function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{},boeken:Array.isArray(i.boeken)?i.boeken.filter(x=>x&&x.naam):BIEB_STANDAARD.map(x=>Object.assign({},x))};}
+// Alleen deze boeken/series staan in de bibliotheek (in Instellingen kun je er meer toevoegen)
+const BIEB_STANDAARD=[{naam:'Borre',zoek:'borre'},{naam:'Waar is Wally',zoek:'wally'}];
+function biebWoorden(t){return biebSleutel({titel:t}).split(' ').filter(w=>w.length>1&&!['de','het','een','en','is','van'].includes(w));}
+function biebToegestaan(b,s){const t=' '+biebSleutel({titel:b.titel+' '+(b.auteurs||[]).join(' ')})+' ';return (s||biebStaat()).inst.boeken.some(e=>{const w=biebWoorden(e.zoek||e.naam);return w.length&&w.every(x=>t.includes(' '+x+' '));});}
+function biebVraagMag(q){const qw=biebWoorden(q);if(!qw.length)return null;return biebStaat().inst.boeken.find(e=>{const ew=biebWoorden(e.naam+' '+(e.zoek||''));return qw.some(x=>ew.includes(x));})||null;}
 // Elk boek heeft een sleutel uit de titel, zodat dezelfde titel overal hetzelfde aantal / verwijderd is
 function biebSleutel(b){return String(b.titel||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().slice(0,80);}
 function biebStuks(b,s){const n=(s||biebStaat()).inst.aantal[biebSleutel(b)];return n>0?{stuks:n,anderen:0}:{stuks:b.stuks,anderen:b.anderen};}
-function biebIsWeg(b,s){return !!(s||biebStaat()).inst.weg[biebSleutel(b)];}
+function biebIsWeg(b,s){s=s||biebStaat();return !!s.inst.weg[biebSleutel(b)]||!biebToegestaan(b,s);}
 function biebBewaar(s){s.tijd=Date.now();localStorage.setItem('la_bieb_staat',JSON.stringify(s));biebSyncStuur();biebMijnTelZet();}
 // Welke groep? Uit de tekst (groep 5, AVI E4, vanaf 7 jaar) of anders uit het aantal bladzijden.
 function biebGroep(tekst,paginas){
@@ -5061,6 +5066,7 @@ async function biebZoek(woord){
   const nr=++BIEB.zoekNr;BIEB.q=q;BIEB.res=[];BIEB.pagina=1;BIEB.auteur='';
   document.getElementById('biebLijst').innerHTML='';document.getElementById('biebPaginas').innerHTML='';
   biebInfo('⏳ Boeken zoeken…');
+  if(!biebVraagMag(q)){BIEB.res=[];biebAuteursVul();document.getElementById('biebPaginas').innerHTML='';biebInfo(`Geen boeken gevonden met "${q}".`);return;}
   const zq=BIEB_ZOEK_SLIM[q.toLowerCase()]||q;
   let g=null,o=null,alles=[];
   const nb=await biebHaalBieb(zq).catch(()=>null);
@@ -5085,7 +5091,7 @@ async function biebZoek(woord){
   biebAuteursVul();biebToon();
 }
 // Bekende series: zoek op auteur + naam, zodat alleen de echte boeken komen
-const BIEB_ZOEK_SLIM={borre:'borre jeroen aalbers',borren:'borre jeroen aalbers','dikkie dik':'dikkie dik jet boeke',nijntje:'nijntje dick bruna','dolfje weerwolfje':'dolfje weerwolfje paul van loon','dummie de mummie':'dummie de mummie tosca menten','geronimo stilton':'geronimo stilton'};
+const BIEB_ZOEK_SLIM={'waar is wally':'waar is wally martin handford',wally:'waar is wally martin handford',borre:'borre jeroen aalbers',borren:'borre jeroen aalbers','dikkie dik':'dikkie dik jet boeke',nijntje:'nijntje dick bruna','dolfje weerwolfje':'dolfje weerwolfje paul van loon','dummie de mummie':'dummie de mummie tosca menten','geronimo stilton':'geronimo stilton'};
 function biebNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 // Alleen boeken waar alle zoekwoorden in de titel of auteur staan ("borren" telt als "borre")
 function biebAlleenGoed(lijst,q){
@@ -5102,7 +5108,7 @@ function biebAuteursVul(){
   sel.value=BIEB.auteur;
 }
 function biebKiesAuteur(a){BIEB.auteur=a;BIEB.pagina=1;biebToon();}
-function biebKiesGroep(g){BIEB.groep=g;BIEB.pagina=1;biebGroepenToon();if(!BIEB.q){biebZoek('Borre');return;}biebToon();}
+function biebKiesGroep(g){BIEB.groep=g;BIEB.pagina=1;biebGroepenToon();if(!BIEB.q){const e=biebStaat().inst.boeken[0];if(e){biebZoek(e.naam);return;}}biebToon();}
 function biebGroepenToon(){
   document.getElementById('biebGroepen').innerHTML=[0,1,2,3,4,5,6,7,8].map(g=>`<button class="bieb-chip${BIEB.groep===g?' aan':''}" onclick="biebKiesGroep(${g})">${g?g:'Alle'}</button>`).join('');
 }
@@ -5254,7 +5260,7 @@ function biebSyncStuur(){if(!BIEB.sync)return;const d=biebSyncData();if(!d.tijd)
 function biebSyncOntvang(m){
   if(!m||m.t!=='bieb'||!m.s||!Array.isArray(m.s.lenen)||!Array.isArray(m.s.res))return;
   const mijn=biebStaat().tijd||0;
-  if((+m.tijd||0)>mijn){localStorage.setItem('la_bieb_staat',JSON.stringify({lenen:m.s.lenen,res:m.s.res,inst:biebInstGoed(m.s.inst),tijd:+m.tijd}));biebMijnTelZet();
+  if((+m.tijd||0)>mijn){localStorage.setItem('la_bieb_staat',JSON.stringify({lenen:m.s.lenen,res:m.s.res,inst:biebInstGoed(m.s.inst),tijd:+m.tijd}));biebMijnTelZet();try{biebSnelToon();}catch(e){}
     const pg=document.querySelector('[data-pagina="bieb"]');if(pg&&pg.style.display!=='none'){biebToon();if(BIEB.open)biebDetail(BIEB.open);}}
   else if((+m.tijd||0)<mijn)biebSyncStuur();
 }
@@ -5295,6 +5301,8 @@ function biebInstBewerk(){
   document.getElementById('biebPopIn').innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">📝 Boeken bewerken</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
     <div style="font-size:13px;color:#cbd5e1;margin-top:6px">Zoek boeken. Met − en + kies je hoeveel er in Nijverdal zijn. Met ✕ verwijder je een boek uit je bibliotheek, dan kun je het niet meer vinden.</div>
+    ${biebBoekenHtml(s)}
+    <div style="margin-top:14px;font-weight:800">🔍 Losse boeken</div>
     <div style="display:flex;gap:6px;margin-top:8px"><input id="biebInstZoek" type="search" value="${biebEsc(BIEB.instQ||'')}" placeholder="Zoek, bijv. Borre of Harry Potter" onkeydown="if(event.key==='Enter')biebInstZoek()" style="flex:1;min-width:0;padding:9px 11px;border-radius:10px;font-size:15px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0" onclick="biebInstZoek()">🔍</button></div>
     <div id="biebInstInfo" style="font-size:13px;margin-top:8px;color:#e2e8f0">${BIEB.res.length?lijst.length+' boeken'+(BIEB.q?' voor "'+biebEsc(BIEB.q)+'"':''):'Zoek eerst een boek.'}</div>
     ${lijst.length>1?`<button class="sp-knop" style="margin:6px 0 0;background:#dc2626;font-size:13px;padding:6px 10px" onclick="biebInstAllesWeg()">✕ Al deze ${lijst.length} boeken verwijderen</button>`:''}
@@ -5308,11 +5316,21 @@ function biebInstAantal(j,d){const b=BIEB.res[j];if(!b)return;const s=biebStaat(
 function biebInstWeg(j){const b=BIEB.res[j];if(!b)return;const s=biebStaat();s.inst.weg[biebSleutel(b)]={titel:b.titel,auteur:b.auteurs[0]||''};biebBewaar(s);biebInstBewerk();biebToon();showToast('🗑️ '+b.titel+' verwijderd');}
 function biebInstAllesWeg(){const s=biebStaat();BIEB.res.forEach(b=>{if(!biebIsWeg(b,s))s.inst.weg[biebSleutel(b)]={titel:b.titel,auteur:b.auteurs[0]||''};});biebBewaar(s);biebInstBewerk();biebToon();showToast('🗑️ Boeken verwijderd');}
 function biebInstTerug(k){const s=biebStaat();delete s.inst.weg[k];biebBewaar(s);biebInstBewerk();biebToon();}
+function biebSnelToon(){const sn=document.getElementById('biebSnel');if(sn)sn.innerHTML=biebStaat().inst.boeken.map(e=>`<button class="bieb-chip" style="font-size:12px;padding:5px 10px" onclick="biebZoek('${biebEsc(e.naam).replace(/'/g,"\\'")}')">${biebEsc(e.naam)}</button>`).join('');}
+// ➕ Boek toevoegen / ✕ weghalen (in Instellingen, na code 2580)
+function biebBoekenHtml(s){
+  return `<div style="margin-top:12px;font-weight:800">📚 Boeken in je bibliotheek (${s.inst.boeken.length})</div>
+    <div class="bieb-klein" style="margin-top:2px">Alleen deze boeken kun je vinden. De rest is weg.</div>
+    ${s.inst.boeken.map((e,i)=>`<div class="bieb-ex" style="align-items:center"><b style="font-size:14px">${biebEsc(e.naam)}</b><button class="sp-knop" style="margin:0;padding:4px 9px;background:#dc2626" onclick="biebBoekWeg(${i})">✕</button></div>`).join('')||'<div class="bieb-klein">Nog geen boeken. Voeg er een toe.</div>'}
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="biebBoekNieuw" placeholder="Naam van het boek, bijv. Dikkie Dik" onkeydown="if(event.key==='Enter')biebBoekErbij()" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0;padding:6px 10px;background:#16a34a" onclick="biebBoekErbij()">➕ Boek toevoegen</button></div>`;
+}
+function biebBoekErbij(){const i=document.getElementById('biebBoekNieuw');const n=(i&&i.value||'').trim().slice(0,60);if(!n)return;const s=biebStaat();if(!s.inst.boeken.some(e=>biebSleutel({titel:e.naam})===biebSleutel({titel:n})))s.inst.boeken.push({naam:n,zoek:n});biebBewaar(s);biebSnelToon();biebInstBewerk();biebToon();showToast('➕ '+n+' toegevoegd');}
+function biebBoekWeg(i){const s=biebStaat();const e=s.inst.boeken[i];if(!e)return;s.inst.boeken.splice(i,1);biebBewaar(s);biebSnelToon();biebInstBewerk();biebToon();showToast('🗑️ '+e.naam+' weggehaald');}
 function biebToonPagina(){
   try{biebSyncStart();}catch(e){}
   biebMijnTelZet();biebGroepenToon();
   const sn=document.getElementById('biebSnel');
-  if(sn&&!sn.children.length)sn.innerHTML=BIEB_SNEL.map(w=>`<button class="bieb-chip" style="font-size:12px;padding:5px 10px" onclick="biebZoek('${w}')">${w}</button>`).join('');
+  biebSnelToon();
   if(!BIEB.q)biebToon();
 }
 // ── Tekenen & raden: één tekent (krijgt een opdracht), de ander ziet het live en typt wat het is ──
