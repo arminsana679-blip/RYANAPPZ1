@@ -1610,6 +1610,7 @@ function resetAlleGebruikers(){
       <div class="kwk-kaart" style="text-align:left">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <div class="kwk-titel" style="margin:0">📚 Bibliotheek Nijverdal</div>
+          <span id="biebPasInfo" style="font-size:13px;color:#fde68a"></span>
           <button class="sp-knop" style="margin:0 0 0 auto;padding:6px 10px;font-size:13px" onclick="biebMijnBoeken()">🎒 Mijn boeken <span id="biebMijnTel"></span></button>
           <button class="sp-knop" id="biebBonKnop" style="margin:0;padding:6px 10px;font-size:13px;background:#16a34a;display:none" onclick="biebBonJa();biebSluit()">🧾 Bonnetje printen</button>
           <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebInstOpen()">⚙️ Instellingen</button>
@@ -5037,11 +5038,12 @@ const BIEB={res:[],pagina:1,groep:0,auteur:'',sort:'',per:12,zoekNr:0,q:'',sync:
 const BIEB_SNEL=['Borre','Dikkie Dik','Nijntje','Dolfje Weerwolfje','Dummie de mummie','Geronimo Stilton','Kikker','Harry Potter'];
 const BIEB_KLEUREN=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#db2777','#ca8a04'];
 const BIEB_TERMIJN=21; // dagen lenen
-function biebIk(){return localStorage.getItem('la_actieve_gebruiker')||'Armin';}
+var BIEB_PAS=(function(){try{return sessionStorage.getItem('la_bieb_pas')||'';}catch(e){return '';}})();
+function biebIk(){return BIEB_PAS||localStorage.getItem('la_actieve_gebruiker')||'Armin';}
 function biebEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function biebHash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;}
 function biebStaat(){try{const s=JSON.parse(localStorage.getItem('la_bieb_staat')||'null');if(s&&Array.isArray(s.lenen)&&Array.isArray(s.res)){s.inst=biebInstGoed(s.inst);return s;}}catch(e){}return {lenen:[],res:[],inst:biebInstGoed(),tijd:0};}
-function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{},boeken:Array.isArray(i.boeken)?i.boeken.filter(x=>x&&x.naam):BIEB_STANDAARD.map(x=>Object.assign({},x)),eigen:Array.isArray(i.eigen)?i.eigen.filter(x=>x&&x.titel).slice(0,40):[],gescand:Array.isArray(i.gescand)?i.gescand.filter(x=>x&&x.titel&&x.isbn).slice(0,300):[],avi:(i.avi&&typeof i.avi==='object')?i.avi:{}};}
+function biebInstGoed(i){i=(i&&typeof i==='object')?i:{};return {aantal:(i.aantal&&typeof i.aantal==='object')?i.aantal:{},weg:(i.weg&&typeof i.weg==='object')?i.weg:{},boeken:Array.isArray(i.boeken)?i.boeken.filter(x=>x&&x.naam):BIEB_STANDAARD.map(x=>Object.assign({},x)),eigen:Array.isArray(i.eigen)?i.eigen.filter(x=>x&&x.titel).slice(0,40):[],gescand:Array.isArray(i.gescand)?i.gescand.filter(x=>x&&x.titel&&x.isbn).slice(0,300):[],avi:(i.avi&&typeof i.avi==='object')?i.avi:{},pasjes:(i.pasjes&&typeof i.pasjes==='object')?i.pasjes:{}};}
 // Eigen boeken: staan altijd in de bibliotheek, ook als ze online niet te vinden zijn
 // Alle Zar- en Waar is Wally-boeken uit de catalogus van de Bibliotheek (foto via /api/bieb?cover=...)
 const BIEB_EIGEN=[{id:'e-zar-vriendenfeest',titel:'Zar en het vriendenfeest',auteurs:['Rian Visser','Mark Baars'],cover:'bieb/zar-en-het-vriendenfeest.jpg',groep:[4,4],serie:'zar',over:'Een Zar-boek van Rian Visser en Mark Baars. AVI E4.'}].concat([{"id": "e-zar-419026894", "titel": "Zar en de zwevende zombies", "auteurs": ["Rian Visser", "Mark Baars"], "ppn": "419026894", "groep": [4, 4], "serie": "zar", "over": "Een Zar-boek van Rian Visser en Mark Baars. AVI E4."}, {"id": "e-zar-416517676", "titel": "Zar en het slijmmonster", "auteurs": ["Rian Visser", "Mark Baars"], "ppn": "416517676", "groep": [4, 4], "serie": "zar", "over": "Een Zar-boek van Rian Visser en Mark Baars. AVI E4."}, {"id": "e-wally-438320700", "titel": "Waar is Wally? Nog sneller racen tegen de klok", "auteurs": ["Martin Handford"], "ppn": "438320700", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-444331662", "titel": "Waar is Wally? De vreselijk verwarrende verwisseling", "auteurs": ["Martin Handford"], "ppn": "444331662", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-461630311", "titel": "Waar is Wally? Zoooeeeeeek het verschil", "auteurs": ["Martin Handford"], "ppn": "461630311", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-439370388", "titel": "Waar is Wally? Op de dool!", "auteurs": ["Martin Handford"], "ppn": "439370388", "groep": [1, 1], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 4 jaar."}, {"id": "e-wally-421923482", "titel": "Dubbel zien in het museum!", "auteurs": ["Martin Handford"], "ppn": "421923482", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-420820345", "titel": "Waar is Wally? Overal?!", "auteurs": ["Martin Handford"], "ppn": "420820345", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-433960930", "titel": "Waar is Wally? nu weer?", "auteurs": ["Martin Handford"], "ppn": "433960930", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-420969497", "titel": "In Hollywood", "auteurs": ["Martin Handford"], "ppn": "420969497", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-434801682", "titel": "Waar is Wally? De fantastische reis", "auteurs": ["Martin Handford"], "ppn": "434801682", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-428250211", "titel": "Grappige geesten gespot", "auteurs": ["Martin Handford"], "ppn": "428250211", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-410408093", "titel": "De wereld rond", "auteurs": ["Martin Handford"], "ppn": "410408093", "groep": [3, 3], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 6 jaar."}, {"id": "e-wally-341149462", "titel": "Waar is Wally?", "auteurs": ["Martin Handford"], "ppn": "341149462", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-40400220X", "titel": "Het grote boek der wonderen", "auteurs": ["Martin Handford"], "ppn": "40400220X", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-434450014", "titel": "Kerstman op hol", "auteurs": ["Martin Handford"], "ppn": "434450014", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-419489444", "titel": "Waar is Wally? In de schijnwerpers", "auteurs": ["Martin Handford"], "ppn": "419489444", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-408758449", "titel": "Op ontdekkingsreis", "auteurs": ["Martin Handford"], "ppn": "408758449", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-443383006", "titel": "Waar is Wally? Race tegen de klok", "auteurs": ["Martin Handford"], "ppn": "443383006", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-322505976", "titel": "Speuren naar snippers", "auteurs": ["Martin Handford"], "ppn": "322505976", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}, {"id": "e-wally-432972285", "titel": "Feesten maar!", "auteurs": ["Martin Handford"], "ppn": "432972285", "groep": [2, 2], "serie": "waar is wally", "over": "Een zoekboek van Waar is Wally? Vanaf ca. 5 jaar."}]);
@@ -5113,6 +5115,7 @@ async function biebHaalServer(q){const j=await biebJson('/api/boeken?q='+encodeU
 async function biebZoek(woord){
   const inp=document.getElementById('biebZoekIn');if(woord!=null)inp.value=woord;
   const q=inp.value.trim();if(!q){inp.focus();return;}
+  if(biebPasCheck(q.replace(/[\s-]/g,''))){inp.value='';return;}
   const nr=++BIEB.zoekNr;BIEB.q=q;BIEB.res=[];BIEB.pagina=1;BIEB.auteur='';BIEB.cat='';
   document.getElementById('biebLijst').innerHTML='';document.getElementById('biebPaginas').innerHTML='';
   biebInfo('⏳ Boeken zoeken…');
@@ -5329,6 +5332,7 @@ async function biebScanStart(){
 function biebScanStop(){BIEB_SCAN.klaar=true;clearTimeout(BIEB_SCAN.timer);if(BIEB_SCAN.stream){BIEB_SCAN.stream.getTracks().forEach(t=>t.stop());BIEB_SCAN.stream=null;}}
 async function biebScanGevonden(code){
   biebScanStop();try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+  if(biebPasCheck(code)){biebSluit();return;}
   biebScanZet('✅ Barcode '+code+' gevonden. Boek opzoeken…');
   const b=await biebZoekIsbn(code);
   if(!b){biebScanZet('😕 Geen boek gevonden met barcode '+code+'.');setTimeout(()=>{if(document.getElementById('biebScanVideo'))biebScanStart();},2500);showToast('Geen boek gevonden met deze barcode');return;}
@@ -5352,6 +5356,7 @@ function biebToonGescand(b,code){
 function biebKort(b){return {id:b.id,titel:b.titel,auteurs:b.auteurs,cover:b.cover,groep:b.groep,stuks:b.stuks,anderen:b.anderen,kleur:b.kleur,jaar:b.jaar,paginas:b.paginas};}
 function biebLenen(){
   const b=BIEB.open;if(!b)return;const s=biebStaat();const ik=biebIk();
+  if(biebPasNodig()&&!BIEB_PAS){biebFout('🪪 Scan eerst je bibliotheekpasje met 📷 (of de scanner). Dan kun je lenen.');return;}
   if(biebExemplaren(b).vrij<1){biebFout('😕 Er is geen boek meer aanwezig.');return;}
   if(s.lenen.filter(l=>l.wie===ik).length>=10){biebFout('🎒 Je hebt al 10 boeken geleend. Lever er eerst één in bij 🎒 Mijn boeken, of zet alles weer op Aanwezig bij ⚙️ Instellingen.');return;}
   const nu=new Date();
@@ -5362,7 +5367,7 @@ function biebLenen(){
 }
 function biebFout(t){showToast(t);const m=document.getElementById('biebMelding');if(m){m.style.color='#f87171';m.textContent=t;setTimeout(()=>{m.style.color='#4ade80';},4000);}}
 function biebReserveer(){
-  const b=BIEB.open;if(!b)return;const s=biebStaat();const ik=biebIk();
+  const b=BIEB.open;if(!b)return;if(biebPasNodig()&&!BIEB_PAS){biebFout('🪪 Scan eerst je bibliotheekpasje met 📷 (of de scanner). Dan kun je reserveren.');return;}const s=biebStaat();const ik=biebIk();
   if(!s.res.some(r=>r.id===b.id&&r.wie===ik))s.res.push(Object.assign(biebKort(b),{wie:ik,op:new Date().toISOString().slice(0,10)}));
   biebBewaar(s);biebDetail(b);
   biebBonVraag('📌 Gereserveerd! Als het boek terug is, kun je het lenen.',{L:[],R:s.res.filter(r=>r.id===b.id&&r.wie===ik)});
@@ -5375,7 +5380,7 @@ function biebInleveren(id){
   showToast(wacht?'✅ Ingeleverd! Het boek ligt nu klaar voor '+wacht.wie:'✅ Boek ingeleverd!');
   if(BIEB.open&&BIEB.open.id===id)biebDetail(BIEB.open);else biebMijnBoeken();
 }
-function biebMijnTelZet(){try{biebBonKnopZet();}catch(e){}const s=biebStaat();const ik=biebIk();const n=s.lenen.filter(l=>l.wie===ik).length+s.res.filter(r=>r.wie===ik).length;const el=document.getElementById('biebMijnTel');if(el)el.textContent=n?'('+n+')':'';}
+function biebMijnTelZet(){try{biebBonKnopZet();biebPasInfoZet();}catch(e){}const s=biebStaat();const ik=biebIk();const n=s.lenen.filter(l=>l.wie===ik).length+s.res.filter(r=>r.wie===ik).length;const el=document.getElementById('biebMijnTel');if(el)el.textContent=n?'('+n+')':'';}
 function biebMijnBoeken(){
   const s=biebStaat();const ik=biebIk();const L=s.lenen.filter(l=>l.wie===ik);const R=s.res.filter(r=>r.wie===ik);
   const rij=(b,extra)=>`<div class="bieb-ex" style="align-items:center"><div style="width:42px;flex-shrink:0">${biebOmslag(b)}</div><div style="flex:1;min-width:0"><b>${biebEsc(b.titel)}</b><div class="bieb-klein">${biebEsc((b.auteurs||[]).join(', '))} · ${biebGroepTekst(b.groep||[3,8])}</div></div>${extra}</div>`;
@@ -5501,6 +5506,38 @@ function biebInstCode(){
   else{document.getElementById('biebCodeFout').textContent='❌ Verkeerde code, probeer opnieuw.';if(i){i.value='';i.focus();}}
 }
 function biebGescandBoek(x){const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||'',jaar:x.jaar,over:x.over});b.scan=true;b.isbn=x.isbn;return b;}
+// Bibliotheekpasje: kies een naam, de app maakt een vast pasnummer met barcode (EAN-13). Printen kan op de DYMO.
+function biebPasNummer(naam){let d='2'+String(biebHash('pas:'+naam.toLowerCase())).padStart(11,'0').slice(-11);let t=0;for(let i=0;i<12;i++)t+=(+d[i])*(i%2?3:1);return d+((10-t%10)%10);}
+function biebEanSvg(code,hoogte){
+  const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  const R=L.map(x=>x.split('').map(c=>c==='1'?'0':'1').join(''));
+  const G=R.map(x=>x.split('').reverse().join(''));
+  const P=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+  let b='101';for(let i=1;i<7;i++)b+=(P[+code[0]][i-1]==='L'?L:G)[+code[i]];b+='01010';for(let i=7;i<13;i++)b+=R[+code[i]];b+='101';
+  const h=hoogte||60;let r='';for(let i=0;i<b.length;i++)if(b[i]==='1')r+=`<rect x="${i+9}" y="0" width="1" height="${h}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b.length+18} ${h}" preserveAspectRatio="none" style="width:100%;height:100%;display:block"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${r}</g></svg>`;}
+function biebPasHtml(s){const p=s.inst.pasjes;const namen=Object.keys(p);
+  return `<div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(37,99,235,.15)"><b>🪪 Bibliotheekpasje</b><div class="bieb-klein" style="margin-top:2px">Kies een naam. Dan krijg je een pasje met je naam en een barcode. Printen kan op de DYMO.</div>
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="biebPasNaam" placeholder="Naam, bijv. ${biebEsc(biebIk())}" value="${biebEsc(namen.includes(biebIk())?'':biebIk())}" style="flex:1;min-width:140px;padding:7px 9px;border-radius:8px;border:1px solid #94a3b8;background:#fff!important;color:#222!important;font-size:14px"><button class="sp-knop" style="margin:0;padding:6px 12px;background:#2563eb" onclick="biebPasMaak()">🪪 Pasje maken</button></div>
+    ${namen.map(n=>`<div class="bieb-ex" style="align-items:center;margin-top:6px"><div style="width:150px;flex-shrink:0;background:#fff;border-radius:8px;padding:6px;color:#111"><div style="font-size:10px;font-weight:800">BIBLIOTHEEK NIJVERDAL</div><div style="font-size:15px;font-weight:900">${biebEsc(n)}</div><div style="height:40px">${biebEanSvg(p[n],50)}</div><div style="font:10px monospace;text-align:center;letter-spacing:1px">${p[n]}</div></div>
+      <div style="flex:1;font-size:13px"><b>${biebEsc(n)}</b><div class="bieb-klein">Pasnummer ${p[n]}</div></div>
+      <button class="sp-knop" style="margin:0;padding:5px 10px" onclick="biebPasPrint('${biebEsc(n).replace(/'/g,"\\'")}')">🖨️ Printen</button><button class="sp-knop" style="margin:0 0 0 4px;padding:5px 9px;background:#dc2626" onclick="biebPasWeg('${biebEsc(n).replace(/'/g,"\\'")}')">✕</button></div>`).join('')}
+    <div style="margin-top:4px">${biebBonMaatHtml()}</div></div>`;}
+// Pasje scannen = inloggen als die naam. Daarna kun je lenen.
+function biebPasCheck(code){code=String(code||'').replace(/\D/g,'');const p=biebStaat().inst.pasjes;const n=Object.keys(p).find(k=>p[k]===code);if(!n)return false;biebPasIn(n);return true;}
+function biebPasIn(n){BIEB_PAS=n;try{sessionStorage.setItem('la_bieb_pas',n);}catch(e){}biebPasInfoZet();biebMijnTelZet();showToast('🪪 Welkom '+n+'! Je kunt nu lenen.');if(BIEB.open&&document.getElementById('biebPop').style.display!=='none'&&document.getElementById('biebMelding'))biebDetail(BIEB.open);}
+function biebPasUit(){BIEB_PAS='';try{sessionStorage.removeItem('la_bieb_pas');}catch(e){}biebPasInfoZet();biebMijnTelZet();showToast('👋 Pasje afgemeld');}
+function biebPasNodig(){return Object.keys(biebStaat().inst.pasjes).length>0;}
+function biebPasInfoZet(){const e=document.getElementById('biebPasInfo');if(!e)return;if(BIEB_PAS)e.innerHTML=`🪪 <b>${biebEsc(BIEB_PAS)}</b> <button class="sp-knop" style="margin:0 0 0 4px;padding:3px 8px;font-size:12px" onclick="biebPasUit()">Afmelden</button>`;else e.innerHTML=biebPasNodig()?'🪪 Scan eerst je pasje':'';}
+function biebPasMaak(){const i=document.getElementById('biebPasNaam');const n=(i&&i.value||'').trim().slice(0,30);if(!n){showToast('✏️ Typ eerst een naam');return;}const s=biebStaat();s.inst.pasjes[n]=s.inst.pasjes[n]||biebPasNummer(n);biebBewaar(s);biebInstBewerk();showToast('🪪 Pasje gemaakt voor '+n);}
+function biebPasWeg(n){const s=biebStaat();delete s.inst.pasjes[n];biebBewaar(s);biebInstBewerk();}
+function biebPasPrint(n){const s=biebStaat();const nr=s.inst.pasjes[n];if(!nr)return;const m=BIEB_BON_MATEN[biebBonMaat()];const w=m.w||86,h=m.h||54;
+  const html=`<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Bibliotheekpasje</title><style>@page{size:${w}mm ${h}mm;margin:0}html,body{margin:0}
+    .pas{width:${w}mm;height:${h}mm;box-sizing:border-box;padding:1.5mm 3mm;font-family:Arial,Helvetica,sans-serif;color:#000;display:flex;flex-direction:column;overflow:hidden}
+    .k{font-size:${Math.max(6,h/5)}pt;font-weight:800;display:flex;justify-content:space-between}.n{font-size:${Math.max(8,h/2.6)}pt;font-weight:900;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b{flex:1;min-height:0;margin-top:1mm}.c{font-family:'Courier New',monospace;font-size:${Math.max(6,h/4.5)}pt;text-align:center;letter-spacing:1.5px}</style></head><body>
+    <div class="pas"><div class="k"><span>BIBLIOTHEEK NIJVERDAL</span><span>PASJE</span></div><div class="n">${biebEsc(n)}</div><div class="b">${biebEanSvg(nr,60)}</div><div class="c">${nr}</div></div></body></html>`;
+  let f=document.getElementById('biebPrintFrame');if(f)f.remove();f=document.createElement('iframe');f.id='biebPrintFrame';f.style.cssText='position:fixed;left:-10000px;top:0;width:600px;height:600px;border:0;visibility:hidden';document.body.appendChild(f);
+  const d=f.contentWindow.document;d.open();d.write(html);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}},400);}
 function biebAllesAanwezig(){const s=biebStaat();const n=s.lenen.length+s.res.length;s.lenen=[];s.res=[];biebBewaar(s);biebInstBewerk();biebToon(true);showToast(n?'↩️ Alle boeken staan weer op Aanwezig':'✅ Alle boeken stonden al op Aanwezig');}
 function biebGescandHtml(s){const g=s.inst.gescand;setTimeout(()=>biebAviHaal(g.map(biebGescandBoek)),0);
   return `<div style="margin-top:14px;font-weight:800">📷 Gescande boeken (${g.length})</div>
@@ -5532,6 +5569,7 @@ function biebInstTeken(){
     <div style="font-size:13px;color:#cbd5e1;margin-top:6px">Zoek boeken. Met − en + kies je hoeveel er in Nijverdal zijn. Met ✕ verwijder je een boek uit je bibliotheek, dan kun je het niet meer vinden.</div>
     <div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(22,163,74,.15)"><b>↩️ Alles weer aanwezig</b><div class="bieb-klein" style="margin-top:2px">Nu: ${s.lenen.length} uitgeleend · ${s.res.length} gereserveerd. Met deze knop staan alle boeken weer op Aanwezig.</div>
       <button class="sp-knop" style="margin:6px 0 0;padding:6px 12px;background:#16a34a" onclick="biebAllesAanwezig()">↩️ Alle boeken weer aanwezig</button></div>
+    ${biebPasHtml(s)}
     ${biebGescandHtml(s)}
     ${biebBoekenHtml(s)}
     <div style="margin-top:14px;font-weight:800">🔍 Losse boeken</div>
