@@ -34,9 +34,22 @@ function lees(html) {
 function aviUit(html) {
   const t = String(html || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
   const m = t.match(/AVI[\s-]*(?:lees)?niveau\s*:?\s*(?:AVI[\s-]*)?(start|plus|[ME]\s?[3-7])\b/i) || t.match(/\bAVI[\s-]+(start|plus|[ME]\s?[3-7])\b/i);
-  if (!m) return '';
+  if (!m) return aviGeschat(t);
   const v = m[1].replace(/\s/g, '').toUpperCase();
   return v === 'START' ? 'Start' : v === 'PLUS' ? 'Plus' : v;
+}
+// Geen AVI op de pagina (zoals bij Borre)? Schat het uit "Groep 3 ; november" (de leesclub-maand).
+// Begin van het schooljaar = begin-niveau, midden = M, eind = E.  Teruggeven met * = geschat.
+function aviGeschat(t) {
+  const m = t.match(/groep\s*([3-8])\s*[;,:-]?\s*(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)/i);
+  if (!m) return '';
+  const g = +m[1], maand = m[2].toLowerCase();
+  const begin = ['augustus', 'september', 'oktober', 'november'].includes(maand);
+  const midden = ['december', 'januari', 'februari', 'maart'].includes(maand);
+  if (g >= 8) return 'Plus*';
+  if (begin) return (g === 3 ? 'Start' : 'E' + (g - 1)) + '*';
+  if (midden) return 'M' + g + '*';
+  return 'E' + g + '*';
 }
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');

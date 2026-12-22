@@ -5160,16 +5160,17 @@ function biebInfo(t){document.getElementById('biebInfo').textContent=t;}
 const BIEB_AVI_ORDE=['Start','M3','E3','M4','E4','M5','E5','M6','E6','M7','E7','Plus'];
 const BIEB_AVI_UITLEG={Start:'begin groep 3',M3:'midden groep 3',E3:'eind groep 3',M4:'midden groep 4',E4:'eind groep 4',M5:'midden groep 5',E5:'eind groep 5',M6:'midden groep 6',E6:'eind groep 6',M7:'midden groep 7',E7:'eind groep 7',Plus:'na E7, heel goede lezers'};
 let BIEB_AVI_CACHE=null;const BIEB_AVI_BEZIG={};
-function biebAviCache(){if(!BIEB_AVI_CACHE){try{BIEB_AVI_CACHE=JSON.parse(localStorage.getItem('la_bieb_avi')||'{}')||{};}catch(e){BIEB_AVI_CACHE={};}}return BIEB_AVI_CACHE;}
+function biebAviCache(){if(!BIEB_AVI_CACHE){try{BIEB_AVI_CACHE=JSON.parse(localStorage.getItem('la_bieb_avi2')||'{}')||{};}catch(e){BIEB_AVI_CACHE={};}}return BIEB_AVI_CACHE;}
 function biebPpn(b){return b.ppn||(/^n([0-9X]{6,12})$/i.exec(b.id||'')||[])[1]||'';}
-function biebAviNorm(v){v=String(v||'').replace(/\s/g,'').toUpperCase();return v==='START'?'Start':v==='PLUS'?'Plus':v;}
-function biebAvi(b){const m=/\bAVI[\s-]*(?:niveau\s*:?\s*)?(start|plus|[ME]\s?[3-7])\b/i.exec(b.over||'');if(m)return biebAviNorm(m[1]);const p=biebPpn(b);if(!p)return '';const c=biebAviCache()[p];return c===undefined?(BIEB_AVI_BEZIG[p]?'…':undefined):c;}
+function biebAviNorm(v){v=String(v||'').replace(/\s/g,'');const ster=v.endsWith('*');v=v.replace('*','').toUpperCase();return (v==='START'?'Start':v==='PLUS'?'Plus':v)+(ster&&v?'*':'');}
+function biebAvi(b){const m=/\bAVI[\s-]*(?:niveau\s*:?\s*)?(start|plus|[ME]\s?[3-7])\b/i.exec(b.over||'');if(m)return biebAviNorm(m[1]);const p=biebPpn(b);if(!p)return '';const c=biebAviCache()[p];return c===undefined?(BIEB_AVI_BEZIG[p]?'…':undefined):c.replace('*','');}
+function biebAviGeschat(b){const p=biebPpn(b);return !!(p&&/\*$/.test(biebAviCache()[p]||''));}
 function biebAviTekst(a){return a?'AVI '+a:'';}
 let biebAviRij=[],biebAviLoopt=0,biebAviTimer=null;
 function biebAviHaal(lijst){
   lijst.forEach(b=>{const p=biebPpn(b);if(p&&biebAvi(b)===undefined&&!BIEB_AVI_BEZIG[p]){BIEB_AVI_BEZIG[p]=1;biebAviRij.push(p);}});
   while(biebAviLoopt<6&&biebAviRij.length){const p=biebAviRij.shift();biebAviLoopt++;
-    fetch(BIEB_API+'?avi='+encodeURIComponent(p)).then(r=>r.json()).then(j=>{const c=biebAviCache();c[p]=biebAviNorm(j&&j.avi);try{localStorage.setItem('la_bieb_avi',JSON.stringify(c));}catch(e){}}).catch(()=>{biebAviCache()[p]='';})
+    fetch(BIEB_API+'?avi='+encodeURIComponent(p)).then(r=>r.json()).then(j=>{const c=biebAviCache();c[p]=biebAviNorm(j&&j.avi);try{localStorage.setItem('la_bieb_avi2',JSON.stringify(c));}catch(e){}}).catch(()=>{biebAviCache()[p]='';})
       .finally(()=>{delete BIEB_AVI_BEZIG[p];biebAviLoopt--;biebAviHaal([]);clearTimeout(biebAviTimer);biebAviTimer=setTimeout(()=>{biebToon(true);if(BIEB.open&&document.getElementById('biebPop').style.display!=='none'&&document.getElementById('biebAviRegel'))biebDetail(BIEB.open);},250);});}
 }
 function biebVink(id){const e=document.getElementById(id);return !!(e&&e.checked);}
@@ -5254,7 +5255,7 @@ function biebDetail(b){
         <div style="font-size:19px;font-weight:800;line-height:1.25">${biebEsc(b.titel)}</div>
         <div style="color:#cbd5e1;margin-top:4px">✍️ ${biebEsc(b.auteurs.join(', ')||'Onbekende auteur')}${b.jaar?' · 📅 '+biebEsc(b.jaar):''}${b.paginas?' · 📄 '+b.paginas+' blz.':''}</div>
         <div style="margin-top:8px"><span class="bieb-groep" style="font-size:13px">📘 Voor ${biebGroepTekst(b.groep).toLowerCase()}</span></div>
-        <div id="biebAviRegel" style="margin-top:8px;font-size:15px">${(a=>a&&a!=='…'?`<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:800;padding:4px 10px;border-radius:999px">📖 AVI-niveau: ${a}</span> <span style="color:#cbd5e1;font-size:13px">${BIEB_AVI_UITLEG[a]||''}</span>`:a===''?'<span style="color:#94a3b8;font-size:13px">📖 AVI-niveau: niet bekend</span>':'<span style="color:#94a3b8;font-size:13px">📖 AVI-niveau wordt opgezocht…</span>')(biebAvi(b))}</div>
+        <div id="biebAviRegel" style="margin-top:8px;font-size:15px">${(a=>a&&a!=='…'?`<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:800;padding:4px 10px;border-radius:999px">📖 AVI-niveau: ${a}</span> <span style="color:#cbd5e1;font-size:13px">${BIEB_AVI_UITLEG[a]||''}${biebAviGeschat(b)?' · ongeveer (geschat uit de groep en maand van de Leesclub)':''}</span>`:a===''?'<span style="color:#94a3b8;font-size:13px">📖 AVI-niveau: niet bekend</span>':'<span style="color:#94a3b8;font-size:13px">📖 AVI-niveau wordt opgezocht…</span>')(biebAvi(b))}</div>
         <div style="margin-top:10px;font-weight:800">📍 Exemplaren</div>
         ${ex.rijen.map(r=>`<div class="bieb-ex"><span>Nijverdal</span>${r.weg?`<span class="bieb-weg">📤 Uitgeleend${r.wie===ik?' (aan jou)':''} · terug ${biebDatum(r.terug)}</span>`:'<span class="bieb-ok">✅ Aanwezig</span>'}</div>`).join('')}
         ${ex.res.length?`<div style="margin-top:6px;font-size:13px;color:#c4b5fd">📌 ${ex.res.length}× gereserveerd${mijnRes?' (ook door jou)':''}</div>`:''}
