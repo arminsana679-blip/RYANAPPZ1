@@ -5695,6 +5695,7 @@ function biebVMens(x,y,h,L,stap,kijk){const s=h/100;const st=stap==null?0:stap;c
   g+=`<path d="M${x-hr} ${hy-1*s} Q${x} ${hy-hr*1.9} ${x+hr} ${hy-1*s} Q${x+hr*.4} ${hy-hr*.5} ${x-hr} ${hy-1*s}Z" fill="${L.haar}"/>`;
   if(L.kap==='staart')g+=`<ellipse cx="${x-kj*(hr+3*s)}" cy="${hy+2*s}" rx="${4*s}" ry="${8*s}" fill="${L.haar}"/>`;
   if(L.pet)g+=`<path d="M${x-hr} ${hy-3*s} Q${x} ${hy-hr*1.8} ${x+hr} ${hy-3*s}Z" fill="${L.pet}"/><rect x="${kj>0?x:x-hr-5*s}" y="${hy-4*s}" width="${hr+5*s}" height="${3*s}" rx="${1.5*s}" fill="${L.pet}"/>`;
+  if(L.muts){const top=hy-hr*.55-34*s;g+=`<path d="M${x-hr-1*s} ${hy-hr*.45} L${x+hr+1*s} ${hy-hr*.45} L${x+4*s*kj} ${top}Z" fill="${L.muts}"/><rect x="${x-hr-2*s}" y="${hy-hr*.62}" width="${2*hr+4*s}" height="${4.5*s}" rx="${2*s}" fill="#fff"/><circle cx="${x+4*s*kj}" cy="${top}" r="${6*s}" fill="#fff" stroke="#cbd5e1" stroke-width="${.8*s}"/><circle cx="${x+4*s*kj-5*s}" cy="${top+4*s}" r="${3.5*s}" fill="#fff"/><circle cx="${x+4*s*kj+5*s}" cy="${top+4*s}" r="${3.5*s}" fill="#fff"/>`;}
   g+=`<circle cx="${x-4.5*s+kj*1.5*s}" cy="${hy+1*s}" r="${1.6*s}" fill="#111"/><circle cx="${x+4.5*s+kj*1.5*s}" cy="${hy+1*s}" r="${1.6*s}" fill="#111"/>`;
   g+=`<path d="M${x-4*s+kj*1.5*s} ${hy+6*s} Q${x+kj*1.5*s} ${hy+9.5*s} ${x+4*s+kj*1.5*s} ${hy+6*s}" stroke="#7f1d1d" stroke-width="${1.4*s}" fill="none"/>`;
   return g+'</g>';}
@@ -5763,7 +5764,7 @@ var BIEB_V_ZOEKDING=[['🎈','een ballon'],['🐈','een kat'],['⭐','een ster']
 function biebVerhaal(g){
   const zoek=g.thema==='zoek';const T=BIEB_V_THEMAS[zoek?'speeltuin':g.thema]||BIEB_V_THEMAS.avontuur;const r=biebVRnd(g.seed);const kies=a=>a[Math.floor(r()*a.length)];
   const hd=kies(BIEB_V_HELDEN);const H=(g.held||hd[0]).slice(0,20);const meisje=hd[1]==='👧'?true:hd[1]==='👦'?false:null;
-  const held={naam:H,look:biebVLook(r,meisje,zoek?{shirt:'#facc15',pet:'#16a34a',broek:'#1e3a8a',jurk:0}:{})};
+  const held={naam:H,look:biebVLook(r,meisje,zoek?{shirt:'#facc15',pet:'',muts:'#16a34a',broek:'#1e3a8a',jurk:0}:{})};
   const ma=kies(BIEB_V_MAATJES);const vrT=kies(T.vrienden);const vrLook=vrT[2]==='M'?biebVLook(r,vrT[0]==='Eef',BIEB_V_VRIEND_LOOK[vrT[0]]||{}):null;
   const HF={look:held.look},MF={e:ma[2]},VF=vrLook?{look:vrLook}:{e:vrT[2]};
   const v={seed:g.seed,zoek,thema:T,held,ma,vr:vrT,HF,MF,VF,auteur:(g.auteur||g.maker||'').slice(0,40),groep:+g.groep||3,code:biebVCode(g.seed),maker:g.maker||''};
@@ -5772,7 +5773,7 @@ function biebVerhaal(g){
     v.titel0=kies(['Zoek '+H+'!','Kun jij '+H+' vinden?','Zoek mee met '+H]);
     const plekNaam={avontuur:'in de bergen',strand:'op het strand',speeltuin:'in de speeltuin',bos:'in het bos',ruimte:'in de ruimte',dierentuin:'in de dierentuin'};
     const zt=v.zoek.map(z=>z[0]+' '+z[1]).join(', ');
-    v.pag=[{t:`Dit is ${H}. ${H} heeft een gele jas en een groene pet. Kun jij ${H} vinden op elke bladzijde? Zoek ook: ${zt}.`,teken:(vast)=>biebVPlaatje(v,{f:[HF]},0,vast)}];
+    v.pag=[{t:`Dit is ${H}. ${H} heeft een gele jas en een lange groene muts met witte bolletjes erop. Kun jij ${H} vinden op elke bladzijde? Zoek ook: ${zt}.`,teken:(vast)=>biebVPlaatje(v,{f:[HF]},0,vast)}];
     volg.forEach((k,i)=>v.pag.push({t:`Zoek ${H} ${plekNaam[k]}. Zoek ook: ${zt}.`,groot:1,teken:(vast,antw)=>biebVZoekPlaat(v,BIEB_V_THEMAS[k],i,antw,vast)}));
   }else{
     const p=kies(T.plots);const zet=t=>t.replace(/\{H\}/g,H).replace(/\{M\}/g,ma[0]).replace(/\{V\}/g,vrT[0]);
