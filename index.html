@@ -5375,7 +5375,7 @@ function biebInleveren(id){
   showToast(wacht?'✅ Ingeleverd! Het boek ligt nu klaar voor '+wacht.wie:'✅ Boek ingeleverd!');
   if(BIEB.open&&BIEB.open.id===id)biebDetail(BIEB.open);else biebMijnBoeken();
 }
-function biebMijnTelZet(){const s=biebStaat();const ik=biebIk();const n=s.lenen.filter(l=>l.wie===ik).length+s.res.filter(r=>r.wie===ik).length;const el=document.getElementById('biebMijnTel');if(el)el.textContent=n?'('+n+')':'';}
+function biebMijnTelZet(){try{biebBonKnopZet();}catch(e){}const s=biebStaat();const ik=biebIk();const n=s.lenen.filter(l=>l.wie===ik).length+s.res.filter(r=>r.wie===ik).length;const el=document.getElementById('biebMijnTel');if(el)el.textContent=n?'('+n+')':'';}
 function biebMijnBoeken(){
   const s=biebStaat();const ik=biebIk();const L=s.lenen.filter(l=>l.wie===ik);const R=s.res.filter(r=>r.wie===ik);
   const rij=(b,extra)=>`<div class="bieb-ex" style="align-items:center"><div style="width:42px;flex-shrink:0">${biebOmslag(b)}</div><div style="flex:1;min-width:0"><b>${biebEsc(b.titel)}</b><div class="bieb-klein">${biebEsc((b.auteurs||[]).join(', '))} · ${biebGroepTekst(b.groep||[3,8])}</div></div>${extra}</div>`;
@@ -5390,7 +5390,8 @@ function biebMijnBoeken(){
 }
 // Bonnetje: een smal kassabonnetje met je geleende en gereserveerde boeken, klaar om te printen.
 // Na lenen of reserveren kies je: bonnetje of geen bonnetje. Bij "Geen bonnetje" is dat bonnetje weg.
-let BIEB_BON=null;
+let BIEB_BON=(()=>{try{const b=JSON.parse(localStorage.getItem('la_bieb_bon')||'null');return b&&b.stap==='vraag'&&Array.isArray(b.L)&&Array.isArray(b.R)?b:null;}catch(e){return null;}})();
+function biebBonBewaar(){try{localStorage.setItem('la_bieb_bon',JSON.stringify(biebBonOpen()?BIEB_BON:null));}catch(e){}}
 // Meerdere boeken op één bonnetje: na Lenen kies je "Nog een boek kiezen"; alles komt samen op 1 bonnetje.
 function biebBonOpen(){return !!(BIEB_BON&&BIEB_BON.stap==='vraag');}
 function biebBonAantal(){return BIEB_BON?(BIEB_BON.L.length+BIEB_BON.R.length):0;}
@@ -5399,7 +5400,7 @@ function biebBonVraag(tekst,items){
   (items.L||[]).forEach(x=>{if(x&&!BIEB_BON.L.some(y=>y.id===x.id))BIEB_BON.L.push(x);});
   (items.R||[]).forEach(x=>{if(x&&!BIEB_BON.R.some(y=>y.id===x.id))BIEB_BON.R.push(x);});
   BIEB_BON.tekst=tekst;BIEB_BON.id=BIEB.open&&BIEB.open.id;biebBonTeken();}
-function biebBonKnopZet(){const k=document.getElementById('biebBonKnop');if(!k)return;const n=biebBonOpen()?biebBonAantal():0;k.style.display=n?'':'none';k.textContent='🧾 Bonnetje printen ('+n+(n===1?' boek)':' boeken)');}
+function biebBonKnopZet(){biebBonBewaar();const k=document.getElementById('biebBonKnop');if(!k)return;const n=biebBonOpen()?biebBonAantal():0;k.style.display=n?'':'none';k.textContent='🧾 Bonnetje printen ('+n+(n===1?' boek)':' boeken)');}
 function biebBonTeken(){
   biebBonKnopZet();
   const m=document.getElementById('biebMelding');if(!m||!BIEB_BON||!BIEB.open)return;
