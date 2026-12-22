@@ -5076,9 +5076,15 @@ async function biebZoek(woord){
   if(!biebVraagMag(q)){BIEB.res=[];biebAuteursVul();document.getElementById('biebPaginas').innerHTML='';biebInfo(`Geen boeken gevonden met "${q}".`);return;}
   const zq=BIEB_ZOEK_SLIM[q.toLowerCase()]||q;
   // Bibliotheek-catalogus (ook met alleen het zoekwoord) en Google/Open Library tegelijk, zodat er geen boek mist
-  const [nb,nb2,g,o]=await Promise.all([biebHaalBieb(zq).catch(()=>null),zq!==q?biebHaalBieb(q).catch(()=>null):null,biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null)]);
+  const isBorre=['borre','borren'].includes(biebSleutel({titel:q}));
+  const [nb,nb2,g,o,lc]=await Promise.all([biebHaalBieb(zq).catch(()=>null),zq!==q?biebHaalBieb(q).catch(()=>null):null,biebHaalGoogle(q).catch(()=>null),biebHaalOL(q).catch(()=>null),isBorre?biebHaalBieb('borre leesclub').catch(()=>null):null]);
   if(nr!==BIEB.zoekNr)return;
   let alles=biebAlleenGoed((nb||[]).concat(nb2||[],g||[],o||[]),q);
+  // Borre: alleen groep 1 t/m 5, plus de extra boeken van de Borre Leesclub (andere schrijvers) van groep 4 en 5
+  if(isBorre){
+    const extra=(lc||[]).filter(b=>!/borre/i.test(b.titel)&&!b.auteurs.some(a=>/aalbers/i.test(a))).map(b=>{b.serie='borre leesclub';b.extra=true;b.over=('⭐ Extra boek van de Borre Leesclub. '+(b.over||'')).trim();return b;});
+    alles=alles.concat(extra).filter(b=>b.extra?(b.groep[0]<=5&&b.groep[1]>=4):b.groep[0]<=5);
+  }
   alles=biebAlleenGoed(biebEigenBoeken(),q).concat(alles);
   if(!alles.length){try{alles=biebAlleenGoed(await biebHaalServer(q),q);}catch(e){}}
   if(nr!==BIEB.zoekNr)return;
@@ -5091,7 +5097,7 @@ async function biebZoek(woord){
   // eerst de auteur: heeft één auteur de meeste boeken (zoals Jeroen Aalbers bij Borre), dan alleen die
   const tel={};BIEB.res.forEach(b=>b.auteurs.slice(0,1).forEach(a=>tel[a]=(tel[a]||0)+1));
   const top=Object.keys(tel).sort((a,b)=>tel[b]-tel[a])[0];
-  if(top&&tel[top]>=4&&tel[top]>=BIEB.res.length*0.5&&tel[top]<BIEB.res.length)BIEB.auteur=top;
+  if(!isBorre&&top&&tel[top]>=4&&tel[top]>=BIEB.res.length*0.5&&tel[top]<BIEB.res.length)BIEB.auteur=top;
   biebAuteursVul();biebToon();
 }
 // Bekende series: zoek op auteur + naam, zodat alleen de echte boeken komen
@@ -5139,7 +5145,7 @@ function biebToon(){
   const nietWeg=BIEB.res.filter(b=>!biebIsWeg(b)).length;
   biebInfo(BIEB.res.length&&!nietWeg?`Geen boeken gevonden met "${BIEB.q}".`:BIEB.res.length?(lijst.length?`📚 ${lijst.length} boeken gevonden voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''} · bladzijde ${BIEB.pagina} van ${n}`:`Geen boeken voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''}. Kies een andere groep of auteur.`):(BIEB.q?`Niets gevonden voor "${BIEB.q}".`:'Zoek een boek, of tik op een naam hierboven.'));
   document.getElementById('biebLijst').innerHTML=stuk.map(b=>{const ex=biebExemplaren(b);const i=BIEB.res.indexOf(b);
-    return `<div class="bieb-boek" onclick="biebOpen(${i})">${biebOmslag(b)}<div class="bieb-titel">${biebEsc(b.titel)}</div><div class="bieb-klein">${biebEsc(b.auteurs.join(', ')||'Onbekende auteur')}</div><div><span class="bieb-groep">${biebGroepTekst(b.groep)}</span></div>${ex.vrij?`<div class="bieb-ok">✅ Nijverdal: ${ex.vrij}× aanwezig</div>`:'<div class="bieb-weg">📤 Uitgeleend</div>'}</div>`;}).join('');
+    return `<div class="bieb-boek" onclick="biebOpen(${i})">${biebOmslag(b)}<div class="bieb-titel">${biebEsc(b.titel)}</div><div class="bieb-klein">${biebEsc(b.auteurs.join(', ')||'Onbekende auteur')}</div><div><span class="bieb-groep">${biebGroepTekst(b.groep)}</span>${b.extra?' <span class="bieb-groep">⭐ Leesclub</span>':''}</div>${ex.vrij?`<div class="bieb-ok">✅ Nijverdal: ${ex.vrij}× aanwezig</div>`:'<div class="bieb-weg">📤 Uitgeleend</div>'}</div>`;}).join('');
   const p=document.getElementById('biebPaginas');
   if(lijst.length<=BIEB.per){p.innerHTML='';return;}
   let van=Math.max(1,BIEB.pagina-3),tot=Math.min(n,van+6);van=Math.max(1,tot-6);
