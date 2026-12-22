@@ -33,6 +33,20 @@ function lees(html) {
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  // ?cover=PPN  ->  stuur door naar de echte kaft-foto van dat boek
+  const ppn = String((req.query && req.query.cover) || '').replace(/[^0-9Xx]/g, '').slice(0, 12);
+  if (ppn) {
+    try {
+      const r = await fetch('https://www.bibliotheek.nl/catalogus/titel.' + ppn + '.html', { headers: { 'User-Agent': 'Mozilla/5.0 (RYANAPPZ1 bibliotheek)' } });
+      const html = await r.text();
+      const m = html.match(new RegExp('https://leibniz\\.zbkb\\.nl/assets/id/PPN%3A' + ppn + '[^"\']*', 'i')) || html.match(/https:\/\/leibniz\.zbkb\.nl\/assets\/id\/[^"']+/);
+      if (!m) throw new Error('geen kaft');
+      res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=3600');
+      res.writeHead(302, { Location: m[0].replace(/&amp;/g, '&').replace(/width=\d+/, 'width=320') });
+      res.end();
+    } catch (e) { res.status(404).end(); }
+    return;
+  }
   const q = String((req.query && req.query.q) || '').slice(0, 120).trim();
   const p = Math.max(1, Math.min(20, parseInt((req.query && req.query.p) || '1', 10) || 1));
   if (!q) { res.status(200).json({ totaal: 0, items: [] }); return; }
