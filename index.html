@@ -5053,7 +5053,7 @@ const BIEB_SERIE_AUTEUR={borre:'jeroen aalbers',borren:'jeroen aalbers','waar is
 function biebSerieOpties(s,huidig){return `<option value="">Overal</option>`+s.inst.boeken.map(e=>{const v=e.naam.toLowerCase();return `<option value="${biebEsc(v)}"${v===huidig?' selected':''}>${biebEsc(e.naam)}</option>`;}).join('');}
 function biebEigenSerieZet(i,v){const s=biebStaat();if(!s.inst.eigen[i])return;s.inst.eigen[i].serie=v;biebBewaar(s);showToast('✅ Opgeslagen');if(BIEB.q)biebZoek(BIEB.q);}
 function biebEigenBoeken(){let eigen=[];try{eigen=biebStaat().inst.eigen||[];}catch(e){}
-  return BIEB_EIGEN.concat(eigen).map(x=>{const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||(x.ppn?BIEB_API+'?cover='+x.ppn:''),over:x.over||''});if(x.groep)b.groep=x.groep;if(x.serie)b.serie=x.serie;if(x.ppn)b.ppn=x.ppn;if(!BIEB_EIGEN.includes(x))b.mijn=true;if(x.ppn)b.link='https://www.bibliotheek.nl/catalogus/titel.'+x.ppn+'.html';return b;});}
+  return BIEB_EIGEN.concat(eigen).map(x=>{const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||(x.gemaakt?biebVKaftUrl(x.gemaakt):'')||(x.ppn?BIEB_API+'?cover='+x.ppn:''),over:x.over||''});if(x.gemaakt)b.gemaakt=x.gemaakt;if(x.groep)b.groep=x.groep;if(x.serie)b.serie=x.serie;if(x.ppn)b.ppn=x.ppn;if(!BIEB_EIGEN.includes(x))b.mijn=true;if(x.ppn)b.link='https://www.bibliotheek.nl/catalogus/titel.'+x.ppn+'.html';return b;});}
 // Alleen deze boeken/series staan in de bibliotheek (in Instellingen kun je er meer toevoegen)
 const BIEB_STANDAARD=[{naam:'Borre',zoek:'borre'},{naam:'Waar is Wally',zoek:'wally'}];
 function biebWoorden(t){return biebSleutel({titel:t}).split(' ').filter(w=>w.length>1&&!['de','het','een','en','is','van'].includes(w));}
@@ -5251,6 +5251,7 @@ function biebDetail(b){
   let knoppen='';
   if(mijnLeen)knoppen+=`<button class="sp-knop" style="background:#16a34a" onclick="biebInleveren('${b.id}')">✅ Inleveren</button>`+biebAgendaKnop(mijnLeen);
   else if(ex.vrij)knoppen+=`<button class="sp-knop" style="background:#f59e0b;color:#111" onclick="biebLenen()">📤 Lenen</button>`;
+  if(b.gemaakt)knoppen+=`<button class="sp-knop" style="background:#ec4899" onclick="biebVerhaalLees(BIEB.open.gemaakt)">📖 Lezen en printen</button>`;
   if(!mijnLeen&&!ex.vrij)knoppen+=mijnRes?`<button class="sp-knop" onclick="biebResWeg('${b.id}')">❌ Reservering weghalen</button>`:`<button class="sp-knop" style="background:#7c3aed" onclick="biebReserveer()">📌 Reserveren</button>`;
   document.getElementById('biebPopIn').innerHTML=`
     <div style="display:flex;justify-content:flex-end"><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
@@ -5590,6 +5591,7 @@ function biebInstTeken(){
     <div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(22,163,74,.15)"><b>↩️ Alles weer aanwezig</b><div class="bieb-klein" style="margin-top:2px">Nu: ${s.lenen.length} uitgeleend · ${s.res.length} gereserveerd. Met deze knop staan alle boeken weer op Aanwezig.</div>
       <button class="sp-knop" style="margin:6px 0 0;padding:6px 12px;background:#16a34a" onclick="biebAllesAanwezig()">↩️ Alle boeken weer aanwezig</button></div>
     ${biebPasHtml(s)}
+    ${biebVerhaalHtml(s)}
     ${biebGescandHtml(s)}
     ${biebBoekenHtml(s)}
     <div style="margin-top:14px;font-weight:800">🔍 Losse boeken</div>
@@ -5607,6 +5609,138 @@ function biebInstWeg(j){const b=BIEB.res[j];if(!b)return;const s=biebStaat();s.i
 function biebInstAllesWeg(){const s=biebStaat();BIEB.res.forEach(b=>{if(!biebIsWeg(b,s))s.inst.weg[biebSleutel(b)]={titel:b.titel,auteur:b.auteurs[0]||''};});biebBewaar(s);biebInstBewerk();biebToon();showToast('🗑️ Boeken verwijderd');}
 function biebInstTerug(k){const s=biebStaat();delete s.inst.weg[k];biebBewaar(s);biebInstBewerk();biebToon();}
 function biebSnelToon(){const sn=document.getElementById('biebSnel');if(sn)sn.innerHTML=biebStaat().inst.boeken.map(e=>`<button class="bieb-chip" style="font-size:12px;padding:5px 10px" onclick="biebZoek('${biebEsc(e.naam).replace(/'/g,"\\'")}')">${biebEsc(e.naam)}</button>`).join('');}
+// ✨ Zelf een boek maken: de computer bedenkt een verhaal met personages en plaatjes. Printen op A5 (gewone printer).
+var BIEB_V_HELDEN=[['Sam','🧒'],['Noor','👧'],['Daan','👦'],['Lotte','👧'],['Milan','👦'],['Fenna','👧'],['Ravi','🧒'],['Yara','👧'],['Tim','👦'],['Liv','👧']];
+var BIEB_V_MAATJES=[['Pip','de muis','🐭'],['Bo','de hond','🐶'],['Kiki','de kat','🐱'],['Tobi','de schildpad','🐢'],['Fien','de vos','🦊'],['Olli','de uil','🦉'],['Hop','het konijn','🐰'],['Beer','de beer','🐻']];
+var BIEB_V_THEMAS={
+  avontuur:{naam:'Avontuur',ico:'🗺️',lucht:['#7dd3fc','#e0f2fe'],grond:'#65a30d',props:['🌳','⛰️','🌲','🪨','🌼'],
+    vrienden:[['Vonk','de kleine draak','🐉'],['Rik','de ridder','🤴'],['Mo','de reus','🧌']],
+    titels:['{H} en de verloren schat','Het grote avontuur van {H}','{H} en {V}'],
+    naar:'Vandaag gaan {H} en {M} op avontuur. Ze nemen een tas mee met een appel en een fles water.',
+    daar:'Ze lopen over een smal pad. Het gaat door het bos en over een hoge berg.',
+    plots:[
+      {ding:'🗺️',vind:'Onder een steen ligt een oude kaart. Er staat een groot rood kruis op!',prob:'Bij een brug staat {V}. "De brug is kapot," zegt {V}. "Nu kan ik niet naar huis."',zoek:'Samen slepen ze takken en stenen. Ze bouwen een nieuwe brug. Het is zwaar werk.',klaar:'Over de brug ligt het rode kruis. Ze graven een kuil. Daar is de schat! Een kist vol gouden munten.',ding2:'💰'},
+      {ding:'🔑',vind:'In het gras ligt een gouden sleutel. Hij glimt in de zon.',prob:'Dan horen ze iemand huilen. Het is {V}. "Mijn deur is op slot," zegt {V}. "Ik kan mijn huis niet in."',zoek:'Ze proberen de deur. Duwen helpt niet. Trekken helpt niet. Wat nu?',klaar:'"Wacht!" roept {M}. "De gouden sleutel!" Klik. De deur gaat open.',ding2:'🚪'}]},
+  strand:{naam:'Strand',ico:'🏖️',lucht:['#38bdf8','#bae6fd'],grond:'#fde68a',zee:'#0ea5e9',props:['🌴','🐚','⛱️','🪸','🌊'],
+    vrienden:[['Klaas','de krab','🦀'],['Fin','de dolfijn','🐬'],['Zeemeeuw Zep','de meeuw','🐦']],
+    titels:['{H} op het strand','{H} en de fles in de zee','Een dag aan zee'],
+    naar:'Het is een warme dag. "Kom, we gaan naar het strand!" roept {H}. {M} gaat mee.',
+    daar:'Op het strand bouwen ze een groot zandkasteel. {M} graaft een diepe gracht.',
+    plots:[
+      {ding:'🍾',vind:'Dan ziet {H} iets in de golven. Het is een fles met een briefje erin!',prob:'Op het briefje staat: "Help! Ik ben mijn mooiste schelp kwijt." Achter een steen zit {V}. {V} kijkt verdrietig.',zoek:'{H}, {M} en {V} zoeken overal. Onder het zand. Bij de golven. Achter de strandstoel.',klaar:'"Kijk!" roept {M}. De schelp ligt boven op het zandkasteel!',ding2:'🐚'},
+      {ding:'🪁',vind:'Er waait een rode vlieger over het strand. Hij landt vlak bij hen.',prob:'Daar komt {V} aan. "Dat is mijn vlieger," zegt {V}. "Maar het touw is kapot."',zoek:'{H} pakt een touwtje uit de tas. Samen maken ze een knoop. Een, twee, drie knopen.',klaar:'De wind blaast. De vlieger gaat hoog de lucht in. Hoger dan de meeuwen!',ding2:'🪁'}]},
+  speeltuin:{naam:'Speeltuin',ico:'🛝',lucht:['#93c5fd','#dbeafe'],grond:'#86efac',props:['🛝','🌳','🌷','⚽','🌻'],
+    vrienden:[['Jip','het nieuwe kind','🧒'],['Eef','het meisje met de pet','👧'],['Kees','de eekhoorn','🐿️']],
+    titels:['{H} in de speeltuin','Een nieuwe vriend voor {H}','{H} en de verdwenen bal'],
+    naar:'Na school rent {H} naar de speeltuin. {M} rent mee, nog sneller!',
+    daar:'Ze gaan op de schommel. Hoog, hoger, het hoogst! Dan van de glijbaan. Zoef!',
+    plots:[
+      {ding:'⚽',vind:'Op het gras ligt een bal. Van wie zou die zijn?',prob:'Bij het hek staat {V}. "Dat is mijn bal," zegt {V}. "Maar ik durf niet te vragen of ik mee mag doen."',zoek:'"Doe mee!" zegt {H}. Ze maken twee goals van jassen. {M} is de keeper.',klaar:'{V} schopt hard. Goal! Iedereen juicht. {V} lacht heel breed.',ding2:'🥅'},
+      {ding:'🧢',vind:'Boven in het klimrek hangt een pet. Hij zit vast aan een tak.',prob:'Daar is {V}. "Mijn pet!" zegt {V}. "De wind heeft hem weggeblazen."',zoek:'{H} klimt omhoog. Het is wel eng. {M} roept: "Je kunt het!"',klaar:'{H} pakt de pet. Voorzichtig klimt {H} weer naar beneden. {V} is blij.',ding2:'🧢'}]},
+  bos:{naam:'Bos',ico:'🌲',lucht:['#a7f3d0','#ecfdf5'],grond:'#4d7c0f',props:['🌲','🍄','🌳','🦔','🍂'],
+    vrienden:[['Egbert','de egel','🦔'],['Ree Roos','het hertje','🦌'],['Spikkel','het lieveheersbeestje','🐞']],
+    titels:['{H} in het grote bos','Het geheim van het bos','{H} en {V}'],
+    naar:'{H} en {M} gaan wandelen in het grote bos. De bomen zijn heel hoog.',
+    daar:'Ze springen in de bladeren. Ze zien paddenstoelen met rode stippen.',
+    plots:[
+      {ding:'🍄',vind:'Bij een oude boom horen ze een zacht geluid. Piep, piep.',prob:'Het is {V}. "Ik ben verdwaald," zegt {V}. "Ik weet de weg naar huis niet meer."',zoek:'Ze volgen kleine pootjes in de modder. Langs de beek. Langs de grote steen.',klaar:'Daar is het huisje van {V}! Onder de wortels van een dikke boom.',ding2:'🏡'},
+      {ding:'🌰',vind:'Overal liggen nootjes op de grond. Wie heeft die laten vallen?',prob:'{V} zit op een tak. "Mijn mand is stuk," zegt {V}. "Nu ben ik al mijn nootjes kwijt."',zoek:'{H} en {M} rapen alle nootjes op. Eén, twee, tien, twintig!',klaar:'{H} vlecht een nieuwe mand van takjes. Alle nootjes passen erin.',ding2:'🧺'}]},
+  ruimte:{naam:'Ruimte',ico:'🚀',lucht:['#1e1b4b','#312e81'],grond:'#9ca3af',props:['⭐','🪐','🌙','✨','☄️'],
+    vrienden:[['Bliep','de robot','🤖'],['Zoef','het ruimtemannetje','👽'],['Ster','de kleine ster','🌟']],
+    titels:['{H} in de ruimte','{H} en de raket','Een reis naar de maan'],
+    naar:'{H} en {M} bouwen een raket van dozen. "Drie, twee, een... start!" Zoem!',
+    daar:'Ze vliegen langs de sterren. Daar is de maan! Ze landen zacht in het stof.',
+    plots:[
+      {ding:'🔧',vind:'Op de maan ligt een schroef. Die hoort ergens bij.',prob:'Dan komt {V} aan. "Mijn ruimteschip doet het niet meer," zegt {V}. "Ik mis een schroef."',zoek:'Ze zoeken de goede plek. Hier? Nee. Daar? Ook niet. {M} kijkt onder het schip.',klaar:'Draai, draai. De schroef zit vast! Het ruimteschip gaat weer piep en zoem.',ding2:'🛸'},
+      {ding:'🌟',vind:'Er valt een klein lichtje uit de lucht. Het landt naast de raket.',prob:'Het is {V}. "Ik ben uit de lucht gevallen," zegt {V}. "Ik wil terug naar boven."',zoek:'Ze tillen {V} voorzichtig in de raket. {H} drukt op de grote knop.',klaar:'Ze vliegen hoog. {V} springt terug op haar plek. Ze schittert heel fel.',ding2:'✨'}]},
+  dierentuin:{naam:'Dierentuin',ico:'🦁',lucht:['#7dd3fc','#f0f9ff'],grond:'#a3e635',props:['🦒','🐘','🌴','🦓','🦜'],
+    vrienden:[['Aap Joep','de aap','🐵'],['Lola','de leeuw','🦁'],['Pinguin Pim','de pinguïn','🐧']],
+    titels:['{H} in de dierentuin','Waar is {V}?','{H} en de dieren'],
+    naar:'Vandaag gaat {H} naar de dierentuin. {M} mag mee in de tas.',
+    daar:'Ze zien een lange giraf en een grote olifant. De olifant spuit water. Pssst!',
+    plots:[
+      {ding:'🍌',vind:'Op het pad ligt een banaan. En nog een. En nog een!',prob:'Achter een struik zit {V}. "Ik ben uit mijn hok ontsnapt," zegt {V}. "Nu weet ik niet hoe ik terug moet."',zoek:'Ze leggen de bananen op een rij. {V} eet ze op, een voor een. Zo lopen ze terug.',klaar:'Daar is het hok! De oppasser zegt: "Wat goed van jullie!"',ding2:'🏠'},
+      {ding:'🎈',vind:'Er zweeft een ballon over de dierentuin. Hij blijft hangen in een boom.',prob:'{V} kijkt omhoog. "Dat is mijn verjaardagsballon," zegt {V}. "Ik ben jarig vandaag!"',zoek:'De giraf helpt mee. Met haar lange nek pakt ze de ballon uit de boom.',klaar:'Iedereen zingt: "Lang zal je leven!" {V} krijgt de ballon terug.',ding2:'🎂'}]}
+};
+function biebVRnd(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
+// Maak het hele verhaal uit een paar instellingen (zo hoeft alleen dat bewaard te worden)
+function biebVerhaal(g){
+  const T=BIEB_V_THEMAS[g.thema]||BIEB_V_THEMAS.avontuur;const r=biebVRnd(g.seed);const kies=a=>a[Math.floor(r()*a.length)];
+  const held=kies(BIEB_V_HELDEN);const H=(g.held||held[0]).slice(0,20);const He=held[1];
+  const ma=kies(BIEB_V_MAATJES);const vr=kies(T.vrienden);const p=kies(T.plots);
+  const zet=t=>t.replace(/\{H\}/g,H).replace(/\{M\}/g,ma[0]).replace(/\{V\}/g,vr[0]);
+  const titel=zet(kies(T.titels));
+  const pag=[
+    {t:`Dit is ${H}. Het maatje van ${H} is ${ma[0]}, ${ma[1]}. Ze doen alles samen.`,f:[He,ma[2]]},
+    {t:zet(T.naar),f:[He,ma[2]]},
+    {t:zet(T.daar),f:[He,ma[2]]},
+    {t:zet(p.vind),f:[He,ma[2]],d:p.ding},
+    {t:zet(p.prob),f:[He,ma[2],vr[2]]},
+    {t:zet(p.zoek),f:[He,ma[2],vr[2]]},
+    {t:zet(p.klaar),f:[He,ma[2],vr[2]],d:p.ding2},
+    {t:`${vr[0]} is heel blij. "Dank je wel!" zegt ${vr[0]}. "Jullie zijn echte vrienden."`,f:[vr[2],He,ma[2]],d:'💖'},
+    {t:`Moe maar blij gaan ${H} en ${ma[0]} naar huis. Wat een dag! Morgen gaan ze weer op pad.`,f:[He,ma[2]],d:'🌙',nacht:1}];
+  return {titel,thema:T,H,He,ma,vr,pag,maker:g.maker||''};
+}
+function biebVPlaatje(v,pg,i,groot){
+  const T=v.thema;const r=biebVRnd(9e3+i*77+(v.titel.length*13));const n=pg.nacht;
+  const l1=n?'#0f172a':T.lucht[0],l2=n?'#1e3a8a':T.lucht[1];const gid='vg'+i+(groot?'c':'');
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" ${groot?'width="400" height="280"':'width="100%"'}><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l1}"/><stop offset="1" stop-color="${l2}"/></linearGradient></defs><rect width="400" height="280" fill="url(#${gid})"/>`;
+  s+=`<text x="${318+r()*20}" y="58" font-size="40">${n||T===BIEB_V_THEMAS.ruimte?'🌙':'☀️'}</text>`;
+  if(T.zee)s+=`<rect y="160" width="400" height="40" fill="${T.zee}"/>`;
+  s+=`<path d="M0 ${195+r()*10} Q100 ${180+r()*15} 200 ${192+r()*8} T400 ${188+r()*12} V280 H0Z" fill="${T.grond}"/>`;
+  for(let k=0;k<4;k++){const x=15+k*95+r()*40,y=150+r()*40;s+=`<text x="${x}" y="${y}" font-size="${30+r()*22|0}" opacity=".95">${T.props[Math.floor(r()*T.props.length)]}</text>`;}
+  const f=pg.f||[];const maten=[78,58,66];const xs=f.length===3?[70,175,270]:[95,220];
+  f.forEach((e,k)=>{s+=`<text x="${xs[k]}" y="${262-(k===1?4:0)}" font-size="${maten[k]||60}">${e}</text>`;});
+  if(pg.d)s+=`<text x="${f.length===3?20:300}" y="${f.length===3?120:250}" font-size="54">${pg.d}</text>`;
+  return s+'</svg>';
+}
+function biebVKaft(v){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420"><rect width="300" height="420" rx="6" fill="#1d4ed8"/>`+
+    `<g transform="translate(14 120) scale(0.68)">${biebVPlaatje(v,{f:[v.He,v.ma[2],v.vr[2]]},0,1)}</g>`+
+    `<rect x="14" y="16" width="272" height="94" rx="10" fill="#fff"/>`+
+    biebVTitelRegels(v.titel).map((t,k,a)=>`<text x="150" y="${63-(a.length-1)*14+k*28}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="24" fill="#1e3a8a">${biebEsc(t)}</text>`).join('')+
+    `<text x="150" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#fff">${v.thema.ico} Een ${v.thema.naam.toLowerCase()}-boek</text>`+
+    (v.maker?`<text x="150" y="385" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fde68a">Gemaakt door ${biebEsc(v.maker)}</text>`:'')+`</svg>`;
+}
+function biebVTitelRegels(t){const w=t.split(' ');const r=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>18&&c){r.push(c);c=x;}else c=(c+' '+x).trim();});if(c)r.push(c);return r.slice(0,3);}
+function biebVKaftUrl(g){try{return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(biebVKaft(biebVerhaal(g)));}catch(e){return '';}}
+var BIEB_V_NU=null,BIEB_V_LEES=null;
+function biebVerhaalHtml(s){
+  const th=Object.keys(BIEB_V_THEMAS);
+  return `<div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(236,72,153,.15)"><b>✨ Zelf een boek maken</b><div class="bieb-klein" style="margin-top:2px">Kies waar het verhaal over gaat. De computer bedenkt het verhaal, de personages en de plaatjes. Printen op een gewone printer (A5, zo groot als een boek).</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${th.map(k=>`<button class="sp-knop" style="margin:0;padding:6px 10px;font-size:14px" onclick="biebVerhaalNieuw('${k}')">${BIEB_V_THEMAS[k].ico} ${BIEB_V_THEMAS[k].naam}</button>`).join('')}</div>
+    <input id="biebVHeld" maxlength="20" placeholder="Naam van de held (mag leeg, dan bedenkt de computer er een)" style="margin-top:8px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"></div>`;
+}
+function biebVerhaalNieuw(thema){const h=document.getElementById('biebVHeld');BIEB_V_NU={thema,seed:Math.floor(Math.random()*1e9),held:(h&&h.value||'').trim().slice(0,20),maker:biebIk()};biebVerhaalLees(BIEB_V_NU,true);}
+function biebVerhaalLees(g,nieuw){
+  BIEB_V_LEES=g;const v=biebVerhaal(g);const pi=document.getElementById('biebPopIn');
+  pi.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="sp-knop" style="margin:0;padding:5px 10px" onclick="${nieuw?'biebInstBewerk()':'biebDetail(BIEB.open)'}">← Terug</button><b style="flex:1;font-size:17px">${biebEsc(v.titel)}</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sp-knop" style="margin:0;background:#2563eb" onclick="biebVerhaalPrint(BIEB_V_LEES)">🖨️ Printen (A5)</button>${nieuw?`<button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebVerhaalBewaar()">📚 In de bibliotheek zetten</button><button class="sp-knop" style="margin:0" onclick="biebVerhaalNieuw('${g.thema}')">🎲 Bedenk een ander verhaal</button>`:''}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px">
+      <div style="background:#fff;border-radius:8px;overflow:hidden">${biebVKaft(v)}</div>
+      ${v.pag.map((p,i)=>`<div style="background:#fff;color:#111;border-radius:8px;overflow:hidden"><div style="line-height:0">${biebVPlaatje(v,p,i+1)}</div><div style="padding:8px 10px 10px;font-size:15px;line-height:1.4">${biebEsc(p.t)}</div><div style="text-align:center;font-size:11px;color:#666;padding-bottom:4px">${i+1}</div></div>`).join('')}
+    </div>`;
+  document.getElementById('biebPop').style.display='flex';pi.scrollTop=0;
+}
+function biebVerhaalBewaar(){const g=BIEB_V_NU;if(!g)return;const v=biebVerhaal(g);const s=biebStaat();
+  if(s.inst.eigen.some(e=>e.gemaakt&&e.gemaakt.seed===g.seed)){showToast('📚 Dit boek staat al in de bibliotheek');return;}
+  if(s.inst.eigen.length>=40){showToast('😕 Er zijn al 40 eigen boeken. Haal er eerst een weg.');return;}
+  s.inst.eigen.push({id:'e'+Date.now(),titel:v.titel,auteurs:[g.maker?g.maker+' & de computer':'De computer'],groep:[3,4],serie:'',gemaakt:g});
+  biebBewaar(s);try{biebSnelToon();}catch(e){}showToast('📚 '+v.titel+' staat nu in de bibliotheek!');biebInstBewerk();}
+function biebVerhaalPrintHtml(g){const v=biebVerhaal(g);
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${biebEsc(v.titel)}</title><style>@page{size:A5;margin:0}html,body{margin:0;font-family:Arial,Helvetica,sans-serif}
+  .blad{width:148mm;height:210mm;box-sizing:border-box;padding:10mm;page-break-after:always;break-after:page;display:flex;flex-direction:column;overflow:hidden}
+  .blad:last-child{page-break-after:auto;break-after:auto}.kaft{padding:0}.kaft svg{width:148mm;height:210mm;display:block}
+  .plaat svg{display:block;width:100%;height:auto;border-radius:4mm}.tekst{font-size:19pt;line-height:1.45;margin-top:8mm;flex:1}.nr{text-align:center;font-size:10pt;color:#555}
+  .einde{justify-content:center;align-items:center;text-align:center;font-size:30pt;font-weight:800;color:#1e3a8a}</style></head><body>
+  <div class="blad kaft">${biebVKaft(v).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}</div>
+  ${v.pag.map((p,i)=>`<div class="blad"><div class="plaat">${biebVPlaatje(v,p,i+1)}</div><div class="tekst">${biebEsc(p.t)}</div><div class="nr">${i+1}</div></div>`).join('')}
+  <div class="blad einde"><div>Einde<div style="font-size:60pt;margin-top:8mm">${v.vr[2]} ${v.He} ${v.ma[2]}</div>${v.maker?`<div style="font-size:14pt;font-weight:400;margin-top:8mm;color:#333">Gemaakt door ${biebEsc(v.maker)}</div>`:''}</div></div></body></html>`;}
+function biebVerhaalPrint(g){let f=document.getElementById('biebPrintFrame');if(f)f.remove();
+  f=document.createElement('iframe');f.id='biebPrintFrame';f.style.cssText='position:fixed;left:-10000px;top:0;width:600px;height:800px;border:0;visibility:hidden';document.body.appendChild(f);
+  const html=biebVerhaalPrintHtml(g);const d=f.contentWindow.document;d.open();d.write(html);d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();w.print();}}},500);}
 // ➕ Boek toevoegen / ✕ weghalen (in Instellingen, na code 2580)
 function biebBoekenHtml(s){
   return `<div style="margin-top:12px;font-weight:800">📚 Boeken in je bibliotheek (${s.inst.boeken.length})</div>
