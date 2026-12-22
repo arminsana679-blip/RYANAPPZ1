@@ -5700,11 +5700,11 @@ function biebVMens(x,y,h,L,stap,kijk){const s=h/100;const st=stap==null?0:stap;c
   return g+'</g>';}
 // Een personage: mens (getekend) of dier (emoji, heel lijf)
 function biebVFig(f,x,y,h,stap,kijk){if(f.look)return biebVMens(x,y,h,f.look,stap,kijk);return `<text x="${x}" y="${y}" font-size="${h*.62}" text-anchor="middle">${f.e}</text>`;}
-function biebVAchter(T,r,nacht,w,h,id){const l1=nacht?'#0f172a':T.lucht[0],l2=nacht?'#1e3a8a':T.lucht[1];const gy=h*.62;
+function biebVAchter(T,r,nacht,w,h,id,gf){const l1=nacht?'#0f172a':T.lucht[0],l2=nacht?'#1e3a8a':T.lucht[1];const gy=h*(gf||.62);
   let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l1}"/><stop offset="1" stop-color="${l2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/>`;
   const ruimte=T===BIEB_V_THEMAS.ruimte;
   if(nacht||ruimte){for(let k=0;k<14;k++)s+=`<circle cx="${r()*w}" cy="${r()*gy*.8}" r="${1+r()*1.5}" fill="#fff" opacity=".8"/>`;s+=`<text x="${w-70}" y="55" font-size="38">🌙</text>`;}
-  else{s+=`<circle cx="${w-55}" cy="45" r="22" fill="#fde047"/>`;for(let k=0;k<3;k++){const cx=40+r()*(w-140),cy=25+r()*45;s+=`<g fill="#fff" opacity=".9"><ellipse cx="${cx}" cy="${cy}" rx="26" ry="11"/><ellipse cx="${cx+16}" cy="${cy-7}" rx="16" ry="11"/><ellipse cx="${cx-14}" cy="${cy-4}" rx="13" ry="9"/></g>`;}}
+  else{s+=`<circle cx="${w-55}" cy="45" r="22" fill="#fde047"/>`;for(let k=0;k<3;k++){const cx=40+r()*(w-140),cy=20+r()*Math.min(45,gy*.4);s+=`<g fill="#fff" opacity=".9"><ellipse cx="${cx}" cy="${cy}" rx="26" ry="11"/><ellipse cx="${cx+16}" cy="${cy-7}" rx="16" ry="11"/><ellipse cx="${cx-14}" cy="${cy-4}" rx="13" ry="9"/></g>`;}}
   if(T.zee)s+=`<rect y="${gy-36}" width="${w}" height="40" fill="${T.zee}"/><path d="M0 ${gy-30} q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#e0f2fe" stroke-width="2" fill="none"/>`;
   s+=`<path d="M0 ${gy+r()*8} Q${w*.25} ${gy-10-r()*10} ${w*.5} ${gy+r()*6} T${w} ${gy-r()*8} V${h} H0Z" fill="${T.grond}"/>`;
   return s;}
@@ -5721,21 +5721,23 @@ function biebVPlaatje(v,pg,i,vast){const T=v.thema;const r=biebVRnd(v.seed+i*791
   s+=biebVProps(T,r,w,h-8,h-2,2,30);
   return s+'</svg>';}
 // Zoekplaat: druk plaatje met heel veel mensen en dingen. De held en 3 dingen staan er 1 keer in.
-function biebVZoekPlaat(v,T,i,antwoord,vast){const r=biebVRnd(v.seed*3+i*104729);const w=400,h=480;const id='vz'+(++BIEB_V_UID);
+function biebVZoekPlaat(v,T,i,antwoord,vast){const r=biebVRnd(v.seed*3+i*104729);const w=600,h=420;const id='vz'+(++BIEB_V_UID);
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${vast?`width="${w}" height="${h}"`:'width="100%"'}>`;
-  s+=biebVAchter(T,r,0,w,h,id);
-  const gy=h*.62;const dingen=[];
-  for(let k=0;k<9;k++)dingen.push({y:gy-30+r()*30,svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${30+r()*14|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`,x:r()*(w-30)});
-  const n=34+Math.floor(r()*8);
-  for(let k=0;k<n;k++){const y=gy+10+r()*(h-gy-14);const sc=.55+(y-gy)/(h-gy)*.55;const L=biebVLook(r);if(L.shirt==='#facc15')L.shirt='#ef4444';
-    dingen.push({y,x:10+r()*(w-20),svg:(x,y)=>biebVMens(x,y,62*sc,L,r()*2-1,r()<.5?1:-1)});}
-  for(let k=0;k<12;k++){const y=gy+8+r()*(h-gy-10);dingen.push({y,x:r()*(w-30),svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${24+r()*10|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`});}
-  // de held en de zoek-dingen
-  const plek=()=>({x:30+r()*(w-60),y:gy+30+r()*(h-gy-40)});const hp=plek();const zp=v.zoek.map(()=>plek());
-  dingen.push({y:hp.y,x:hp.x,svg:(x,y)=>biebVMens(x,y,62*(.55+(y-gy)/(h-gy)*.55),v.held.look,r()*2-1,1)});
-  v.zoek.forEach((z,k)=>dingen.push({y:zp[k].y,x:zp[k].x,svg:(x,y)=>`<text x="${x}" y="${y}" font-size="20" text-anchor="middle">${z[0]}</text>`}));
+  s+=biebVAchter(T,r,0,w,h,id,.3);
+  const gy=h*.3;const dingen=[];const diep=y=>.6+(y-gy)/(h-gy)*.6;
+  for(let k=0;k<10;k++)dingen.push({y:gy-8+r()*14,x:r()*(w-30),svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${24+r()*12|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`});
+  // veel mensen; sommige lijken op de held (gele jas óf groene pet), zodat het moeilijk is
+  const n=70+(+v.groep||3)*14;
+  for(let k=0;k<n;k++){const y=gy+22+r()*(h-gy-26);const L=biebVLook(r);if(L.shirt==='#facc15')L.shirt='#ef4444';
+    const q=r();if(q<.1){L.shirt='#facc15';L.pet=r()<.5?'':'#ef4444';L.jurk=0;}else if(q<.2){L.pet='#16a34a';}
+    dingen.push({y,x:12+r()*(w-24),svg:(x,y)=>biebVMens(x,y,58*diep(y),L,r()*2-1,r()<.5?1:-1)});}
+  for(let k=0;k<22;k++){const y=gy+16+r()*(h-gy-20);dingen.push({y,x:r()*(w-30),svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${(20+r()*10)*diep(y)|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`});}
+  // de held en de zoek-dingen (klein, tussen de mensen)
+  const plek=()=>({x:30+r()*(w-60),y:gy+40+r()*(h-gy-50)});const hp=plek();const zp=v.zoek.map(()=>plek());
+  dingen.push({y:hp.y,x:hp.x,svg:(x,y)=>biebVMens(x,y,58*diep(y),v.held.look,r()*2-1,1)});
+  v.zoek.forEach((z,k)=>dingen.push({y:zp[k].y-6,x:zp[k].x,svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${15*diep(y)|0}" text-anchor="middle">${z[0]}</text>`}));
   dingen.sort((a,b)=>a.y-b.y).forEach(d=>{s+=d.svg(d.x,d.y);});
-  if(antwoord){s+=`<circle cx="${hp.x}" cy="${hp.y-25}" r="32" fill="none" stroke="#dc2626" stroke-width="8"/>`;zp.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y-7}" r="20" fill="none" stroke="#dc2626" stroke-width="7"/>`;});}
+  if(antwoord){s+=`<circle cx="${hp.x}" cy="${hp.y-58*diep(hp.y)*.45}" r="${40*diep(hp.y)}" fill="none" stroke="#dc2626" stroke-width="7"/>`;zp.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y-11}" r="17" fill="none" stroke="#dc2626" stroke-width="6"/>`;});}
   return s+'</svg>';}
 // Extra zinnen per bladzijde, zodat er meer tekst staat (net als een echt boek)
 var BIEB_V_EXTRA=[
@@ -5760,7 +5762,7 @@ function biebVerhaal(g){
   const HF={look:held.look},MF={e:ma[2]},VF=vrLook?{look:vrLook}:{e:vrT[2]};
   const v={seed:g.seed,zoek,thema:T,held,ma,vr:vrT,HF,MF,VF,auteur:(g.auteur||g.maker||'').slice(0,40),groep:+g.groep||3,code:biebVCode(g.seed),maker:g.maker||''};
   if(zoek){
-    const thema=Object.keys(BIEB_V_THEMAS);const volg=thema.slice().sort(()=>r()-.5);v.zoek=BIEB_V_ZOEKDING.slice().sort(()=>r()-.5).slice(0,3);
+    const thema=Object.keys(BIEB_V_THEMAS);const volg=thema.slice().sort(()=>r()-.5);v.zoek=BIEB_V_ZOEKDING.slice().sort(()=>r()-.5).slice(0,5);
     v.titel0=kies(['Zoek '+H+'!','Kun jij '+H+' vinden?','Zoek mee met '+H]);
     const plekNaam={avontuur:'in de bergen',strand:'op het strand',speeltuin:'in de speeltuin',bos:'in het bos',ruimte:'in de ruimte',dierentuin:'in de dierentuin'};
     const zt=v.zoek.map(z=>z[0]+' '+z[1]).join(', ');
@@ -5809,7 +5811,7 @@ function biebVerhaalHtml(s){
 }
 function biebVerhaalNieuw(thema){const h=document.getElementById('biebVHeld');const oud=BIEB_V_NU||{};BIEB_V_NU={thema,seed:Math.floor(Math.random()*1e9),held:h?(h.value||'').trim().slice(0,20):(oud.held||''),maker:biebIk(),auteur:oud.auteur||biebIk(),groep:oud.groep||3};biebVerhaalLees(BIEB_V_NU,true);}
 function biebVZet(k,w){if(!BIEB_V_NU)return;BIEB_V_NU[k]=k==='groep'?(+w||3):String(w||'').trim().slice(0,k==='titel'?60:40);biebVerhaalLees(BIEB_V_NU,true);}
-function biebVKaartje(inhoud,tekst,nr){return `<div style="background:#fff;color:#111;border-radius:8px;overflow:hidden"><div style="line-height:0">${inhoud}</div>${tekst?`<div style="padding:10px 12px 12px;font-size:17px;line-height:1.5">${tekst}</div>`:''}${nr?`<div style="text-align:center;font-size:11px;color:#666;padding-bottom:4px">${nr}</div>`:''}</div>`;}
+function biebVKaartje(inhoud,tekst,nr,breed){return `<div style="background:#fff;color:#111;border-radius:8px;overflow:hidden${breed?';grid-column:1/-1':''}"><div style="line-height:0">${inhoud}</div>${tekst?`<div style="padding:10px 12px 12px;font-size:17px;line-height:1.5">${tekst}</div>`:''}${nr?`<div style="text-align:center;font-size:11px;color:#666;padding-bottom:4px">${nr}</div>`:''}</div>`;}
 function biebVerhaalLees(g,nieuw){
   BIEB_V_LEES=g;const v=biebVerhaal(g);const pi=document.getElementById('biebPopIn');
   pi.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="sp-knop" style="margin:0;padding:5px 10px" onclick="${nieuw?'biebInstBewerk()':'biebDetail(BIEB.open)'}">← Terug</button><b style="flex:1;font-size:17px">${biebEsc(v.titel)}</b></div>
@@ -5821,7 +5823,7 @@ function biebVerhaalLees(g,nieuw){
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${nieuw?`<button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebVerhaalBewaar()">👍 Goed! Zet in de bibliotheek</button><button class="sp-knop" style="margin:0;background:#dc2626" onclick="BIEB_V_NU.titel='';biebVerhaalNieuw('${g.thema}')">👎 Niet goed, ${v.zoek?'ander zoekboek':'ander verhaal'}</button>`:''}<button class="sp-knop" style="margin:0;background:#2563eb" onclick="biebVerhaalPrint(BIEB_V_LEES)">🖨️ Printen (${biebVMaat()})</button><span style="display:inline-flex;align-items:center;gap:4px;font-size:13px">📄 Papier: ${['A4','A5'].map(m=>`<button class="sp-knop" style="margin:0;padding:4px 9px;${biebVMaat()===m?'background:#16a34a':''}" onclick="biebVMaatZet('${m}')">${m}${m==='A4'?' (groot)':''}</button>`).join('')}</span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px">
       <div style="border-radius:8px;overflow:hidden;line-height:0">${biebVKaft(v)}</div>
-      ${v.pag.map((p,i)=>p.antw?biebVKaartje(p.antw.map(a=>a.teken()).join(''),'✅ '+p.t,i+1):biebVKaartje(p.teken(),biebEsc(p.t),i+1)).join('')}
+      ${v.pag.map((p,i)=>p.antw?biebVKaartje(p.antw.map(a=>a.teken()).join(''),'✅ '+p.t,i+1,1):biebVKaartje(p.teken(),biebEsc(p.t),i+1,p.groot)).join('')}
       <div style="border-radius:8px;overflow:hidden;line-height:0">${biebVAchterkant(v)}</div>
     </div>`;
   document.getElementById('biebPop').style.display='flex';pi.scrollTop=0;
@@ -5836,8 +5838,8 @@ function biebVerhaalPrintHtml(g){const v=biebVerhaal(g);const A4=biebVMaat()==='
   .blad{width:${W}mm;height:${Hh}mm;box-sizing:border-box;padding:${P}mm;page-break-after:always;break-after:page;display:flex;flex-direction:column;overflow:hidden}
   .blad:last-child{page-break-after:auto;break-after:auto}.kaft{padding:0}.kaft svg{width:${W}mm;height:${Hh}mm;display:block}
   .plaat svg{display:block;width:100%;height:auto;border-radius:4mm}.tekst{font-size:${F}pt;line-height:1.5;margin-top:${A4?10:8}mm;flex:1}.nr{text-align:center;font-size:10pt;color:#555}
-  .zoek{padding:7mm}.zoek .tekst{font-size:${A4?17:13}pt;margin:0 0 4mm;flex:none;font-weight:700}.zoek .plaat svg{max-height:${A4?245:170}mm;width:auto;max-width:100%;margin:0 auto}
-  .antw .plaat{display:flex;gap:4mm}.antw .plaat svg{width:calc(50% - 2mm)}
+  .zoek{padding:7mm;page:land;width:${Hh}mm;height:${W}mm}@page land{size:${A4?'A4':'A5'} landscape;margin:0}.zoek .tekst{font-size:${A4?17:13}pt;margin:0 0 4mm;flex:none;font-weight:700}.zoek .plaat svg{max-height:${A4?172:118}mm;width:auto;max-width:100%;margin:0 auto}
+  .antw .plaat{display:flex;gap:4mm}.antw .plaat svg{width:calc(50% - 2mm)!important;height:auto!important}
   .einde{justify-content:center;align-items:center;text-align:center;font-size:30pt;font-weight:800;color:#1e3a8a}</style></head><body>
   <div class="blad kaft">${biebVKaft(v).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}</div>
   ${v.pag.map((p,i)=>p.antw?`<div class="blad zoek antw"><div class="tekst">✅ Antwoorden</div><div class="plaat">${p.antw.map(a=>a.teken()).join('')}</div><div style="flex:1"></div><div class="nr">${i+1}</div></div>`:p.groot?`<div class="blad zoek"><div class="tekst">${biebEsc(p.t)}</div><div class="plaat">${p.teken()}</div><div style="flex:1"></div><div class="nr">${i+1}</div></div>`:`<div class="blad"><div class="plaat">${p.teken()}</div><div class="tekst">${biebEsc(p.t)}</div><div class="nr">${i+1}</div></div>`).join('')}
