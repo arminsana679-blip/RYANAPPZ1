@@ -5404,8 +5404,8 @@ function biebBonnetjeHtml(items){
   const nu=new Date();const nr=String(biebHash(ik+nu.toISOString())%900000+100000);
   const regel=t=>`<div class="r">${biebEsc(t)}</div>`;
   return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Bonnetje bibliotheek</title><style>
-    @page{size:80mm auto;margin:3mm}body{font-family:'Courier New',monospace;width:74mm;margin:0 auto;color:#000;font-size:17px;font-weight:600;line-height:1.3}
-    h1{font-size:24px;text-align:center;margin:4px 0}.c{text-align:center}.l{border-top:1px dashed #000;margin:8px 0}.r{margin:2px 0}.b{font-weight:bold}.k{display:flex;justify-content:space-between}
+    @page{margin:2mm}html,body{width:100%}body{font-family:'Courier New',monospace;max-width:74mm;margin:0 auto;color:#000;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
+    h1{font-size:24px;text-align:center;margin:4px 0}.c{text-align:center}.l{border-top:1px dashed #000;margin:8px 0}.r{margin:2px 0;white-space:normal}.b{font-weight:bold}.k{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px}.t{font-weight:800;font-size:19px}
   </style></head><body>
     <h1>📚 BIBLIOTHEEK<br>NIJVERDAL</h1><div class="c">RYANAPPZ1</div>
     <div class="l"></div>
@@ -5413,8 +5413,8 @@ function biebBonnetjeHtml(items){
     <div class="k"><span>Datum:</span><span>${nu.toLocaleDateString('nl-NL')} ${nu.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</span></div>
     <div class="k"><span>Bon nr:</span><span>${nr}</span></div>
     <div class="l"></div>
-    ${L.length?`<div class="b">GELEEND (${L.length})</div>`+L.map((b,i)=>`<div style="margin:6px 0">${regel((i+1)+'. '+b.titel)}${regel('   '+((b.auteurs||[]).join(', ')||'')+' · '+biebGroepTekst(b.groep||[3,8]))}<div class="k b"><span>Terug voor:</span><span>${biebDatum(b.terug)}</span></div></div>`).join('')+'<div class="l"></div>':''}
-    ${R.length?`<div class="b">GERESERVEERD (${R.length})</div>`+R.map((b,i)=>`<div style="margin:6px 0">${regel((i+1)+'. '+b.titel)}${regel('gereserveerd op '+biebDatum(b.op))}</div>`).join('')+'<div class="l"></div>':''}
+    ${L.length?`<div class="b">GELEEND (${L.length})</div>`+L.map((b,i)=>`<div style="margin:6px 0"><div class="r t">${i+1}. ${biebEsc(b.titel)}</div>${regel('Auteur: '+((b.auteurs||[]).join(', ')||'onbekend'))}${regel(biebGroepTekst(b.groep||[3,8]))}<div class="k b"><span>Terug voor:</span><span>${biebDatum(b.terug)}</span></div></div>`).join('')+'<div class="l"></div>':''}
+    ${R.length?`<div class="b">GERESERVEERD (${R.length})</div>`+R.map((b,i)=>`<div style="margin:6px 0"><div class="r t">${i+1}. ${biebEsc(b.titel)}</div>${regel('Auteur: '+((b.auteurs||[]).join(', ')||'onbekend'))}${regel('gereserveerd op '+biebDatum(b.op))}</div>`).join('')+'<div class="l"></div>':''}
     <div class="c">Breng je boeken op tijd terug.<br>Veel leesplezier! 📖</div>
     <div class="c" style="margin-top:6px">ryanappz1.vercel.app</div>
   </body></html>`;
