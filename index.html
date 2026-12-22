@@ -405,6 +405,9 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .bieb-paginas button:disabled{opacity:.35;cursor:default}
 .bieb-pop{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .bieb-pop-in{background:#111827;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;width:min(560px,100%);max-height:92vh;overflow:auto;box-sizing:border-box;text-align:left}
+.bieb-pop-in.groot{width:min(900px,100%);max-height:98vh;padding:12px}
+.bieb-pop-in.groot #biebScanKader{aspect-ratio:auto;height:min(68vh,640px);width:100%;box-sizing:border-box}
+#biebScanKader video{display:block;position:absolute;inset:0;width:100%!important;height:100%!important}
 .bieb-ex{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.07);margin-top:5px;font-size:14px}
 .kwk-kaart{background:rgba(15,15,30,.55);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px)}
 .kwk-titel{font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:6px}
@@ -1610,6 +1613,7 @@ function resetAlleGebruikers(){
           <button class="sp-knop" style="margin:0 0 0 auto;padding:6px 10px;font-size:13px" onclick="biebMijnBoeken()">🎒 Mijn boeken <span id="biebMijnTel"></span></button>
           <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebBonnetje()">🧾 Mag ik het bonnetje?</button>
           <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebInstOpen()">⚙️ Instellingen</button>
+          <button class="sp-knop" id="biebGrootKnop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebGroot()">⛶ Groot scherm</button>
         </div>
         <div style="display:flex;gap:6px;margin-top:8px">
           <input id="biebZoekIn" type="search" maxlength="60" placeholder="Zoek een boek, bijv. Borre" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')biebZoek()">
@@ -5273,18 +5277,27 @@ function biebAgendaLink(b){
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tekst)+'&dates='+d+'/'+na+'&details='+encodeURIComponent(info)+'&location='+encodeURIComponent('Bibliotheek Nijverdal');
 }
 function biebAgendaKnop(b,klein){const u=biebAgendaLink(b);return u?`<a class="sp-knop" href="${biebEsc(u)}" target="_blank" rel="noopener" style="${klein?'margin:4px 0 0;padding:4px 8px;font-size:12px;':''}background:#1a73e8">📅 ${klein?'Agenda':'Herinnering in Google Agenda'}</a>`:'';}
-function biebSluit(){biebScanStop();document.getElementById('biebPop').style.display='none';BIEB.open=null;}
+// ⛶ Groot scherm (volledig scherm), net als bij Reclame
+function biebGroot(){
+  const d=document,el=d.documentElement;const aan=d.fullscreenElement||d.webkitFullscreenElement;
+  if(aan){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(f){try{const r=f.call(el);if(r&&r.catch)r.catch(()=>showToast('Groot scherm lukt hier niet'));}catch(e){showToast('Groot scherm lukt hier niet');}}
+  else showToast('📱 iPhone: tik op Delen ⬆️ en dan "Zet op beginscherm". Open de app daar, dan is hij groot.');
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const k=document.getElementById('biebGrootKnop');if(k)k.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⤡ Klein scherm':'⛶ Groot scherm';}));
+function biebSluit(){biebScanStop();document.getElementById('biebPopIn').classList.remove('groot');document.getElementById('biebPop').style.display='none';BIEB.open=null;}
 // 📷 Barcode scannen: de camera leest de streepjescode (ISBN) van een boek, en dan komt precies dat ene boek (ook als het geen Borre/Wally/Zar is)
 const BIEB_SCAN={stream:null,timer:null,lezer:null,klaar:false};
 function biebScanOpen(){
   document.getElementById('biebPopIn').innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">📷 Barcode scannen</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
     <div class="bieb-klein" style="margin-top:4px;font-size:13px">Houd de streepjescode op de achterkant van het boek voor de camera.</div>
-    <div style="position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3"><video id="biebScanVideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:10%;right:10%;top:42%;height:16%;border:3px solid #4ade80;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
+    <div id="biebScanKader" style="position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3"><video id="biebScanVideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:10%;right:10%;top:42%;height:16%;border:3px solid #4ade80;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
     <div id="biebScanStatus" style="margin-top:8px;font-size:14px;color:#cbd5e1">⏳ Camera aanzetten…</div>
     <div style="margin-top:10px;font-size:13px;font-weight:800">Of typ de barcode:</div>
     <div style="display:flex;gap:6px;margin-top:4px"><input id="biebScanIn" inputmode="numeric" maxlength="17" placeholder="Bijv. 9789048754298" onkeydown="if(event.key==='Enter')biebScanTyp()" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebScanTyp()">🔍 Zoek</button></div>`;
-  BIEB.open=null;document.getElementById('biebPop').style.display='flex';biebScanStart();
+  BIEB.open=null;document.getElementById('biebPopIn').classList.add('groot');document.getElementById('biebPop').style.display='flex';biebScanStart();
 }
 function biebScanTyp(){const v=(document.getElementById('biebScanIn').value||'').replace(/[^0-9Xx]/g,'');if(v.length<8){showToast('Typ de hele barcode');return;}biebScanGevonden(v);}
 function biebScanZet(t){const e=document.getElementById('biebScanStatus');if(e)e.textContent=t;}
