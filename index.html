@@ -1611,6 +1611,7 @@ function resetAlleGebruikers(){
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <div class="kwk-titel" style="margin:0">📚 Bibliotheek Nijverdal</div>
           <button class="sp-knop" style="margin:0 0 0 auto;padding:6px 10px;font-size:13px" onclick="biebMijnBoeken()">🎒 Mijn boeken <span id="biebMijnTel"></span></button>
+          <button class="sp-knop" id="biebBonKnop" style="margin:0;padding:6px 10px;font-size:13px;background:#16a34a;display:none" onclick="biebBonJa();biebSluit()">🧾 Bonnetje printen</button>
           <button class="sp-knop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebInstOpen()">⚙️ Instellingen</button>
           <button class="sp-knop" id="biebGrootKnop" style="margin:0;padding:6px 10px;font-size:13px" onclick="biebGroot()">⛶ Groot scherm</button>
         </div>
@@ -5288,7 +5289,7 @@ function biebGroot(){
   else showToast('📱 iPhone: tik op Delen ⬆️ en dan "Zet op beginscherm". Open de app daar, dan is hij groot.');
 }
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const k=document.getElementById('biebGrootKnop');if(k)k.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⤡ Klein scherm':'⛶ Groot scherm';}));
-function biebSluit(){biebScanStop();BIEB_BON=null;document.getElementById('biebPopIn').classList.remove('groot');document.getElementById('biebPop').style.display='none';BIEB.open=null;}
+function biebSluit(){biebScanStop();if(!biebBonOpen())BIEB_BON=null;document.getElementById('biebPopIn').classList.remove('groot');document.getElementById('biebPop').style.display='none';BIEB.open=null;}
 // 📷 Barcode scannen: de camera leest de streepjescode (ISBN) van een boek, en dan komt precies dat ene boek (ook als het geen Borre/Wally/Zar is)
 const BIEB_SCAN={stream:null,timer:null,lezer:null,klaar:false};
 function biebScanOpen(){
@@ -5390,33 +5391,45 @@ function biebMijnBoeken(){
 // Bonnetje: een smal kassabonnetje met je geleende en gereserveerde boeken, klaar om te printen.
 // Na lenen of reserveren kies je: bonnetje of geen bonnetje. Bij "Geen bonnetje" is dat bonnetje weg.
 let BIEB_BON=null;
+// Meerdere boeken op één bonnetje: na Lenen kies je "Nog een boek kiezen"; alles komt samen op 1 bonnetje.
+function biebBonOpen(){return !!(BIEB_BON&&BIEB_BON.stap==='vraag');}
+function biebBonAantal(){return BIEB_BON?(BIEB_BON.L.length+BIEB_BON.R.length):0;}
 function biebBonVraag(tekst,items){
-  BIEB_BON=Object.assign({tekst,id:BIEB.open&&BIEB.open.id,stap:'vraag'},items);biebBonTeken();}
+  if(!biebBonOpen())BIEB_BON={L:[],R:[],stap:'vraag'};
+  (items.L||[]).forEach(x=>{if(x&&!BIEB_BON.L.some(y=>y.id===x.id))BIEB_BON.L.push(x);});
+  (items.R||[]).forEach(x=>{if(x&&!BIEB_BON.R.some(y=>y.id===x.id))BIEB_BON.R.push(x);});
+  BIEB_BON.tekst=tekst;BIEB_BON.id=BIEB.open&&BIEB.open.id;biebBonTeken();}
+function biebBonKnopZet(){const k=document.getElementById('biebBonKnop');if(!k)return;const n=biebBonOpen()?biebBonAantal():0;k.style.display=n?'':'none';k.textContent='🧾 Bonnetje printen ('+n+(n===1?' boek)':' boeken)');}
 function biebBonTeken(){
-  const m=document.getElementById('biebMelding');if(!m||!BIEB_BON||!BIEB.open||BIEB.open.id!==BIEB_BON.id)return;
-  m.innerHTML=`<div>${biebEsc(BIEB_BON.tekst)}</div><div id="biebBonKeuze" style="margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff">`+(BIEB_BON.stap==='ja'?`<div style="font-size:15px">🧾 Bonnetje wordt geprint.</div><button class="sp-knop" style="margin:8px 0 0;padding:6px 12px;font-size:13px" onclick="biebBonnetje(BIEB_BON)">🖨️ Nog een keer printen</button>${biebBonMaatHtml()}</div>`:`
-    <div style="font-size:16px">🧾 Wil je een bonnetje?</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebBonJa()">🧾 Ja, bonnetje</button><button class="sp-knop" style="margin:0;background:#6b7280" onclick="biebBonNee()">Nee, geen bonnetje</button></div>${biebBonMaatHtml()}</div>`);
+  biebBonKnopZet();
+  const m=document.getElementById('biebMelding');if(!m||!BIEB_BON||!BIEB.open)return;
+  const hier=BIEB.open.id===BIEB_BON.id;if(!hier&&!biebBonOpen())return;
+  const n=biebBonAantal();const lijst=[...BIEB_BON.L,...BIEB_BON.R].map(b=>`<li>${biebEsc(b.titel)}</li>`).join('');
+  m.innerHTML=(hier?`<div>${biebEsc(BIEB_BON.tekst)}</div>`:'')+`<div id="biebBonKeuze" style="margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff">`+(BIEB_BON.stap==='ja'?`<div style="font-size:15px">🧾 Bonnetje wordt geprint (${n} ${n===1?'boek':'boeken'}).</div><button class="sp-knop" style="margin:8px 0 0;padding:6px 12px;font-size:13px" onclick="biebBonnetje(BIEB_BON)">🖨️ Nog een keer printen</button>${biebBonMaatHtml()}</div>`:`
+    <div style="font-size:16px">🧾 Op je bonnetje (${n} ${n===1?'boek':'boeken'}):</div><ol style="margin:4px 0 0 18px;padding:0;font-size:13px;font-weight:600;color:#e2e8f0">${lijst}</ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebBonJa()">🧾 Bonnetje printen</button><button class="sp-knop" style="margin:0;background:#2563eb" onclick="biebBonNogEen()">📚 Nog een boek kiezen</button><button class="sp-knop" style="margin:0;background:#6b7280" onclick="biebBonNee()">Geen bonnetje</button></div>${biebBonMaatHtml()}</div>`);
 }
+function biebBonNogEen(){biebSluit();biebBonKnopZet();const z=document.getElementById('biebZoekIn');if(z){z.focus();}showToast('📚 Kies nog een boek. Je bonnetje wacht op je.');}
 function biebBonJa(){if(!BIEB_BON)return;BIEB_BON.stap='ja';biebBonnetje(BIEB_BON);biebBonTeken();}
-function biebBonNee(){BIEB_BON=null;const k=document.getElementById('biebBonKeuze');if(k)k.innerHTML='<div style="font-size:15px">👍 Geen bonnetje.</div>';}
+function biebBonNee(){BIEB_BON=null;biebBonKnopZet();const k=document.getElementById('biebBonKeuze');if(k)k.innerHTML='<div style="font-size:15px">👍 Geen bonnetje.</div>';}
 const BIEB_BON_MATEN={d36:{w:89,h:36,naam:'DYMO-label 89 × 36 mm (gewoon)'},d54:{w:101,h:54,naam:'DYMO-label 101 × 54 mm (groot)'},d25:{w:54,h:25,naam:'DYMO-label 54 × 25 mm (klein)'},rol:{naam:'Bonnetjes-rol (lang bonnetje)'}};
 function biebBonMaat(){const m=localStorage.getItem('la_bieb_bonmaat');return BIEB_BON_MATEN[m]?m:'d36';}
 function biebBonMaatHtml(){const m=biebBonMaat();return `<div style="margin-top:8px;font-size:13px;font-weight:600">🖨️ Printer: <select onchange="localStorage.setItem('la_bieb_bonmaat',this.value)" style="padding:4px 6px;border-radius:6px;background:#fff!important;color:#222!important;font-size:13px">${Object.entries(BIEB_BON_MATEN).map(([k,v])=>`<option value="${k}"${k===m?' selected':''}>${v.naam}</option>`).join('')}</select></div>`;}
-// Eén DYMO-label: alles op 1 label, de letters worden zo groot als past.
+// DYMO-label: 1 boek groot op 1 label; meer boeken samen (3 per label), letters zo groot als past.
 function biebLabelHtml(items,maat){
-  const ik=biebIk();const nu=new Date();const b=((items.L||[])[0])||((items.R||[])[0]);const geleend=!!(items.L||[]).length;
-  const eind=geleend?'Terug voor: '+biebDatum(b.terug):'Gereserveerd op '+biebDatum(b.op);
+  const ik=biebIk();const nu=new Date();const L=items.L||[],R=items.R||[];
+  const alle=[...L.map(b=>({b,r:false})),...R.map(b=>({b,r:true}))];const groepen=[];for(let i=0;i<alle.length;i+=3)groepen.push(alle.slice(i,i+3));
+  const terug=L.length?L.map(b=>b.terug).sort().slice(-1)[0]:'';
+  const lab=(g,gi)=>`<div class="lab">
+    <div class="k"><span>BIBLIOTHEEK NIJVERDAL</span><span>${biebEsc(ik)} · ${nu.toLocaleDateString('nl-NL')}${groepen.length>1?' · '+(gi+1)+'/'+groepen.length:''}</span></div>
+    ${g.map(({b,r})=>alle.length===1?`<div class="t">${biebEsc(b.titel)}</div><div class="a">${biebEsc((b.auteurs||[]).join(', '))}</div>`:`<div class="m"><b>${biebEsc(b.titel)}</b>${r?' (gereserveerd)':''} <span class="a">· ${biebEsc((b.auteurs||[]).join(', '))}</span></div>`).join('')}
+    <div class="e">${terug?'Terug voor: '+biebDatum(terug):'Gereserveerd op '+biebDatum((R[0]||{}).op)}</div></div>`;
   return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Bonnetje bibliotheek</title><style>
     @page{size:${maat.w}mm ${maat.h}mm;margin:0}html,body{margin:0;padding:0}
-    #lab{width:${maat.w}mm;height:${maat.h}mm;box-sizing:border-box;padding:1.5mm 2.5mm;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#000;line-height:1.12;display:flex;flex-direction:column;justify-content:center;font-size:30px}
-    .k{font-size:.62em;font-weight:700;display:flex;justify-content:space-between;gap:6px}.t{font-weight:900;font-size:1.1em;margin:.12em 0;overflow-wrap:anywhere}.a{font-size:.8em}.e{font-weight:900;font-size:.9em;margin-top:.12em}
-  </style></head><body><div id="lab">
-    <div class="k"><span>BIBLIOTHEEK NIJVERDAL</span><span>${biebEsc(ik)} · ${nu.toLocaleDateString('nl-NL')}</span></div>
-    <div class="t">${biebEsc(b.titel)}</div>
-    <div class="a">${biebEsc((b.auteurs||[]).join(', ')||'')}</div>
-    <div class="e">${biebEsc(eind)}</div>
-  </div><script>(function(){var e=document.getElementById('lab'),f=40;e.style.fontSize=f+'px';while(f>6&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)){f-=0.5;e.style.fontSize=f+'px';}})();<\/script></body></html>`;
+    .lab{width:${maat.w}mm;height:${maat.h}mm;box-sizing:border-box;padding:1.5mm 2.5mm;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#000;line-height:1.12;display:flex;flex-direction:column;justify-content:center;font-size:30px;page-break-after:always;break-after:page}
+    .lab:last-child{page-break-after:auto;break-after:auto}
+    .k{font-size:.62em;font-weight:700;display:flex;justify-content:space-between;gap:6px}.t{font-weight:900;font-size:1.1em;margin:.12em 0;overflow-wrap:anywhere}.m{margin:.1em 0;overflow-wrap:anywhere}.a{font-size:.8em}.e{font-weight:900;font-size:.9em;margin-top:.12em}
+  </style></head><body>${groepen.map(lab).join('')}<script>(function(){var l=document.querySelectorAll('.lab');for(var i=0;i<l.length;i++){var e=l[i],f=40;e.style.fontSize=f+'px';while(f>6&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)){f-=0.5;e.style.fontSize=f+'px';}}})();<\/script></body></html>`;
 }
 function biebBonnetjeHtml(items){
   const maat=BIEB_BON_MATEN[biebBonMaat()];if(maat.w)return biebLabelHtml(items,maat);
