@@ -5460,6 +5460,7 @@ function biebInstCode(){
   else{document.getElementById('biebCodeFout').textContent='❌ Verkeerde code, probeer opnieuw.';if(i){i.value='';i.focus();}}
 }
 function biebGescandBoek(x){const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||'',jaar:x.jaar,over:x.over});b.scan=true;b.isbn=x.isbn;return b;}
+function biebAllesAanwezig(){const s=biebStaat();const n=s.lenen.length+s.res.length;s.lenen=[];s.res=[];biebBewaar(s);biebInstBewerk();biebToon(true);showToast(n?'↩️ Alle boeken staan weer op Aanwezig':'✅ Alle boeken stonden al op Aanwezig');}
 function biebGescandHtml(s){const g=s.inst.gescand;setTimeout(()=>biebAviHaal(g.map(biebGescandBoek)),0);
   return `<div style="margin-top:14px;font-weight:800">📷 Gescande boeken (${g.length})</div>
     <div class="bieb-klein" style="margin-top:2px">Alle boeken die je met de camera hebt gescand. Met − en + kies je hoeveel er zijn. Bij ✏️ kies je het AVI-niveau (staat achterop het boek).</div>
@@ -5488,6 +5489,8 @@ function biebInstTeken(){
   document.getElementById('biebPopIn').innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">📝 Boeken bewerken</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
     <div style="font-size:13px;color:#cbd5e1;margin-top:6px">Zoek boeken. Met − en + kies je hoeveel er in Nijverdal zijn. Met ✕ verwijder je een boek uit je bibliotheek, dan kun je het niet meer vinden.</div>
+    <div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(22,163,74,.15)"><b>↩️ Alles weer aanwezig</b><div class="bieb-klein" style="margin-top:2px">Nu: ${s.lenen.length} uitgeleend · ${s.res.length} gereserveerd. Met deze knop staan alle boeken weer op Aanwezig.</div>
+      <button class="sp-knop" style="margin:6px 0 0;padding:6px 12px;background:#16a34a" onclick="biebAllesAanwezig()">↩️ Alle boeken weer aanwezig</button></div>
     ${biebGescandHtml(s)}
     ${biebBoekenHtml(s)}
     <div style="margin-top:14px;font-weight:800">🔍 Losse boeken</div>
