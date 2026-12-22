@@ -1614,6 +1614,7 @@ function resetAlleGebruikers(){
         <div style="display:flex;gap:6px;margin-top:8px">
           <input id="biebZoekIn" type="search" maxlength="60" placeholder="Zoek een boek, bijv. Borre" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff" onkeydown="if(event.key==='Enter')biebZoek()">
           <button class="sp-knop" style="margin:0" onclick="biebZoek()">🔍 Zoek</button>
+          <button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebScanOpen()" title="Barcode van een boek scannen">📷 Scan</button>
         </div>
         <div id="biebSnel" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"></div>
       </div>
@@ -5051,7 +5052,7 @@ function biebEigenBoeken(){let eigen=[];try{eigen=biebStaat().inst.eigen||[];}ca
 // Alleen deze boeken/series staan in de bibliotheek (in Instellingen kun je er meer toevoegen)
 const BIEB_STANDAARD=[{naam:'Borre',zoek:'borre'},{naam:'Waar is Wally',zoek:'wally'}];
 function biebWoorden(t){return biebSleutel({titel:t}).split(' ').filter(w=>w.length>1&&!['de','het','een','en','is','van'].includes(w));}
-function biebToegestaan(b,s){if(String(b.id||'').startsWith('e')&&!b.serie)return true;const t=' '+biebSleutel({titel:b.titel+' '+(b.auteurs||[]).join(' ')+' '+(b.serie||'')})+' ';const heeft=w=>w.length&&w.every(x=>t.includes(' '+x+' '));return (s||biebStaat()).inst.boeken.some(e=>{const au=BIEB_SERIE_AUTEUR[biebSleutel({titel:e.naam})];return heeft(biebWoorden(e.zoek||e.naam))||(au&&heeft(biebWoorden(au)));});}
+function biebToegestaan(b,s){if(b.scan)return true;if(String(b.id||'').startsWith('e')&&!b.serie)return true;const t=' '+biebSleutel({titel:b.titel+' '+(b.auteurs||[]).join(' ')+' '+(b.serie||'')})+' ';const heeft=w=>w.length&&w.every(x=>t.includes(' '+x+' '));return (s||biebStaat()).inst.boeken.some(e=>{const au=BIEB_SERIE_AUTEUR[biebSleutel({titel:e.naam})];return heeft(biebWoorden(e.zoek||e.naam))||(au&&heeft(biebWoorden(au)));});}
 function biebVraagMag(q){const qw=biebWoorden(q);if(!qw.length)return null;return biebStaat().inst.boeken.find(e=>{const ew=biebWoorden(e.naam+' '+(e.zoek||''));return qw.some(x=>ew.includes(x));})||biebAlleenGoed(biebEigenBoeken(),q)[0]||null;}
 // Elk boek heeft een sleutel uit de titel, zodat dezelfde titel overal hetzelfde aantal / verwijderd is
 function biebSleutel(b){return String(b.titel||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().slice(0,80);}
@@ -5112,6 +5113,8 @@ async function biebZoek(woord){
   const nr=++BIEB.zoekNr;BIEB.q=q;BIEB.res=[];BIEB.pagina=1;BIEB.auteur='';BIEB.cat='';
   document.getElementById('biebLijst').innerHTML='';document.getElementById('biebPaginas').innerHTML='';
   biebInfo('⏳ Boeken zoeken…');
+  // Een barcode (ISBN) getypt? Dan precies dat ene boek
+  const isbn=q.replace(/[\s-]/g,'');if(/^(\d{9}[\dXx]|\d{13})$/.test(isbn)){const b=await biebZoekIsbn(isbn);if(nr!==BIEB.zoekNr)return;if(b){biebToonGescand(b,isbn);inp.value=q;}else biebInfo('😕 Geen boek gevonden met barcode '+isbn+'.');return;}
   if(!biebVraagMag(q)){BIEB.res=[];biebAuteursVul();document.getElementById('biebPaginas').innerHTML='';biebInfo(`Geen boeken gevonden met "${q}".`);return;}
   const zq=BIEB_ZOEK_SLIM[q.toLowerCase()]||q;
   // Bibliotheek-catalogus (ook met alleen het zoekwoord) en Google/Open Library tegelijk, zodat er geen boek mist
@@ -5270,7 +5273,66 @@ function biebAgendaLink(b){
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tekst)+'&dates='+d+'/'+na+'&details='+encodeURIComponent(info)+'&location='+encodeURIComponent('Bibliotheek Nijverdal');
 }
 function biebAgendaKnop(b,klein){const u=biebAgendaLink(b);return u?`<a class="sp-knop" href="${biebEsc(u)}" target="_blank" rel="noopener" style="${klein?'margin:4px 0 0;padding:4px 8px;font-size:12px;':''}background:#1a73e8">📅 ${klein?'Agenda':'Herinnering in Google Agenda'}</a>`:'';}
-function biebSluit(){document.getElementById('biebPop').style.display='none';BIEB.open=null;}
+function biebSluit(){biebScanStop();document.getElementById('biebPop').style.display='none';BIEB.open=null;}
+// 📷 Barcode scannen: de camera leest de streepjescode (ISBN) van een boek, en dan komt precies dat ene boek (ook als het geen Borre/Wally/Zar is)
+const BIEB_SCAN={stream:null,timer:null,lezer:null,klaar:false};
+function biebScanOpen(){
+  document.getElementById('biebPopIn').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:18px;font-weight:800">📷 Barcode scannen</div><button class="sp-knop" style="margin:0;padding:4px 10px" onclick="biebSluit()">✕</button></div>
+    <div class="bieb-klein" style="margin-top:4px;font-size:13px">Houd de streepjescode op de achterkant van het boek voor de camera.</div>
+    <div style="position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3"><video id="biebScanVideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:10%;right:10%;top:42%;height:16%;border:3px solid #4ade80;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
+    <div id="biebScanStatus" style="margin-top:8px;font-size:14px;color:#cbd5e1">⏳ Camera aanzetten…</div>
+    <div style="margin-top:10px;font-size:13px;font-weight:800">Of typ de barcode:</div>
+    <div style="display:flex;gap:6px;margin-top:4px"><input id="biebScanIn" inputmode="numeric" maxlength="17" placeholder="Bijv. 9789048754298" onkeydown="if(event.key==='Enter')biebScanTyp()" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;font-size:16px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff"><button class="sp-knop" style="margin:0;background:#16a34a" onclick="biebScanTyp()">🔍 Zoek</button></div>`;
+  BIEB.open=null;document.getElementById('biebPop').style.display='flex';biebScanStart();
+}
+function biebScanTyp(){const v=(document.getElementById('biebScanIn').value||'').replace(/[^0-9Xx]/g,'');if(v.length<8){showToast('Typ de hele barcode');return;}biebScanGevonden(v);}
+function biebScanZet(t){const e=document.getElementById('biebScanStatus');if(e)e.textContent=t;}
+function biebScanLaad(urls){return new Promise((ok,nee)=>{if(window.ZXing)return ok();const u=urls.shift();if(!u)return nee(new Error('laden'));const sc=document.createElement('script');sc.src=u;sc.onload=()=>window.ZXing?ok():biebScanLaad(urls).then(ok,nee);sc.onerror=()=>biebScanLaad(urls).then(ok,nee);document.head.appendChild(sc);});}
+async function biebScanStart(){
+  BIEB_SCAN.klaar=false;const v=document.getElementById('biebScanVideo');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){biebScanZet('😕 Deze browser kan de camera niet gebruiken. Typ de barcode hieronder.');return;}
+  try{BIEB_SCAN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});}
+  catch(e){biebScanZet('😕 Geen camera (of geen toestemming). Typ de barcode hieronder.');return;}
+  if(!document.getElementById('biebScanVideo')){biebScanStop();return;}
+  v.srcObject=BIEB_SCAN.stream;try{await v.play();}catch(e){}
+  biebScanZet('🔎 Zoeken naar een barcode…');
+  let det=null;
+  if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128']});}catch(e){}}
+  if(det){const stap=async()=>{if(BIEB_SCAN.klaar||!BIEB_SCAN.stream)return;try{const r=await det.detect(v);const c=r.find(x=>/^\d{8,13}$/.test(x.rawValue));if(c){biebScanGevonden(c.rawValue);return;}}catch(e){}BIEB_SCAN.timer=setTimeout(stap,200);};stap();return;}
+  // Geen ingebouwde scanner (zoals Safari op iPhone): gebruik ZXing
+  try{await biebScanLaad(['https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js','https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js']);}catch(e){biebScanZet('😕 Scanner kon niet laden. Typ de barcode hieronder.');return;}
+  if(!BIEB_SCAN.stream)return;
+  const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A]);hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  const lezer=new ZXing.MultiFormatReader();lezer.setHints(hints);BIEB_SCAN.lezer=lezer;
+  const c=document.createElement('canvas');const ctx=c.getContext('2d',{willReadFrequently:true});
+  const stap=()=>{if(BIEB_SCAN.klaar||!BIEB_SCAN.stream)return;
+    if(v.videoWidth){const w=Math.min(960,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;ctx.drawImage(v,0,0,w,h);
+      try{const lum=new ZXing.HTMLCanvasElementLuminanceSource(c);const r=lezer.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum)));if(r&&/^\d{8,13}$/.test(r.getText())){biebScanGevonden(r.getText());return;}}catch(e){}}
+    BIEB_SCAN.timer=setTimeout(stap,250);};
+  stap();
+}
+function biebScanStop(){BIEB_SCAN.klaar=true;clearTimeout(BIEB_SCAN.timer);if(BIEB_SCAN.stream){BIEB_SCAN.stream.getTracks().forEach(t=>t.stop());BIEB_SCAN.stream=null;}}
+async function biebScanGevonden(code){
+  biebScanStop();try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+  biebScanZet('✅ Barcode '+code+' gevonden. Boek opzoeken…');
+  const b=await biebZoekIsbn(code);
+  if(!b){biebScanZet('😕 Geen boek gevonden met barcode '+code+'.');const i=document.getElementById('biebScanIn');if(i)i.value=code;showToast('Geen boek gevonden met deze barcode');return;}
+  biebSluit();biebToonGescand(b,code);
+}
+async function biebZoekIsbn(code){
+  code=String(code).replace(/[^0-9Xx]/g,'');
+  try{const j=await biebJson(BIEB_API+'?q='+encodeURIComponent(code)+'&p=1',20000);const l=biebVanBieb(j);if(l.length)return l[0];}catch(e){}
+  try{const l=biebVanGoogle(await biebJson('https://www.googleapis.com/books/v1/volumes?q=isbn:'+code));if(l.length)return l[0];}catch(e){}
+  try{const l=biebVanOL(await biebJson('https://openlibrary.org/search.json?limit=1&fields=key,title,subtitle,author_name,cover_i,number_of_pages_median,subject,first_publish_year&isbn='+code));if(l.length)return l[0];}catch(e){}
+  return null;
+}
+function biebToonGescand(b,code){
+  b.scan=true;b.isbn=code;
+  const inp=document.getElementById('biebZoekIn');if(inp)inp.value='';
+  BIEB.zoekNr++;BIEB.q='barcode '+code;BIEB.res=[b];BIEB.pagina=1;BIEB.auteur='';BIEB.cat='';BIEB.groep=0;BIEB.avi='';
+  biebGroepenToon();biebAuteursVul();biebToon();biebInfo('📷 Gescand: '+b.titel);biebDetail(b);
+}
 function biebKort(b){return {id:b.id,titel:b.titel,auteurs:b.auteurs,cover:b.cover,groep:b.groep,stuks:b.stuks,anderen:b.anderen,kleur:b.kleur,jaar:b.jaar,paginas:b.paginas};}
 function biebLenen(){
   const b=BIEB.open;if(!b)return;const s=biebStaat();const ik=biebIk();
