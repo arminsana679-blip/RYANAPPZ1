@@ -5059,7 +5059,7 @@ function biebToegestaan(b,s){if(b.scan)return true;if(String(b.id||'').startsWit
 function biebVraagMag(q){const qw=biebWoorden(q);if(!qw.length)return null;return biebStaat().inst.boeken.find(e=>{const ew=biebWoorden(e.naam+' '+(e.zoek||''));return qw.some(x=>ew.includes(x));})||biebAlleenGoed(biebEigenBoeken(),q)[0]||null;}
 // Elk boek heeft een sleutel uit de titel, zodat dezelfde titel overal hetzelfde aantal / verwijderd is
 function biebSleutel(b){return String(b.titel||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().slice(0,80);}
-function biebStuks(b,s){const n=(s||biebStaat()).inst.aantal[biebSleutel(b)];return n>0?{stuks:n,anderen:0}:{stuks:b.stuks,anderen:b.anderen};}
+function biebStuks(b,s){const n=(s||biebStaat()).inst.aantal[biebSleutel(b)];return n>0?{stuks:n,anderen:0}:{stuks:1,anderen:0};}
 function biebIsWeg(b,s){s=s||biebStaat();return !!s.inst.weg[biebSleutel(b)]||!biebToegestaan(b,s);}
 function biebBewaar(s){s.tijd=Date.now();localStorage.setItem('la_bieb_staat',JSON.stringify(s));biebSyncStuur();biebMijnTelZet();}
 // Welke groep? Uit de tekst (groep 5, AVI E4, vanaf 7 jaar) of anders uit het aantal bladzijden.
@@ -5082,7 +5082,7 @@ function biebMaak(o){
   const h=biebHash(id);
   return {id,titel:o.titel,auteurs:(o.auteurs||[]).filter(Boolean).slice(0,3),cover:o.cover||'',jaar:o.jaar||'',paginas:o.paginas||0,
     over:String(o.over||'').replace(/<[^>]+>/g,' ').slice(0,700),groep:biebGroep([o.titel,o.sub,o.over,(o.cats||[]).join(' ')].join(' '),o.paginas),
-    stuks:1+(h%3),anderen:(h%5===0)?1:0,kleur:BIEB_KLEUREN[h%BIEB_KLEUREN.length]};
+    stuks:1,anderen:0,kleur:BIEB_KLEUREN[h%BIEB_KLEUREN.length]};
 }
 function biebVanGoogle(j){return ((j&&j.items)||[]).map(it=>{const v=it.volumeInfo||{};const il=v.imageLinks||{};
   return v.title?biebMaak({id:'g'+it.id,titel:v.title+(v.subtitle&&v.subtitle.length<40?' – '+v.subtitle:''),sub:v.subtitle,auteurs:v.authors,
