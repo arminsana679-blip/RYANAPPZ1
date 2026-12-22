@@ -335,7 +335,7 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 .sdot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:4px}
 
 /* ── TOAST ── */
-#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);background:#a78bfa;color:#0a0a0f;padding:9px 18px;border-radius:20px;font-weight:700;font-size:12px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);background:#a78bfa;color:#0a0a0f;padding:9px 18px;border-radius:20px;font-weight:700;font-size:12px;z-index:2147483000;opacity:0;transition:opacity .3s;pointer-events:none}
 
 /* ── BG CARDS ── */
 .bg-card{border-radius:12px;cursor:pointer;overflow:hidden;border:2px solid #1e1e30;transition:all .2s;position:relative;height:120px;display:flex;align-items:flex-end;padding:10px}
@@ -5351,14 +5351,15 @@ function biebToonGescand(b,code){
 function biebKort(b){return {id:b.id,titel:b.titel,auteurs:b.auteurs,cover:b.cover,groep:b.groep,stuks:b.stuks,anderen:b.anderen,kleur:b.kleur,jaar:b.jaar,paginas:b.paginas};}
 function biebLenen(){
   const b=BIEB.open;if(!b)return;const s=biebStaat();const ik=biebIk();
-  if(biebExemplaren(b).vrij<1){showToast('😕 Er is geen boek meer aanwezig');return;}
-  if(s.lenen.filter(l=>l.wie===ik).length>=10){showToast('🎒 Je hebt al 10 boeken. Lever er eerst één in.');return;}
+  if(biebExemplaren(b).vrij<1){biebFout('😕 Er is geen boek meer aanwezig.');return;}
+  if(s.lenen.filter(l=>l.wie===ik).length>=10){biebFout('🎒 Je hebt al 10 boeken geleend. Lever er eerst één in bij 🎒 Mijn boeken, of zet alles weer op Aanwezig bij ⚙️ Instellingen.');return;}
   const nu=new Date();
   s.lenen.push(Object.assign(biebKort(b),{wie:ik,op:nu.toISOString().slice(0,10),terug:new Date(+nu+BIEB_TERMIJN*864e5).toISOString().slice(0,10)}));
   s.res=s.res.filter(r=>!(r.id===b.id&&r.wie===ik));
   biebBewaar(s);biebDetail(b);biebToon();
   biebBonVraag('📤 Geleend! Terugbrengen voor '+biebDatum(Date.now()+BIEB_TERMIJN*864e5)+'. Tik op 📅 om een herinnering in je Google Agenda te zetten.',{L:[s.lenen[s.lenen.length-1]],R:[]});
 }
+function biebFout(t){showToast(t);const m=document.getElementById('biebMelding');if(m){m.style.color='#f87171';m.textContent=t;setTimeout(()=>{m.style.color='#4ade80';},4000);}}
 function biebReserveer(){
   const b=BIEB.open;if(!b)return;const s=biebStaat();const ik=biebIk();
   if(!s.res.some(r=>r.id===b.id&&r.wie===ik))s.res.push(Object.assign(biebKort(b),{wie:ik,op:new Date().toISOString().slice(0,10)}));
