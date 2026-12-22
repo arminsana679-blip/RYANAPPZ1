@@ -5038,7 +5038,7 @@ const BIEB={res:[],pagina:1,groep:0,auteur:'',sort:'',per:12,zoekNr:0,q:'',sync:
 const BIEB_SNEL=['Borre','Dikkie Dik','Nijntje','Dolfje Weerwolfje','Dummie de mummie','Geronimo Stilton','Kikker','Harry Potter'];
 const BIEB_KLEUREN=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0891b2','#db2777','#ca8a04'];
 const BIEB_TERMIJN=21; // dagen lenen
-var BIEB_PAS=(function(){try{return sessionStorage.getItem('la_bieb_pas')||'';}catch(e){return '';}})();
+var BIEB_PAS='';try{sessionStorage.removeItem('la_bieb_pas');}catch(e){}// pasje geldt alleen voor 1 keer lenen/reserveren
 function biebIk(){return BIEB_PAS||localStorage.getItem('la_actieve_gebruiker')||'Armin';}
 function biebEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function biebHash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;}
@@ -5292,7 +5292,7 @@ function biebGroot(){
   else showToast('📱 iPhone: tik op Delen ⬆️ en dan "Zet op beginscherm". Open de app daar, dan is hij groot.');
 }
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const k=document.getElementById('biebGrootKnop');if(k)k.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⤡ Klein scherm':'⛶ Groot scherm';}));
-function biebSluit(){biebScanStop();if(!biebBonOpen())BIEB_BON=null;document.getElementById('biebPopIn').classList.remove('groot');document.getElementById('biebPop').style.display='none';BIEB.open=null;}
+function biebSluit(){biebScanStop();BIEB_PAS_NA='';if(!biebBonOpen())BIEB_BON=null;document.getElementById('biebPopIn').classList.remove('groot');document.getElementById('biebPop').style.display='none';BIEB.open=null;}
 // 📷 Barcode scannen: de camera leest de streepjescode (ISBN) van een boek, en dan komt precies dat ene boek (ook als het geen Borre/Wally/Zar is)
 const BIEB_SCAN={stream:null,timer:null,lezer:null,klaar:false};
 function biebScanOpen(){
@@ -5423,7 +5423,7 @@ function biebBonMaat(){const m=localStorage.getItem('la_bieb_bonmaat');return BI
 function biebBonMaatHtml(){const m=biebBonMaat();return `<div style="margin-top:8px;font-size:13px;font-weight:600">🖨️ Printer: <select onchange="localStorage.setItem('la_bieb_bonmaat',this.value)" style="padding:4px 6px;border-radius:6px;background:#fff!important;color:#222!important;font-size:13px">${Object.entries(BIEB_BON_MATEN).map(([k,v])=>`<option value="${k}"${k===m?' selected':''}>${v.naam}</option>`).join('')}</select></div>`;}
 // DYMO-label: 1 boek groot op 1 label; meer boeken samen (3 per label), letters zo groot als past.
 function biebLabelHtml(items,maat){
-  const ik=biebIk();const nu=new Date();const L=items.L||[],R=items.R||[];
+  const L=items.L||[],R=items.R||[];const ik=((L[0]||R[0]||{}).wie)||biebIk();const nu=new Date();
   const alle=[...L.map(b=>({b,r:false})),...R.map(b=>({b,r:true}))];const groepen=[];for(let i=0;i<alle.length;i+=3)groepen.push(alle.slice(i,i+3));
   const terug=L.length?L.map(b=>b.terug).sort().slice(-1)[0]:'';
   const lab=(g,gi)=>`<div class="lab"><div class="in">
@@ -5440,7 +5440,7 @@ function biebLabelHtml(items,maat){
 }
 function biebBonnetjeHtml(items){
   const maat=BIEB_BON_MATEN[biebBonMaat()];if(maat.w)return biebLabelHtml(items,maat);
-  const ik=biebIk();const L=(items&&items.L)||[];const R=(items&&items.R)||[];
+  const L=(items&&items.L)||[];const R=(items&&items.R)||[];const ik=((L[0]||R[0]||{}).wie)||biebIk();
   const nu=new Date();const nr=String(biebHash(ik+nu.toISOString())%900000+100000);
   const regel=t=>`<div class="r">${biebEsc(t)}</div>`;
   return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Bonnetje bibliotheek</title><style>
@@ -5525,15 +5525,16 @@ function biebPasHtml(s){const p=s.inst.pasjes;const namen=Object.keys(p);
     <div style="margin-top:4px">${biebBonMaatHtml()}</div></div>`;}
 // Pasje scannen = inloggen als die naam. Daarna kun je lenen.
 function biebPasCheck(code){code=String(code||'').replace(/\D/g,'');const p=biebStaat().inst.pasjes;const n=Object.keys(p).find(k=>p[k]===code);if(!n)return false;biebPasIn(n);return true;}
-function biebPasIn(n){BIEB_PAS=n;try{sessionStorage.setItem('la_bieb_pas',n);}catch(e){}biebPasInfoZet();biebMijnTelZet();showToast('🪪 Welkom '+n+'! Je kunt nu lenen.');if(BIEB.open&&document.getElementById('biebPop').style.display!=='none'&&document.getElementById('biebMelding'))biebDetail(BIEB.open);}
-function biebPasUit(){BIEB_PAS='';try{sessionStorage.removeItem('la_bieb_pas');}catch(e){}biebPasInfoZet();biebMijnTelZet();showToast('👋 Pasje afgemeld');}
+function biebPasIn(n){const na=BIEB_PAS_NA;if(!na||!BIEB.open){BIEB_PAS_NA='';showToast('🪪 Pasje van '+n+'. Kies een boek en druk op 📤 Lenen. Dan scan je je pasje.');return;}
+  BIEB_PAS_NA='';BIEB_PAS=n;try{if(na==='lenen')biebLenen();else biebReserveer();}finally{BIEB_PAS='';}}
+function biebPasUit(){BIEB_PAS='';BIEB_PAS_NA='';biebPasInfoZet();}
 // Pasje scannen met de handscanner (geen camera): vakje in het boek-venster + scanner overal opvangen.
 var BIEB_PAS_NA='';
 function biebPasVraag(actie){BIEB_PAS_NA=actie;const m=document.getElementById('biebMelding');if(!m){showToast('🪪 Scan eerst je bibliotheekpasje met de scanner');return;}
   m.style.color='#facc15';m.innerHTML=`<div style="padding:10px;border-radius:10px;background:rgba(250,204,21,.15);border:2px solid #facc15">🪪 Scan nu je bibliotheekpasje met de scanner.<br><input id="biebPasScanIn" type="text" autocomplete="off" placeholder="Scan hier je pasje…" style="margin-top:8px;width:100%;box-sizing:border-box;padding:10px;font-size:18px;border-radius:8px;border:none" onkeydown="if(event.key==='Enter'){event.preventDefault();biebPasScanKlaar(this.value);}" oninput="if(this.value.replace(/\\D/g,'').length>=13)biebPasScanKlaar(this.value)"><div id="biebPasScanFout" style="margin-top:6px;color:#f87171"></div></div>`;
   setTimeout(()=>{const i=document.getElementById('biebPasScanIn');if(i)i.focus();},50);}
-function biebPasScanKlaar(v){const i=document.getElementById('biebPasScanIn');const na=BIEB_PAS_NA;
-  if(biebPasCheck(v)){BIEB_PAS_NA='';if(na==='lenen')biebLenen();else if(na==='res')biebReserveer();return true;}
+function biebPasScanKlaar(v){const i=document.getElementById('biebPasScanIn');
+  if(biebPasCheck(v))return true;
   if(String(v||'').replace(/\D/g,'').length>=8){const f=document.getElementById('biebPasScanFout');if(f)f.textContent='😕 Dit pasje kennen we niet. Probeer nog een keer.';if(i){i.value='';i.focus();}}return false;}
 // Scanner typt cijfers snel + Enter. Als er geen invoervak actief is, vangen we dat hier op.
 (function(){let buf='',laatst=0;document.addEventListener('keydown',function(e){
@@ -5547,7 +5548,7 @@ function biebPasScanKlaar(v){const i=document.getElementById('biebPasScanIn');co
     const z=document.getElementById('biebZoekIn');if(z){z.value=c;biebZoek();}}
 },true);})();
 function biebPasNodig(){return Object.keys(biebStaat().inst.pasjes).length>0;}
-function biebPasInfoZet(){const e=document.getElementById('biebPasInfo');if(!e)return;if(BIEB_PAS)e.innerHTML=`🪪 <b>${biebEsc(BIEB_PAS)}</b> <button class="sp-knop" style="margin:0 0 0 4px;padding:3px 8px;font-size:12px" onclick="biebPasUit()">Afmelden</button>`;else e.innerHTML=biebPasNodig()?'🪪 Scan eerst je pasje':'';}
+function biebPasInfoZet(){const e=document.getElementById('biebPasInfo');if(!e)return;e.innerHTML='';}
 function biebPasMaak(){const i=document.getElementById('biebPasNaam');const n=(i&&i.value||'').trim().slice(0,30);if(!n){showToast('✏️ Typ eerst een naam');return;}const s=biebStaat();s.inst.pasjes[n]=s.inst.pasjes[n]||biebPasNummer(n);biebBewaar(s);biebInstBewerk();showToast('🪪 Pasje gemaakt voor '+n);}
 function biebPasWeg(n){const s=biebStaat();delete s.inst.pasjes[n];biebBewaar(s);biebInstBewerk();}
 function biebPasPrint(n){const s=biebStaat();const nr=s.inst.pasjes[n];if(!nr)return;const m=BIEB_BON_MATEN[biebBonMaat()];const w=m.w||86,h=m.h||54;
