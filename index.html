@@ -5705,9 +5705,10 @@ function biebVAchter(T,r,nacht,w,h,id,gf){const l1=nacht?'#0f172a':T.lucht[0],l2
   let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l1}"/><stop offset="1" stop-color="${l2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/>`;
   const ruimte=T===BIEB_V_THEMAS.ruimte;
   if(nacht||ruimte){for(let k=0;k<14;k++)s+=`<circle cx="${r()*w}" cy="${r()*gy*.8}" r="${1+r()*1.5}" fill="#fff" opacity=".8"/>`;s+=`<text x="${w-70}" y="55" font-size="38">🌙</text>`;}
-  else{s+=`<circle cx="${w-55}" cy="45" r="22" fill="#fde047"/>`;for(let k=0;k<3;k++){const cx=40+r()*(w-140),cy=20+r()*Math.min(45,gy*.4);s+=`<g fill="#fff" opacity=".9"><ellipse cx="${cx}" cy="${cy}" rx="26" ry="11"/><ellipse cx="${cx+16}" cy="${cy-7}" rx="16" ry="11"/><ellipse cx="${cx-14}" cy="${cy-4}" rx="13" ry="9"/></g>`;}}
+  else if(!T.binnen){s+=`<circle cx="${w-55}" cy="45" r="22" fill="#fde047"/>`;for(let k=0;k<3;k++){const cx=40+r()*(w-140),cy=20+r()*Math.min(45,gy*.4);s+=`<g fill="#fff" opacity=".9"><ellipse cx="${cx}" cy="${cy}" rx="26" ry="11"/><ellipse cx="${cx+16}" cy="${cy-7}" rx="16" ry="11"/><ellipse cx="${cx-14}" cy="${cy-4}" rx="13" ry="9"/></g>`;}}
   if(T.zee)s+=`<rect y="${gy-36}" width="${w}" height="40" fill="${T.zee}"/><path d="M0 ${gy-30} q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#e0f2fe" stroke-width="2" fill="none"/>`;
-  s+=`<path d="M0 ${gy+r()*8} Q${w*.25} ${gy-10-r()*10} ${w*.5} ${gy+r()*6} T${w} ${gy-r()*8} V${h} H0Z" fill="${T.grond}"/>`;
+  if(T.vlak)s+=`<rect y="${gy}" width="${w}" height="${h-gy}" fill="${T.grond}"/>`;else s+=`<path d="M0 ${gy+r()*8} Q${w*.25} ${gy-10-r()*10} ${w*.5} ${gy+r()*6} T${w} ${gy-r()*8} V${h} H0Z" fill="${T.grond}"/>`;
+  if(T.extra)s+=T.extra(w,h,gy,r);
   return s;}
 function biebVProps(T,r,w,y1,y2,n,maat){let s='';for(let k=0;k<n;k++){const x=10+r()*(w-40),y=y1+r()*(y2-y1);s+=`<text x="${x}" y="${y}" font-size="${(maat||34)*(.75+r()*.5)|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`;}return s;}
 // Plaatje voor een bladzijde van een verhaal
@@ -5724,14 +5725,14 @@ function biebVPlaatje(v,pg,i,vast){const T=v.thema;const r=biebVRnd(v.seed+i*791
 // Zoekplaat: druk plaatje met heel veel mensen en dingen. De held en 3 dingen staan er 1 keer in.
 function biebVZoekPlaat(v,T,i,antwoord,vast){const r=biebVRnd(v.seed*3+i*104729);const w=1200,h=840;const id='vz'+(++BIEB_V_UID);
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${vast?`width="${w}" height="${h}"`:'width="100%"'}>`;
-  s+=biebVAchter(T,r,0,w,h,id,.22);
-  const gy=h*.22;const dingen=[];const H=y=>48+(y-gy)/(h-gy)*34;
-  for(let k=0;k<18;k++)dingen.push({y:gy+2+r()*12,x:r()*(w-40),svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${34+r()*16|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`});
+  s+=biebVAchter(T,r,0,w,h,id,.34);
+  const gy=h*.34;const dingen=[];const H=y=>72+(y-gy)/(h-gy)*44;
+  for(let k=0;k<(T.extra?0:18);k++)dingen.push({y:gy+2+r()*12,x:r()*(w-40),svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${34+r()*16|0}">${T.props[Math.floor(r()*T.props.length)]}</text>`});
   // een hele dichte menigte: rij na rij mensen. Hoe hoger de groep, hoe meer mensen.
-  const f=Math.max(.8,1.32-(+v.groep||3)*.06);const plekken=[];
-  for(let y=gy+26;y<h-2;){const hh=H(y);for(let x=8+r()*hh*.4;x<w-8;x+=hh*.42*f*(.8+r()*.4))plekken.push({x,y:y+(r()*hh*.18-hh*.09)});y+=hh*.3*f;}
+  const f=Math.max(.85,1.25-(+v.groep||3)*.04);const plekken=[];
+  for(let y=gy+26;y<h-2;){const hh=H(y);for(let x=20+r()*hh*.5;x<w-20;x+=hh*.66*f*(.8+r()*.5))plekken.push({x,y:y+(r()*hh*.16-hh*.08)});y+=hh*.44*f;}
   // de held: ergens in het midden, zodat alleen het hoofd tussen de anderen uitsteekt
-  const midden=plekken.filter(p=>p.y>gy+90&&p.y<h-120&&p.x>60&&p.x<w-60);const hp=midden[Math.floor(r()*midden.length)];plekken.splice(plekken.indexOf(hp),1);
+  const midden=plekken.filter(p=>p.y>gy+70&&p.y<h-60&&p.x>60&&p.x<w-60);const hp=midden[Math.floor(r()*midden.length)];plekken.splice(plekken.indexOf(hp),1);
   plekken.forEach(p=>{const L=biebVLook(r);if(L.shirt==='#facc15')L.shirt='#ef4444';if(L.pet==='#16a34a')L.pet='#3b82f6';
     const q=r();if(q<.08){L.shirt='#facc15';L.pet=r()<.5?'':'#ef4444';L.jurk=0;}else if(q<.16){L.pet='#16a34a';}
     if(r()<.06)dingen.push({y:p.y,x:p.x,svg:(x,y)=>`<text x="${x}" y="${y}" font-size="${H(y)*.5|0}" text-anchor="middle">${T.props[Math.floor(r()*T.props.length)]}</text>`});
@@ -5742,6 +5743,28 @@ function biebVZoekPlaat(v,T,i,antwoord,vast){const r=biebVRnd(v.seed*3+i*104729)
   dingen.sort((a,b)=>a.y-b.y).forEach(d=>{s+=d.svg(d.x,d.y);});
   if(antwoord){s+=`<circle cx="${hp.x}" cy="${hp.y-H(hp.y)*.85}" r="${H(hp.y)*.45}" fill="none" stroke="#dc2626" stroke-width="7"/>`;zp.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y-H(p.y)*.12}" r="22" fill="none" stroke="#dc2626" stroke-width="6"/>`;});}
   return s+'</svg>';}
+// Extra plekken voor het zoekboek: pretpark, drukke winkel, winkelstraat en grote markt
+var BIEB_V_ZOEKTHEMAS={
+  pretpark:{naam:'Pretpark',vlak:1,lucht:['#7dd3fc','#e0f2fe'],grond:'#d6d3d1',props:['🎈','🍭','🍦','🎪','🎠','🍿'],extra:(w,h,gy,r)=>{let s='';const cx=170,cy=gy-95,R=110;
+    s+=`<g stroke="#64748b" stroke-width="5"><line x1="${cx-60}" y1="${gy+5}" x2="${cx}" y2="${cy}"/><line x1="${cx+60}" y1="${gy+5}" x2="${cx}" y2="${cy}"/></g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ef4444" stroke-width="6"/>`;
+    for(let k=0;k<10;k++){const a=k*Math.PI/5;const x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R;s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#f59e0b" stroke-width="3"/><rect x="${x-11}" y="${y}" width="22" height="16" rx="4" fill="${BIEB_V_KLEUR[k%BIEB_V_KLEUR.length]}"/>`;}
+    s+=`<path d="M560 ${gy} C620 ${gy-170} 700 ${gy-170} 760 ${gy-60} S900 ${gy-200} 980 ${gy-90} S1100 ${gy-40} 1190 ${gy-140}" fill="none" stroke="#7c3aed" stroke-width="8"/>`;
+    for(let x=580;x<1190;x+=45)s+=`<line x1="${x}" y1="${gy}" x2="${x}" y2="${gy-60-r()*60}" stroke="#a78bfa" stroke-width="4"/>`;
+    s+=`<path d="M380 ${gy} L440 ${gy-90} L500 ${gy}Z" fill="#ef4444"/><path d="M400 ${gy} L440 ${gy-90} L480 ${gy}Z" fill="#fff" opacity=".5"/><text x="415" y="${gy-60}" font-size="28">🎪</text>`;return s;}},
+  winkel:{naam:'Winkel',binnen:1,vlak:1,lucht:['#fef3c7','#fde68a'],grond:'#e5e7eb',props:['🛒','🧺','🍎','🥖','🧀','🥕'],extra:(w,h,gy,r)=>{let s=`<rect x="0" y="0" width="${w}" height="36" fill="#16a34a"/><text x="${w/2}" y="26" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="22" fill="#fff">SUPERMARKT</text>`;
+    const waar=['🍎','🍌','🥖','🧀','🥫','🍪','🥛','🥕','🍇','🧃'];for(let k=0;k<6;k++){const x=20+k*197;s+=`<rect x="${x}" y="50" width="180" height="${gy-50}" fill="#92400e"/>`;for(let p=0;p<3;p++){const y=50+(p+1)*(gy-50)/3.2;s+=`<rect x="${x+4}" y="${y}" width="172" height="5" fill="#fbbf24"/>`;for(let q=0;q<5;q++)s+=`<text x="${x+10+q*34}" y="${y-4}" font-size="24">${waar[Math.floor(r()*waar.length)]}</text>`;}}
+    for(let x=0;x<w;x+=60)s+=`<line x1="${x}" y1="${gy}" x2="${x}" y2="${h}" stroke="#d1d5db" stroke-width="2"/>`;return s;}},
+  winkelstraat:{naam:'Winkelstraat',vlak:1,lucht:['#93c5fd','#dbeafe'],grond:'#a8a29e',props:['🛍️','🚲','🐕','🎈','🌳','🛴'],extra:(w,h,gy,r)=>{let s='';const bord=['🍞','🧸','👟','📚','🍕','🍦','💐','🎮'];
+    for(let k=0;k<8;k++){const x=k*150,bh=150+r()*70,c=['#fca5a5','#fde68a','#a7f3d0','#bfdbfe','#ddd6fe','#fdba74'][k%6];s+=`<rect x="${x+4}" y="${gy-bh}" width="142" height="${bh}" fill="${c}" stroke="#78716c" stroke-width="2"/><path d="M${x} ${gy-bh} L${x+75} ${gy-bh-45} L${x+150} ${gy-bh}Z" fill="#b45309"/>`;
+      for(let q=0;q<2;q++)s+=`<rect x="${x+20+q*62}" y="${gy-bh+20}" width="44" height="38" fill="#e0f2fe" stroke="#fff" stroke-width="3"/>`;
+      s+=`<rect x="${x+14}" y="${gy-72}" width="122" height="14" fill="${BIEB_V_KLEUR[k%BIEB_V_KLEUR.length]}"/><rect x="${x+22}" y="${gy-55}" width="70" height="55" fill="#bae6fd" stroke="#fff" stroke-width="3"/><rect x="${x+100}" y="${gy-50}" width="32" height="50" fill="#7c2d12"/><text x="${x+40}" y="${gy-18}" font-size="26">${bord[k]}</text>`;}
+    for(let x=0;x<w;x+=40)for(let y=gy+20;y<h;y+=40)s+=`<rect x="${x+(y/40%2)*20}" y="${y}" width="36" height="36" fill="none" stroke="#9ca3af" stroke-width="1" opacity=".5"/>`;return s;}},
+  markt:{naam:'Markt',vlak:1,lucht:['#7dd3fc','#f0f9ff'],grond:'#d6d3d1',props:['🧺','🛍️','🐕','🌷','🍎','🧀'],extra:(w,h,gy,r)=>{let s='';const waar=[['🍅','🥒','🥕'],['🍌','🍎','🍐'],['🐟','🦐','🐠'],['🌷','🌻','💐'],['🧀','🥚','🍯'],['🥖','🥐','🍪']];
+    for(let k=0;k<6;k++){const x=15+k*198,c=BIEB_V_KLEUR[(k*3)%BIEB_V_KLEUR.length];s+=`<line x1="${x+8}" y1="${gy-120}" x2="${x+8}" y2="${gy}" stroke="#57534e" stroke-width="5"/><line x1="${x+172}" y1="${gy-120}" x2="${x+172}" y2="${gy}" stroke="#57534e" stroke-width="5"/>`;
+      for(let q=0;q<6;q++)s+=`<path d="M${x+q*30} ${gy-120} L${x+(q+1)*30} ${gy-120} L${x+(q+1)*30} ${gy-95} Q${x+q*30+15} ${gy-85} ${x+q*30} ${gy-95}Z" fill="${q%2?'#fff':c}"/>`;
+      s+=`<rect x="${x}" y="${gy-45}" width="180" height="45" fill="#a16207"/>`;for(let q=0;q<6;q++)s+=`<text x="${x+6+q*29}" y="${gy-48}" font-size="26">${waar[k][q%3]}</text>`;}return s;}}
+};
+function biebVZoekT(k){return BIEB_V_ZOEKTHEMAS[k]||BIEB_V_THEMAS[k];}
 var BIEB_V_ANTW=0,BIEB_V_BLOBS=[];
 function biebVBlob(svg){const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));BIEB_V_BLOBS.push(u);return u;}
 function biebVKijk(u){let o=document.getElementById('biebVKijk');if(!o){o=document.createElement('div');o.id='biebVKijk';o.style.cssText='position:fixed;inset:0;z-index:2147483001;background:#111;overflow:auto;-webkit-overflow-scrolling:touch';document.body.appendChild(o);}
@@ -5769,12 +5792,12 @@ function biebVerhaal(g){
   const HF={look:held.look},MF={e:ma[2]},VF=vrLook?{look:vrLook}:{e:vrT[2]};
   const v={seed:g.seed,zoek,thema:T,held,ma,vr:vrT,HF,MF,VF,auteur:(g.auteur||g.maker||'').slice(0,40),groep:+g.groep||3,code:biebVCode(g.seed),maker:g.maker||''};
   if(zoek){
-    const thema=Object.keys(BIEB_V_THEMAS);const volg=thema.slice().sort(()=>r()-.5);v.zoek=BIEB_V_ZOEKDING.slice().sort(()=>r()-.5).slice(0,5);
+    const volg=['pretpark','winkel','winkelstraat','markt','strand','dierentuin'].sort(()=>r()-.5);v.zoek=BIEB_V_ZOEKDING.slice().sort(()=>r()-.5).slice(0,5);
     v.titel0=kies(['Zoek '+H+'!','Kun jij '+H+' vinden?','Zoek mee met '+H]);
-    const plekNaam={avontuur:'in de bergen',strand:'op het strand',speeltuin:'in de speeltuin',bos:'in het bos',ruimte:'in de ruimte',dierentuin:'in de dierentuin'};
+    const plekNaam={pretpark:'in het pretpark met attracties',winkel:'in de drukke winkel',winkelstraat:'in de drukke winkelstraat',markt:'op de grote markt',avontuur:'in de bergen',strand:'op het strand',speeltuin:'in de speeltuin',bos:'in het bos',ruimte:'in de ruimte',dierentuin:'in de dierentuin'};
     const zt=v.zoek.map(z=>z[0]+' '+z[1]).join(', ');
     v.pag=[{t:`Dit is ${H}. ${H} heeft een gele jas en een lange groene muts met witte bolletjes erop. Kun jij ${H} vinden op elke bladzijde? Zoek ook: ${zt}.`,teken:(vast)=>biebVPlaatje(v,{f:[HF]},0,vast)}];
-    volg.forEach((k,i)=>v.pag.push({t:`Zoek ${H} ${plekNaam[k]}. Zoek ook: ${zt}.`,groot:1,teken:(vast,antw)=>biebVZoekPlaat(v,BIEB_V_THEMAS[k],i,antw,vast)}));
+    volg.forEach((k,i)=>v.pag.push({t:`Zoek ${H} ${plekNaam[k]}. Zoek ook: ${zt}.`,groot:1,teken:(vast,antw)=>biebVZoekPlaat(v,biebVZoekT(k),i,antw,vast)}));
   }else{
     const p=kies(T.plots);const zet=t=>t.replace(/\{H\}/g,H).replace(/\{M\}/g,ma[0]).replace(/\{V\}/g,vrT[0]);
     v.titel0=zet(kies(T.titels));
