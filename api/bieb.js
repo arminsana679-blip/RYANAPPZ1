@@ -31,6 +31,13 @@ function lees(html) {
   return { totaal, items };
 }
 
+function aviUit(html) {
+  const t = String(html || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const m = t.match(/AVI[\s-]*(?:lees)?niveau\s*:?\s*(?:AVI[\s-]*)?(start|plus|[ME]\s?[3-7])\b/i) || t.match(/\bAVI[\s-]+(start|plus|[ME]\s?[3-7])\b/i);
+  if (!m) return '';
+  const v = m[1].replace(/\s/g, '').toUpperCase();
+  return v === 'START' ? 'Start' : v === 'PLUS' ? 'Plus' : v;
+}
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   // ?cover=PPN  ->  stuur door naar de echte kaft-foto van dat boek
@@ -45,6 +52,16 @@ module.exports = async (req, res) => {
       res.writeHead(302, { Location: m[0].replace(/&amp;/g, '&').replace(/width=\d+/, 'width=320') });
       res.end();
     } catch (e) { res.status(404).end(); }
+    return;
+  }
+  // ?avi=PPN  ->  { avi: 'E4' }  (AVI-leesniveau van de pagina van dat boek)
+  const aviPpn = String((req.query && req.query.avi) || '').replace(/[^0-9Xx]/g, '').slice(0, 12);
+  if (aviPpn) {
+    try {
+      const r = await fetch('https://www.bibliotheek.nl/catalogus/titel.' + aviPpn + '.html', { headers: { 'User-Agent': 'Mozilla/5.0 (RYANAPPZ1 bibliotheek)' } });
+      res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=86400');
+      res.status(200).json({ avi: aviUit(await r.text()) });
+    } catch (e) { res.status(200).json({ avi: '' }); }
     return;
   }
   const q = String((req.query && req.query.q) || '').slice(0, 120).trim();
@@ -62,3 +79,5 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.lees = lees;
+
+module.exports.aviUit = aviUit;

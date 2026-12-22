@@ -1629,10 +1629,11 @@ function resetAlleGebruikers(){
             <div class="bieb-nv-blok"><div class="bieb-nv-bkop">Vestiging <span>−</span></div><label class="bieb-nv-vink"><input type="checkbox" id="biebFNijverdal" onchange="biebFilter()"> Nijverdal <b id="biebTelNijverdal"></b></label></div>
             <div class="bieb-nv-blok"><div class="bieb-nv-bkop">Materiaal <span>−</span></div><label class="bieb-nv-vink"><input type="checkbox" id="biebFBoek" onchange="biebFilter()"> Boek <b id="biebTelBoek"></b></label></div>
             <div class="bieb-nv-blok"><div class="bieb-nv-bkop">Groep <span>−</span></div><div id="biebGroepen" style="display:flex;gap:5px;flex-wrap:wrap;padding:8px 10px"></div></div>
+            <div class="bieb-nv-blok"><div class="bieb-nv-bkop">AVI-niveau <span>−</span></div><div style="padding:8px 10px"><select id="biebAviKies" onchange="BIEB.avi=this.value;BIEB.pagina=1;biebToon()" style="width:100%;padding:7px 8px;border:1px solid #bbb;border-radius:4px;background:#fff;color:#222;font-size:14px"><option value="">Alle AVI-niveaus</option><option value="Start">AVI Start</option><option value="M3">AVI M3</option><option value="E3">AVI E3</option><option value="M4">AVI M4</option><option value="E4">AVI E4</option><option value="M5">AVI M5</option><option value="E5">AVI E5</option><option value="M6">AVI M6</option><option value="E6">AVI E6</option><option value="M7">AVI M7</option><option value="E7">AVI E7</option><option value="Plus">AVI Plus</option></select></div></div>
             <div class="bieb-nv-blok"><div class="bieb-nv-bkop">Auteur <span>−</span></div><div style="padding:8px 10px"><select id="biebAuteur" onchange="biebKiesAuteur(this.value)" style="width:100%;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:14px"><option value="">Alle auteurs</option></select></div></div>
           </aside>
           <div class="bieb-nv-rechts">
-            <div class="bieb-nv-balk"><span id="biebNvTel"></span><label>Sorteer op: <select id="biebSorteer" onchange="BIEB.sort=this.value;BIEB.pagina=1;biebToon()"><option value="">Beste resultaat</option><option value="az">Titel A-Z</option><option value="za">Titel Z-A</option><option value="nieuw">Nieuwste eerst</option><option value="oud">Oudste eerst</option><option value="groep">Groep</option></select></label></div>
+            <div class="bieb-nv-balk"><span id="biebNvTel"></span><label>Sorteer op: <select id="biebSorteer" onchange="BIEB.sort=this.value;BIEB.pagina=1;biebToon()"><option value="">Beste resultaat</option><option value="az">Titel A-Z</option><option value="za">Titel Z-A</option><option value="nieuw">Nieuwste eerst</option><option value="oud">Oudste eerst</option><option value="groep">Groep</option><option value="avi">AVI-niveau</option></select></label></div>
             <div id="biebLijst" class="bieb-rijen"></div>
             <div id="biebPaginas" class="bieb-paginas"></div>
           </div>
@@ -5046,7 +5047,7 @@ const BIEB_SERIE_AUTEUR={borre:'jeroen aalbers',borren:'jeroen aalbers','waar is
 function biebSerieOpties(s,huidig){return `<option value="">Overal</option>`+s.inst.boeken.map(e=>{const v=e.naam.toLowerCase();return `<option value="${biebEsc(v)}"${v===huidig?' selected':''}>${biebEsc(e.naam)}</option>`;}).join('');}
 function biebEigenSerieZet(i,v){const s=biebStaat();if(!s.inst.eigen[i])return;s.inst.eigen[i].serie=v;biebBewaar(s);showToast('✅ Opgeslagen');if(BIEB.q)biebZoek(BIEB.q);}
 function biebEigenBoeken(){let eigen=[];try{eigen=biebStaat().inst.eigen||[];}catch(e){}
-  return BIEB_EIGEN.concat(eigen).map(x=>{const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||(x.ppn?BIEB_API+'?cover='+x.ppn:''),over:x.over||''});if(x.groep)b.groep=x.groep;if(x.serie)b.serie=x.serie;if(!BIEB_EIGEN.includes(x))b.mijn=true;if(x.ppn)b.link='https://www.bibliotheek.nl/catalogus/titel.'+x.ppn+'.html';return b;});}
+  return BIEB_EIGEN.concat(eigen).map(x=>{const b=biebMaak({id:x.id,titel:x.titel,auteurs:x.auteurs||[],cover:x.cover||(x.ppn?BIEB_API+'?cover='+x.ppn:''),over:x.over||''});if(x.groep)b.groep=x.groep;if(x.serie)b.serie=x.serie;if(x.ppn)b.ppn=x.ppn;if(!BIEB_EIGEN.includes(x))b.mijn=true;if(x.ppn)b.link='https://www.bibliotheek.nl/catalogus/titel.'+x.ppn+'.html';return b;});}
 // Alleen deze boeken/series staan in de bibliotheek (in Instellingen kun je er meer toevoegen)
 const BIEB_STANDAARD=[{naam:'Borre',zoek:'borre'},{naam:'Waar is Wally',zoek:'wally'}];
 function biebWoorden(t){return biebSleutel({titel:t}).split(' ').filter(w=>w.length>1&&!['de','het','een','en','is','van'].includes(w));}
@@ -5149,16 +5150,33 @@ function biebAlleenGoed(lijst,q){
   return lijst.filter(b=>{const t=biebNorm(b.titel+' '+b.auteurs.join(' ')+' '+(b.serie||''));return w.every(x=>t.includes(x))||(au&&biebNorm(b.auteurs.join(' ')).includes(au));});
 }
 function biebInfo(t){document.getElementById('biebInfo').textContent=t;}
+// 📖 AVI-leesniveau: uit de tekst van het boek, of opgezocht op de pagina van het boek bij de Bibliotheek (onthouden in la_bieb_avi)
+const BIEB_AVI_ORDE=['Start','M3','E3','M4','E4','M5','E5','M6','E6','M7','E7','Plus'];
+const BIEB_AVI_UITLEG={Start:'begin groep 3',M3:'midden groep 3',E3:'eind groep 3',M4:'midden groep 4',E4:'eind groep 4',M5:'midden groep 5',E5:'eind groep 5',M6:'midden groep 6',E6:'eind groep 6',M7:'midden groep 7',E7:'eind groep 7',Plus:'na E7, heel goede lezers'};
+let BIEB_AVI_CACHE=null;const BIEB_AVI_BEZIG={};
+function biebAviCache(){if(!BIEB_AVI_CACHE){try{BIEB_AVI_CACHE=JSON.parse(localStorage.getItem('la_bieb_avi')||'{}')||{};}catch(e){BIEB_AVI_CACHE={};}}return BIEB_AVI_CACHE;}
+function biebPpn(b){return b.ppn||(/^n([0-9X]{6,12})$/i.exec(b.id||'')||[])[1]||'';}
+function biebAviNorm(v){v=String(v||'').replace(/\s/g,'').toUpperCase();return v==='START'?'Start':v==='PLUS'?'Plus':v;}
+function biebAvi(b){const m=/\bAVI[\s-]*(?:niveau\s*:?\s*)?(start|plus|[ME]\s?[3-7])\b/i.exec(b.over||'');if(m)return biebAviNorm(m[1]);const p=biebPpn(b);if(!p)return '';const c=biebAviCache()[p];return c===undefined?(BIEB_AVI_BEZIG[p]?'…':undefined):c;}
+function biebAviTekst(a){return a?'AVI '+a:'';}
+let biebAviRij=[],biebAviLoopt=0,biebAviTimer=null;
+function biebAviHaal(lijst){
+  lijst.forEach(b=>{const p=biebPpn(b);if(p&&biebAvi(b)===undefined&&!BIEB_AVI_BEZIG[p]){BIEB_AVI_BEZIG[p]=1;biebAviRij.push(p);}});
+  while(biebAviLoopt<6&&biebAviRij.length){const p=biebAviRij.shift();biebAviLoopt++;
+    fetch(BIEB_API+'?avi='+encodeURIComponent(p)).then(r=>r.json()).then(j=>{const c=biebAviCache();c[p]=biebAviNorm(j&&j.avi);try{localStorage.setItem('la_bieb_avi',JSON.stringify(c));}catch(e){}}).catch(()=>{biebAviCache()[p]='';})
+      .finally(()=>{delete BIEB_AVI_BEZIG[p];biebAviLoopt--;biebAviHaal([]);clearTimeout(biebAviTimer);biebAviTimer=setTimeout(()=>{biebToon(true);if(BIEB.open&&document.getElementById('biebPop').style.display!=='none'&&document.getElementById('biebAviRegel'))biebDetail(BIEB.open);},250);});}
+}
 function biebVink(id){const e=document.getElementById(id);return !!(e&&e.checked);}
 function biebFilter(){BIEB.pagina=1;biebToon();}
 function biebIsBoek(b){return !b.vorm||/boek/i.test(b.vorm)&&!/e-?book|luister/i.test(b.vorm);}
 function biebGefilterd(){const s=biebStaat();let l=BIEB.res.filter(b=>!biebIsWeg(b,s)&&(!BIEB.groep||(b.groep[0]<=BIEB.groep&&BIEB.groep<=b.groep[1]))&&(!BIEB.auteur||b.auteurs.includes(BIEB.auteur))
-    &&(BIEB.cat!=='extra'||b.extra)&&(!biebVink('biebFAanwezig')||biebExemplaren(b).vrij>0)&&(!biebVink('biebFBoek')||biebIsBoek(b)));
+    &&(BIEB.cat!=='extra'||b.extra)&&(!biebVink('biebFAanwezig')||biebExemplaren(b).vrij>0)&&(!biebVink('biebFBoek')||biebIsBoek(b))&&(!BIEB.avi||biebAvi(b)===BIEB.avi));
   const t=x=>x.titel.toLowerCase(),j=x=>+x.jaar||0;
   if(BIEB.sort==='az')l=l.slice().sort((a,b)=>t(a).localeCompare(t(b),'nl'));
   else if(BIEB.sort==='za')l=l.slice().sort((a,b)=>t(b).localeCompare(t(a),'nl'));
   else if(BIEB.sort==='nieuw')l=l.slice().sort((a,b)=>j(b)-j(a));
   else if(BIEB.sort==='oud')l=l.slice().sort((a,b)=>(j(a)||9999)-(j(b)||9999));
+  else if(BIEB.sort==='avi'){const o=b=>{const i=BIEB_AVI_ORDE.indexOf(biebAvi(b));return i<0?99:i;};l=l.slice().sort((a,b)=>o(a)-o(b)||t(a).localeCompare(t(b),'nl'));}
   else if(BIEB.sort==='groep')l=l.slice().sort((a,b)=>a.groep[0]-b.groep[0]||t(a).localeCompare(t(b),'nl'));
   return l;}
 function biebNvTellers(lijst){
@@ -5198,11 +5216,13 @@ function biebToon(){
   const lijst=biebGefilterd();const n=Math.max(1,Math.ceil(lijst.length/BIEB.per));
   if(BIEB.pagina>n)BIEB.pagina=n;
   const stuk=lijst.slice((BIEB.pagina-1)*BIEB.per,BIEB.pagina*BIEB.per);
+  // AVI opzoeken: voor deze bladzijde, of voor alles als je op AVI sorteert/filtert
+  setTimeout(()=>biebAviHaal(BIEB.sort==='avi'||BIEB.avi?BIEB.res.filter(b=>!biebIsWeg(b)):stuk),0);
   const nietWeg=BIEB.res.filter(b=>!biebIsWeg(b)).length;
   biebInfo(BIEB.res.length&&!nietWeg?`Geen boeken gevonden met "${BIEB.q}".`:BIEB.res.length?(lijst.length?`📚 ${lijst.length} boeken gevonden voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''} · bladzijde ${BIEB.pagina} van ${n}`:`Geen boeken voor "${BIEB.q}"${BIEB.groep?' in groep '+BIEB.groep:''}${BIEB.auteur?' van '+BIEB.auteur:''}. Kies een andere groep of auteur.`):(BIEB.q?`Niets gevonden voor "${BIEB.q}".`:'Zoek een boek, of tik op een naam hierboven.'));
   biebNvTellers(lijst);
   document.getElementById('biebLijst').innerHTML=stuk.length?stuk.map(b=>{const ex=biebExemplaren(b);const i=BIEB.res.indexOf(b);const au=b.auteurs.map(a=>{const d=a.trim().split(/\s+/);return d.length>1?d.slice(-1)+', '+d.slice(0,-1).join(' '):a;}).join('; ');
-    return `<div class="bieb-rij"><div onclick="biebOpen(${i})">${biebOmslag(b)}</div><div><div class="bieb-rij-au">${biebEsc(au||'Onbekende auteur')}</div><a class="bieb-rij-t" onclick="biebOpen(${i})">${biebEsc(b.titel)}</a><div class="bieb-rij-over">${biebEsc(b.over||'')}</div><div class="bieb-rij-vorm">📕 Boek${b.jaar?' - '+biebEsc(b.jaar):''} · <span class="bieb-groep">${biebGroepTekst(b.groep)}</span>${b.extra?' <span class="bieb-groep">⭐ Leesclub</span>':''}</div><div class="bieb-rij-ster">☆☆☆☆☆</div></div><div class="bieb-rij-knop"><button class="bieb-nv-info" onclick="biebOpen(${i})">ℹ️ Meer informatie</button>${ex.vrij?`<button class="bieb-nv-aanw" onclick="biebOpen(${i})">✓ Aanwezig${ex.vrij>1?' ('+ex.vrij+'×)':''}</button>`:`<button class="bieb-nv-aanw weg" onclick="biebOpen(${i})">📤 Uitgeleend</button>`}</div></div>`;}).join(''):'<div style="padding:20px 0;color:#555">Geen resultaten.</div>';
+    return `<div class="bieb-rij"><div onclick="biebOpen(${i})">${biebOmslag(b)}</div><div><div class="bieb-rij-au">${biebEsc(au||'Onbekende auteur')}</div><a class="bieb-rij-t" onclick="biebOpen(${i})">${biebEsc(b.titel)}</a><div class="bieb-rij-over">${biebEsc(b.over||'')}</div><div class="bieb-rij-vorm">📕 Boek${b.jaar?' - '+biebEsc(b.jaar):''} · <span class="bieb-groep">${biebGroepTekst(b.groep)}</span>${biebAvi(b)&&biebAvi(b)!=='…'?' <span class="bieb-groep" style="background:#2563eb;color:#fff">📖 '+biebAviTekst(biebAvi(b))+'</span>':''}${b.extra?' <span class="bieb-groep">⭐ Leesclub</span>':''}</div><div class="bieb-rij-ster">☆☆☆☆☆</div></div><div class="bieb-rij-knop"><button class="bieb-nv-info" onclick="biebOpen(${i})">ℹ️ Meer informatie</button>${ex.vrij?`<button class="bieb-nv-aanw" onclick="biebOpen(${i})">✓ Aanwezig${ex.vrij>1?' ('+ex.vrij+'×)':''}</button>`:`<button class="bieb-nv-aanw weg" onclick="biebOpen(${i})">📤 Uitgeleend</button>`}</div></div>`;}).join(''):'<div style="padding:20px 0;color:#555">Geen resultaten.</div>';
   const p=document.getElementById('biebPaginas');
   if(lijst.length<=BIEB.per){p.innerHTML='';return;}
   let van=Math.max(1,BIEB.pagina-3),tot=Math.min(n,van+6);van=Math.max(1,tot-6);
@@ -5228,6 +5248,7 @@ function biebDetail(b){
         <div style="font-size:19px;font-weight:800;line-height:1.25">${biebEsc(b.titel)}</div>
         <div style="color:#cbd5e1;margin-top:4px">✍️ ${biebEsc(b.auteurs.join(', ')||'Onbekende auteur')}${b.jaar?' · 📅 '+biebEsc(b.jaar):''}${b.paginas?' · 📄 '+b.paginas+' blz.':''}</div>
         <div style="margin-top:8px"><span class="bieb-groep" style="font-size:13px">📘 Voor ${biebGroepTekst(b.groep).toLowerCase()}</span></div>
+        <div id="biebAviRegel" style="margin-top:8px;font-size:15px">${(a=>a&&a!=='…'?`<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:800;padding:4px 10px;border-radius:999px">📖 AVI-niveau: ${a}</span> <span style="color:#cbd5e1;font-size:13px">${BIEB_AVI_UITLEG[a]||''}</span>`:a===''?'<span style="color:#94a3b8;font-size:13px">📖 AVI-niveau: niet bekend</span>':'<span style="color:#94a3b8;font-size:13px">📖 AVI-niveau wordt opgezocht…</span>')(biebAvi(b))}</div>
         <div style="margin-top:10px;font-weight:800">📍 Exemplaren</div>
         ${ex.rijen.map(r=>`<div class="bieb-ex"><span>Nijverdal</span>${r.weg?`<span class="bieb-weg">📤 Uitgeleend${r.wie===ik?' (aan jou)':''} · terug ${biebDatum(r.terug)}</span>`:'<span class="bieb-ok">✅ Aanwezig</span>'}</div>`).join('')}
         ${ex.res.length?`<div style="margin-top:6px;font-size:13px;color:#c4b5fd">📌 ${ex.res.length}× gereserveerd${mijnRes?' (ook door jou)':''}</div>`:''}
@@ -5238,6 +5259,7 @@ function biebDetail(b){
     <div style="margin-top:12px;display:flex;flex-wrap:wrap">${knoppen}</div>
     <div id="biebMelding" style="margin-top:6px;font-size:14px;font-weight:700;color:#4ade80"></div>`;
   document.getElementById('biebPop').style.display='flex';
+  if(biebAvi(b)===undefined)biebAviHaal([b]);
 }
 // Herinnering: zet de terugbreng-datum in Google Agenda (Google stuurt dan een melding of mail)
 function biebAgendaLink(b){
