@@ -5593,6 +5593,7 @@ function biebInstTeken(){
     <div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(22,163,74,.15)"><b>↩️ Alles weer aanwezig</b><div class="bieb-klein" style="margin-top:2px">Nu: ${s.lenen.length} uitgeleend · ${s.res.length} gereserveerd. Met deze knop staan alle boeken weer op Aanwezig.</div>
       <button class="sp-knop" style="margin:6px 0 0;padding:6px 12px;background:#16a34a" onclick="biebAllesAanwezig()">↩️ Alle boeken weer aanwezig</button></div>
     ${biebPasHtml(s)}
+    ${biebZuilHtml(s)}
     ${biebVerhaalHtml(s)}
     ${biebGescandHtml(s)}
     ${biebBoekenHtml(s)}
@@ -5878,6 +5879,138 @@ function biebVerhaalPrint(g){let f=document.getElementById('biebPrintFrame');if(
   f=document.createElement('iframe');f.id='biebPrintFrame';f.style.cssText='position:fixed;left:-10000px;top:0;width:600px;height:800px;border:0;visibility:hidden';document.body.appendChild(f);
   const html=biebVerhaalPrintHtml(g);const d=f.contentWindow.document;d.open();d.write(html);d.close();
   setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();w.print();}}},500);}
+// 🖥️ Uitleenzuil: groot scherm zoals bij de echte bibliotheek. Alleen lenen, inleveren, verlengen en je pas bekijken.
+// Je komt er alleen uit met de code (⚙️ onderaan), dan ga je naar Instellingen.
+const BIEB_Z={stap:'home',doel:'',wie:'',items:[],bezig:false,timer:null,klok:null,pauze:false};
+function biebZuilAan(){return localStorage.getItem('la_bieb_zuil')==='1';}
+function biebZuilHtml(s){const aan=biebZuilAan();
+  return `<div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(14,165,233,.15)"><b>🖥️ Uitleenzuil</b>
+    <div class="bieb-klein" style="margin-top:2px">Een groot scherm zoals in de bibliotheek: mensen kunnen alleen lenen, inleveren, verlengen en hun pas bekijken. Met de handscanner scannen ze hun pasje en de boeken. Eruit kan alleen met de code (⚙️ onderaan het scherm).</div>
+    <div style="margin-top:6px;font-size:13px">Nu: <b>${aan?'✅ aan (start vanzelf als de app of Bibliotheek opent)':'uit'}</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="sp-knop" style="margin:0;padding:6px 12px;background:#0284c7" onclick="biebZuilStart()">▶️ Zuil starten</button>
+    <button class="sp-knop" style="margin:0;padding:6px 12px" onclick="biebZuilZet(${aan?0:1})">${aan?'⏹️ Zuil uitzetten':'🔁 Zuil vanzelf laten starten'}</button></div></div>`;}
+function biebZuilZet(aan){localStorage.setItem('la_bieb_zuil',aan?'1':'0');showToast(aan?'🖥️ De zuil start nu vanzelf':'🖥️ Zuil staat uit');biebInstBewerk();}
+function biebZuilStart(){try{biebSluit();}catch(e){}BIEB_Z.pauze=false;biebZuilOpen(true);}
+function biebZuilOpen(groot){
+  if(BIEB_Z.pauze)return;try{biebSyncStart();}catch(e){}
+  let o=document.getElementById('biebZuil');
+  if(!o){o=document.createElement('div');o.id='biebZuil';
+    o.style.cssText='position:fixed;inset:0;z-index:10040;display:flex;flex-direction:column;background:linear-gradient(180deg,#e8f6fd,#cfeaf8);color:#173a63;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;overflow:hidden';
+    o.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#173a63;color:#fff"><b style="font-size:20px">📚 Bibliotheek</b><b id="biebZuilKlok" style="font-size:20px"></b></div>
+      <div id="biebZuilIn" style="flex:1;overflow:auto;padding:18px 16px;box-sizing:border-box"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px 8px 20px;font-size:12px;color:#5b7a99"><span>RYANAPPZ1 · Uitleenzuil</span><button onclick="biebZuilCodeVraag()" title="Instellingen" style="border:none;background:none;font-size:18px;opacity:.45;cursor:pointer">⚙️</button></div>`;
+    o.addEventListener('click',e=>{biebZuilBezig();if(!e.target.closest('button,input,select'))biebZuilFocus();});
+    document.body.appendChild(o);}
+  o.style.display='flex';biebZuilAndere(true);
+  if(groot){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});}catch(e){}}
+  clearInterval(BIEB_Z.klok);const k=()=>{const e=document.getElementById('biebZuilKlok');if(e)e.textContent=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});};k();BIEB_Z.klok=setInterval(k,15000);
+  biebZuilHome();
+}
+function biebZuilIsOpen(){const o=document.getElementById('biebZuil');return !!(o&&o.style.display!=='none');}
+function biebZuilAndere(weg){['scrollPijlen','versieLabel'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.visibility=weg?'hidden':'';});}
+function biebZuilDicht(){const o=document.getElementById('biebZuil');if(o)o.style.display='none';biebZuilAndere(false);clearInterval(BIEB_Z.klok);clearTimeout(BIEB_Z.timer);}
+function biebZuilBezig(){clearTimeout(BIEB_Z.timer);if(BIEB_Z.stap!=='home')BIEB_Z.timer=setTimeout(()=>{if(biebZuilIsOpen()&&!BIEB_Z.bezig)biebZuilHome();},60000);}
+function biebZuilFocus(){setTimeout(()=>{const i=document.getElementById('biebZuilVak');if(i)i.focus({preventScroll:true});},30);}
+function biebZuilVak(zien,tekst){return zien?`<input id="biebZuilVak" type="text" inputmode="none" autocomplete="off" placeholder="${tekst||'Scan hier…'}" onkeydown="if(event.key==='Enter'){event.preventDefault();biebZuilCode(this.value);this.value='';}" style="margin-top:14px;width:100%;max-width:520px;box-sizing:border-box;padding:14px;font-size:20px;border-radius:12px;border:3px solid #f5b301;text-align:center;background:#fff;color:#173a63">`
+  :`<input id="biebZuilVak" type="text" inputmode="none" autocomplete="off" aria-hidden="true" onkeydown="if(event.key==='Enter'){event.preventDefault();biebZuilCode(this.value);this.value='';}" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">`;}
+function biebZuilKnop(t,f,kleur){return `<button onclick="${f}" style="margin:6px;padding:14px 26px;font-size:19px;font-weight:800;border:none;border-radius:14px;background:${kleur||'#173a63'};color:#fff;cursor:pointer">${t}</button>`;}
+function biebZuilZet2(html){const e=document.getElementById('biebZuilIn');if(e)e.innerHTML=`<div style="max-width:900px;margin:0 auto;text-align:center">${html}</div>`;biebZuilBezig();biebZuilFocus();}
+const BIEB_Z_KEUZES=[['lenen','📤','Lenen'],['inleveren','📥','Inleveren'],['verlengen','🔄','Verlengen'],['mijn','🪪','Mijn pas']];
+function biebZuilHome(){BIEB_Z.stap='home';BIEB_Z.doel='';BIEB_Z.wie='';BIEB_Z.items=[];BIEB_Z.bezig=false;
+  let nieuws='Welkom! Je mag boeken 3 weken lenen, en hooguit 10 tegelijk.';let plaat='';
+  try{const e=biebEigenBoeken().filter(b=>b.mijn&&!biebIsWeg(b));const b=e[e.length-1];if(b){plaat=`<div style="width:74px;flex-shrink:0">${biebOmslag(b)}</div>`;nieuws=`<b>Nieuw: ${biebEsc(b.titel)}</b>${b.auteurs.length?' van '+biebEsc(b.auteurs.join(', ')):''}. Kom hem lenen!`;}}catch(x){}
+  biebZuilZet2(`<div style="font-size:28px;font-weight:800;margin:10px 0 18px">Maak je keuze</div>
+    <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">${BIEB_Z_KEUZES.map(([k,i,t])=>`<button onclick="biebZuilKies('${k}')" style="border:none;background:none;cursor:pointer;color:#173a63;width:130px"><div style="width:110px;height:110px;margin:0 auto;border-radius:22px;background:linear-gradient(160deg,#24508a,#173a63);display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 6px 14px rgba(23,58,99,.35);border:3px solid #f5b301">${i}</div><div style="margin-top:8px;font-size:18px;font-weight:800">${t}</div></button>`).join('')}</div>
+    <div style="font-size:22px;font-weight:800;margin:30px 0 10px">Nieuws uit de bibliotheek</div>
+    <div style="display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 10px rgba(23,58,99,.15);max-width:640px;margin:0 auto">${plaat}<div style="font-size:16px;line-height:1.4">${nieuws}</div></div>
+    ${biebZuilVak(false)}`);}
+function biebZuilNaam(code){code=String(code||'').replace(/\D/g,'');const p=biebStaat().inst.pasjes;return Object.keys(p).find(k=>p[k]===code)||'';}
+function biebZuilKies(k){BIEB_Z.doel=k;BIEB_Z.items=[];
+  if(k==='inleveren')return biebZuilStap('inleveren');
+  if(!biebPasNodig()){BIEB_Z.wie=biebIk();return biebZuilStap(k);}
+  BIEB_Z.stap='pas';
+  biebZuilZet2(`<div style="font-size:30px;font-weight:800;margin-top:20px">🪪 Scan je bibliotheekpas</div><div style="font-size:18px;margin-top:8px">Houd de barcode van je pasje onder de scanner.</div>
+    ${biebZuilVak(true,'Scan hier je pasje…')}<div id="biebZuilMelding" style="min-height:26px;margin-top:10px;font-size:18px;font-weight:700;color:#dc2626"></div>
+    <div style="margin-top:18px">${biebZuilKnop('⬅️ Terug','biebZuilHome()','#64748b')}</div>`);}
+function biebZuilMeld(t,goed){const m=document.getElementById('biebZuilMelding');if(m){m.style.color=goed?'#15803d':'#dc2626';m.innerHTML=t;}}
+function biebZuilRij(b,rechts){return `<div style="display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:12px;padding:10px;margin-top:8px;box-shadow:0 2px 6px rgba(23,58,99,.12)"><div style="width:46px;flex-shrink:0">${biebOmslag(b)}</div><div style="flex:1;min-width:0;font-size:16px"><b>${biebEsc(b.titel)}</b><div style="font-size:13px;color:#5b7a99">${biebEsc((b.auteurs||[]).join(', '))}</div></div><div style="text-align:right;font-size:14px">${rechts||''}</div></div>`;}
+function biebZuilStap(k){BIEB_Z.stap=k;const s=biebStaat();const wie=BIEB_Z.wie;
+  if(k==='lenen'||k==='inleveren'){const len=k==='lenen';
+    biebZuilZet2(`<div style="font-size:28px;font-weight:800;margin-top:10px">${len?'📤 Lenen':'📥 Inleveren'}</div>
+      <div style="font-size:18px;margin-top:6px">${len?'Hallo '+biebEsc(wie)+'! ':''}Scan de barcode van ${len?'het boek dat je wilt lenen':'het boek dat je terugbrengt'}. Daarna het volgende boek.</div>
+      ${biebZuilVak(true,'Scan hier het boek…')}<div id="biebZuilMelding" style="min-height:26px;margin-top:10px;font-size:18px;font-weight:700"></div>
+      <div id="biebZuilLijst" style="max-width:640px;margin:0 auto">${BIEB_Z.items.map(x=>biebZuilRij(x,len?'terug<br><b>'+biebDatum(x.terug)+'</b>':'✅')).join('')}</div>
+      <div style="margin-top:18px">${biebZuilKnop('✅ Klaar','biebZuilKlaar()','#15803d')}</div>`);return;}
+  const L=s.lenen.filter(l=>l.wie===wie);const R=s.res.filter(r=>r.wie===wie);const vandaag=new Date().toISOString().slice(0,10);
+  const terug=l=>`terug<br><b style="color:${l.terug<vandaag?'#dc2626':'#173a63'}">${biebDatum(l.terug)}</b>${l.terug<vandaag?'<br><b style="color:#dc2626">te laat!</b>':''}`;
+  if(k==='verlengen'){
+    biebZuilZet2(`<div style="font-size:28px;font-weight:800;margin-top:10px">🔄 Verlengen</div><div style="font-size:18px;margin-top:6px">Hallo ${biebEsc(wie)}! Kies welk boek je langer wilt houden (3 weken erbij).</div>
+      <div id="biebZuilMelding" style="min-height:26px;margin-top:8px;font-size:18px;font-weight:700"></div>
+      <div style="max-width:640px;margin:0 auto">${L.length?L.map(l=>biebZuilRij(l,terug(l)+`<br><button onclick="biebZuilVerleng('${biebEsc(l.id)}')" style="margin-top:6px;padding:8px 12px;font-size:15px;font-weight:800;border:none;border-radius:10px;background:#0284c7;color:#fff;cursor:pointer">🔄 Verlengen</button>`)).join(''):'<div style="font-size:18px;margin-top:10px">Je hebt geen boeken geleend.</div>'}</div>
+      <div style="margin-top:18px">${biebZuilKnop('✅ Klaar','biebZuilHome()','#15803d')}</div>${biebZuilVak(false)}`);return;}
+  biebZuilZet2(`<div style="font-size:28px;font-weight:800;margin-top:10px">🪪 Mijn pas: ${biebEsc(wie)}</div>
+    <div style="font-size:20px;font-weight:800;margin-top:14px">📤 Geleend (${L.length})</div><div style="max-width:640px;margin:0 auto">${L.length?L.map(l=>biebZuilRij(l,terug(l))).join(''):'<div style="font-size:16px;margin-top:6px">Geen boeken geleend.</div>'}</div>
+    <div style="font-size:20px;font-weight:800;margin-top:16px">📌 Gereserveerd (${R.length})</div><div style="max-width:640px;margin:0 auto">${R.length?R.map(r=>biebZuilRij(r,biebExemplaren(r).vrij?'<b style="color:#15803d">ligt klaar!</b>':'nog niet terug')).join(''):'<div style="font-size:16px;margin-top:6px">Geen reserveringen.</div>'}</div>
+    <div style="margin-top:18px">${biebZuilKnop('✅ Klaar','biebZuilHome()','#15803d')}</div>${biebZuilVak(false)}`);}
+async function biebZuilBoek(code){const s=biebStaat();
+  if(/^28\d{11}$/.test(code)){const e=(s.inst.eigen||[]).find(x=>x.gemaakt&&biebVCode(x.gemaakt.seed)===code);if(e){const b=biebEigenBoeken().find(x=>x.id===e.id);if(b)return b;}}
+  const g=s.inst.gescand.find(x=>x.isbn===code);if(g)return biebGescandBoek(g);
+  const b=await biebZoekIsbn(code);if(!b)return null;b.scan=true;b.isbn=code;
+  try{const s2=biebStaat();if(!s2.inst.gescand.some(x=>x.isbn===code)){s2.inst.gescand.unshift({isbn:code,id:b.id,titel:b.titel,auteurs:b.auteurs,cover:/^https?:/.test(b.cover||'')?b.cover:'',jaar:b.jaar||'',over:String(b.over||'').slice(0,300),tijd:Date.now()});biebBewaar(s2);}}catch(e){}
+  return b;}
+async function biebZuilCode(v){const code=String(v||'').replace(/[^0-9Xx]/g,'');biebZuilBezig();if(code.length<6)return;
+  try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
+  if(BIEB_Z.stap==='home'){showToast(biebZuilNaam(code)?'🪪 Kies eerst wat je wilt doen: Lenen, Inleveren, Verlengen of Mijn pas':'📚 Kies eerst wat je wilt doen');return;}
+  if(BIEB_Z.stap==='pas'){const n=biebZuilNaam(code);if(!n){biebZuilMeld('😕 Dit pasje kennen we niet. Probeer het nog een keer.');return;}BIEB_Z.wie=n;biebZuilStap(BIEB_Z.doel);return;}
+  if(BIEB_Z.stap!=='lenen'&&BIEB_Z.stap!=='inleveren')return;
+  if(biebZuilNaam(code)){biebZuilMeld('🪪 Dat is een pasje. Scan nu de barcode van het boek.');return;}
+  if(BIEB_Z.bezig)return;
+  if(BIEB_Z.stap==='inleveren'){let s=biebStaat();let i=s.lenen.findIndex(l=>l.isbn===code);
+    if(i<0){BIEB_Z.bezig=true;biebZuilMeld('🔎 Boek opzoeken…',true);const b=await biebZuilBoek(code);BIEB_Z.bezig=false;if(BIEB_Z.stap!=='inleveren')return;s=biebStaat();if(b)i=s.lenen.findIndex(l=>l.id===b.id);
+      if(i<0){biebZuilMeld(b?'🤔 '+biebEsc(b.titel)+' was niet geleend.':'😕 Dit boek kennen we niet.');return;}}
+    const l=s.lenen.splice(i,1)[0];const wacht=s.res.find(r=>r.id===l.id);biebBewaar(s);try{biebToon();}catch(e){}
+    BIEB_Z.items.unshift(l);biebZuilStap('inleveren');biebZuilMeld('✅ '+biebEsc(l.titel)+' is ingeleverd. Dank je wel!'+(wacht?'<br>📌 Leg dit boek apart: het is gereserveerd voor '+biebEsc(wacht.wie)+'.':''),true);return;}
+  BIEB_Z.bezig=true;biebZuilMeld('🔎 Boek opzoeken…',true);const b=await biebZuilBoek(code);BIEB_Z.bezig=false;if(BIEB_Z.stap!=='lenen')return;
+  if(!b){biebZuilMeld('😕 Geen boek gevonden met deze barcode.');return;}
+  const s=biebStaat();const wie=BIEB_Z.wie;
+  if(biebIsWeg(b,s)){biebZuilMeld('😕 '+biebEsc(b.titel)+' kun je hier niet lenen.');return;}
+  if(s.lenen.some(l=>l.id===b.id&&l.wie===wie)){biebZuilMeld('🙂 '+biebEsc(b.titel)+' heb je al geleend.');return;}
+  if(biebExemplaren(b).vrij<1){biebZuilMeld('😕 '+biebEsc(b.titel)+' is al uitgeleend.');return;}
+  if(s.lenen.filter(l=>l.wie===wie).length>=10){biebZuilMeld('🎒 Je hebt al 10 boeken geleend. Lever er eerst één in.');return;}
+  const nu=new Date();const l=Object.assign(biebKort(b),{isbn:code,wie,op:nu.toISOString().slice(0,10),terug:new Date(+nu+BIEB_TERMIJN*864e5).toISOString().slice(0,10)});
+  s.lenen.push(l);s.res=s.res.filter(r=>!(r.id===b.id&&r.wie===wie));biebBewaar(s);try{biebToon();}catch(e){}
+  BIEB_Z.items.unshift(l);biebZuilStap('lenen');biebZuilMeld('✅ '+biebEsc(b.titel)+' is geleend! Terugbrengen voor '+biebDatum(l.terug)+'.',true);}
+function biebZuilVerleng(id){const s=biebStaat();const l=s.lenen.find(x=>x.id===id&&x.wie===BIEB_Z.wie);if(!l)return;
+  const ander=s.res.find(r=>r.id===id&&r.wie!==l.wie);if(ander){biebZuilStap('verlengen');biebZuilMeld('😕 Iemand anders heeft dit boek gereserveerd. Verlengen kan niet.');return;}
+  if((l.verlengd||0)>=2){biebZuilStap('verlengen');biebZuilMeld('😕 Dit boek is al 2 keer verlengd.');return;}
+  const van=Math.max(Date.now(),+new Date(l.terug));l.terug=new Date(van+BIEB_TERMIJN*864e5).toISOString().slice(0,10);l.verlengd=(l.verlengd||0)+1;biebBewaar(s);
+  biebZuilStap('verlengen');biebZuilMeld('✅ '+biebEsc(l.titel)+' verlengd tot '+biebDatum(l.terug)+'.',true);}
+function biebZuilKlaar(){const it=BIEB_Z.items.slice();
+  if(BIEB_Z.stap!=='lenen'||!it.length){biebZuilHome();return;}
+  BIEB_Z.stap='klaar';BIEB_Z.bon={L:it.slice().reverse(),R:[]};
+  biebZuilZet2(`<div style="font-size:30px;font-weight:800;margin-top:20px">🎉 Veel leesplezier, ${biebEsc(BIEB_Z.wie)}!</div><div style="font-size:19px;margin-top:8px">Je hebt ${it.length} ${it.length===1?'boek':'boeken'} geleend. Breng ${it.length===1?'het':'ze'} terug voor <b>${biebDatum(it[0].terug)}</b>.</div>
+    <div style="font-size:19px;margin-top:18px;font-weight:700">Wil je een bonnetje?</div>
+    <div style="margin-top:8px">${biebZuilKnop('🧾 Ja, bonnetje','biebBonnetje(BIEB_Z.bon);biebZuilHome()','#f59e0b')}${biebZuilKnop('Nee, dank je','biebZuilHome()','#64748b')}</div>${biebZuilVak(false)}`);}
+function biebZuilCodeVraag(){BIEB_Z.stap='code';
+  biebZuilZet2(`<div style="font-size:24px;font-weight:800;margin-top:20px">⚙️ Instellingen</div><div style="font-size:16px;margin-top:6px">Vul de code in.</div>
+    <input id="biebZuilCodeIn" type="password" inputmode="numeric" maxlength="4" placeholder="••••" oninput="if(this.value.length===4)biebZuilCodeOk()" style="margin-top:12px;width:200px;font-size:30px;letter-spacing:10px;text-align:center;padding:10px;border-radius:12px;border:2px solid #173a63">
+    <div id="biebZuilMelding" style="min-height:24px;margin-top:8px;font-size:16px;font-weight:700"></div>
+    <div style="margin-top:12px">${biebZuilKnop('⬅️ Terug','biebZuilHome()','#64748b')}</div>`);
+  setTimeout(()=>{const i=document.getElementById('biebZuilCodeIn');if(i)i.focus();},60);}
+function biebZuilCodeOk(){const i=document.getElementById('biebZuilCodeIn');if(!i)return;
+  if(i.value!==BIEB_CODE){i.value='';biebZuilMeld('❌ Verkeerde code.');return;}
+  BIEB_Z.pauze=true;biebZuilDicht();try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  try{const sp=document.getElementById('startPagina');if(sp&&getComputedStyle(sp).display!=='none'&&typeof spNaarApp==='function')spNaarApp(true);}catch(e){}
+  try{const pg=document.querySelector('[data-pagina="bieb"]');if(typeof homePagina==='function'&&(!pg||pg.style.display==='none'))homePagina('bieb');}catch(e){}
+  BIEB.instQ=BIEB.q||'';biebInstBewerk();}
+// De scanner typt snel cijfers + Enter: als de zuil open is, gaat dat altijd naar de zuil.
+(function(){let buf='',laatst=0;window.addEventListener('keydown',function(e){
+  if(!biebZuilIsOpen())return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+  const nu=Date.now();if(nu-laatst>120)buf='';laatst=nu;
+  if(/^\d$/.test(e.key)){buf+=e.key;e.stopImmediatePropagation();return;}
+  if(e.key==='Enter'&&buf.length>=6){const c=buf;buf='';e.preventDefault();e.stopImmediatePropagation();biebZuilCode(c);}
+},true);})();
+setTimeout(()=>{try{if(biebZuilAan())biebZuilOpen(false);}catch(e){}},400);
 // ➕ Boek toevoegen / ✕ weghalen (in Instellingen, na code 2580)
 function biebBoekenHtml(s){
   return `<div style="margin-top:12px;font-weight:800">📚 Boeken in je bibliotheek (${s.inst.boeken.length})</div>
@@ -5912,6 +6045,7 @@ function biebToonPagina(){
   const sn=document.getElementById('biebSnel');
   biebSnelToon();
   if(!BIEB.q)biebToon();
+  if(biebZuilAan()&&!BIEB_Z.pauze)biebZuilOpen(false);
 }
 // ── Tekenen & raden: één tekent (krijgt een opdracht), de ander ziet het live en typt wat het is ──
 // Via dezelfde gratis MQTT-servers als de chat, topic ryanappz1/teken/v1/<familiegroep>.
