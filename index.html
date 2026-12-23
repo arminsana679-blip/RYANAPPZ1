@@ -5421,7 +5421,7 @@ function biebBonTeken(){
 function biebBonNogEen(){biebSluit();biebBonKnopZet();const z=document.getElementById('biebZoekIn');if(z){z.focus();}showToast('📚 Kies nog een boek. Je bonnetje wacht op je.');}
 function biebBonJa(){if(!BIEB_BON)return;BIEB_BON.stap='ja';biebBonnetje(BIEB_BON);biebBonTeken();}
 function biebBonNee(){BIEB_BON=null;biebBonKnopZet();const k=document.getElementById('biebBonKeuze');if(k)k.innerHTML='<div style="font-size:15px">👍 Geen bonnetje.</div>';}
-const BIEB_BON_MATEN={lang:{w:57,h:200,lang:true,naam:'DYMO lang bonnetje (zo lang als een boek, rol 57 mm)'},d36:{w:89,h:36,naam:'DYMO-label 89 × 36 mm (gewoon)'},d54:{w:101,h:54,naam:'DYMO-label 101 × 54 mm (groot)'},d25:{w:54,h:25,naam:'DYMO-label 54 × 25 mm (klein)'},rol:{naam:'Bonnetjes-rol (lang bonnetje)'}};
+const BIEB_BON_MATEN={lang:{w:89,h:36,stuk:true,naam:'DYMO lang bonnetje (over meerdere etiketjes 89 × 36 mm)'},rol57:{w:57,h:200,lang:true,naam:'DYMO lang bonnetje op doorlopende rol 57 mm'},d36:{w:89,h:36,naam:'DYMO-label 89 × 36 mm (gewoon)'},d54:{w:101,h:54,naam:'DYMO-label 101 × 54 mm (groot)'},d25:{w:54,h:25,naam:'DYMO-label 54 × 25 mm (klein)'},rol:{naam:'Bonnetjes-rol (lang bonnetje)'}};
 function biebBonMaat(){const m=localStorage.getItem('la_bieb_bonmaat');return BIEB_BON_MATEN[m]?m:'lang';}
 function biebBonMaatHtml(){const m=biebBonMaat();return `<div style="margin-top:8px;font-size:13px;font-weight:600">🖨️ Printer: <select onchange="localStorage.setItem('la_bieb_bonmaat',this.value)" style="padding:4px 6px;border-radius:6px;background:#fff!important;color:#222!important;font-size:13px">${Object.entries(BIEB_BON_MATEN).map(([k,v])=>`<option value="${k}"${k===m?' selected':''}>${v.naam}</option>`).join('')}</select></div>`;}
 // DYMO-label: 1 boek groot op 1 label; meer boeken samen (3 per label), letters zo groot als past.
@@ -5441,8 +5441,22 @@ function biebLabelHtml(items,maat){
     .k{font-size:.62em;font-weight:700;display:flex;justify-content:space-between;gap:6px}.t{font-weight:900;font-size:1.1em;margin:.12em 0;overflow-wrap:anywhere}.m{margin:.1em 0;overflow-wrap:anywhere}.a{font-size:.8em}.e{font-weight:900;font-size:.9em;margin-top:.12em}
   </style></head><body>${groepen.map(lab).join('')}<script>window.pasIn=function(){var l=document.querySelectorAll('.lab');for(var i=0;i<l.length;i++){var e=l[i],n=e.querySelector('.in'),cs=getComputedStyle(e),f=40;e.style.fontSize=f+'px';var h=function(){return e.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);};while(f>6&&(n.offsetHeight>h()+0.5||n.scrollWidth>n.clientWidth+1)){f-=0.5;e.style.fontSize=f+'px';}}};pasIn();<\/script></body></html>`;
 }
+// Lang bonnetje op losse DYMO-etiketjes: het bonnetje loopt door over meerdere etiketjes achter elkaar.
+function biebLangLabels(items,maat){
+  const L=items.L||[],R=items.R||[];const ik=((L[0]||R[0]||{}).wie)||biebIk();const nu=new Date();const nr=String(biebHash(ik+nu.toISOString())%900000+100000);
+  const delen=[`<div class="t c">📚 BIBLIOTHEEK NIJVERDAL</div><div class="c">RYANAPPZ1 · bonnetje</div><div class="k"><span>Lener:</span><b>${biebEsc(ik)}</b></div><div class="k"><span>${nu.toLocaleDateString('nl-NL')} ${nu.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</span><span>Bon ${nr}</span></div>`];
+  L.forEach((b,i)=>delen.push(`<div class="k"><span>GELEEND ${i+1}/${L.length}</span></div><div class="t">${biebEsc(b.titel)}</div><div>${biebEsc((b.auteurs||[]).join(', ')||'')} · ${biebGroepTekst(b.groep||[3,8])}</div><div class="t">Terug voor: ${biebDatum(b.terug)}</div>`));
+  R.forEach((b,i)=>delen.push(`<div class="k"><span>GERESERVEERD ${i+1}/${R.length}</span></div><div class="t">${biebEsc(b.titel)}</div><div>${biebEsc((b.auteurs||[]).join(', ')||'')}</div><div>gereserveerd op ${biebDatum(b.op)}</div>`));
+  delen.push(`<div class="t c">Breng je boeken op tijd terug.</div><div class="c">Veel leesplezier! 📖</div><div class="c">ryanappz1.vercel.app</div>`);
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Bonnetje bibliotheek</title><style>
+    @page{size:${maat.w}mm ${maat.h}mm;margin:0}html,body{margin:0;padding:0}
+    .lab{width:${maat.w}mm;height:${maat.h}mm;box-sizing:border-box;padding:1.5mm 2.5mm;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#000;line-height:1.15;display:flex;flex-direction:column;font-size:30px;page-break-after:always;break-after:page;border-bottom:0}
+    .in{margin:auto 0;width:100%}.lab:last-of-type{page-break-after:auto;break-after:auto}
+    .k{font-size:.75em;font-weight:700;display:flex;justify-content:space-between;gap:6px}.t{font-weight:900;overflow-wrap:anywhere}.c{text-align:center}
+  </style></head><body>${delen.map(d=>`<div class="lab"><div class="in">${d}</div></div>`).join('')}<script>window.pasIn=function(){var l=document.querySelectorAll('.lab'),m=40;for(var i=0;i<l.length;i++){var e=l[i],n=e.querySelector('.in'),cs=getComputedStyle(e),f=m;e.style.fontSize=f+'px';var h=function(){return e.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);};while(f>6&&(n.offsetHeight>h()+0.5||n.scrollWidth>n.clientWidth+1)){f-=0.5;e.style.fontSize=f+'px';}}};pasIn();<\/script></body></html>`;
+}
 function biebBonnetjeHtml(items){
-  const maat=BIEB_BON_MATEN[biebBonMaat()];if(maat.w&&!maat.lang)return biebLabelHtml(items,maat);const lang=!!maat.lang;
+  const maat=BIEB_BON_MATEN[biebBonMaat()];if(maat.stuk)return biebLangLabels(items,maat);if(maat.w&&!maat.lang)return biebLabelHtml(items,maat);const lang=!!maat.lang;
   const L=(items&&items.L)||[];const R=(items&&items.R)||[];const ik=((L[0]||R[0]||{}).wie)||biebIk();
   const nu=new Date();const nr=String(biebHash(ik+nu.toISOString())%900000+100000);
   const regel=t=>`<div class="r">${biebEsc(t)}</div>`;
