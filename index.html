@@ -1387,6 +1387,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="praten" data-zoek="whatsapp 06 84275763" onclick="this.querySelector('.hk-open').click()" style="--k:#25d366"><div class="hk-boven"><span class="hk-ico">📱</span><div><b>WhatsApp</b><span>06 84275763</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><a href="https://wa.me/31684275763" target="_blank" rel="noopener" class="hk-open" onclick="event.stopPropagation();return waNummerTik(event)">Open</a></div></div>
         <div class="hk-kaart" data-tab="praten" data-zoek="bellen 06 15414946" onclick="this.querySelector('.hk-open').click()" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">📞</span><div><b>Bellen</b><span>06 15414946</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><a href="tel:+31615414946" class="hk-open" onclick="event.stopPropagation();return belNummerTik(event)">Bel</a></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="muziek zoek en luister liedjes." onclick="homePagina('muziek')" style="--k:#ff375f"><div class="hk-boven"><span class="hk-ico">🎵</span><div><b>Muziek</b><span>Zoek en luister liedjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="luisteren" data-zoek="filmpjes kijken video film youtube zoeken afspelen." onclick="homePagina('video')" style="--k:#ff3b30"><div class="hk-boven"><span class="hk-ico">🎬</span><div><b>Filmpjes kijken</b><span>Zoek en kijk filmpjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Kijken</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="radio nederlandse radiozenders." onclick="homePagina('radio')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">📻</span><div><b>Radio</b><span>Nederlandse radiozenders.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="klok hoe laat is het?" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="hk-boven"><span class="hk-ico">🕐</span><div><b>Klok</b><span>Hoe laat is het?</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="weer het weer van vandaag." onclick="homePagina('weer')" style="--k:#0ea5e9"><div class="hk-boven"><span class="hk-ico">🌤️</span><div><b>Weer</b><span>Het weer van vandaag.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
@@ -1583,6 +1584,29 @@ function resetAlleGebruikers(){
           <button class="sp-knop" style="margin:10px 0 0;width:100%" onclick="muzPlKiesDicht()">Klaar</button>
         </div>
       </div>
+    </div>
+    <div class="home-pagina" data-pagina="video" style="display:none">
+      <div class="kwk-kaart" style="text-align:left">
+        <div class="kwk-titel">🔎 Zoek een filmpje</div>
+        <div style="display:flex;gap:6px">
+          <input id="vidZoekIn" type="text" placeholder="Bijv. dino's of voetbal" autocomplete="off" onkeydown="if(event.key==='Enter')vidZoek()" style="flex:1;min-width:0;padding:10px 12px;font-size:16px">
+          <button class="sp-knop" style="margin:0;background:#0a84ff!important" onclick="vidZoek()">Zoek</button>
+        </div>
+        <button class="sp-knop" style="margin:8px 0 0;padding:6px 10px;font-size:12px" onclick="vidToonFav()">💾 Opgeslagen</button>
+      </div>
+      <div id="vidSpeler" class="kwk-kaart" style="display:none;margin-top:10px;text-align:left">
+        <div style="border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9"><div id="vidVak" style="width:100%;height:100%"></div></div>
+        <div id="vidTitel" style="font-weight:800;font-size:16px;color:#fff;margin-top:10px"></div>
+        <div id="vidKanaal" style="font-size:13px;color:#cbd5e1"></div>
+        <div id="vidInfo" style="font-size:13px;color:#fbbf24;margin-top:6px"></div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+          <button id="vidFavKnop" class="sp-knop" style="margin:0;font-size:12px" onclick="vidFavWissel(vid.nu)">💾 Opslaan</button>
+          <button class="sp-knop" style="margin:0;font-size:12px" onclick="vidStop()">✕ Sluiten</button>
+          <a id="vidYT" class="sp-knop" style="margin:0;font-size:12px" target="_blank" rel="noopener">↗️ YouTube</a>
+        </div>
+      </div>
+      <div id="vidMelding" style="margin-top:10px;font-size:13px;color:#cbd5e1"></div>
+      <div id="vidLijst" style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px"></div>
     </div>
     <div class="home-pagina" data-pagina="internet" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
@@ -6321,6 +6345,74 @@ function muzToonLijst(){
     (muz.pl?'<button class="sp-knop" title="Uit playlist" onclick="event.stopPropagation();muzPlUit('+i+')" style="margin:0;padding:6px 8px;font-size:15px">🗑️</button>':
     '<button class="sp-knop" title="In playlist" onclick="event.stopPropagation();muzPlKiesOpen('+i+')" style="margin:0;padding:6px 8px;font-size:15px">➕</button>'))+'</div>').join('');
 }
+// ── 🎬 Filmpjes kijken: zoeken via /api/video, afspelen in de ingebouwde YouTube-speler (vid* functies) ──
+// Opgeslagen filmpjes per gebruiker in la_video_fav_<naam>. var: homePagina kan al eerder draaien.
+var vid={lijst:[],nu:null,speler:null,klaar:false,vraag:0};
+function vidKey(){return 'la_video_fav_'+muzSyncGebruiker();}
+function vidFavs(){try{return JSON.parse(localStorage.getItem(vidKey())||'[]')||[];}catch(e){return [];}}
+function vidMeld(t){document.getElementById('vidMelding').textContent=t;}
+function vidOpen(){if(!vid.lijst.length)vidToonFav();else vidToonLijst();}
+function vidToonFav(){
+  vid.vraag++;vid.lijst=vidFavs();
+  vidMeld(vid.lijst.length?'💾 Jouw opgeslagen filmpjes ('+vid.lijst.length+')':'Zoek een filmpje. Met 💾 bewaar je het hier.');
+  vidToonLijst();
+}
+function vidToonLijst(){
+  const fav=vidFavs().map(x=>x.id);
+  document.getElementById('vidLijst').innerHTML=vid.lijst.map((x,i)=>
+    '<div class="kwk-kaart" onclick="vidSpeel(vid.lijst['+i+'])" style="margin:0;padding:8px;cursor:pointer;text-align:left'+(vid.nu&&vid.nu.id===x.id?';outline:2px solid #ff3b30':'')+'">'+
+    '<div style="position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#1e293b"><img src="https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()" style="width:100%;height:100%;object-fit:cover;display:block">'+
+    (x.duur?'<span style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;padding:1px 6px;border-radius:6px">'+muzEsc(x.duur)+'</span>':'')+'</div>'+
+    '<div style="display:flex;gap:6px;align-items:flex-start;margin-top:8px"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;color:#fff;overflow-wrap:anywhere">'+muzEsc(x.titel)+'</div><div style="font-size:12px;color:#cbd5e1">'+muzEsc(x.kanaal)+'</div></div>'+
+    '<button class="sp-knop" title="Opslaan" onclick="event.stopPropagation();vidFavWissel(vid.lijst['+i+'])" style="margin:0;padding:6px 8px;font-size:15px">'+(fav.includes(x.id)?'✅':'💾')+'</button></div></div>').join('');
+}
+function vidZoek(){
+  const inp=document.getElementById('vidZoekIn'),q=inp.value.trim();
+  if(!q){vidMeld('Typ eerst wat je wilt zien.');return;}
+  inp.blur();
+  const link=q.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  if(link){vidSpeel({id:link[1],titel:'Filmpje van je link',kanaal:'YouTube',duur:''});return;}
+  const nr=++vid.vraag;vid.lijst=[];vidToonLijst();vidMeld('⏳ Zoeken...');
+  fetch('/api/video?q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{
+    if(nr!==vid.vraag)return;
+    if(!d||d.fout||!Array.isArray(d.videos))throw 0;
+    vid.lijst=d.videos;vidToonLijst();
+    vidMeld(vid.lijst.length?'🎬 '+vid.lijst.length+' filmpjes. Tik op een filmpje om te kijken.':'Niets gevonden. Probeer een ander woord.');
+  }).catch(()=>{if(nr!==vid.vraag)return;
+    vidMeld(location.hostname.includes('vercel.app')?'❌ Zoeken lukt even niet. Probeer het zo nog eens.':'⚠️ In deze voorbeeldpagina van Claude mag de app geen filmpjes van internet laden. Open de echte app op ryanappz1.vercel.app.');});
+}
+function vidSpeel(x){
+  if(!x)return;vid.nu=x;
+  // muziek en radio stil, anders hoor je alles door elkaar
+  try{if(muzYt.aan)muzYtStop();document.getElementById('muzAudio').pause();}catch(e){}
+  try{if(radioAudio&&!radioAudio.paused)radioStop();}catch(e){}
+  const vak=document.getElementById('vidSpeler');vak.style.display='block';
+  document.getElementById('vidTitel').textContent=x.titel;document.getElementById('vidKanaal').textContent=x.kanaal;
+  document.getElementById('vidInfo').textContent='';
+  document.getElementById('vidYT').href='https://www.youtube.com/watch?v='+encodeURIComponent(x.id);
+  vidFavKnopToon();vidToonLijst();vak.scrollIntoView({behavior:'smooth',block:'start'});
+  if(vid.klaar){vid.speler.loadVideoById(x.id);return;}
+  muzYtLaadApi().then(()=>{
+    if(!vid.nu||vid.speler)return;
+    vid.speler=new YT.Player('vidVak',{width:'100%',height:'100%',videoId:vid.nu.id,playerVars:{autoplay:1,playsinline:1,rel:0},events:{
+      // intussen gesloten of een ander filmpje gekozen? dan dat volgen
+      onReady:()=>{vid.klaar=true;if(vid.nu)vid.speler.loadVideoById(vid.nu.id);else vid.speler.stopVideo();},
+      onError:()=>{if(vid.nu)document.getElementById('vidInfo').textContent='Dit filmpje mag niet in de app spelen. Kies een ander filmpje of tik op ↗️ YouTube.';}
+    }});
+  }).catch(()=>{if(vid.nu)document.getElementById('vidInfo').textContent='❌ De videospeler laadt niet. Kijk of je internet hebt en tik nog eens op het filmpje.';});
+}
+function vidStop(){
+  if(!vid||!vid.nu)return;vid.nu=null;
+  try{if(vid.klaar)vid.speler.stopVideo();}catch(e){}
+  document.getElementById('vidSpeler').style.display='none';vidToonLijst();
+}
+function vidFavKnopToon(){document.getElementById('vidFavKnop').textContent=vid.nu&&vidFavs().some(f=>f.id===vid.nu.id)?'✅ Opgeslagen':'💾 Opslaan';}
+function vidFavWissel(x){
+  if(!x)return;let f=vidFavs();
+  if(f.some(y=>y.id===x.id))f=f.filter(y=>y.id!==x.id);else f.unshift(x);
+  try{localStorage.setItem(vidKey(),JSON.stringify(f.slice(0,200)));}catch(e){}
+  vidFavKnopToon();vidToonLijst();
+}
 // Hele liedje: ingebouwde YouTube-speler (video-id's via /api/yt). Lukt dat niet: 30 sec voorproefje.
 let muzYt={speler:null,klaar:false,ids:[],idx:0,aan:false,laad:null,tik:0};
 function muzYtLaadApi(){
@@ -6717,7 +6809,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?',bieb:'📚 Bibliotheek'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',video:'🎬 Filmpjes kijken',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?',bieb:'📚 Bibliotheek'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -7470,6 +7562,7 @@ function homePagina(naam){
   if(naam==='radio')radioToon();
   if(naam==='winkels')wkToon();else if(typeof wkNavStopVolgen==='function')wkNavStopVolgen();
   if(naam==='mailbox')mailboxToon();
+  if(naam==='video')vidOpen();else vidStop();
   if(naam==='muziek')muzPaginaOpen();
   if(naam==='bieb')biebToonPagina();else if(typeof biebSluit==='function')biebSluit();
   tk.open=naam==='tekenen';if(tk.open)tkOpen();
@@ -7645,6 +7738,7 @@ function inlogKlaar(){
 function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&INLOG_NAMEN[n]){b.textContent=INLOG_NAMEN[n]+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';const h=document.getElementById('homeBanWie');if(h){h.textContent=INLOG_NAMEN[n]+' '+n+' · Uitloggen';h.style.display='inline-block';}}}
 function inlogUit(){inlogDicht();const b=document.getElementById('inlogWieKnop');if(b)b.style.display='none';const h=document.getElementById('homeBanWie');if(h)h.style.display='none';spOpenStartpagina();}
 function spOpenStartpagina(){
+  vidStop();
   const sp=document.getElementById('startPagina');
   sp.style.display='flex';requestAnimationFrame(()=>{sp.style.opacity='1';});
   spBijStart();spKlok();
