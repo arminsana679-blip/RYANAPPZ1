@@ -57,6 +57,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .onder .groot{margin:0 0 6px}#modusKnop{min-height:62px;border-radius:20px;background:var(--room);padding:6px 14px;text-align:left;line-height:1.2;margin-bottom:6px}#modusKnop small{display:block;font-size:13px}
 #doosBaan{background:#3a1240;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;min-height:62px;margin-bottom:6px;display:flex;align-items:center;gap:7px}#doosBaan i{width:26px;height:26px;flex:none;border-radius:50%;background:#fff3;font-style:normal;text-align:center;line-height:26px}#doosBaan i.op{background:var(--munt);color:var(--pruim)}#doosBaan span{line-height:1.15}
 .keus.donker{background:#3a1240}
+#modus{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 4px}#modus button{border-radius:18px;background:#fff;padding:0 0 7px;overflow:hidden;font-size:15px;color:var(--pruim);box-shadow:0 0 0 2px #3a124022}#modus canvas{display:block;width:100%;height:82px;margin-bottom:5px}#modus button.aan{box-shadow:0 0 0 5px var(--munt)}#modusUitleg{min-height:66px}
+.schakel{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;border-radius:18px;background:var(--pruim);color:#fff;padding:0 8px 0 18px;font-size:17px;margin-top:10px}.schakel b{min-width:70px;border-radius:13px;background:#ffffff33;padding:9px 0}.schakel.aan b{background:var(--munt);color:var(--pruim)}.schuif{display:block;margin:10px 4px 0;font-size:15px}.schuif input{width:100%;height:36px;accent-color:#158a69}
 #lijst{background:#127a83;color:#fff}.teller{display:flex;align-items:center;background:var(--room);color:var(--pruim)}
 .filter{max-width:1060px;margin:0 auto 12px;display:flex;gap:8px}.filter>*{height:46px;border-radius:14px;border:0;background:var(--room);color:var(--pruim);font:inherit;font-size:16px;padding:0 13px;white-space:nowrap}#zoek{flex:1;min-width:0;-webkit-user-select:text;user-select:text}#hartFilter[aria-pressed=true]{background:#e0244a;color:#fff}
 #helden{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}#helden p{grid-column:1/-1}
@@ -80,7 +82,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
  #menu .geld{order:5;width:100%;margin:0}#menu #geluid{margin-left:auto;font-size:14px}#heldChip{top:122px}.zij{width:78px;font-size:13px}.zij button{font-size:13px}
  #held.aan{display:flex;flex-direction:column}#heldToneel{height:300px;bottom:auto}#held{background:#ff8a68}.hl{padding-top:246px;align-self:stretch}.hl p,#kleren,#heldBeker{max-width:none}.hr{align-self:stretch}.hk{grid-template-columns:minmax(0,1fr) auto auto;position:sticky!important;bottom:0;z-index:2}.hk .groot{font-size:21px}
  #kleren{grid-template-columns:repeat(4,minmax(0,1fr))}#kleren button{font-size:13px;padding:2px}.prof{grid-template-columns:minmax(0,1fr)}.kaart canvas{height:180px}#helden{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:480px) and (min-width:560px){.zij{gap:7px;width:auto;top:47%;transform:translateY(-50%)}.zij button{display:flex;align-items:center;gap:4px;padding:1px 12px 1px 4px;border-radius:15px;height:44px}.zij canvas{width:40px;height:36px;margin:0}#heldChip{top:70px;min-height:38px;font-size:14px}.groot{min-height:52px}#modusKnop,#doosBaan{min-height:52px;padding-block:3px}.kop h1{font-size:25px}.paneel{padding:14px}.paneel p{margin:3px 0 6px;font-size:14px}#eindeHeld{width:110px;height:90px}
+@media(max-height:480px) and (min-width:560px){#modusVak .paneel{width:min(700px,100%)}#modus{grid-template-columns:repeat(4,1fr);margin:6px 0 2px}#modus canvas{height:64px}#modus button{font-size:14px}#modusUitleg{min-height:0}.zij{gap:7px;width:auto;top:47%;transform:translateY(-50%)}.zij button{display:flex;align-items:center;gap:4px;padding:1px 12px 1px 4px;border-radius:15px;height:44px}.zij canvas{width:40px;height:36px;margin:0}#heldChip{top:70px;min-height:38px;font-size:14px}.groot{min-height:52px}#modusKnop,#doosBaan{min-height:52px;padding-block:3px}.kop h1{font-size:25px}.paneel{padding:14px}.paneel p{margin:3px 0 6px;font-size:14px}#eindeHeld{width:110px;height:90px}
  #held.aan{grid-template-rows:auto auto auto;gap:6px 14px}.hl h2{font-size:25px}.hl p{font-size:14px;margin:6px 0}#kleren{grid-template-columns:repeat(4,minmax(0,1fr))}#kleren button{font-size:13px;padding:0}.hr{padding:8px 11px}.rg{padding:2px 9px;margin-top:3px}.rg canvas{width:26px;height:26px}.pip{margin:3px 0 5px}#upgrade{min-height:44px;margin-top:5px;font-size:14px;padding:2px 6px}#eindeBalk{margin-bottom:6px}.tweede{min-height:44px;margin-top:8px}.paneel h2{font-size:26px}.hk{position:sticky!important;bottom:0;z-index:2}}
 </style></head><body>
 <canvas id="veld" aria-label="Speelveld"></canvas>
@@ -95,7 +97,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <div class="onder"><div id="doosBaan"></div><button id="modusKnop"></button><button class="groot" id="start">Spelen</button></div>
 </div>
 
-<div class="laag dim" id="modusVak"><div class="paneel"><h2>Wat wil je spelen?</h2><div class="keus donker" id="modus"><button data-v="solo">Laatste over</button><button data-v="team">Team 3 tegen 3</button></div><p id="modusUitleg"></p><div class="keus donker" id="niveau"><button data-v="0">Makkelijk</button><button data-v="1">Normaal</button><button data-v="2">Moeilijk</button></div><p id="uitleg"></p><button class="groot" id="modusKlaar">Klaar</button></div></div>
+<div class="laag dim" id="modusVak"><div class="paneel"><h2>Wat wil je spelen?</h2><div id="modus"><button data-v="solo"><canvas></canvas>Laatste over</button><button data-v="team"><canvas></canvas>Team 3 tegen 3</button><button data-v="voetbal"><canvas></canvas>Voetbal</button><button data-v="hockey"><canvas></canvas>IJshockey</button></div><p id="modusUitleg"></p><div class="keus donker" id="niveau"><button data-v="0">Makkelijk</button><button data-v="1">Normaal</button><button data-v="2">Moeilijk</button></div><p id="uitleg"></p><button class="groot" id="modusKlaar">Klaar</button></div></div>
 
 <div class="laag" id="lijst"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Knokkers</h1><span class="rond teller" id="lijstTel"></span></div>
   <div class="filter"><input id="zoek" type="search" placeholder="Zoeken" aria-label="Zoek een knokker"><button id="sorteer"></button><button id="hartFilter" aria-pressed="false">Alleen ♥</button></div>
@@ -111,7 +113,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 
 <div class="laag" id="taken"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Opdrachten</h1></div><div class="groep"><p>Elke dag krijg je 3 nieuwe opdrachten.</p><div id="taakLijst"></div></div></div>
 
-<div class="laag dim" id="pauze"><div class="paneel"><h2>Pauze</h2><p id="pauzeTekst"></p><button class="groot" id="verder">Verder spelen</button><button class="tweede" id="stop">Stoppen</button></div></div>
+<div class="laag dim" id="pauze"><div class="paneel"><h2>Pauze</h2><p id="pauzeTekst"></p><button class="groot" id="verder">Verder spelen</button><button class="tweede" id="pauzeMuziek"></button><button class="tweede" id="stop">Stoppen</button></div></div>
+<div class="laag dim" id="geluidVak"><div class="paneel"><h2>Geluid</h2><button class="schakel" id="muziekAan">Muziek<b></b></button><label class="schuif">Hoe hard is de muziek?<input type="range" id="volume" min="0.1" max="1" step="0.05"></label><button class="schakel" id="geluidAan">Knallen en piepjes<b></b></button><button class="groot" data-thuis>Klaar</button></div></div>
 <div class="laag dim" id="einde"><div class="paneel"><canvas id="eindeHeld" aria-hidden="true"></canvas><h2 id="eindeKop"></h2><p id="eindeTekst"></p><div id="eindeBalk"></div><button class="groot" id="nogEens">Nog een keer</button><button class="tweede" id="naarMenu">Naar het begin</button></div></div>
 
 <div class="laag" id="winkel"><div class="kop"><button class="rond" id="winkelTerug">Terug</button><h1>Winkel</h1><span class="rond" id="winkelMunten"></span></div><div id="waren"></div></div>
@@ -163,11 +166,21 @@ const HELDEN=[
 const KLEDING=[{id:'',naam:'Gewoon'},{id:'nacht',naam:'Nacht',b:'#2a2350',v:'#6f5cff'},{id:'feest',naam:'Feest',b:'#ff4fa0',v:'#2f9bff'},{id:'goud',naam:'Goud',b:'#ffc62e',v:'#b87400'}];
 const heldVan=id=>HELDEN.find(h=>h.id===id)||HELDEN[0];
 
+// ── Spelsoorten ──
+const MODUS={
+ solo:{naam:'Laatste over',kort:'Laatste over',start:'Blijf als laatste over',max:8,uitleg:'8 knokkers, ieder voor zich. Bij de beste 3 heb je gewonnen.',samen:'Iedereen speelt tegen elkaar.'},
+ team:{naam:'Team 3 tegen 3',kort:'Team',start:'Eerste team met 8 knallen wint',max:6,uitleg:'Jij en 2 anderen tegen 3. Eerste team met 8 knallen wint.',samen:'De eerste 3 spelers zitten samen in een team.'},
+ voetbal:{naam:'Voetbal',kort:'Voetbal',sport:1,start:'Eerste team met 3 goals wint',max:6,uitleg:'3 tegen 3. Loop tegen de bal om hem te pakken en schiet hem in het doel. Eerste team met 3 goals wint.',samen:'De eerste 3 spelers zitten samen in een team.'},
+ hockey:{naam:'IJshockey',kort:'IJshockey',sport:1,start:'Eerste team met 3 goals wint',max:6,uitleg:'3 tegen 3 op glad ijs. De puck stuitert tegen de kant. Word je geraakt, dan ben je de puck kwijt. Eerste team met 3 goals wint.',samen:'De eerste 3 spelers zitten samen in een team.'}
+};
+const modusVan=m=>MODUS[m]||MODUS.team;
+
 // ── Bewaren (per gebruiker van de app) ──
 let wie='Armin';try{wie=localStorage.getItem('la_actieve_gebruiker')||'Armin';}catch(e){}
 const SLEUTEL='la_arena_'+wie;
-let bew={naam:'',bekers:null,hoogst:0,hart:[],stat:{solo:0,team:0,samen:0,knal:0,potjes:0},taak:null,gezien:null,sorteer:0,munten:0,stenen:0,supersters:1,dozen:0,doos:null,vrij:[],kleding:[],aan:{},lvl:{},held:'bo',modus:'solo',niveau:0,geluid:true,winst:0};
+let bew={naam:'',bekers:null,hoogst:0,hart:[],stat:{},taak:null,gezien:null,sorteer:0,munten:0,stenen:0,supersters:1,dozen:0,doos:null,vrij:[],kleding:[],aan:{},lvl:{},held:'bo',modus:'solo',niveau:0,geluid:true,muziek:true,volume:.6,winst:0};
 try{Object.assign(bew,JSON.parse(localStorage.getItem(SLEUTEL)||'{}'));}catch(e){}
+bew.stat=Object.assign({solo:0,team:0,sport:0,goals:0,samen:0,knal:0,potjes:0},bew.stat);if(!MODUS[bew.modus])bew.modus='solo';
 if(!bew.bekers){bew.bekers={};if(bew.winst)bew.bekers[bew.held]=bew.winst*8;} // wie al speelde krijgt bekers voor eerdere winst
 const SOORT={bo:'Vechter',piep:'Verre schutter',flora:'Helper',kwak:'Dichtbij',pinny:'Vertrager',vonk:'Snelle vechter',toeter:'Vechter',rots:'Sterke muur',plop:'Gooier',zoem:'Snelle vechter'},
   KNAL={bo:'Reuzentaart',piep:'Laserstraal',flora:'Bloementuin',kwak:'Stormloop',pinny:'IJskring',vonk:'Vuurring',toeter:'Supertoeter',rots:'Rolsteen',plop:'Reuzenfles',zoem:'Angelregen'};
@@ -175,9 +188,9 @@ const bekers=id=>bew.bekers[id]||0,alleBekers=()=>HELDEN.reduce((n,h)=>n+bekers(
 const MEDAL=[{naam:'Hout',w:0,k:'#b97a3e'},{naam:'Brons',w:25,k:'#e08a4a'},{naam:'Zilver',w:75,k:'#c9d3e6'},{naam:'Goud',w:150,k:'#ffc62e'},{naam:'Diamant',w:300,k:'#59e3ff'},{naam:'Kampioen',w:500,k:'#ff6fd8'}];
 const medal=id=>MEDAL.filter(m=>m.w<=bekers(id)).pop();
 // Opdrachten: 3 per dag, voor iedereen dezelfde op dezelfde datum
-const TAKEN=[{s:'win',n:1,t:'Win 1 potje',b:'ster'},{s:'win',n:2,t:'Win 2 potjes',b:'doos'},{s:'knal',n:5,t:'Maak 5 knallen',b:'munt',a:40},{s:'knal',n:10,t:'Maak 10 knallen',b:'munt',a:80},{s:'potje',n:3,t:'Speel 3 potjes',b:'steen',a:25},{s:'super',n:4,t:'Gebruik 4 keer je superknal',b:'steen',a:20},{s:'sterker',n:4,t:'Pak 4 batterijen',b:'munt',a:35},{s:'team',n:2,t:'Speel 2 keer Team 3 tegen 3',b:'munt',a:45},{s:'solo',n:2,t:'Speel 2 keer Laatste over',b:'steen',a:20}];
+const TAKEN=[{s:'win',n:1,t:'Win 1 potje',b:'ster'},{s:'win',n:2,t:'Win 2 potjes',b:'doos'},{s:'knal',n:5,t:'Maak 5 knallen',b:'munt',a:40},{s:'knal',n:10,t:'Maak 10 knallen',b:'munt',a:80},{s:'potje',n:3,t:'Speel 3 potjes',b:'steen',a:25},{s:'super',n:4,t:'Gebruik 4 keer je superknal',b:'steen',a:20},{s:'sterker',n:4,t:'Pak 4 batterijen',b:'munt',a:35},{s:'team',n:2,t:'Speel 2 keer Team 3 tegen 3',b:'munt',a:45},{s:'solo',n:2,t:'Speel 2 keer Laatste over',b:'steen',a:20},{s:'goal',n:2,t:'Maak 2 goals',b:'munt',a:50},{s:'sport',n:2,t:'Speel 2 keer voetbal of ijshockey',b:'steen',a:25}];
 function takenNu(){const d=new Date(),dag=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-  if(!bew.taak||bew.taak.dag!==dag){const nr=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);bew.taak={dag,l:[0,1,2].map(i=>({i:[[0,1],[2,3,5],[4,6,7,8]][i][nr%[2,3,4][i]],p:0,op:0}))};}
+  if(!bew.taak||bew.taak.dag!==dag){const nr=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);bew.taak={dag,l:[0,1,2].map(i=>({i:[[0,1],[2,3,5,9],[4,6,7,8,10]][i][nr%[2,4,5][i]],p:0,op:0}))};}
   return bew.taak.l;}
 function telTaak(s,n=1){if(S&&S.oefen)return;for(const t of takenNu())if(TAKEN[t.i].s===s)t.p=Math.min(TAKEN[t.i].n,t.p+n);}
 const kanSterker=h=>open(h)&&lvl(h.id)<MAXLVL&&bew.munten>=KOST_M[lvl(h.id)-1]&&bew.stenen>=KOST_S[lvl(h.id)-1];
@@ -189,7 +202,7 @@ const bewaar=()=>{try{localStorage.setItem(SLEUTEL,JSON.stringify(bew));}catch(e
 
 // ── Geluid ──
 let ac=null;
-function geluidKlaar(){if(!bew.geluid)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
+function geluidKlaar(){if(!bew.geluid&&!bew.muziek)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
 function piep(f,f2,duur,vol,vorm){
   if(!ac||!bew.geluid||ac.state!=='running')return;
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
@@ -198,7 +211,49 @@ function piep(f,f2,duur,vol,vorm){
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+duur);
 }
 const GELUID={schot:()=>piep(520,180,.1,.07),raak:()=>piep(240,120,.09,.1,'square'),au:()=>piep(170,70,.16,.13,'sawtooth'),boem:()=>piep(130,35,.35,.22,'sawtooth'),
-  super:()=>{piep(300,1200,.3,.13);},pak:()=>piep(600,1300,.14,.1),uit:()=>piep(420,60,.45,.16,'square'),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>piep(f,f,.22,.13),i*120))};
+  super:()=>{piep(300,1200,.3,.13);},pak:()=>piep(600,1300,.14,.1),uit:()=>piep(420,60,.45,.16,'square'),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>piep(f,f,.22,.13),i*120)),
+  trap:()=>{piep(190,70,.13,.2,'sine');piep(900,300,.05,.05,'square');},stuit:()=>piep(420,260,.06,.05,'square'),goal:()=>{[392,523,659,784,659,784,1047].forEach((f,i)=>setTimeout(()=>piep(f,f,.2,.13,'square'),i*95));}};
+
+// ── Muziek: drie eigen liedjes, noot voor noot door de computer gespeeld ──
+// akk = een akkoord per maat (grondtoon en klein/groot), lijn = 8 noten per maat (0 = stil), getallen zijn midi-noten
+const LIED={
+ menu:{bpm:98,hard:.8,vorm:'triangle',akk:[[48,4],[45,3],[41,4],[43,4]],bas:[1,0,0,1,0,0,1,0],kick:[1,0,0,0,1,0,0,0],klap:[0,0,1,0,0,0,1,0],hat:[0,1,0,1,0,1,0,1],
+  lijn:[[76,0,79,0,72,0,74,76],[72,0,0,69,0,72,0,0],[69,0,72,0,77,0,76,72],[74,0,0,71,67,0,0,0],[76,0,79,0,84,0,83,79],[81,0,0,76,0,72,0,0],[77,0,76,0,74,0,72,69],[71,0,74,0,72,0,0,0]]},
+ strijd:{bpm:140,hard:.75,vorm:'square',akk:[[45,3],[41,4],[48,4],[43,4]],bas:[1,1,0,1,1,0,1,1],kick:[1,0,0,1,1,0,0,0],klap:[0,0,1,0,0,0,1,0],hat:[1,1,1,1,1,1,1,1],
+  lijn:[[69,0,72,69,76,0,74,72],[69,0,72,69,77,0,76,72],[67,0,72,76,79,0,76,72],[74,0,71,67,74,76,74,71],[81,0,81,79,76,0,72,76],[77,0,77,76,72,0,69,72],[76,0,79,76,84,0,79,76],[74,76,74,71,67,0,71,0]]},
+ sport:{bpm:126,hard:.75,vorm:'square',akk:[[43,4],[50,4],[52,3],[48,4]],bas:[1,0,1,0,1,0,1,1],kick:[1,0,1,0,1,0,1,0],klap:[0,0,1,0,0,1,1,0],hat:[0,1,0,1,0,1,0,1],
+  lijn:[[74,74,0,71,74,0,79,0],[78,0,76,74,0,69,0,0],[71,71,0,67,71,0,76,0],[76,0,74,72,0,67,0,0],[79,79,0,74,79,0,83,0],[81,0,79,78,0,74,0,0],[76,0,79,76,71,0,76,79],[84,0,83,79,76,0,74,0]]}
+};
+let muz=null,ruis=null;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function toon(uit,t,m,duur,vol,vorm,dof){const o=ac.createOscillator(),g=ac.createGain();o.type=vorm;o.frequency.value=hz(m);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duur);
+  if(dof){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=dof;o.connect(f).connect(g);}else o.connect(g);g.connect(uit);o.start(t);o.stop(t+duur+.02);}
+function trom(uit,t,duur,vol,hoog){if(!ruis){ruis=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=ruis.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const b=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();b.buffer=ruis;f.type='highpass';f.frequency.value=hoog;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+duur);b.connect(f).connect(g).connect(uit);b.start(t);b.stop(t+duur);}
+function bas0(uit,t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(g).connect(uit);o.start(t);o.stop(t+.18);}
+// Speelt er al muziek of een filmpje in de app zelf? Dan blijven wij stil.
+function appSpeelt(){try{return parent!==window&&[...parent.document.querySelectorAll('audio,video')].some(a=>!a.paused&&!a.muted);}catch(e){return false;}}
+function muziekStil(){if(!muz)return;const m=muz;muz=null;m.uit.gain.cancelScheduledValues(ac.currentTime);m.uit.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>m.uit.disconnect(),600);}
+function muziekTik(){
+  if(!ac)return;
+  if(document.hidden||!bew.muziek||ac.state!=='running'||appSpeelt())return muziekStil();
+  const wil=bezig&&S&&!S.oefen?(S.sport?'sport':'strijd'):'menu',L=LIED[wil],hard=bew.volume*L.hard*(gepauzeerd?.35:1);
+  if(!muz||muz.naam!==wil){muziekStil();const uit=ac.createGain();uit.gain.value=0;uit.connect(ac.destination);muz={naam:wil,uit,stap:0,t:ac.currentTime+.08};}
+  muz.uit.gain.setTargetAtTime(hard,ac.currentTime,.1);
+  if(muz.t<ac.currentTime)muz.t=ac.currentTime+.05;
+  while(muz.t<ac.currentTime+.3){
+    const u=muz.uit,t=muz.t,i=muz.stap%8,maatNr=muz.stap/8|0,[wortel,terts]=L.akk[maatNr%4],n=L.lijn[maatNr%8][i],rustig=wil==='menu',d=60/(L.bpm*(bezig&&S&&!S.solo&&S.rest<30?1.12:1))/2;
+    if(n){toon(u,t,n,d*1.7,rustig?.16:.075,L.vorm,rustig?0:2600);if(maatNr%16>7)toon(u,t+d*.5,n+12,d,.03,'triangle');}
+    if(L.bas[i])toon(u,t,wortel-(wortel>47?12:0)+(i===7?7:0),d*1.2,.26,'triangle');
+    if(i===0||(!rustig&&i===3)||(rustig&&i===4))for(const q of[12,12+terts,19])toon(u,t,wortel+q,rustig?d*3.6:d*1.6,.045,rustig?'sine':'sawtooth',1500);
+    if(maatNr>1||!rustig){if(L.kick[i])bas0(u,t);if(L.klap[i])trom(u,t,.13,rustig?.07:.16,1500);if(L.hat[i])trom(u,t,.04,rustig?.03:.05,7000);}
+    if(maatNr%8===7&&i>4)trom(u,t,.09,.12,900);
+    muz.t+=d;muz.stap++;
+  }
+}
+setInterval(muziekTik,90);
+for(const n of['pointerdown','keydown'])addEventListener(n,geluidKlaar,true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();});
 
 // ── Velden: een kwart is getekend, de rest is gespiegeld. #=blok b=struik w=water ──
 const KWART={solo:[
@@ -206,13 +261,29 @@ const KWART={solo:[
  ['...............','...............','....bbb........','...##.....##...','...#.......#...','......ww.......','..b...ww..bb...','..b.......bb...','..b..##........','......#.....##.','...........b...','..##....#..b...','........#......','..ww.bb.....#..','..ww.bb.....#..']],
  team:[
  ['...........','...........','...........','..##....#..','..b.....b..','..b..##.b..','...........','.ww....bb..','.ww..#.bb..','.....#.....','.bb......ww','.bb..#.....','.....##..b.','..#......b.','..#..bb..#.'],
- ['...........','...........','...........','.....##....','..bb....b..','..bb....b..','..#....##..','...........','...ww....b.','...ww.#..b.','......#....','.b.........','.b..bb..##.','.#..bb.....','.#.......ww']]
+ ['...........','...........','...........','.....##....','..bb....b..','..bb....b..','..#....##..','...........','...ww....b.','...ww.#..b.','......#....','.b.........','.b..bb..##.','.#..bb.....','.#.......ww']],
+ voetbal:[
+ ['...........','...........','...........','..bb.......','..bb..##...','...........','...........','##.....b...','.......b...','....#......','....#......','...........'],
+ ['...........','...........','....b......','....b......','.##.......#','...........','......bb...','..#...bb...','..#........','...........','bb.....#...','bb.........']],
+ hockey:[
+ ['..........','..........','..........','..........','...##.....','..........','..........','.......#..','..........','..#.......','..#.......','..........'],
+ ['..........','..........','..........','.#........','.#....#...','..........','..........','...#......','...#......','..........','.......#..','..........']]
 };
+// Hoe het veld eruitziet; a en b zijn de twee kleuren grond
+const THEMA={
+ eiland:{a:'#a5e3b4',b:'#b4ebc0',zand:'#ffe6ae',rand:'#c98f4d',zee:'#1c7fb8',ondiep:'#4fb6e0',water:'#39a9dc',oever:'#7ccb92',blok:['#b97a3e','#d99a57','#f8d79b'],struik:['#0d6b4c','#17966a','#3fc48d'],bloem:'#ff7fb4',deco:'gras'},
+ strand:{a:'#ffe2a0',b:'#ffeab6',zand:'#fff3d3',rand:'#d8a65c',zee:'#0f8fb0',ondiep:'#59d0dd',water:'#2fc0d8',oever:'#f0cb7c',blok:['#a9683f','#cf8d5a','#ffd9a8'],struik:['#2c6b2f','#4c9a3c','#93cf52'],bloem:'#ffd23c',deco:'schelp'},
+ sneeuw:{a:'#e3effb',b:'#eef6ff',zand:'#ffffff',rand:'#8fb0d6',zee:'#2d5f96',ondiep:'#7db4e0',water:'#74c4ee',oever:'#c3dcf2',blok:['#5f7fae','#8fb0d6','#e9f4ff'],struik:['#1d5a55','#2b8073','#eefaff'],bloem:'#ff5b4d',deco:'ijs'},
+ snoep:{a:'#ffd0e4',b:'#ffdcec',zand:'#fff4dc',rand:'#d97aa6',zee:'#7a5bd0',ondiep:'#b9a0ff',water:'#8a553a',oever:'#e59cc0',blok:['#a8456c','#db7399','#ffe3ee'],struik:['#a54e95','#e07fc4','#ffc4ea'],bloem:'#fff',deco:'snoep'},
+ voetbal:{a:'#5cc46e',b:'#6bd07c',zand:'#8fdc8f',rand:'#4a8f4f',zee:'#23507a',ondiep:'#3b76a5',water:'#39a9dc',oever:'#7ccb92',blok:['#b97a3e','#d99a57','#f8d79b'],struik:['#0d6b4c','#17966a','#3fc48d'],bloem:'#fff',deco:''},
+ hockey:{a:'#e2f3ff',b:'#e2f3ff',zand:'#ffffff',rand:'#d93b50',zee:'#1b3a6b',ondiep:'#2f5fa0',water:'#74c4ee',oever:'#c3dcf2',blok:['#5f7fae','#8fb0d6','#ffffff'],struik:['#1d5a55','#2b8073','#eefaff'],bloem:'#ff5b4d',deco:'kras'}
+};
+const themaNu=()=>THEMA[S&&S.thema]||THEMA.eiland;
 let kaart,KB,KH;
 function maakKaart(modus){
-  const k=kies(KWART[modus]);KH=30;KB=k[0].length*2;
+  const k=kies(KWART[modus]);KH=k.length*2;KB=k[0].length*2;
   kaart=[];
-  for(let y=0;y<KH;y++){const r=[];for(let x=0;x<KB;x++){const qy=y<15?y:29-y,qx=x<KB/2?x:KB-1-x;r.push(k[qy][qx]);}kaart.push(r);}
+  for(let y=0;y<KH;y++){const r=[];for(let x=0;x<KB;x++){const qy=y<KH/2?y:KH-1-y,qx=x<KB/2?x:KB-1-x;r.push(k[qy][qx]);}kaart.push(r);}
 }
 const tegel=(x,y)=>x<0||y<0||x>=KB||y>=KH?'#':kaart[y|0][x|0];
 const vast=(x,y)=>{const t=tegel(x,y);return t==='#'||t==='w';};
@@ -245,21 +316,22 @@ const NIVEAU=[{mis:.34,wacht:.95,dmg:.55,zicht:6.5},{mis:.19,wacht:.55,dmg:.8,zi
 // m = gegevens van een echte speler (naam, level, kleding, id), of niets voor de computer
 function maakHeld(id,x,y,team,speler,m){
   const b=heldVan(id),extra=m?1+(klem(m.lvl|0,1,MAXLVL)-1)*.08:1,hp=Math.round(b.hp*extra);
-  return{b,x,y,kleding:m?String(m.kleding||''):Math.random()<.35?kies(KLEDING).id:'',naam:m?String(m.naam||'').slice(0,12):'',mens:!!m,gast:m&&!speler?m.id:null,stil:0,inv:null,vuur:[],f:0,sx:x,sy:y,team,speler,extra,hp,max:hp,ammo:3,kracht:0,superL:0,hoek:y<KH/2?Math.PI/2:-Math.PI/2,mx:0,my:0,vx:0,vy:0,loop:0,dood:0,rust:9,schotT:9,flits:0,traag:0,vast:0,snelT:0,stoot:null,kills:0,wacht:0,
+  return{b,x,y,kleding:m?String(m.kleding||''):Math.random()<.35?kies(KLEDING).id:'',naam:m?String(m.naam||'').slice(0,12):'',mens:!!m,gast:m&&!speler?m.id:null,stil:0,inv:null,vuur:[],f:0,sx:x,sy:y,team,speler,extra,hp,max:hp,ammo:3,kracht:0,superL:0,hoek:y<KH/2?Math.PI/2:-Math.PI/2,mx:0,my:0,vx:0,vy:0,loop:0,dood:0,gx:0,gy:0,goals:0,rust:9,schotT:9,flits:0,traag:0,vast:0,snelT:0,stoot:null,kills:0,wacht:0,
     bot:speler?null:{t:Math.random()*.4,doel:null,stap:null,zij:Math.random()<.5?1:-1,denk:rnd(.5,1.4)}};
 }
 const ikzelf=()=>({id:MIJN,naam:bew.naam,held:gekozen.id,lvl:lvl(gekozen.id),kleding:bew.aan[gekozen.id]||''});
 function nieuwSpel(gasten,oefen){
   maakKaart(bew.modus);
-  const solo=bew.modus==='solo',H=[],M=[ikzelf(),...(gasten||[])];
-  S={solo,H,K:[],L:[],V:[],D:[],P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[bew.niveau],plaats:0,tel:2.6};
+  const solo=bew.modus==='solo',sport=modusVan(bew.modus).sport?bew.modus:'',H=[],M=[ikzelf(),...(gasten||[])];
+  S={solo,modus:bew.modus,sport,thema:sport||(oefen?'eiland':kies(['eiland','strand','sneeuw','snoep'])),bal:null,goalT:0,H,K:[],L:[],V:[],D:[],P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[bew.niveau],plaats:0,tel:2.6};
   if(solo){
     const hk=Math.PI/2; // speler begint onderaan
     for(let i=0;i<8;i++){const a=hk+i*TAU/8,p=vrijePlek(KB/2+Math.cos(a)*12,KH/2+Math.sin(a)*12);
       H.push(maakHeld(M[i]?M[i].held:kies(HELDEN).id,p.x,p.y,i,!i,M[i]));}
     for(let i=0;i<14;i++){let p,n=0;do{p=vrijePlek(rnd(3,KB-3),rnd(3,KH-3));}while(++n<20&&(H.some(h=>afst(h,p)<3)||S.D.some(d=>afst(d,p)<2)));S.D.push({x:p.x,y:p.y,nr:S.D.length,hp:1700,schud:0});}
-  }else for(let i=0;i<6;i++){const team=i<3?0:1,p=vrijePlek(KB/2+(i%3-1)*4,team?1.5:KH-1.5);
+  }else for(let i=0;i<6;i++){const team=i<3?0:1,in_=sport?5:1.5,p=vrijePlek(KB/2+(i%3-1)*4,team?in_:KH-in_);
     H.push(maakHeld(M[i]?M[i].held:kies(HELDEN).id,p.x,p.y,team,!i,M[i]));}
+  if(sport)balMidden();
   if(oefen){ // uitproberen: poppen die niets doen en steeds terugkomen
     H.length=1;H[0].team=0;S.solo=false;S.oefen=true;S.tel=0;S.D.length=0;const q=H[0];H[0].x=KB/2;H[0].y=KH/2+3;q.sx=q.x;q.sy=q.y;
     for(const[x,y]of[[0,-1],[-3,-3],[3,-3],[0,-6]]){const p=vrijePlek(KB/2+x,KH/2+y),d=maakHeld(kies(HELDEN).id,p.x,p.y,1,false);d.pop=true;d.hoek=Math.PI/2;H.push(d);}}
@@ -277,13 +349,14 @@ const lob=h=>!!h.b.schot.lob;
 const dmgVan=h=>(1+h.kracht*.12)*h.extra*(h.mens?1:(S.solo||h.team?S.niv.dmg:.9));
 
 function schade(d,n,van){
-  if(d.dood||d.stoot||S.klaar)return;
+  if(d.dood||d.stoot||S.klaar||S.goalT>0)return;
   d.hp-=n;ev('h',S.H.indexOf(d),Math.round(n),van?S.H.indexOf(van):-1,d.hp<=0?1:0);schadeBeeld(d,n,van,d.hp<=0);
   if(van&&van!==d){if(!van.dood)van.superL=Math.min(1,van.superL+n/4200);}
+  if(S.sport==='hockey'&&heeftBal(d)&&d.hp>0)balLos(d,van?Math.atan2(d.y-van.y,d.x-van.x):rnd(0,TAU));
   if(d.hp>0)return;
   d.hp=0;d.dood=S.solo?1e9:3;d.vuur=[];if(van&&van!==d)van.kills++;
   if(S.solo){for(let i=0;i<=Math.min(3,d.kracht);i++)S.P.push({x:d.x+rnd(-.5,.5),y:d.y+rnd(-.5,.5)});}
-  else S.punten[1-d.team]++;
+  else if(!S.sport)S.punten[1-d.team]++;
 }
 function schadeBeeld(d,n,van,uit){
   d.rust=0;d.flits=.12;
@@ -301,6 +374,7 @@ function ontplof(k){
 }
 function raakDoos(d,n){d.hp-=n;d.schud=.15;if(d.hp<=0&&!d.weg){d.weg=1;S.P.push({x:d.x,y:d.y});vonken(d.x,d.y-.3,'#ff5fa2',14);}}
 function schiet(h,a,ver){
+  if(heeftBal(h))return trap(h,a,ver);
   if(h.ammo<1||h.wacht>0||h.vast>0||h.dood||S.tel>0)return false;
   h.ammo--;h.wacht=h.snelT>0?.12:.28;h.schotT=0;h.hoek=a;
   const s=h.b.schot,d=s.dmg*dmgVan(h);if(h.speler)GELUID.schot();
@@ -312,6 +386,7 @@ function gooi(h,k){S.K.push(k);ev('b',S.H.indexOf(h),af(k.x1),af(k.y1),af(k.d),k
 function effect(l){S.L.push(l);ev('l',l.s,af(l.x),af(l.y),af(l.a||0),l.r||0,l.L||0,l.d,l.van?S.H.indexOf(l.van):-1,l.k);}
 function kogel(h,a,v,ver,dmg,r,soort,traag){ev('k',S.H.indexOf(h),af(h.x),af(h.y),af(a),af(v),ver,r,soort);S.K.push({x:h.x+Math.cos(a)*.3,y:h.y+Math.sin(a)*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a,rest:ver,dmg,r,soort,traag,van:h,t:0,kleur:h.b.kleur});}
 function superknal(h,a,ver){
+  if(heeftBal(h))return trap(h,a,9);
   if(h.superL<1||h.dood||h.vast>0||S.tel>0)return false;
   if(h.speler)telTaak('super');h.superL=0;h.schotT=0;h.hoek=a;const d=dmgVan(h),id=h.b.sup;if(h.speler)GELUID.super();
   if(id==='taart'){const v=klem(ver,1,7.5);gooi(h,{lob:1,super:1,x0:h.x,y0:h.y,x1:h.x+Math.cos(a)*v,y1:h.y+Math.sin(a)*v,x:h.x,y:h.y,t:0,d:.8,dmg:1900*d,straal:2.3,soort:h.b.id==='plop'?'reuzenfles':'taart',van:h,kleur:h.b.id==='plop'?'#8df06a':'#ff8fc7'});}
@@ -333,6 +408,7 @@ function autoDoel(h,ver){let b=null,bd=ver;
 function voorspel(h,o,deel){const s=h.b.schot,t=s.lob?.35+afst(h,o)*.06:afst(h,o)/s.v;return{x:o.x+(o.vx||0)*t*deel,y:o.y+(o.vy||0)*t*deel};}
 function spelerSchiet(isSuper,mik){
   const h=S.ik,ver=isSuper?(h.b.sup==='straal'?13:7.5):h.b.bereik;let a,d;if(h.dood||h.vast>0||S.tel>0)return false;
+  if(heeftBal(h))return spelerTrap(h,mik);
   if(mik){a=mik.a;d=mik.d*ver;}
   else{const o=autoDoel(h,ver+.6);if(o){const p=voorspel(h,o,.8);a=Math.atan2(p.y-h.y,p.x-h.x);d=afst(h,p);}else{a=h.hoek;d=ver*.7;}}
   if(net&&net.rol==='gast'){ // de maker van het potje rekent het schot uit
@@ -342,6 +418,82 @@ function spelerSchiet(isSuper,mik){
   return isSuper?superknal(h,a,d):schiet(h,a,d);
 }
 
+// ── Voetbal en ijshockey ──
+// Team 0 heeft zijn doel onderaan, team 1 bovenaan. S.bal.van is de knokker die de bal heeft (of niemand).
+const DOEL={voetbal:3,hockey:2.5},TRAPVER=9; // halve breedte van het doel, en hoe ver je hoogstens trapt
+const heeftBal=h=>!!S.bal&&S.bal.van===h;
+const doelVoor=h=>({x:KB/2,y:h.team?KH:0});
+function balMidden(){S.bal={x:KB/2,y:KH/2,vx:0,vy:0,van:null,schop:null,laatst:null,lok:0,t:0,rol:0};}
+function balVrij(x,y,r=.2){
+  for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const px=x+a,py=y+b;
+    if(py<0||py>=KH){if(Math.abs(px-KB/2)>DOEL[S.sport]||py<-1.1||py>KH+1.1)return false;}else if(vast(px,py))return false;}
+  return true;
+}
+function balLos(h,a){const b=S.bal;b.van=null;b.schop=h;b.lok=.6;b.vx=Math.cos(a)*4;b.vy=Math.sin(a)*4;}
+function trap(h,a,ver){
+  const b=S.bal;if(h.dood||h.vast>0||h.wacht>0||S.tel>0||S.goalT>0||b.t<.22)return false;
+  const v=S.sport==='hockey'?klem(ver*1.9,8,17):klem(ver*1.65,5.5,15);
+  if(!balVrij(b.x,b.y)){b.x=h.x;b.y=h.y;}
+  b.van=null;b.schop=h;b.lok=.45;b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;h.hoek=a;h.schotT=0;h.wacht=.3;
+  ev('t',S.H.indexOf(h));trapBeeld();return true;
+}
+function trapBeeld(){GELUID.trap();vonken(S.bal.x,S.bal.y,'#fff',7);}
+function spelerTrap(h,mik){
+  let a,d;const doel=doelVoor(h),ver=afst(h,doel);
+  if(mik){a=mik.a;d=mik.d*TRAPVER;}else if(ver<10){a=Math.atan2(doel.y-h.y,doel.x-h.x);d=TRAPVER;}else{a=h.hoek;d=6;}
+  if(net&&net.rol==='gast'){if(h.wacht>0||S.bal.t<.22)return false;h.wacht=.3;h.hoek=a;h.schotT=0;net.lijn.stuur({t:'v',s:0,a:af(a),d:af(d)});return true;}
+  return trap(h,a,d);
+}
+function balRolt(b,dt){ // rollen en stuiteren
+  const ijs=S.sport==='hockey',w=Math.exp(-dt*(ijs?.4:1.1)),n=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/.15)),q=ijs?.9:.7;b.vx*=w;b.vy*=w;
+  for(let i=0;i<n;i++){const x=b.x+b.vx*dt/n,y=b.y+b.vy*dt/n,hard=Math.hypot(b.vx,b.vy)>2.5;
+    if(balVrij(x,b.y))b.x=x;else{b.vx*=-q;if(hard){GELUID.stuit();vonken(b.x,b.y,'#fff',3);}}
+    if(balVrij(b.x,y))b.y=y;else{b.vy*=-(b.y<0||b.y>KH?.1:q);if(hard){GELUID.stuit();vonken(b.x,b.y,'#fff',3);}}}
+  b.rol+=Math.hypot(b.vx,b.vy)*dt*2.4;
+}
+function balBij(b,dt){const h=b.van,x=h.x+Math.cos(h.hoek)*.55,y=h.y+Math.sin(h.hoek)*.55;if(balVrij(x,y)){b.x=x;b.y=y;}else{b.x=h.x;b.y=h.y;}b.vx=h.vx;b.vy=h.vy;b.rol+=Math.hypot(h.vx,h.vy)*dt*2.4;}
+function balStap(dt){
+  const b=S.bal;b.t+=dt;b.lok-=dt;
+  if(S.goalT>0){balRolt(b,dt);S.goalT-=dt;if(S.goalT<=0&&!S.klaar)aftrap();return;}
+  if(b.van&&(b.van.dood||b.van.vast>0))balLos(b.van,rnd(0,TAU));
+  if(b.van)balBij(b,dt);
+  else{balRolt(b,dt);let k=null,kd=.68;
+    for(const h of S.H)if(!h.dood&&h.vast<=0&&!(b.schop===h&&b.lok>0)){const d=afst(h,b);if(d<kd){kd=d;k=h;}}
+    if(k){b.van=k;b.laatst=k;b.t=0;b.schop=null;}}
+  if(!S.klaar&&(b.y<-.1||b.y>KH+.1))goal(b.y<0?0:1);
+}
+function goal(team){
+  const m=S.bal.laatst,eigen=m&&m.team!==team;S.punten[team]++;S.bal.van=null;S.bal.vx*=.35;S.bal.vy=team?Math.max(1.5,S.bal.vy*.35):Math.min(-1.5,S.bal.vy*.35);
+  if(m&&!eigen)m.goals++;const wieNr=m?S.H.indexOf(m):-1;ev('g',team,wieNr);goalBeeld(team,wieNr);if(S.punten[team]>=3)S.klaar=.01;
+}
+function goalBeeld(team,i){
+  const h=S.H[i];S.goalT=2.3;S.goalVan=team;S.goalWie=h?(h.speler?'Jij hebt gescoord!':h.team!==team?'Eigen goal!':(h.naam||h.b.naam)+' heeft gescoord!'):'';S.schud=.3;GELUID.goal();
+  if(h&&h.speler&&h.team===team)telTaak('goal');confetti(S.bal.x,S.bal.y,70);
+}
+function aftrap(){ // na een goal begint iedereen weer op zijn eigen helft
+  S.goalT=0;S.K=[];S.L=[];balMidden();S.tel=1.25;ev('a');
+  for(const h of S.H){Object.assign(h,{x:h.sx,y:h.sy,hp:h.max,ammo:3,dood:0,vast:0,traag:0,snelT:0,stoot:null,gx:0,gy:0,vx:0,vy:0,rust:9,vuur:[],hoek:h.team?Math.PI/2:-Math.PI/2});h.f++;}
+}
+function confetti(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(2,13);S.V.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,d:rnd(.9,2),r:rnd(.07,.14),k:kies(['#ff4fa0','#ffe45c','#2f9bff','#2fe39b','#ff7a3c','#fff']),c:rnd(3,9)});}}
+// Waar wil een computerspeler heen bij voetbal en ijshockey?
+function sportPlek(h){
+  const b=S.bal,w=h.team?1:-1,doel=doelVoor(h),eigenY=h.team?0:KH,maten=S.H.filter(o=>o.team===h.team&&!o.dood&&!(o.mens&&o.stil<4));
+  if(heeftBal(h))return{x:KB/2+h.bot.zij*(DOEL[S.sport]-1),y:doel.y-w*.7};
+  maten.sort((p,q)=>afst(p,b)-afst(q,b));const nr=maten.indexOf(h);
+  const keeper={x:KB/2+klem((b.x-KB/2)*.45,-DOEL[S.sport],DOEL[S.sport]),y:eigenY+w*1.7};
+  if(b.van&&b.van.team===h.team)return nr===(b.van===maten[0]?1:0)?{x:klem(KB-b.x+h.bot.zij,2,KB-2),y:klem(b.y+w*4,2.5,KH-2.5)}:{x:KB/2+(b.x-KB/2)*.5,y:(b.y+eigenY)/2};
+  if(nr===0)return{x:b.x+b.vx*.25,y:klem(b.y+b.vy*.25,.5,KH-.5)};
+  if(nr===maten.length-1)return keeper;
+  return{x:b.x+h.bot.zij*2,y:klem(b.y-w*2.5,1.5,KH-1.5)};
+}
+function botTrap(h){
+  const b=h.bot,N=S.niv,doel=doelVoor(h),ver=afst(h,doel);b.denk=.18;if(S.bal.t<.35+N.wacht*.4)return;
+  const punt={x:KB/2+rnd(-1,1)*(DOEL[S.sport]-.5),y:doel.y};
+  if(ver<7.5&&vrijZicht(h,{x:punt.x,y:klem(punt.y,.3,KH-.3)}))return trap(h,Math.atan2(punt.y-h.y,punt.x-h.x)+rnd(-1,1)*N.mis*.7,TRAPVER);
+  if(b.vijand&&afst(h,b.vijand)<3.5&&Math.random()<.35){const w=h.team?1:-1,o=S.H.find(o=>o!==h&&o.team===h.team&&!o.dood&&(o.y-h.y)*w>-1&&afst(o,h)>2.5&&afst(o,h)<8&&vrijZicht(h,o));
+    if(o){const p={x:o.x+o.vx*.4,y:o.y+o.vy*.4};trap(h,Math.atan2(p.y-h.y,p.x-h.x)+rnd(-1,1)*N.mis*.4,afst(h,p)*.9);}}
+}
+
 // ── Computerspelers ──
 function denk(h,dt){
   const b=h.bot,N=S.niv;b.t-=dt;b.denk-=dt;
@@ -349,11 +501,12 @@ function denk(h,dt){
   if(b.t<=0){
     b.t=rnd(.25,.4);
     let v=null,vd=N.zicht+(S.solo?0:1.5);
-    for(const o of S.H)if(o.team!==h.team&&ziet(h,o)){const d=afst(h,o);if(d<vd){vd=d;v=o;}}
+    for(const o of S.H)if(o.team!==h.team&&ziet(h,o)){const d=afst(h,o)-(heeftBal(o)?2.5:0);if(d<vd){vd=d;v=o;}}
     b.vijand=v;
     if(Math.random()<.2)b.zij*=-1;
     const zwak=h.hp<h.max*.33;let naar=null;
-    if(inMist)naar={x:KB/2,y:KH/2};
+    if(S.sport)naar=S.goalT>0?null:sportPlek(h);
+    else if(inMist)naar={x:KB/2,y:KH/2};
     else if(v&&zwak&&vd<6){let beste=-1;for(let i=0;i<8;i++){const p={x:klem(h.x+Math.cos(i*TAU/8)*4,1,KB-1),y:klem(h.y+Math.sin(i*TAU/8)*4,1,KH-1)};
       if(vast(p.x,p.y)||(S.solo&&Math.hypot(p.x-KB/2,p.y-KH/2)>S.mist-2))continue;const s=afst(p,v)+(tegel(p.x,p.y)==='b'?1.5:0);if(s>beste){beste=s;naar=p;}}}
     else if(v){const wil=h.b.bereik*.72;
@@ -371,6 +524,7 @@ function denk(h,dt){
   h.mx=h.my=0;
   if(b.stap){const dx=b.stap.x-h.x,dy=b.stap.y-h.y,d=Math.hypot(dx,dy);if(d>.12){h.mx=dx/d;h.my=dy/d;}else b.t=0;}
   if(b.denk>0)return;
+  if(heeftBal(h))return void botTrap(h);
   const v=b.vijand;
   if(v&&!v.dood&&ziet(h,v)){
     const d=afst(h,v);if(d>h.b.bereik+.5||(!lob(h)&&!vrijZicht(h,v)))return;
@@ -384,6 +538,8 @@ function denk(h,dt){
 function tikHeld(h,dt){h.wacht-=dt;h.schotT+=dt;h.rust+=dt;h.flits-=dt;h.traag-=dt;h.vast-=dt;h.snelT-=dt;h.ammo=Math.min(3,h.ammo+dt/(h.b.laad*(h.snelT>0?.4:1)));}
 function beweeg(h,dt){
   const ox=h.x,oy=h.y;let v=h.b.snel*(h.traag>0?.6:1)*(h.snelT>0?1.45:1),mx=h.mx,my=h.my;
+  if(heeftBal(h))v*=.88;
+  if(S.sport==='hockey'&&!h.stoot){const k=1-Math.exp(-dt*4);h.gx+=(mx-h.gx)*k;h.gy+=(my-h.gy)*k;mx=h.gx;my=h.gy;} // glijden over het ijs
   if(h.vast>0)v=0;
   if(h.stoot&&h.stoot.raak){h.stoot.t-=dt;mx=Math.cos(h.stoot.a);my=Math.sin(h.stoot.a);v=14;vonken(h.x,h.y,'#8fe0ff',1);
     for(const o of S.H)if(o.team!==h.team&&!o.dood&&!h.stoot.raak.has(o)&&afst(o,h)<1){h.stoot.raak.add(o);schade(o,h.stoot.dmg,h);duw(o,h.stoot.a,1.5);}
@@ -395,7 +551,8 @@ function beweeg(h,dt){
   if(kanStaan(h.x,ny)&&!doos(h.x,ny))h.y=ny;else if(my&&Math.abs(mx)<.5)glij(h,'x',v*dt,Math.sign(my));
   loopBeeld(h,(h.x-ox)/dt,(h.y-oy)/dt,dt);
 }
-function loopBeeld(h,vx,vy,dt){h.vx=vx;h.vy=vy;const sn=Math.hypot(vx,vy);h.loop+=sn*dt*3.2;h.beweegt=sn>.4;if(h.beweegt&&h.schotT>.45&&!h.stoot)h.hoek=Math.atan2(vy,vx);}
+function loopBeeld(h,vx,vy,dt){h.vx=vx;h.vy=vy;const sn=Math.hypot(vx,vy);h.loop+=sn*dt*3.2;h.beweegt=sn>.4;if(h.beweegt&&h.schotT>.45&&!h.stoot)h.hoek=Math.atan2(vy,vx);
+  if(h.beweegt&&Math.random()<dt*6&&!inStruik(h))S.V.push({x:h.x+rnd(-.12,.12),y:h.y+.14,vx:-vx*.15,vy:-vy*.15-.3,t:0,d:.45,r:rnd(.05,.1),k:'#ffffff'});}
 // Een echte speler op een ander apparaat: die loopt zelf, wij nemen de plek over
 function volgGast(h,dt){
   h.stil+=dt;if(h.stil>4){if(!S.klaar)denk(h,dt);return beweeg(h,dt);}
@@ -408,7 +565,7 @@ function stap(dt){
   if(net&&net.rol==='gast')return gastStap(dt);
   if(S.tel>0){S.tel-=dt;return;}
   S.tijd+=dt;S.schud=Math.max(0,S.schud-dt);
-  if(!S.klaar){if(S.solo){if(S.tijd>15)S.mist=Math.max(1.6,S.mist-dt*.17);}else if(!S.oefen)S.rest=Math.max(0,S.rest-dt);}
+  if(!S.klaar){if(S.solo){if(S.tijd>15)S.mist=Math.max(1.6,S.mist-dt*.17);}else if(!S.oefen&&!(S.goalT>0))S.rest=Math.max(0,S.rest-dt);}
   for(const h of S.H){
     if(h.dood){if(!S.solo&&!S.klaar&&(h.dood-=dt)<=0){h.dood=0;h.hp=h.max;h.ammo=3;h.x=h.sx;h.y=h.sy;h.rust=9;h.vast=h.traag=0;h.f++;}continue;}
     tikHeld(h,dt);
@@ -432,16 +589,18 @@ function stap(dt){
   for(const d of S.D)d.schud-=dt;
   for(const l of S.L){l.t+=dt;if(l.s==='tuin')for(const h of S.H)if(!h.dood&&afst(h,l)<l.r){if(h.team===l.van.team)h.hp=Math.min(h.max,h.hp+550*dt);else{l.tik=(l.tik||0)+dt;if(l.tik>.5){l.tik=0;schade(h,220*dmgVan(l.van),l.van);}}}}
   S.L=S.L.filter(l=>l.t<l.d);
+  if(S.bal)balStap(dt);
   naloop(dt);
   if(S.oefen)return;
-  if(S.klaar){S.klaar+=dt;if(S.klaar>1.7)toonEinde();return;}
+  if(S.klaar){feest(dt);return;}
   if(S.solo){const over=S.H.filter(h=>!h.dood).length,mens=S.H.some(h=>h.mens&&!h.dood&&h.stil<4);
     if(S.ik.dood&&!S.plaats)S.plaats=over+1;
     if(!mens||over<=1){S.plaats=S.plaats||1;S.klaar=.01;}
-  }else if(S.punten[0]>=8||S.punten[1]>=8||S.rest<=0)S.klaar=.01;
+  }else if(S.sport?S.rest<=0&&S.goalT<=0:S.punten[0]>=8||S.punten[1]>=8||S.rest<=0)S.klaar=.01;
 }
+function feest(dt){if(S.klaar<=.02&&uitslag().win)confetti(S.ik.x,S.ik.y-.5,90);S.klaar+=dt;if(S.klaar>(S.sport?2.6:1.9))toonEinde();}
 function naloop(dt){
-  for(const v of S.V){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vx*=.94;v.vy*=.94;}S.V=S.V.filter(v=>v.t<v.d);if(S.V.length>260)S.V.splice(0,S.V.length-260);
+  for(const v of S.V){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vx*=.94;v.vy*=.94;}S.V=S.V.filter(v=>v.t<v.d);if(S.V.length>320)S.V.splice(0,S.V.length-320);
   for(const t of S.T)t.t+=dt;S.T=S.T.filter(t=>t.t<.8);
 }
 // Langs een hoek glijden, zodat je niet blijft haken
@@ -511,18 +670,27 @@ function sprite(naam,b,h,teken){ // vaste plaatjes maar een keer tekenen
 function rr(g,x,y,b,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+b,y,x+b,y+h,r);g.arcTo(x+b,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+b,y,r);g.closePath();}
 function bol(g,x,y,r,k,ry){g.fillStyle=k;g.beginPath();g.ellipse(x,y,r,ry||r,0,0,TAU);g.fill();}
 const LETTERS=['R','Y','A','N'],LKLEUR=['#ff5b4d','#2f9bff','#18b98a','#ff9d1f'];
-function blok(x,y){const i=(x*7+y*3)%4;return sprite('blok'+i,1,1.5,g=>{
-  g.fillStyle='#b97a3e';rr(g,.01,.6,.98,.89,.1);g.fill();
-  g.fillStyle='#d99a57';rr(g,.01,.6,.98,.82,.1);g.fill();
-  g.fillStyle='#f8d79b';rr(g,.01,.02,.98,.98,.12);g.fill();
+function blok(x,y){const i=(x*7+y*3)%4,T=themaNu();return sprite('blok'+i+T.blok[0],1,1.5,g=>{
+  g.fillStyle=T.blok[0];rr(g,.01,.6,.98,.89,.1);g.fill();
+  g.fillStyle=T.blok[1];rr(g,.01,.6,.98,.82,.1);g.fill();
+  g.fillStyle=T.blok[2];rr(g,.01,.02,.98,.98,.12);g.fill();g.fillStyle='#ffffff90';rr(g,.05,.04,.9,.07,.03);g.fill();
   g.strokeStyle=LKLEUR[i];g.lineWidth=.07;rr(g,.11,.12,.78,.78,.08);g.stroke();
   g.fillStyle=LKLEUR[i];g.font='900 .58px "Arial Black",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(LETTERS[i],.5,.54);
-  g.fillStyle='#b06a2e';g.fillRect(.2,1.17,.6,.05);});}
-const struik=i=>sprite('struik'+i,1.3,1.5,g=>{
-  for(const[x,y,r]of[[.35,.95,.33],[.95,.95,.33],[.65,1.05,.38]])bol(g,x,y+.08,r,'#0d6b4c');
-  for(const[x,y,r]of[[.38,.7,.34],[.92,.72,.33],[.65,.55,.36],[.65,.88,.36]])bol(g,x,y,r,'#17966a');
-  for(const[x,y,r]of[[.34,.58,.16],[.88,.6,.15],[.62,.38,.17],[.6,.78,.14]])bol(g,x,y,r,'#3fc48d');
-  if(i)for(const[x,y]of[[.5,.6],[.95,.8]]){bol(g,x,y,.07,'#ff7fb4');bol(g,x,y,.03,'#fff');}});
+  g.fillStyle=T.blok[0];g.fillRect(.2,1.17,.6,.05);});}
+const struik=(i,T=themaNu())=>sprite('struik'+i+T.struik[0],1.3,1.5,g=>{
+  for(const[x,y,r]of[[.35,.95,.33],[.95,.95,.33],[.65,1.05,.38]])bol(g,x,y+.08,r,T.struik[0]);
+  for(const[x,y,r]of[[.38,.7,.34],[.92,.72,.33],[.65,.55,.36],[.65,.88,.36]])bol(g,x,y,r,T.struik[1]);
+  for(const[x,y,r]of[[.34,.58,.16],[.88,.6,.15],[.62,.38,.17],[.6,.78,.14]])bol(g,x,y,r,T.struik[2]);
+  if(i)for(const[x,y]of[[.5,.6],[.95,.8]]){bol(g,x,y,.07,T.bloem);bol(g,x,y,.03,'#fff');}});
+// Kleine versiering op de grond: gras en bloemen, schelpen, ijskristallen of snoepjes
+const DECO={
+ gras:[g=>{g.strokeStyle='#6cc389';g.lineWidth=.045;g.lineCap='round';for(const[x,h]of[[.35,.14],[.45,.22],[.56,.16]]){g.beginPath();g.moveTo(.45,.62);g.lineTo(x,.62-h);g.stroke();}},g=>{for(let i=0;i<5;i++)bol(g,.5+Math.cos(i*TAU/5)*.09,.5+Math.sin(i*TAU/5)*.09,.062,'#fff');bol(g,.5,.5,.055,'#ffd23c');},g=>{bol(g,.42,.55,.09,'#8fd0a2',.06);bol(g,.62,.62,.06,'#8fd0a2',.04);}],
+ schelp:[g=>{g.fillStyle='#ff9d7a';g.beginPath();g.moveTo(.5,.66);g.arc(.5,.55,.15,Math.PI,0);g.fill();g.strokeStyle='#ffe2d2';g.lineWidth=.025;for(const q of[-.08,0,.08]){g.beginPath();g.moveTo(.5,.64);g.lineTo(.5+q,.43);g.stroke();}},g=>{g.fillStyle='#ff7a5c';g.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-Math.PI/2,q=i%2?.07:.17;g.lineTo(.5+Math.cos(a)*q,.5+Math.sin(a)*q);}g.fill();},g=>{g.strokeStyle='#eec679';g.lineWidth=.04;for(const y of[.4,.56]){g.beginPath();g.moveTo(.2,y);g.quadraticCurveTo(.35,y-.1,.5,y);g.quadraticCurveTo(.65,y+.1,.8,y);g.stroke();}}],
+ ijs:[g=>{g.strokeStyle='#a9cdec';g.lineWidth=.035;for(let i=0;i<3;i++){const a=i*Math.PI/3;g.beginPath();g.moveTo(.5-Math.cos(a)*.16,.5-Math.sin(a)*.16);g.lineTo(.5+Math.cos(a)*.16,.5+Math.sin(a)*.16);g.stroke();}},g=>{bol(g,.45,.58,.22,'#fff',.1);bol(g,.62,.53,.12,'#fff',.07);},g=>{bol(g,.5,.5,.03,'#a9cdec');bol(g,.7,.62,.025,'#a9cdec');}],
+ snoep:[g=>{bol(g,.5,.5,.12,'#ff5fa2');g.strokeStyle='#fff';g.lineWidth=.035;g.beginPath();g.arc(.5,.5,.065,0,4.4);g.stroke();},g=>{for(const[x,y,a,k]of[[.35,.4,.5,'#59c3ff'],[.6,.35,2,'#ffd23c'],[.5,.62,1.2,'#8d6bff']]){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=k;rr(g,-.09,-.025,.18,.05,.025);g.fill();g.restore();}},g=>{bol(g,.5,.55,.1,'#ffb3d2',.07);}],
+ kras:[g=>{g.strokeStyle='#c4def2';g.lineWidth=.025;g.beginPath();g.arc(.1,.9,.7,-1.2,-.5);g.stroke();},g=>{g.strokeStyle='#cfe5f6';g.lineWidth=.02;g.beginPath();g.moveTo(.1,.3);g.lineTo(.8,.6);g.stroke();},g=>{g.strokeStyle='#fff';g.lineWidth=.03;g.beginPath();g.moveTo(.3,.7);g.lineTo(.6,.4);g.stroke();}]
+};
+const decoS=(soort,i)=>sprite('deco'+soort+i,1,1,DECO[soort][i]);
 const doosS=()=>sprite('doos',1.1,1.3,g=>{
   g.fillStyle='#d93b80';rr(g,.1,.5,.9,.75,.09);g.fill();g.fillStyle='#ff5fa2';rr(g,.06,.22,.98,.62,.1);g.fill();
   g.fillStyle='#ffe45c';g.fillRect(.46,.22,.18,1.03);g.fillRect(.06,.45,.98,.15);
@@ -536,7 +704,8 @@ function tekenHeld(g,id,o){
   const kl=KLEDING.find(k=>k.id===o.kleding)||KLEDING[0];if(kl.id){K[0]=kl.b;K[2]=kl.v;if(kl.id==='goud'&&(id==='piep'||id==='rots'||id==='vonk'||id==='pinny'))K[1]='#ffdf6b';}
   bol(g,0,.02,.4,'rgba(20,20,60,.22)',.17);
   bol(g,-.16,-.04+Math.min(0,been),.13,K[2],.09);bol(g,.16,-.04+Math.min(0,-been),.13,K[2],.09);
-  const wapen=()=>{g.save();g.translate(cx*.12,-.42-wip+sy*.05);g.rotate(a);if(cx<0)g.scale(1,-1);const t=o.schot<.12?-.1:0;g.translate(t,0);
+  const wapen=()=>{if(o.bal==='voetbal')return;g.save();g.translate(cx*.12,-.42-wip+sy*.05);g.rotate(a);if(cx<0)g.scale(1,-1);const t=o.schot<.12?-.1:0;g.translate(t,0);
+    if(o.bal){g.strokeStyle='#8a5526';g.lineWidth=.09;g.lineCap='round';g.beginPath();g.moveTo(-.05,-.12);g.lineTo(.42,.3);g.stroke();g.strokeStyle='#2c1033';g.lineWidth=.11;g.beginPath();g.moveTo(.42,.3);g.lineTo(.66,.32);g.stroke();return g.restore();}
     if(id==='bo'){g.fillStyle='#c98645';rr(g,.18,-.08,.62,.17,.08);g.fill();g.fillStyle='#8a5526';g.fillRect(.1,-.035,.1,.08);g.fillRect(.78,-.035,.1,.08);}
     if(id==='piep'){g.fillStyle='#e8f6ff';rr(g,.15,-.12,.42,.24,.08);g.fill();g.fillStyle='#ff5b4d';g.fillRect(.55,-.05,.26,.1);bol(g,.82,0,.08,'#59f3ff');}
     if(id==='flora'){g.fillStyle='#d2693c';g.beginPath();g.moveTo(.3,-.16);g.lineTo(.66,-.16);g.lineTo(.6,.16);g.lineTo(.36,.16);g.fill();bol(g,.48,-.24,.11,'#ff5fa2');bol(g,.48,-.24,.045,'#ffe45c');}
@@ -589,6 +758,8 @@ function tekenHeld(g,id,o){
     if(id==='toeter')for(const q of[-1,1])bol(g,q*.36,hy+.16,.05,'#ffc62e');
     if(kl.id==='nacht'){g.fillStyle='#14102b';rr(g,-.28+ex,hy-.12+ey,.25,.18,.06);g.fill();rr(g,.03+ex,hy-.12+ey,.25,.18,.06);g.fill();g.fillRect(-.1+ex,hy-.09+ey,.2,.05);g.fillStyle='#8f7dff';g.fillRect(-.23+ex,hy-.08+ey,.08,.04);g.fillRect(.08+ex,hy-.08+ey,.08,.04);}
   }
+  // glans, zodat ze er ronder uitzien
+  if(id!=='piep')bol(g,-.15,hy-.17,.1,'#ffffff45',.06);bol(g,-.13,-.45,.08,'#ffffff30',.05);
   // hoeden
   if(kl.id==='feest'){g.fillStyle='#2f9bff';g.beginPath();g.moveTo(-.24,hy-.26);g.lineTo(0,hy-.8);g.lineTo(.24,hy-.26);g.fill();bol(g,-.05,hy-.42,.05,'#ffe45c');bol(g,.07,hy-.55,.045,'#fff');bol(g,.1,hy-.35,.045,'#ff4fa0');bol(g,0,hy-.8,.09,'#ffe45c');}
   else if(kl.id==='goud'){g.fillStyle='#ffc62e';g.beginPath();for(const[x,y]of[[-.28,-.24],[-.33,-.58],[-.14,-.42],[0,-.66],[.14,-.42],[.33,-.58],[.28,-.24]])g.lineTo(x,hy+y);g.fill();for(const q of[-1,0,1])bol(g,q*.15,hy-.32,.045,q?'#2f9bff':'#ff3b4e');}
@@ -623,6 +794,7 @@ function mikLijn(g){
   let m=null,sup=false;const a=stickStand(stick.super),b=stickStand(stick.mik);
   if(a&&a.d>.25&&h.superL>=1){m=a;sup=true;}else if(b&&b.d>.25)m=b;else if(!touch&&S.tel<=0&&muis.x)m=muisMik(false);
   if(!m)return;
+  if(heeftBal(h)){const L=1+m.d*TRAPVER*.8;g.save();g.translate(h.x,h.y);g.rotate(m.a);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(.7,-.11,Math.max(0,L-.7),.22);g.beginPath();g.moveTo(L,-.38);g.lineTo(L+.6,0);g.lineTo(L,.38);g.fill();g.restore();return;}
   const s=h.b.schot,id=h.b.sup,gooi=sup?id==='taart':s.lob,rondom=sup&&(id==='tuin'||id==='ijs'||id==='vuurring');
   const ver=sup?(id==='straal'?14:id==='stoot'?5.3:7.5):h.b.bereik;
   g.fillStyle=sup?'rgba(255,228,92,.42)':h.ammo>=1?'rgba(255,255,255,.34)':'rgba(255,80,80,.25)';
@@ -634,41 +806,82 @@ function mikLijn(g){
     g.closePath();g.fill();}
   g.globalAlpha=1;
 }
+// ── Doelen, lijnen en bal ──
+function veldLijnen(g){
+  const m=KB/2,h=KH/2,D=DOEL[S.sport],ijs=S.sport==='hockey';g.lineWidth=.13;
+  if(ijs){g.fillStyle='#e0455a';g.fillRect(0,h-.1,KB,.2);g.fillStyle='#4a86e0';for(const y of[h-4,h+4])g.fillRect(0,y-.12,KB,.24);
+    g.strokeStyle='#4a86e0';g.beginPath();g.arc(m,h,2.3,0,TAU);g.stroke();bol(g,m,h,.18,'#4a86e0');
+    g.strokeStyle='#e0455a';g.lineWidth=.09;for(const x of[4.5,KB-4.5])for(const y of[4.8,KH-4.8]){g.beginPath();g.arc(x,y,1.5,0,TAU);g.stroke();bol(g,x,y,.16,'#e0455a');}
+    for(const[y,q]of[[1,1],[KH-1,-1]]){g.fillStyle='#8cc4f5';g.beginPath();g.arc(m,y,D,q>0?0:Math.PI,q>0?Math.PI:TAU);g.fill();g.strokeStyle='#e0455a';g.stroke();g.fillStyle='#e0455a';g.fillRect(0,y-.05,KB,.1);}
+  }else{g.strokeStyle='#ffffffd0';rr(g,.12,.12,KB-.24,KH-.24,.05);g.stroke();g.beginPath();g.moveTo(0,h);g.lineTo(KB,h);g.stroke();g.beginPath();g.arc(m,h,2.6,0,TAU);g.stroke();bol(g,m,h,.18,'#ffffffd0');
+    for(const[y,q]of[[.12,1],[KH-.12,-1]]){g.strokeRect(m-D-2,q>0?y:y-4,D*2+4,4);g.strokeRect(m-D-.7,q>0?y:y-1.7,D*2+1.4,1.7);g.beginPath();g.arc(m,y+q*4,1.3,q>0?0:Math.PI,q>0?Math.PI:TAU);g.stroke();}}
+}
+function doelen(g){
+  const D=DOEL[S.sport],m=KB/2;
+  for(const team of[0,1]){const y=team?-1.25:KH,k=team===S.ik.team?'#2f7dff':'#ff4b5a',lijn=team?0:KH;
+    g.fillStyle='#24123a';g.globalAlpha=.55;g.fillRect(m-D,y,D*2,1.25);g.globalAlpha=1;
+    const mooi=S.goalT>0&&S.goalVan!==team?Math.sin(S.goalT*22)*.06:0;g.strokeStyle='#ffffffb0';g.lineWidth=.04;g.beginPath();
+    for(let x=-D;x<=D+.01;x+=.4){g.moveTo(m+x,y);g.lineTo(m+x+mooi,y+1.25);}for(let q=0;q<=1.25;q+=.31){g.moveTo(m-D,y+q+mooi);g.lineTo(m+D,y+q-mooi);}g.stroke();
+    g.fillStyle=k;g.fillRect(m-D-.16,y-(team?.1:0),.2,1.35);g.fillRect(m+D-.04,y-(team?.1:0),.2,1.35);g.fillRect(m-D-.16,team?y-.12:y+1.2,D*2+.32,.18);
+    for(const x of[m-D-.06,m+D+.06]){bol(g,x,lijn,.2,'#fff');bol(g,x,lijn,.11,k);}}
+}
+function balTeken(g,b){
+  g.save();g.translate(b.x,b.y);bol(g,.03,.1,.24,'rgba(20,20,60,.28)',.13);
+  if(S.sport==='hockey'){bol(g,0,.04,.25,'#111322',.16);bol(g,0,-.04,.25,'#2d3150',.16);bol(g,-.03,-.06,.16,'#454b75',.09);}
+  else{g.translate(0,-.12);bol(g,0,0,.27,'#2c1033');bol(g,0,0,.235,'#fff');g.beginPath();g.arc(0,0,.235,0,TAU);g.clip();g.rotate(b.rol);bol(g,0,0,.085,'#2c1033');for(let i=0;i<5;i++)bol(g,Math.cos(i*TAU/5)*.225,Math.sin(i*TAU/5)*.225,.07,'#2c1033');g.rotate(-b.rol);bol(g,-.08,-.1,.07,'#ffffffb0',.045);}
+  g.restore();
+}
+// Zachte donkere rand om het beeld
+let randC=null;
+function randS(){if(randC&&randC.w===W&&randC.h===H_)return randC;const c=document.createElement('canvas');c.width=96;c.height=96;const g=c.getContext('2d'),l=g.createRadialGradient(48,48,34,48,48,70);l.addColorStop(0,'rgba(30,10,60,0)');l.addColorStop(1,'rgba(30,10,60,.3)');g.fillStyle=l;g.fillRect(0,0,96,96);c.w=W;c.h=H_;return randC=c;}
+const muurBij=(x,y)=>x>=0&&y>=0&&x<KB&&y<KH&&kaart[y][x]==='w';
 function teken(){
   const g=ctx,ik=S.ik;
   const kx=klem(cam.x,Math.min(KB/2,W/2/U-1),Math.max(KB/2,KB-W/2/U+1)),ky=klem(cam.y,Math.min(KH/2,H_/2/U-1.5),Math.max(KH/2,KH-H_/2/U+1.5));
-  const doel=ik.dood&&S.solo?S.H.find(h=>!h.dood)||ik:ik;cam.x+=(doel.x-cam.x)*.14;cam.y+=(doel.y-cam.y)*.14;
-  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1c7fb8';g.fillRect(0,0,W,H_);
+  const doel=S.goalT>0?{x:S.bal.x,y:S.bal.y+(S.bal.y<0?2:-2)}:ik.dood&&S.solo?S.H.find(h=>!h.dood)||ik:ik;cam.x+=(doel.x-cam.x)*.14;cam.y+=(doel.y-cam.y)*.14;
+  const T=themaNu();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=T.zee;g.fillRect(0,0,W,H_);
   const s=S.schud>0?S.schud*.35:0;
-  g.setTransform(U*dpr,0,0,U*dpr,(W/2-(kx+rnd(-s,s))*U)*dpr,(H_/2-(ky+rnd(-s,s))*U)*dpr);
+  g.setTransform(U*dpr,0,0,U*dpr,(W/2-(kx+rnd(-s,s))*U)*dpr,(H_/2-(ky+rnd(-s,s))*U)*dpr);hudCam.x=kx;hudCam.y=ky;
   const x0=Math.max(0,Math.floor(kx-W/2/U)-1),x1=Math.min(KB-1,Math.ceil(kx+W/2/U)),y0=Math.max(0,Math.floor(ky-H_/2/U)-1),y1=Math.min(KH-1,Math.ceil(ky+H_/2/U)+1);
   // eiland in zee
-  g.fillStyle='#4fb6e0';rr(g,-.9,-.9,KB+1.8,KH+2.5,1.2);g.fill();g.fillStyle='#c98f4d';rr(g,-.35,-.35,KB+.7,KH+1.3,.6);g.fill();g.fillStyle='#ffe6ae';rr(g,-.35,-.35,KB+.7,KH+.8,.6);g.fill();
+  g.fillStyle='#ffffff30';for(let i=0;i<26;i++){const x=((i*7.3+S.tijd*.25)%(KB+16))-8,y=(i*11.7)%(KH+16)-8;g.fillRect(x,y,.7,.07);g.fillRect(x+.25,y+.18,.4,.05);}
+  const golf=Math.sin(S.tijd*1.3)*.12;g.fillStyle='#ffffff40';rr(g,-1.25-golf,-1.25-golf,KB+2.5+golf*2,KH+3.2+golf*2,1.5);g.fill();
+  g.fillStyle=T.ondiep;rr(g,-.9,-.9,KB+1.8,KH+2.5,1.2);g.fill();g.fillStyle=T.rand;rr(g,-.35,-.35,KB+.7,KH+1.3,.6);g.fill();g.fillStyle=T.zand;rr(g,-.35,-.35,KB+.7,KH+.8,.6);g.fill();
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=kaart[y][x];
-    g.fillStyle=t==='w'?'#39a9dc':(x+y)%2?'#a5e3b4':'#b4ebc0';g.fillRect(x,y,1.02,1.02);
-    if(t==='w'){if(tegel(x+.5,y-.5)!=='w'){g.fillStyle='#7ccb92';g.fillRect(x,y,1.02,.2);}g.fillStyle='rgba(255,255,255,.4)';const p=(S.tijd*.3+x*.37+y*.61)%1;g.fillRect(x+.15+p*.4,y+.55,.3,.05);}}
-  if(!S.solo&&!S.oefen)for(const[t,k]of[[1-ik.team,'rgba(255,75,90,.25)'],[ik.team,'rgba(47,125,255,.25)']]){g.fillStyle=k;rr(g,KB/2-6,t?.2:KH-2.8,12,2.6,.5);g.fill();}
+    g.fillStyle=t==='w'?T.water:(S.sport?(y>>1)%2:(x+y)%2)?T.a:T.b;g.fillRect(x,y,1.02,1.02);
+    if(t==='w'){
+      if(!muurBij(x,y-1)){g.fillStyle=T.oever;g.fillRect(x,y,1.02,.24);g.fillStyle='#ffffff80';g.fillRect(x,y+.24,1.02,.06);}
+      g.fillStyle='#ffffff80';if(!muurBij(x-1,y))g.fillRect(x,y,.06,1.02);if(!muurBij(x+1,y))g.fillRect(x+.95,y,.07,1.02);if(!muurBij(x,y+1))g.fillRect(x,y+.95,1.02,.07);
+      g.fillStyle='rgba(255,255,255,.4)';const p=(S.tijd*.3+x*.37+y*.61)%1;g.fillRect(x+.15+p*.4,y+.55,.3,.05);
+    }else if(T.deco&&t==='.'){const n=(x*73+y*151+x*y*7)%23;if(n<6)g.drawImage(decoS(T.deco,n%3),x,y,1,1);}}
+  if(S.sport){veldLijnen(g);doelen(g);}
+  // schaduw van blokken en struiken
+  g.fillStyle='rgba(20,20,60,.16)';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=kaart[y][x];if(t==='#')g.fillRect(x+.16,y+.25,1,1);else if(t==='b')bol(g,x+.6,y+.85,.62,'rgba(20,20,60,.16)',.34),g.fillStyle='rgba(20,20,60,.16)';}
+  if(!S.solo&&!S.oefen&&!S.sport)for(const[t,k]of[[1-ik.team,'rgba(255,75,90,.25)'],[ik.team,'rgba(47,125,255,.25)']]){g.fillStyle=k;rr(g,KB/2-6,t?.2:KH-2.8,12,2.6,.5);g.fill();}
   for(const l of S.L)if(l.s==='tuin'){g.globalAlpha=Math.min(1,(l.d-l.t)*2)*.5;bol(g,l.x,l.y,l.r,l.van.team===ik.team?'#7dffb0':'#ff9d9d');g.globalAlpha=1;for(let i=0;i<14;i++){const a=i*2.4,r=l.r*Math.sqrt((i+.5)/14),z=Math.min(1,l.t*4-i*.1);if(z<=0)continue;bol(g,l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.16*z,i%2?'#ff7fb4':'#fff');bol(g,l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.07*z,'#ffd23c');}}
   for(const k of S.K)if(k.lob){g.strokeStyle=k.van.team===ik.team?'rgba(255,255,255,.7)':'rgba(255,50,70,.8)';g.lineWidth=.07;g.beginPath();g.arc(k.x1,k.y1,k.straal,0,TAU);g.stroke();}else bol(g,k.x,k.y,.15,'rgba(20,20,60,.15)',.08);
   mikLijn(g);
+  if(!ik.dood){bol(g,ik.x,ik.y+.2,.75+Math.sin(S.tijd*4)*.04,'rgba(47,227,155,.22)',.42);
+    if(heeftBal(ik)){const d=doelVoor(ik),q=1.25+Math.sin(S.tijd*6)*.12;g.save();g.translate(ik.x,ik.y);g.rotate(Math.atan2(d.y-ik.y,d.x-ik.x));g.fillStyle='#ffe45c';g.beginPath();g.moveTo(q+.42,0);g.lineTo(q,-.28);g.lineTo(q+.1,0);g.lineTo(q,.28);g.fill();g.restore();}}
   for(const p of S.P){const z=Math.sin(S.tijd*4+p.x)*.06;bol(g,p.x,p.y+.12,.2,'rgba(20,20,60,.2)',.08);g.fillStyle='#fff';rr(g,p.x-.17,p.y-.42+z,.34,.5,.09);g.fill();g.fillStyle='#17c88f';rr(g,p.x-.13,p.y-.36+z,.26,.4,.06);g.fill();g.fillStyle='#fff';g.fillRect(p.x-.05,p.y-.5+z,.1,.09);g.font='900 .3px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('+',p.x,p.y-.15+z);}
   // per rij, zodat je achter blokken langs loopt
-  const rijen=new Map(),bij=(y,f)=>{const r=y|0;if(!rijen.has(r))rijen.set(r,[]);rijen.get(r).push([y,f]);};
+  const rijen=new Map(),bij=(y,f)=>{const r=klem(y|0,0,KH-1);if(!rijen.has(r))rijen.set(r,[]);rijen.get(r).push([y,f]);};
   for(const d of S.D)bij(d.y,()=>g.drawImage(doosS(),d.x-.55+(d.schud>0?Math.sin(d.schud*90)*.05:0),d.y-.85,1.1,1.3));
   for(const h of S.H)if(!h.dood&&(h.team===ik.team||ziet(ik,h)))bij(h.y,()=>poppetje(g,h));
+  if(S.bal){const b=S.bal;b.van&&Math.sin(b.van.hoek)<0?bij(b.van.y-.01,()=>balTeken(g,b)):bij(b.van?b.van.y+.01:b.y,()=>balTeken(g,b));}
   for(let y=y0;y<=y1;y++){
     for(let x=x0;x<=x1;x++)if(kaart[y][x]==='#')g.drawImage(blok(x,y),x,y-.45,1,1.5);
     (rijen.get(y)||[]).sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
     for(let x=x0;x<=x1;x++)if(kaart[y][x]==='b'){g.globalAlpha=!ik.dood&&Math.hypot(x+.5-ik.x,y+.5-ik.y)<2.3?.55:1;g.drawImage(struik((x*5+y*3)%7<2?1:0),x-.15,y-.4,1.3,1.5);g.globalAlpha=1;}
   }
   for(const h of S.H)if(!h.dood&&(h.team===ik.team||ziet(ik,h)))balk(g,h);
-  for(const k of S.K)tekenKogel(g,k);
+  for(const k of S.K){if(!k.lob){const v=Math.hypot(k.vx,k.vy),L=Math.min(1.1,k.t*v),ex=k.x-k.vx/v*L,ey=k.y-k.vy/v*L-.35;g.strokeStyle=k.kleur;g.lineCap='round';for(const[w,q,z]of[[1.5,.22,1],[.8,.35,.6]]){g.globalAlpha=q;g.lineWidth=k.r*w;g.beginPath();g.moveTo(k.x,k.y-.35);g.lineTo(k.x+(ex-k.x)*z,k.y-.35+(ey-k.y+.35)*z);g.stroke();}g.globalAlpha=1;}tekenKogel(g,k);}
   for(const l of S.L){const p=l.t/l.d;if(l.s==='ring'){g.globalAlpha=1-p;g.strokeStyle=l.k;g.lineWidth=.35*(1-p)+.05;g.beginPath();g.arc(l.x,l.y,l.r*Math.min(1,p*1.6),0,TAU);g.stroke();g.globalAlpha=1;}
     if(l.s==='straal'){g.save();g.translate(l.x,l.y-.35);g.rotate(l.a);g.globalAlpha=1-p;g.fillStyle=l.k;g.fillRect(.4,-.55*(1-p),l.L,1.1*(1-p));g.fillStyle='#fff';g.fillRect(.4,-.2*(1-p),l.L,.4*(1-p));g.restore();}}
-  for(const v of S.V){g.globalAlpha=1-v.t/v.d;bol(g,v.x,v.y,v.r,v.k);}g.globalAlpha=1;
+  for(const v of S.V){g.globalAlpha=1-v.t/v.d;if(v.c){g.save();g.translate(v.x,v.y-Math.sin(Math.min(1,v.t)*Math.PI)*1.2);g.rotate(v.t*v.c);g.fillStyle=v.k;g.fillRect(-v.r,-v.r*Math.cos(v.t*v.c*1.7),v.r*2,v.r*2*Math.abs(Math.cos(v.t*v.c*1.7))+.02);g.restore();}else bol(g,v.x,v.y,v.r,v.k);}g.globalAlpha=1;
   if(S.solo&&S.mist<KB*.74){g.fillStyle='rgba(76,20,120,.5)';g.beginPath();g.rect(-20,-20,KB+40,KH+40);g.arc(KB/2,KH/2,S.mist,0,TAU,true);g.fill();g.strokeStyle='#e7a8ff';g.lineWidth=.12;g.beginPath();g.arc(KB/2,KH/2,S.mist,0,TAU);g.stroke();}
   for(const t of S.T){const p=Math.max(0,t.t);g.globalAlpha=klem((.8-p)*3,0,1);tekst(g,t.s,t.x,t.y-p*.9,t.g?.55:.4,t.k);g.globalAlpha=1;}
-  g.setTransform(dpr,0,0,dpr,0,0);hud(g);
+  g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(randS(),0,0,W,H_);hud(g);
 }
 function tekst(g,s,x,y,m,k,uitl){g.font='900 '+m+'px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif';g.textAlign=uitl||'center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=m*.24;g.strokeStyle='#3a1240';g.strokeText(s,x,y);g.fillStyle=k;g.fillText(s,x,y);}
 const teamKleur=h=>h.speler?'#2fe39b':h.team===S.ik.team?'#4aa3ff':'#ff4b5a';
@@ -676,8 +889,9 @@ function poppetje(g,h){
   g.save();g.translate(h.x,h.y+.2);
   g.strokeStyle=teamKleur(h);g.lineWidth=.07;g.beginPath();g.ellipse(0,0,.45,.22,0,0,TAU);g.stroke();
   if(inStruik(h))g.globalAlpha=.75;
+  if((S.goalT>0&&h.team===S.goalVan)||(S.klaar&&!S.solo&&S.punten[h.team]>S.punten[1-h.team]))g.translate(0,-Math.abs(Math.sin(S.tijd*9+h.x))*.45); // juichen
   if(h.flits>0)g.scale(1.12,.92);
-  tekenHeld(g,h.b.id,{hoek:h.hoek,loop:h.loop,beweegt:h.beweegt&&h.vast<=0,schot:h.schotT,t:S.tijd,kleding:h.kleding});
+  tekenHeld(g,h.b.id,{hoek:h.hoek,loop:h.loop,beweegt:h.beweegt&&h.vast<=0,schot:h.schotT,t:S.tijd,kleding:h.kleding,bal:heeftBal(h)?S.sport:''});
   if(h.vast>0){g.globalAlpha=.6;g.fillStyle='#bfe6ff';rr(g,-.5,-1.35,1,1.45,.15);g.fill();}
   g.restore();
 }
@@ -688,12 +902,17 @@ function balk(g,h){
   if(h.naam)tekst(g,h.naam,h.x,y-.24,.34,'#fff');
   if(h.kracht){tekst(g,'+'+h.kracht,h.x+.82,y+.08,.3,'#7dffcf');}
 }
+const hudCam={x:0,y:0};
 function hud(g){
   const ik=S.ik,m=klem(W*.045,17,26);
   if(S.oefen)tekst(g,'Uitproberen',14,28,m,'#fff','left');
   else if(S.solo)tekst(g,'Nog '+S.H.filter(h=>!h.dood).length+' over',14,28,m,'#fff','left');
-  else{tekst(g,String(S.punten[ik.team]),W/2-62,30,m*1.3,'#7cc0ff');tekst(g,Math.floor(Math.ceil(S.rest)/60)+':'+String(Math.ceil(S.rest)%60).padStart(2,'0'),W/2,30,m*.85,'#fff');tekst(g,String(S.punten[1-ik.team]),W/2+62,30,m*1.3,'#ff7d88');}
-  if(S.tel>0){tekst(g,S.tel>.6?String(Math.ceil((S.tel-.6)/.67)):'Knallen!',W/2,H_*.3,kort()*.18,'#ffe45c');tekst(g,S.solo?'Blijf als laatste over':'Eerste team met 8 knallen wint',W/2,H_*.3+kort()*.15,m,'#fff');}
+  else{const b=Math.max(74,m*3.4);g.fillStyle='#3a1240d0';rr(g,W/2-b,8,b*2,44,16);g.fill();g.fillStyle='#2f7dff';rr(g,W/2-b+4,12,b*.62,36,12);g.fill();g.fillStyle='#f03c50';rr(g,W/2+b*.38-4,12,b*.62,36,12);g.fill();
+    const n=b*.69-4;tekst(g,String(S.punten[ik.team]),W/2-n,31,m*1.25,'#fff');tekst(g,Math.floor(Math.ceil(S.rest)/60)+':'+String(Math.ceil(S.rest)%60).padStart(2,'0'),W/2,31,m*.8,'#fff');tekst(g,String(S.punten[1-ik.team]),W/2+n,31,m*1.25,'#fff');}
+  if(S.tel>0){tekst(g,S.tel>.6?String(Math.ceil((S.tel-.6)/.67)):S.sport?'Start!':'Knallen!',W/2,H_*.3,kort()*.18,'#ffe45c');tekst(g,modusVan(S.modus).start,W/2,H_*.3+kort()*.15,m,'#fff');}
+  if(S.goalT>0){const q=Math.min(1,(2.3-S.goalT)*5),z=kort()*.2*(1+Math.sin(Math.min(1,q)*Math.PI)*.35);tekst(g,'GOAL!',W/2,H_*.24,z,S.goalVan===ik.team?'#ffe45c':'#ff9d9d');tekst(g,S.goalWie,W/2,H_*.24+kort()*.15,m,'#fff');}
+  if(S.bal&&!S.klaar&&S.goalT<=0&&!heeftBal(ik)){const bx=(S.bal.x-hudCam.x)*U+W/2,by=(S.bal.y-hudCam.y)*U+H_/2; // pijl naar de bal als die buiten beeld is
+    if(bx<0||by<0||bx>W||by>H_){const a=Math.atan2(by-H_/2,bx-W/2),x=klem(bx,34,W-34),y=klem(by,80,H_-34);bol(g,x,y,19,'#3a1240d0');g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#ffe45c';g.beginPath();g.moveTo(29,0);g.lineTo(19,-9);g.lineTo(19,9);g.fill();g.restore();if(S.sport==='hockey')bol(g,x,y,10,'#8f97c8',7);else{bol(g,x,y,10,'#fff');bol(g,x,y,4,'#2c1033');}}}
   if(S.klaar)tekst(g,uitslag().kort,W/2,H_*.32,kort()*.14,'#ffe45c');
   else if(ik.dood&&S.solo)tekst(g,'Je kijkt mee tot het potje klaar is',W/2,H_*.2,m,'#fff');
   else if(ik.dood)tekst(g,'Terug over '+Math.ceil(ik.dood),W/2,H_*.35,m*1.4,'#fff');
@@ -726,12 +945,12 @@ function menuToon(){
   $('profielNaam').textContent=bew.naam||'Kies je naam';$('profielBekers').textContent=alleBekers()+' bekers';
   losHeld($('profielKnop').firstChild,h.id,{breed:1.05,hoog:1.05,voet:1.35,hoek:1.4,kleding:bew.aan[h.id]});
   $('heldChip').innerHTML=`${h.naam} · level ${lvl(h.id)} · <b>${bekers(h.id)} bekers</b>`;
-  $('geluid').textContent=bew.geluid?'Geluid aan':'Geluid uit';
+  $('geluid').textContent=bew.geluid||bew.muziek?'Geluid':'Geluid uit';
   n('superKnop',bew.supersters);n('doosKnop',bew.dozen+(bew.doos?1:0));n('lijstKnop',HELDEN.filter(kanSterker).length);n('taakKnop',takenNu().filter(t=>!t.op&&t.p>=TAKEN[t.i].n).length);
   $('superKnop').style.display=bew.supersters?'':'none';$('doosKnop').style.display=bew.dozen||bew.doos?'':'none';
   document.querySelectorAll('.zij canvas').forEach(icoon);
   const w=bew.winst%3;$('doosBaan').innerHTML=[0,1,2].map(i=>`<i class="${i<w?'op':''}">${i<w?'✓':i+1}</i>`).join('')+`<span>Nog ${3-w} keer winnen: Superdoos</span>`;
-  $('modusKnop').innerHTML=(bew.modus==='solo'?'Laatste over':'Team 3 tegen 3')+'<small>'+['Makkelijk','Normaal','Moeilijk'][bew.niveau]+' · tik om te kiezen</small>';
+  $('modusKnop').innerHTML=modusVan(bew.modus).naam+'<small>'+['Makkelijk','Normaal','Moeilijk'][bew.niveau]+' · tik om te kiezen</small>';
 }
 function icoon(c){const d=2,b=c.clientWidth*d,h=c.clientHeight*d;if(!b)return;c.width=b;c.height=h;const g=c.getContext('2d'),t=c.dataset.i;g.translate(b/2,h/2);g.scale(h/2.3,h/2.3);
   const kop=(id,x,z)=>{g.save();g.translate(x,1.02*z);g.scale(z,z);tekenHeld(g,id,{hoek:1.4,loop:0,schot:9,t:0,kleding:bew.aan[id]});g.restore();};
@@ -747,6 +966,8 @@ function toneel(c,id,o){
   const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),b=Math.round(r.width*d),h=Math.round(r.height*d);if(!b||!h)return;if(c.width!==b||c.height!==h){c.width=b;c.height=h;}
   const g=c.getContext('2d'),hh=heldVan(id),gy=h*o.y,z=h*o.hg/1.55,cx=b*o.cx;g.setTransform(1,0,0,1,0,0);
   const l=g.createLinearGradient(0,0,0,gy);l.addColorStop(0,o.kleur?hh.kleur:'#ff7d5e');l.addColorStop(1,o.kleur?'#fff4df':'#ffd9a0');g.fillStyle=l;g.fillRect(0,0,b,h);
+  g.save();g.translate(cx,gy-z*.75);g.rotate((o.t||0)*.06);g.fillStyle='#ffffff1c';for(let i=0;i<12;i++){g.beginPath();g.moveTo(0,0);g.arc(0,0,b+h,i*TAU/12,i*TAU/12+.26);g.fill();}g.restore();
+  for(let i=0;i<5;i++){const q=.5+(i%3)*.22,x=((i*.27+(o.t||0)*.008*(1+i%2))%1.4-.2)*b,y=gy*(.16+(i*37%50)/110),k=z*.16*q;bol(g,x,y,k*1.6,'#ffffffb8',k*.8);bol(g,x-k*1.3,y+k*.25,k,'#ffffffb8',k*.6);bol(g,x+k*1.4,y+k*.2,k*1.1,'#ffffffb8',k*.62);}
   bol(g,cx,gy-z*.75,z*1.15,'#ffffff40');bol(g,cx,gy-z*.75,z*.85,'#ffffff40');
   g.fillStyle='#4fb6e0';g.fillRect(0,gy-z*.32,b,h);g.fillStyle='#ffffff66';for(let i=0;i<9;i++){const x=((i*.137+(o.t||0)*.006)%1.1-.05)*b;g.fillRect(x,gy-z*(.26-(i%3)*.05),z*.3,z*.022);}
   bol(g,cx,gy+z*.55,Math.max(b*.42,z*1.9),'#e9c48a',z*.72);bol(g,cx,gy+z*.5,Math.max(b*.4,z*1.75),'#a5e3b4',z*.62);g.fillStyle='#a5e3b4';g.fillRect(0,gy+z*.62,b,h);
@@ -755,6 +976,7 @@ function toneel(c,id,o){
   str(-1.75,-.62,.5);str(1.15,-.6,.5);blk(-1.25,-.5,0,.4);blk(-.86,-.44,3,.4);blk(.78,-.48,2,.4);blk(.98,-.83,1,.4);
   bol(g,cx,gy+z*.17,z*.72,'#c98645',z*.22);bol(g,cx,gy+z*.08,z*.72,'#f8d79b',z*.22);g.strokeStyle=hh.kleur;g.lineWidth=z*.045;g.beginPath();g.ellipse(cx,gy+z*.08,z*.6,z*.165,0,0,TAU);g.stroke();
   g.translate(cx,gy+z*.07);g.scale(z,z);if(o.slot){g.filter='brightness(.35)';}tekenHeld(g,id,{hoek:Math.PI/2+Math.sin((o.t||0)/1.1)*.9,loop:0,schot:9,t:o.t||0,kleding:bew.aan[id]});g.filter='none';
+  if(!o.kleur&&modusVan(bew.modus).sport){const q=S;S={sport:bew.modus};g.translate(.62,.02-Math.abs(Math.sin((o.t||0)*2.4))*(bew.modus==='voetbal'?.3:0));g.scale(1.15,1.15);balTeken(g,{x:0,y:0,rol:(o.t||0)*2});S=q;}
 }
 function toneelTeken(t){
   const smal=innerWidth<=760;
@@ -787,7 +1009,7 @@ function profielToon(){
   const top=HELDEN.filter(open).sort((a,b)=>bekers(b.id)-bekers(a.id))[0],lief=heldVan(bew.hart[0]||top.id),t=bew.stat;
   $('profNaam').textContent=bew.naam||'Nog geen naam';$('profSpreuk').textContent=(bew.hart.length?'Favoriet: ':'Beste knokker: ')+lief.naam;toneel($('profHeld'),lief.id,{cx:.5,y:.8,hg:.66,kleur:1});
   $('rang').innerHTML=rangHtml();
-  $('cijfers').innerHTML=[[alleBekers(),'bekers'],[Math.max(bew.hoogst,alleBekers()),'hoogste ooit'],[bew.winst,'keer gewonnen'],[t.solo,'Laatste over gewonnen'],[t.team,'Team gewonnen'],[t.samen,'samen gewonnen'],[t.knal,'knallen'],[HELDEN.filter(open).length+'/'+HELDEN.length,'knokkers']].map(([v,n])=>`<div><b>${v}</b>${n}</div>`).join('');
+  $('cijfers').innerHTML=[[alleBekers(),'bekers'],[Math.max(bew.hoogst,alleBekers()),'hoogste ooit'],[bew.winst,'keer gewonnen'],[t.solo,'Laatste over gewonnen'],[t.team,'Team gewonnen'],[t.sport,'voetbal en ijshockey gewonnen'],[t.goals,'goals'],[t.samen,'samen gewonnen'],[t.knal,'knallen'],[HELDEN.filter(open).length+'/'+HELDEN.length,'knokkers']].map(([v,n])=>`<div><b>${v}</b>${n}</div>`).join('');
   $('medailles').innerHTML=HELDEN.map(h=>`<div class="${open(h)?'':'slot'}" style="--m:${medal(h.id).k}" title="${h.naam}"><canvas data-id="${h.id}"></canvas>${open(h)?bekers(h.id):'Op slot'}</div>`).join('');
   document.querySelectorAll('#medailles canvas').forEach(c=>losHeld(c,c.dataset.id,{breed:1.2,hoog:1.2,voet:1.22,hoek:1.4,kleding:bew.aan[c.dataset.id]}));
 }
@@ -795,15 +1017,25 @@ const LOON={munt:a=>{bew.munten+=a;return a+' muntjes';},steen:a=>{bew.stenen+=a
 function takenToon(){
   $('taakLijst').innerHTML=takenNu().map((t,i)=>{const q=TAKEN[t.i],kl=t.p>=q.n,wat=q.b==='munt'?q.a+' muntjes':q.b==='steen'?q.a+' krachtstenen':q.b==='ster'?'1 Superster':'1 Superdoos';return `<div><b>${q.t}</b><small>Je krijgt ${wat}</small><div class="bk"><span>${t.p} van ${q.n}</span><i><u style="width:${t.p/q.n*100}%"></u></i></div><button data-i="${i}" ${kl&&!t.op?'':'disabled'}>${t.op?'Gepakt':kl?'Pakken':'Bezig'}</button></div>`;}).join('');
 }
+// Plaatje bij elke spelsoort
+function modusPlaat(c){
+  const m=c.parentNode.dataset.v,T=THEMA[MODUS[m].sport?m:m==='solo'?'snoep':'eiland'],d=2,b=c.clientWidth*d,h=c.clientHeight*d;if(!b)return;c.width=b;c.height=h;const g=c.getContext('2d'),z=h/2.1;g.scale(z,z);const B=b/z,m2=B/2;
+  for(let y=0;y<3;y++)for(let x=0;x<B;x++){g.fillStyle=(MODUS[m].sport?x>>1:x+y)%2?T.a:T.b;g.fillRect(x,y,1.02,1.02);}
+  const kop=(id,x,hk,bal)=>{g.save();g.translate(x,1.75);tekenHeld(g,id,{hoek:hk,loop:0,schot:9,t:0,kleding:bew.aan[id],bal});g.restore();};
+  if(MODUS[m].sport){g.strokeStyle=m==='hockey'?'#e0455a':'#fff';g.lineWidth=.08;g.beginPath();g.moveTo(m2,0);g.lineTo(m2,3);g.moveTo(m2+.8,1.05);g.arc(m2,1.05,.8,0,TAU);g.stroke();
+    kop(m==='hockey'?'pinny':'kwak',m2-.85,.2,m);kop(m==='hockey'?'rots':'vonk',m2+1.05,Math.PI-.2);const q=S;S={sport:m};balTeken(g,{x:m2-.05,y:1.7,rol:.4});S=q;}
+  else if(m==='solo'){bol(g,m2,1.2,1.5,'#ffffff50',1);kop('zoem',m2-1.25,.6);kop('toeter',m2+1.25,2.5);kop(gekozen.id,m2,1.4);}
+  else{g.fillStyle='#2f7dff40';g.fillRect(0,0,m2,3);g.fillStyle='#ff4b5a40';g.fillRect(m2,0,m2,3);[['bo',-1.75],['flora',-.95]].forEach(([i,x])=>kop(i,m2+x,.3));[['plop',.95],['piep',1.75]].forEach(([i,x])=>kop(i,m2+x,2.8));tekst(g,'3-3',m2,1.05,.55,'#ffe45c');}
+}
 function modusToon(){for(const w of['modus','niveau'])document.querySelectorAll('#'+w+' button').forEach(b=>b.classList.toggle('aan',b.dataset.v===String(bew[w])));
-  $('modusUitleg').textContent=bew.modus==='solo'?'8 knokkers, ieder voor zich. Bij de beste 3 heb je gewonnen.':'Jij en 2 anderen tegen 3. Eerste team met 8 knallen wint.';$('uitleg').textContent=uitlegTekst();}
+  $('modusUitleg').textContent=modusVan(bew.modus).uitleg;document.querySelectorAll('#modus canvas').forEach(modusPlaat);$('uitleg').textContent=uitlegTekst();}
 function naarHeld(h){kijk=h;scherm('held');heldToon();$('held').scrollTop=0;}
 function naarLijst(){scherm('lijst');lijstToon();}
 const uitlegTekst=()=>touch?'Links slepen is lopen. Rechts tikken is schieten, rechts slepen is zelf mikken. De ronde knop is je superknal als hij geel is. In de struiken ziet niemand je.':'Lopen met de pijltjes of WASD. Mikken en schieten met de muis, of schieten met spatie. Superknal met E of de rechter muisknop. In de struiken ziet niemand je.';
-function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak','modusVak','lijst','held','profiel','taken'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
+function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak','modusVak','lijst','held','profiel','taken','geluidVak'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
 function begin(gasten){ss=null;geluidKlaar();bew.held=gekozen.id;bewaar();maat();nieuwSpel(Array.isArray(gasten)?gasten:null);startBeeld();}
 function startBeeld(){bezig=true;gepauzeerd=false;scherm(null);if(document.activeElement)document.activeElement.blur();}
-function pauze(aan){if(!bezig||S.klaar)return;gepauzeerd=aan&&!net;stick.loop=stick.mik=stick.super=null;toets={};muis.neer=false;$('pauzeTekst').textContent=uitlegTekst();scherm(aan?'pauze':null);}
+function pauze(aan){if(!bezig||S.klaar)return;gepauzeerd=aan&&!net;stick.loop=stick.mik=stick.super=null;toets={};muis.neer=false;$('pauzeTekst').textContent=uitlegTekst();geluidToon();scherm(aan?'pauze':null);}
 const RANGEN=[{naam:'Beginner',w:0},{naam:'Brons',w:3},{naam:'Zilver',w:7},{naam:'Goud',w:12},{naam:'Diamant',w:18},{naam:'Meester',w:25},{naam:'Wereldkampioen 2',w:33},{naam:'Wereldkampioen 1',w:45}];
 const rangNu=()=>RANGEN.filter(x=>x.w<=bew.winst).pop();
 function rangHtml(){const a=rangNu(),n=RANGEN[RANGEN.indexOf(a)+1],nog=n?n.w-bew.winst:0;
@@ -918,15 +1150,15 @@ function superTeken(dt){
 }
 function uitslag(){
   if(S.solo){const p=S.plaats;return{win:p<=3,kort:p===1?'Gewonnen!':'Plek '+p,munt:[0,40,30,25,20,12,10,8,5][p],ster:p<=3?1:0,t:p===1?'Jij bleef als laatste over!':p<=3?'Nummer '+p+' van de 8. Bij de beste 3 heb je gewonnen!':'Je werd nummer '+p+' van de 8. Bij de beste 3 win je.'};}
-  const a=S.punten[S.ik.team],b=S.punten[1-S.ik.team];return{win:a>b,kort:a>b?'Gewonnen!':a===b?'Gelijkspel':'Verloren',munt:a>b?35:a===b?20:10,ster:a>b?1:0,t:'Jullie hadden '+a+' knallen, de anderen '+b+'.'};
+  const a=S.punten[S.ik.team],b=S.punten[1-S.ik.team];return{win:a>b,kort:a>b?'Gewonnen!':a===b?'Gelijkspel':'Verloren',munt:a>b?35:a===b?20:10,ster:a>b?1:0,t:S.sport?'Het werd '+a+' tegen '+b+'.':'Jullie hadden '+a+' knallen, de anderen '+b+'.'};
 }
 function toonEinde(){
   const u=uitslag(),hid=S.ik.b.id,wasB=bekers(hid),bk=S.solo?[0,10,8,6,3,1,0,-1,-2][S.plaats]:u.win?8:S.punten[0]===S.punten[1]?2:-2;
   bew.bekers[hid]=Math.max(0,wasB+bk);const dB=bew.bekers[hid]-wasB;bew.hoogst=Math.max(bew.hoogst,alleBekers());
-  bew.stat.potjes++;bew.stat.knal+=S.ik.kills;if(u.win){bew.stat[S.solo?'solo':'team']++;if(net)bew.stat.samen++;telTaak('win');}telTaak('potje');telTaak(S.solo?'solo':'team');telTaak('knal',S.ik.kills);
+  const srt=S.sport?'sport':S.solo?'solo':'team';bew.stat.potjes++;bew.stat.goals+=S.ik.goals;bew.stat.knal+=S.ik.kills;if(u.win){bew.stat[srt]++;if(net)bew.stat.samen++;telTaak('win');}telTaak('potje');telTaak(srt);telTaak('knal',S.ik.kills);
   bezig=false;bew.munten+=u.munt;bew.supersters+=u.ster;let doos=false;if(u.win){bew.winst++;GELUID.win();if(bew.winst%3===0){bew.dozen++;doos=true;}}bewaar();
   $('eindeKop').textContent=u.kort;
-  $('eindeTekst').textContent=u.t+' Jij had '+(S.ik.kills===1?'1 knal':S.ik.kills+' knallen')+'. '+S.ik.b.naam+': '+(dB>=0?'+':'')+dB+' bekers. Je krijgt '+u.munt+' muntjes'+(u.ster?' en een Superster!':'.')+(doos?' En ook een Superdoos!':u.win?' Nog '+(3-bew.winst%3)+' keer winnen voor een Superdoos.':'');
+  $('eindeTekst').textContent=u.t+' Jij had '+(S.sport?(S.ik.goals===1?'1 goal':S.ik.goals+' goals')+' en ':'')+(S.ik.kills===1?'1 knal':S.ik.kills+' knallen')+'. '+S.ik.b.naam+': '+(dB>=0?'+':'')+dB+' bekers. Je krijgt '+u.munt+' muntjes'+(u.ster?' en een Superster!':'.')+(doos?' En ook een Superdoos!':u.win?' Nog '+(3-bew.winst%3)+' keer winnen voor een Superdoos.':'');
   const ra=rangNu();if(u.win&&RANGEN.some(x=>x.w===bew.winst)){bew.dozen++;$('eindeTekst').textContent+=' Je bent nu '+ra.naam+' en krijgt een extra Superdoos!';}bewaar();
   $('eindeBalk').innerHTML=rangHtml();if(net){net.bezig=false;net.klaarNr=net.nr;}
   $('naarMenu').textContent=net?'Terug naar de groep':'Naar het begin';
@@ -934,7 +1166,7 @@ function toonEinde(){
   scherm('einde');losHeld($('eindeHeld'),S.ik.b.id,{breed:1.9,hoog:1.75,voet:.92,kleding:S.ik.kleding});
 }
 $('helden').onclick=e=>{const b=e.target.closest('button');if(b)naarHeld(heldVan(b.dataset.id));};
-for(const w of['modus','niveau'])$(w).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;bew[w]=w==='niveau'?+v:v;bewaar();modusToon();};
+for(const w of['modus','niveau'])$(w).onclick=e=>{const k=e.target.closest('button');if(!k)return;const v=k.dataset.v;bew[w]=w==='niveau'?+v:v;bewaar();modusToon();};
 $('modusKnop').onclick=()=>{scherm('modusVak');modusToon();};$('modusKlaar').onclick=naarMenu;
 $('start').onclick=()=>begin();$('lijstKnop').onclick=naarLijst;$('heldTerug').onclick=naarLijst;$('heldChip').onclick=()=>naarHeld(gekozen);
 $('profielKnop').onclick=()=>{scherm('profiel');profielToon();};$('taakKnop').onclick=()=>{scherm('taken');takenToon();};
@@ -951,7 +1183,11 @@ $('kleren').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)ret
 $('sterVeld').addEventListener('pointerdown',superTik);$('sterVeld').onkeydown=e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();superTik();}};
 $('naarMenu').onclick=()=>net?naarGroep():naarMenu();$('stop').onclick=stoppen;
 $('verder').onclick=()=>pauze(false);$('pauzeKnop').onclick=()=>pauze(true);
-$('geluid').onclick=()=>{bew.geluid=!bew.geluid;bewaar();geluidKlaar();menuToon();};
+function geluidToon(){for(const[k,v]of[['muziekAan',bew.muziek],['geluidAan',bew.geluid]]){$(k).classList.toggle('aan',v);$(k).setAttribute('aria-pressed',v);$(k).lastChild.textContent=v?'Aan':'Uit';}$('volume').value=bew.volume;$('pauzeMuziek').textContent=bew.muziek?'Muziek uitzetten':'Muziek aanzetten';}
+$('geluid').onclick=()=>{geluidToon();scherm('geluidVak');};
+$('muziekAan').onclick=$('pauzeMuziek').onclick=()=>{bew.muziek=!bew.muziek;bewaar();geluidKlaar();geluidToon();muziekTik();};
+$('geluidAan').onclick=()=>{bew.geluid=!bew.geluid;bewaar();geluidKlaar();geluidToon();GELUID.pak();};
+$('volume').oninput=e=>{bew.volume=+e.target.value;bewaar();muziekTik();};
 // In de app draait het spel in een venster over Home heen; los geopend gaat Terug naar de app.
 $('terug').onclick=()=>{if(parent!==window)parent.postMessage('arena-dicht','*');else location.href='index.html';};
 addEventListener('resize',()=>{maat();for(const[n,f]of[['menu',menuToon],['lijst',lijstToon],['held',heldToon],['profiel',profielToon]])if($(n).classList.contains('aan'))f();});
@@ -1031,7 +1267,7 @@ function samenTik(){
     else{net.lijn.stuur({t:'mee',...ikzelf()});if(nu-net.gehoord>12000){netWeg();$('samenUitleg').textContent='';samenMelding='Het potje is gestopt.';}}}
   samenToon();
 }
-const maxS=()=>bew.modus==='solo'?8:6;let samenMelding='';
+const maxS=()=>modusVan(bew.modus).max;let samenMelding='';
 function samenToon(){
   if(!$('samen').classList.contains('aan'))return;
   const st=$('samenStatus'),li=$('samenLijst'),doe=$('samenDoe');li.textContent='';
@@ -1041,12 +1277,12 @@ function samenToon(){
     st.textContent=net.rol==='maker'?(net.spelers.length?'Iedereen erbij? Druk op Start.':'Jouw potje staat open. Laat je vriend ook Samen spelen openen en op Doe mee drukken.'):net.gehoord0?'Je doet mee! Wacht tot '+net.naam+' start.':'Verbinden met '+net.naam+'...';
     doe.style.display=net.rol==='maker'?'block':'none';doe.disabled=!(net.spelers&&net.spelers.length);doe.textContent='Start';
   }else{
-    potjes.forEach((p,id)=>rij({...p,naam:p.naam+(p.modus==='solo'?' · Laatste over':' · Team')},p.vol?'':'Doe mee',()=>netMee(id,p)));
+    potjes.forEach((p,id)=>rij({...p,naam:p.naam+' · '+modusVan(p.modus).kort},p.vol?'':'Doe mee',()=>netMee(id,p)));
     const los=[...mensen].filter(([id])=>!potjes.has(id)).map(([,m])=>m);los.forEach(p=>rij(p));
     st.textContent=samenMelding||(!zaal||!zaal.telt?(zaal&&zaal.fout>=3?'Geen verbinding. Samen spelen werkt alleen in de echte app op ryanappz1.vercel.app, met internet.':'Verbinden...'):potjes.size?'Kies een potje om mee te doen.':los.length?'Deze spelers zijn er nu ook. Maak een potje, dan kunnen ze meedoen!':'Er is nu niemand anders. Maak een potje en wacht op je vriend.');
     doe.style.display='block';doe.disabled=!zaal||!zaal.telt;doe.textContent='Zelf een potje maken';
   }
-  $('samenUitleg').textContent=net&&net.rol!=='maker'?'':bew.modus==='solo'?'Je speelt Laatste over: iedereen tegen elkaar. Dat kies je op het eerste scherm.':'Je speelt Team: de eerste 3 spelers zitten samen in een team. Dat kies je op het eerste scherm.';
+  $('samenUitleg').textContent=net&&net.rol!=='maker'?'':'Je speelt '+modusVan(bew.modus).kort+'. '+modusVan(bew.modus).samen+' Een ander spel kies je op het eerste scherm.';
 }
 $('samenKnop').onclick=()=>{geluidKlaar();samenMelding='';samenOpen();};
 $('samenTerug').onclick=()=>{if(net){netWeg();samenToon();}else{zaalDicht();naarMenu();}};
@@ -1069,11 +1305,11 @@ function makerBij(o){
   if(o.t==='v'&&Number.isFinite(o.a)&&Number.isFinite(o.d)&&h.vuur.length<3)h.vuur.push(o);
 }
 function makerStart(){net.nr++;net.bezig=true;net.ev=[];begin(net.spelers.slice(0,maxS()-1));net.lijn.stuur(startBericht());if(zaal)zaal.stuur({t:'geenpotje'});zaalDicht();clearInterval(net.timer);net.timer=setInterval(makerStuur,90);}
-function startBericht(){return{t:'start',n:net.nr,modus:S.solo?'solo':'team',kaart:kaart.map(r=>r.join('')),D:S.D.map(d=>[d.x,d.y,d.nr]),H:S.H.map(h=>({id:h.b.id,naam:h.naam,kleding:h.kleding,team:h.team,x:af(h.x),y:af(h.y),max:h.max,sp:h.gast||(h.speler?MIJN:null)}))};}
+function startBericht(){return{t:'start',n:net.nr,modus:S.modus,thema:S.thema,kaart:kaart.map(r=>r.join('')),D:S.D.map(d=>[d.x,d.y,d.nr]),H:S.H.map(h=>({id:h.b.id,naam:h.naam,kleding:h.kleding,team:h.team,x:af(h.x),y:af(h.y),max:h.max,sp:h.gast||(h.speler?MIJN:null)}))};}
 function makerStuur(){
   if(!net||!S)return;const e=net.ev;net.ev=[];
-  net.lijn.stuur({t:'s',n:net.nr,q:++net.laatsteQ||(net.laatsteQ=1),tel:af(S.tel),m:af(S.mist),r:af(S.rest),tt:af(S.tijd),p:S.punten,k:S.klaar?1:0,P:S.P.map(p=>[af(p.x),af(p.y)]),D:S.D.map(d=>d.nr),e,
-    h:S.H.map(h=>[af(h.x),af(h.y),Math.round(h.hp),h.max,af(h.hoek),af(h.ammo),af(h.superL),h.dood>99?99:af(h.dood),af(Math.max(0,h.vast)),af(Math.max(0,h.traag)),af(Math.max(0,h.snelT)),h.kracht,h.kills,af(Math.min(9,h.schotT)),af(Math.min(9,h.rust)),h.f,h.stoot?1:0])});
+  net.lijn.stuur({t:'s',n:net.nr,q:++net.laatsteQ||(net.laatsteQ=1),tel:af(S.tel),m:af(S.mist),r:af(S.rest),tt:af(S.tijd),p:S.punten,b:S.bal?[af(S.bal.x),af(S.bal.y),af(S.bal.vx),af(S.bal.vy),S.H.indexOf(S.bal.van)]:0,k:S.klaar?1:0,P:S.P.map(p=>[af(p.x),af(p.y)]),D:S.D.map(d=>d.nr),e,
+    h:S.H.map(h=>[af(h.x),af(h.y),Math.round(h.hp),h.max,af(h.hoek),af(h.ammo),af(h.superL),h.dood>99?99:af(h.dood),af(Math.max(0,h.vast)),af(Math.max(0,h.traag)),af(Math.max(0,h.snelT)),h.kracht,h.kills,af(Math.min(9,h.schotT)),af(Math.min(9,h.rust)),h.f,h.stoot?1:0,h.goals])});
 }
 // Iemand die meedoet
 function gastBij(o){
@@ -1087,9 +1323,9 @@ function gastKwijt(m){netWeg();S=null;bezig=false;samenMelding=m;samenOpen();}
 function gastStart(o){
   if(!o.H.some(h=>h.sp===MIJN))return;
   ss=null;maat();kaart=o.kaart.map(r=>r.split(''));KH=kaart.length;KB=kaart[0].length;const solo=o.modus==='solo';
-  S={solo,H:[],K:[],L:[],V:[],D:o.D.map(d=>({x:d[0],y:d[1],nr:d[2],hp:1,schud:0})),P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[0],plaats:0,tel:2.6};
+  S={solo,modus:o.modus,sport:modusVan(o.modus).sport?o.modus:'',thema:o.thema,bal:null,goalT:0,H:[],K:[],L:[],V:[],D:o.D.map(d=>({x:d[0],y:d[1],nr:d[2],hp:1,schud:0})),P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[0],plaats:0,tel:2.6};
   for(const h of o.H){const ik=h.sp===MIJN,x=maakHeld(h.id,h.x,h.y,h.team,ik,{id:h.sp||'pc',naam:h.naam,kleding:h.kleding,lvl:1});x.max=x.hp=h.max;x.tx=h.x;x.ty=h.y;S.H.push(x);if(ik)S.ik=x;}
-  net.nr=o.n;net.bezig=true;net.laatst=0;cam.x=S.ik.x;cam.y=S.ik.y;toets={};stick.loop=stick.mik=stick.super=null;zaalDicht();startBeeld();
+  if(S.sport)balMidden();net.nr=o.n;net.bezig=true;net.laatst=0;cam.x=S.ik.x;cam.y=S.ik.y;toets={};stick.loop=stick.mik=stick.super=null;zaalDicht();startBeeld();
   clearInterval(net.timer);net.timer=setInterval(()=>{const h=S&&S.ik;if(h)net.lijn.stuur({t:'i',x:af(h.x),y:af(h.y),vx:af(h.vx),vy:af(h.vy),f:h.f});},80);
 }
 function gastBeeld(o){
@@ -1098,11 +1334,16 @@ function gastBeeld(o){
   const over=new Set(o.D);S.D=S.D.filter(d=>{if(over.has(d.nr))return true;vonken(d.x,d.y-.3,'#ff5fa2',14);return false;});
   o.h.forEach((a,i)=>{const h=S.H[i];if(!h)return;const was=h.dood,kr=h.kracht;
     h.tx=a[0];h.ty=a[1];h.hp=a[2];h.max=a[3];if(!h.speler){h.hoek=a[4];h.schotT=a[13];}else if(Math.abs(h.ammo-a[5])<1.2||h.wacht<-.3)h.ammo=a[5];
-    if(!h.speler||h.schotT>.4)h.superL=a[6];h.dood=a[7];h.vast=a[8];h.traag=a[9];h.snelT=a[10];h.kracht=a[11];h.kills=a[12];h.rust=a[14];h.stoot=a[16]?{}:null;
+    if(!h.speler||h.schotT>.4)h.superL=a[6];h.dood=a[7];h.vast=a[8];h.traag=a[9];h.snelT=a[10];h.kracht=a[11];h.kills=a[12];h.rust=a[14];h.stoot=a[16]?{}:null;h.goals=a[17]|0;
     if(h.speler&&a[15]!==h.f){h.f=a[15];h.x=a[0];h.y=a[1];}
     if((was&&!h.dood)||Math.hypot(h.tx-h.x,h.ty-h.y)>5&&!h.speler){h.x=h.tx;h.y=h.ty;}
     if(h.speler&&h.kracht>kr){telTaak('sterker',h.kracht-kr);GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}});
+  if(o.b&&S.bal){const b=S.bal,[x,y,vx,vy,i]=o.b,van=S.H[i]||null;if(van!==b.van){b.van=van;b.t=0;}
+    if(!van){const w=afst(b,{x,y})>1.6?1:.3;b.x+=(x-b.x)*w;b.y+=(y-b.y)*w;b.vx=vx;b.vy=vy;}}
   for(const e of o.e){const h=S.H[e[1]];
+    if(e[0]==='t'&&S.bal)trapBeeld();
+    if(e[0]==='g'&&S.bal)goalBeeld(e[1],e[2]);
+    if(e[0]==='a'&&S.bal){S.goalT=0;S.K=[];S.L=[];balMidden();for(const q of S.H){q.x=q.tx;q.y=q.ty;q.gx=q.gy=0;q.hoek=q.team?Math.PI/2:-Math.PI/2;}}
     if(e[0]==='k'&&h){S.K.push({x:e[2]+Math.cos(e[4])*.3,y:e[3]+Math.sin(e[4])*.3,vx:Math.cos(e[4])*e[5],vy:Math.sin(e[4])*e[5],a:e[4],rest:e[6],r:e[7],soort:e[8],van:h,t:0,kleur:h.b.kleur});}
     if(e[0]==='b'&&h)S.K.push({lob:1,x0:h.x,y0:h.y,x:h.x,y:h.y,x1:e[2],y1:e[3],t:0,d:e[4],straal:e[5],soort:e[6],super:e[7],van:h,kleur:e[8]});
     if(e[0]==='l'){S.L.push({s:e[1],x:e[2],y:e[3],a:e[4],r:e[5],L:e[6],t:0,d:e[7],van:S.H[e[8]]||S.ik,k:e[9]});if(e[1]==='ring')vonken(e[2],e[3],e[9],30);}
@@ -1122,8 +1363,8 @@ function gastStap(dt){
     if(k.lob){const p=Math.min(1,k.t/k.d);k.x=k.x0+(k.x1-k.x0)*p;k.y=k.y0+(k.y1-k.y0)*p;k.z=Math.sin(p*Math.PI)*2.2;if(p>=1){k.weg=1;ontplofBeeld(k);}continue;}
     k.x+=k.vx*dt;k.y+=k.vy*dt;k.rest-=Math.hypot(k.vx,k.vy)*dt;
     if(k.rest<=0||tegel(k.x,k.y)==='#'||S.H.some(h=>h.team!==k.van.team&&!h.dood&&Math.hypot(h.x-k.x,h.y-k.y)<.4+k.r)||S.D.some(d=>Math.hypot(d.x-k.x,d.y-k.y)<.45+k.r)){k.weg=1;vonken(k.x,k.y,k.kleur,4);}}
-  S.K=S.K.filter(k=>!k.weg);for(const l of S.L)l.t+=dt;S.L=S.L.filter(l=>l.t<l.d);naloop(dt);
-  if(S.klaar){S.klaar+=dt;if(S.klaar>1.7)toonEinde();}
+  S.K=S.K.filter(k=>!k.weg);for(const l of S.L)l.t+=dt;S.L=S.L.filter(l=>l.t<l.d);if(S.bal){S.bal.t+=dt;S.goalT-=dt;S.bal.van?balBij(S.bal,dt):balRolt(S.bal,dt);}naloop(dt);
+  if(S.klaar)feest(dt);
 }
 addEventListener('pagehide',()=>{if(net)net.lijn.stuur({t:'weg'});});
 maat();menuToon();if(!bew.naam)scherm('naamVak');requestAnimationFrame(lus);
