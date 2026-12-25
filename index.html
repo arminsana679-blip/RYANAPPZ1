@@ -1384,6 +1384,7 @@ function resetAlleGebruikers(){
         </div>
         <div class="hk-grid" id="hkGrid">
         <div class="hk-kaart" data-tab="spelen" data-zoek="spellen spring &amp; loop en meer spelletjes." onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="hk-boven"><span class="hk-ico">🎮</span><div><b>Spellen</b><span>Spring &amp; Loop en meer spelletjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="spelen" data-zoek="knal arena vechten schieten knokkers superster vechtspel" onclick="arenaOpen()" style="--k:#ff6b57"><div class="hk-boven"><span class="hk-ico">💥</span><div><b>Knal Arena</b><span>Kies je knokker, win en open Supersterren.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="tekenen en raden teken iets, de ander raadt wat het is." onclick="homePagina('tekenen')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">🎨</span><div><b>Tekenen &amp; raden</b><span>Teken iets, de ander raadt wat het is.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="samen spelen speel online met je vriend." onclick="homePagina('samen')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">🌐</span><div><b>Samen spelen</b><span>Speel online met je vriend.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="leren leer spelenderwijs." onclick="homePagina('leren')" style="--k:#4ade80"><div class="hk-boven"><span class="hk-ico">📖</span><div><b>Leren</b><span>Leer spelenderwijs.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
@@ -7555,6 +7556,15 @@ function wkNavStop(){
   const n=document.getElementById('wkNav');if(n)n.style.display='none';
   const z=document.getElementById('wkZoekDeel');if(z)z.style.display='block';
 }
+// ── 💥 Knal Arena (arena.html) in een venster over Home, zodat je ingelogd blijft ──
+function arenaOpen(){
+  if(document.getElementById('arenaLaag'))return;
+  const f=document.createElement('iframe');f.id='arenaLaag';f.src='arena.html';f.title='Knal Arena';f.allow='autoplay';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;background:#ff6b57';
+  f.onload=()=>{try{f.contentWindow.focus();}catch(e){}};
+  document.body.appendChild(f);
+}
+window.addEventListener('message',e=>{const f=document.getElementById('arenaLaag');if(f&&e.source===f.contentWindow&&e.data==='arena-dicht'){f.remove();window.focus();}});
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';

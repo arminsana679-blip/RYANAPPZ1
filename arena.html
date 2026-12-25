@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Knal Arena</title>
+<meta name="claude:search" content="Knal Arena, een eigen arena-vechtspel van bovenaf gezien voor telefoon en laptop. Kies een held, loop met de joystick, schiet en win van de computer, alleen of in een team van drie.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<style>
+:root{color-scheme:light;--koraal:#ff6b57;--pruim:#3a1240;--room:#fff4df;--munt:#2fd3a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--koraal);color:var(--pruim);font:700 16px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#veld{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:none}
+.laag{position:fixed;inset:0;overflow-y:auto;display:none;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.laag.aan{display:block}
+#menu{background:radial-gradient(circle at 50% 38%,#ff9c78 0,#ff6b57 55%,#ee4f4a 100%)}
+.kop{display:flex;align-items:center;gap:10px;max-width:1060px;margin:0 auto 8px}
+.kop h1{margin:0;flex:1;font-size:clamp(25px,6vw,44px);line-height:1;font-weight:900;color:#fff;text-shadow:0 4px 0 var(--pruim)}
+.rond{min-width:46px;height:46px;border-radius:15px;background:var(--pruim);color:#fff;padding:0 13px;font-size:16px}
+.beurs{max-width:1060px;margin:0 auto 6px;display:flex;flex-wrap:wrap;gap:8px}
+.beurs>*{min-height:44px;border-radius:14px;padding:0 13px;background:var(--room);display:flex;align-items:center;gap:7px;font-size:15px}
+.beurs i{width:18px;height:18px;border-radius:50%;background:#ffb22e;border:3px solid #c97a10}.beurs i.steen{border-radius:4px;background:#17c88f;border-color:#0d7f5b;transform:rotate(45deg) scale(.85)}
+.wie{max-width:1060px;margin:0 auto 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}#naamKnop{background:var(--room);border-radius:14px;padding:0 14px;min-height:50px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rang{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:baseline;background:#3a1240;color:#fff;border-radius:14px;padding:7px 12px 9px;font-size:14px;text-align:left}.rang span{font-size:13px;text-align:right;color:#ffd9cf}.rang i{grid-column:1/-1;height:10px;border-radius:9px;background:#fff3;overflow:hidden}.rang u{display:block;height:100%;border-radius:9px;background:#ffe45c;transition:width .6s}
+#eindeBalk{margin:0 0 14px}
+#winkel,#samen{background:#5b2a86;color:#fff}#waren{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+#winkelMunten{background:var(--room);color:var(--pruim);display:flex;align-items:center;white-space:nowrap}
+.waar{background:var(--room);color:var(--pruim);border-radius:20px;padding:8px 10px 10px;display:flex;flex-direction:column;text-align:center;font-size:15px}.waar canvas{width:100%;height:112px}.waar small{font-size:13px;flex:1}.waar button{min-height:44px;border-radius:13px;background:var(--munt);margin-top:7px}.waar button:disabled{background:#d8c7b4;opacity:.8}
+.groep{max-width:560px;margin:0 auto}#samenLijst>div{display:flex;align-items:center;gap:10px;background:#ffffff1f;border-radius:16px;padding:8px 12px;margin:8px 0;min-height:60px}#samenLijst canvas{width:46px;height:46px}#samenLijst b{flex:1;overflow:hidden;text-overflow:ellipsis}#samenLijst button{min-height:44px;border-radius:13px;background:var(--munt);color:var(--pruim);padding:0 16px}#samenDoe{color:var(--pruim)}
+#naamIn{width:100%;height:56px;font:inherit;font-size:21px;text-align:center;border:3px solid var(--pruim);border-radius:16px;background:#fff;color:var(--pruim);margin-bottom:10px;-webkit-user-select:text;user-select:text}
+#winkelKnop,#samenKnop{background:#5b2a86!important;color:#fff}
+#superKnop,#doosKnop{background:var(--munt);box-shadow:0 4px 0 #158a69}
+#upgrade{width:100%;min-height:48px;border-radius:15px;background:var(--pruim);color:#fff;margin-top:8px;font-size:15px;padding:6px 10px}#upgrade:disabled{opacity:.55}
+#super.aan{display:block;padding:0;overflow:hidden}#sterVeld{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer;outline:none}
+#superTekst{position:absolute;inset:auto 0 0;padding:0 20px max(26px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;color:#fff}
+#superTekst h2{margin:0;font-size:clamp(30px,8vw,50px);line-height:1.05;font-weight:900;text-shadow:0 4px 0 var(--pruim)}#superTekst p{margin:6px 0 12px;font-size:18px;text-shadow:0 2px 0 var(--pruim)}
+#superTekst .groot{pointer-events:auto;max-width:340px;color:var(--pruim)}#tikken{display:flex;gap:10px;justify-content:center;height:22px}#tikken i{width:20px;height:20px;border-radius:50%;background:#fff}#tikken i.op{background:#0004}
+.vlak{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#podium{width:100%;height:min(58vh,440px);display:block;position:sticky;top:0}
+.info h2{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#fff}
+.info p{margin:4px 0 10px;color:var(--pruim)}
+.stat{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.stat i{display:block;height:11px;border-radius:9px;background:#0002;overflow:hidden}.stat b{display:block;height:100%;border-radius:9px;background:var(--room)}
+#helden{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+#helden button{position:relative;aspect-ratio:1;border-radius:16px;background:#fff4df;padding:0;overflow:hidden;border:4px solid transparent}
+#helden button.aan{border-color:var(--pruim)}
+#helden canvas{width:100%;height:100%;display:block}
+#helden .slot canvas{filter:brightness(0) opacity(.35)}
+#helden .slot span{position:absolute;inset:auto 0 3px;font-size:13px;text-align:center}
+.keus{display:flex;gap:6px;margin:8px 0;background:#3a124033;border-radius:16px;padding:5px}
+.keus button{flex:1;min-height:44px;border-radius:12px;background:none;color:#fff;font-size:15px;padding:4px}
+.keus button.aan{background:var(--room);color:var(--pruim)}
+.groot{width:100%;min-height:62px;border-radius:20px;background:var(--munt);font-size:25px;font-weight:900;box-shadow:0 6px 0 #158a69;margin-top:6px}
+#start{position:sticky;bottom:4px;z-index:2}#kleren{display:flex;gap:6px;margin-top:8px}#kleren button{flex:1;min-height:44px;border-radius:12px;background:#3a124033;color:#fff;font-size:14px;padding:3px}#kleren button.aan{background:var(--room);color:var(--pruim)}#kleren button:disabled{opacity:.55}
+#super.doos #sterVeld{cursor:pointer}
+.groot:active{transform:translateY(5px);box-shadow:0 1px 0 #158a69}
+.groot:disabled{background:#d9b7a6;box-shadow:0 6px 0 #a67d6d;font-size:18px}
+.tweede{width:100%;min-height:50px;border-radius:16px;background:var(--pruim);color:#fff;margin-top:14px;font-size:17px}
+#uitleg{font-size:14px;margin:12px 0 0;color:var(--pruim)}
+.dim{background:#1d0a22b8}
+.dim.aan{display:flex}
+.paneel{margin:auto;width:min(410px,100%);background:var(--room);border-radius:28px;padding:22px;text-align:center}
+.paneel h2{margin:0 0 6px;font-size:34px;line-height:1.05;font-weight:900}
+.paneel p{margin:6px 0 14px}
+#eindeHeld{width:180px;height:170px}
+#pauzeKnop{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:3;display:none;background:#3a1240cc}
+@media(max-width:700px){#stats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.stat{grid-template-columns:62px minmax(0,1fr);gap:4px;font-size:13px}.info p{font-size:15px;margin-bottom:6px}.vlak{grid-template-columns:minmax(0,1fr);gap:4px}#podium{height:25vh;min-height:160px;position:static}.info h2{font-size:27px}}
+@media(max-height:480px) and (min-width:560px){#podium{height:62vh}.info h2{font-size:24px}.info p{margin:2px 0 5px}#helden{margin:7px 0}.groot{min-height:50px}.kop h1{font-size:25px}.paneel{padding:14px}#eindeHeld{width:110px;height:100px}}
+</style></head><body>
+<canvas id="veld" aria-label="Speelveld"></canvas>
+<button id="pauzeKnop" class="rond" aria-label="Pauze">II</button>
+
+<div class="laag aan" id="menu">
+  <div class="kop"><button class="rond" id="terug">Terug</button><h1>Knal Arena</h1><button class="rond" id="geluid"></button></div>
+  <div class="wie"><button id="naamKnop"></button><div id="rang"></div></div>
+  <div class="beurs"><span id="munten"></span><span id="stenen"></span><button id="superKnop"></button><button id="doosKnop"></button><button id="winkelKnop">Winkel</button><button id="samenKnop">Samen spelen</button></div>
+  <div class="vlak">
+    <canvas id="podium" aria-hidden="true"></canvas>
+    <div class="info">
+      <div id="helden"></div>
+      <h2 id="heldNaam"></h2><p id="heldTekst"></p><div id="stats"></div>
+      <button id="upgrade"></button><div id="kleren"></div>
+      <div class="keus" id="modus"><button data-v="solo">Laatste over</button><button data-v="team">Team 3 tegen 3</button></div>
+      <div class="keus" id="niveau"><button data-v="0">Makkelijk</button><button data-v="1">Normaal</button><button data-v="2">Moeilijk</button></div>
+      <button class="groot" id="start"></button>
+      <p id="uitleg"></p>
+    </div>
+  </div>
+</div>
+
+<div class="laag dim" id="pauze"><div class="paneel"><h2>Pauze</h2><p id="pauzeTekst"></p><button class="groot" id="verder">Verder spelen</button><button class="tweede" id="stop">Stoppen</button></div></div>
+<div class="laag dim" id="einde"><div class="paneel"><canvas id="eindeHeld" aria-hidden="true"></canvas><h2 id="eindeKop"></h2><p id="eindeTekst"></p><div id="eindeBalk"></div><button class="groot" id="nogEens">Nog een keer</button><button class="tweede" id="naarMenu">Naar je knokkers</button></div></div>
+
+<div class="laag" id="winkel"><div class="kop"><button class="rond" id="winkelTerug">Terug</button><h1>Winkel</h1><span class="rond" id="winkelMunten"></span></div><div id="waren"></div></div>
+<div class="laag" id="samen"><div class="kop"><button class="rond" id="samenTerug">Terug</button><h1>Samen spelen</h1></div><div class="groep"><p id="samenStatus"></p><div id="samenLijst"></div><button class="groot" id="samenDoe"></button><p id="samenUitleg"></p></div></div>
+<div class="laag dim" id="naamVak"><form class="paneel" id="naamForm" autocomplete="off"><h2>Hoe heet jij?</h2><p>Verzin een leuke bijnaam, niet je echte naam. Andere spelers kunnen hem zien.</p><input id="naamIn" maxlength="12" placeholder="Bijvoorbeeld KnalKoning" aria-label="Jouw naam in het spel"><button class="groot" type="submit">Dit ben ik</button></form></div>
+
+<div class="laag" id="super"><canvas id="sterVeld" role="button" tabindex="0" aria-label="Tik op de Superster"></canvas><div id="superTekst"><h2 id="superKop"></h2><p id="superSub"></p><div id="tikken"></div><button class="groot" id="superKlaar">Pakken!</button></div></div>
+
+<script>
+// Knal Arena: eigen arena-vechtspel van RYANAPPZ1. Alles (poppetjes, veld, geluid) is met code gemaakt.
+// Afstanden zijn in tegels, tijd in seconden, hoeken in radialen.
+const $=id=>document.getElementById(id),TAU=Math.PI*2;
+const klem=(v,a,b)=>Math.max(a,Math.min(b,v)),afst=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a),kies=l=>l[Math.random()*l.length|0];
+
+// ── Knokkers ──
+const HELDEN=[
+ {id:'bo',sup:'taart',naam:'Bakker Bo',kleur:'#ffb84d',prijs:0,hp:4600,snel:3.1,bereik:6.5,laad:1.5,
+  tekst:'Gooit drie broodjes tegelijk. Superknal: een reuzentaart die ook muren kapot maakt.',
+  schot:{n:3,spreid:.34,dmg:520,v:10,r:.2,soort:'brood'}},
+ {id:'piep',sup:'straal',naam:'Piep-9',kleur:'#59c3ff',prijs:0,hp:3300,snel:3.1,bereik:9.5,laad:1.6,
+  tekst:'Robot die heel ver schiet. Superknal: een laserstraal dwars door muren heen.',
+  schot:{n:1,spreid:0,dmg:1150,v:15,r:.17,soort:'laser'}},
+ {id:'flora',sup:'tuin',naam:'Flora',kleur:'#ff8fc7',prijs:0,hp:3600,snel:3.05,bereik:7.5,laad:1.7,
+  tekst:'Gooit bloempotten over muren heen. Superknal: een bloementuin die jou en je team beter maakt.',
+  schot:{lob:1,dmg:1050,straal:1.25,soort:'pot'}},
+ {id:'kwak',sup:'stoot',naam:'Kapitein Kwak',kleur:'#ffe45c',prijs:150,hp:5600,snel:3.4,bereik:4.2,laad:1.3,
+  tekst:'Sterke eend met een waterkanon voor dichtbij. Superknal: een stormloop.',
+  schot:{n:6,spreid:.62,dmg:330,v:11,r:.17,soort:'water'}},
+ {id:'pinny',sup:'ijs',naam:'Pinny',kleur:'#a9b8ff',prijs:300,hp:4000,snel:3.15,bereik:7.5,laad:1.4,
+  tekst:'Haar sneeuwballen maken anderen langzaam. Superknal: iedereen om haar heen bevriest.',
+  schot:{n:2,spreid:.12,dmg:560,v:10.5,r:.22,soort:'sneeuw',traag:1.3}},
+ {id:'vonk',sup:'vuurring',naam:'Vonk',kleur:'#ff7a3c',prijs:500,hp:3400,snel:3.75,bereik:6.8,laad:1.05,
+  tekst:'Razendsnelle vos met vuurballen. Superknal: een vuurring en extra snelheid.',
+  schot:{n:1,spreid:.05,dmg:820,v:13,r:.2,soort:'vuur'}},
+ {id:'toeter',sup:'straal',naam:'Tante Toeter',kleur:'#c78bff',prijs:200,hp:3900,snel:3.1,bereik:7.2,laad:1.5,
+  tekst:'Blaast muzieknoten uit haar trompet. Superknal: een toeter zo hard dat hij door muren gaat.',
+  schot:{n:4,spreid:.42,dmg:420,v:9.5,r:.2,soort:'noot'}},
+ {id:'rots',sup:'stoot',naam:'Rocco Rots',kleur:'#a9b2bd',prijs:350,hp:6400,snel:2.85,bereik:4.6,laad:1.6,
+  tekst:'De sterkste van allemaal, met stenen voor dichtbij. Superknal: hij rolt overal doorheen.',
+  schot:{n:3,spreid:.4,dmg:640,v:9,r:.26,soort:'steen'}},
+ {id:'plop',sup:'taart',naam:'Professor Plop',kleur:'#8df06a',prijs:400,hp:3400,snel:3.1,bereik:7.8,laad:1.75,
+  tekst:'Gooit kleverige drankjes over muren, daar word je langzaam van. Superknal: een reuzenfles die muren opblaast.',
+  schot:{lob:1,dmg:980,straal:1.35,soort:'fles',traag:1.4}},
+ {id:'zoem',sup:'vuurring',naam:'Zizi Zoem',kleur:'#ffd23c',prijs:450,hp:3300,snel:3.7,bereik:7,laad:1.1,
+  tekst:'Een snelle bij die twee angels tegelijk schiet. Superknal: angels alle kanten op en extra snelheid.',
+  schot:{n:2,spreid:.1,dmg:430,v:13.5,r:.16,soort:'angel'}}
+];
+// Kleding: b=lijf, h=hoofd, v=schoenen; een leeg vakje houdt de gewone kleur
+const KLEDING=[{id:'',naam:'Gewoon'},{id:'nacht',naam:'Nacht',b:'#2a2350',v:'#6f5cff'},{id:'feest',naam:'Feest',b:'#ff4fa0',v:'#2f9bff'},{id:'goud',naam:'Goud',b:'#ffc62e',v:'#b87400'}];
+const heldVan=id=>HELDEN.find(h=>h.id===id)||HELDEN[0];
+
+// ── Bewaren (per gebruiker van de app) ──
+let wie='Armin';try{wie=localStorage.getItem('la_actieve_gebruiker')||'Armin';}catch(e){}
+const SLEUTEL='la_arena_'+wie;
+let bew={naam:'',munten:0,stenen:0,supersters:1,dozen:0,doos:null,vrij:[],kleding:[],aan:{},lvl:{},held:'bo',modus:'solo',niveau:0,geluid:true,winst:0};
+try{Object.assign(bew,JSON.parse(localStorage.getItem(SLEUTEL)||'{}'));}catch(e){}
+// Sterker maken: kosten om van level 1 naar 2, 2 naar 3 enz. te gaan
+const MAXLVL=8,KOST_M=[20,35,60,100,160,240,350],KOST_S=[10,20,35,55,80,110,150];
+const lvl=id=>bew.lvl[id]||1,open=h=>!h.prijs||bew.vrij.includes(h.id);
+const heeftK=(id,k)=>!k||bew.kleding.includes(id+':'+k);
+const bewaar=()=>{try{localStorage.setItem(SLEUTEL,JSON.stringify(bew));}catch(e){}};
+
+// ── Geluid ──
+let ac=null;
+function geluidKlaar(){if(!bew.geluid)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
+function piep(f,f2,duur,vol,vorm){
+  if(!ac||!bew.geluid||ac.state!=='running')return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type=vorm||'triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+duur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+duur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+duur);
+}
+const GELUID={schot:()=>piep(520,180,.1,.07),raak:()=>piep(240,120,.09,.1,'square'),au:()=>piep(170,70,.16,.13,'sawtooth'),boem:()=>piep(130,35,.35,.22,'sawtooth'),
+  super:()=>{piep(300,1200,.3,.13);},pak:()=>piep(600,1300,.14,.1),uit:()=>piep(420,60,.45,.16,'square'),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>piep(f,f,.22,.13),i*120))};
+
+// ── Velden: een kwart is getekend, de rest is gespiegeld. #=blok b=struik w=water ──
+const KWART={solo:[
+ ['...............','...............','..bb....##.....','..bb....#...bb.','.......b....bb.','....##.b.......','....#......ww..','...........ww..','..###...b......','.......bb...#..','............#..','..bb.#....b....','..bb.#...bb....','.........##..b.','...ww........bb'],
+ ['...............','...............','....bbb........','...##.....##...','...#.......#...','......ww.......','..b...ww..bb...','..b.......bb...','..b..##........','......#.....##.','...........b...','..##....#..b...','........#......','..ww.bb.....#..','..ww.bb.....#..']],
+ team:[
+ ['...........','...........','...........','..##....#..','..b.....b..','..b..##.b..','...........','.ww....bb..','.ww..#.bb..','.....#.....','.bb......ww','.bb..#.....','.....##..b.','..#......b.','..#..bb..#.'],
+ ['...........','...........','...........','.....##....','..bb....b..','..bb....b..','..#....##..','...........','...ww....b.','...ww.#..b.','......#....','.b.........','.b..bb..##.','.#..bb.....','.#.......ww']]
+};
+let kaart,KB,KH;
+function maakKaart(modus){
+  const k=kies(KWART[modus]);KH=30;KB=k[0].length*2;
+  kaart=[];
+  for(let y=0;y<KH;y++){const r=[];for(let x=0;x<KB;x++){const qy=y<15?y:29-y,qx=x<KB/2?x:KB-1-x;r.push(k[qy][qx]);}kaart.push(r);}
+}
+const tegel=(x,y)=>x<0||y<0||x>=KB||y>=KH?'#':kaart[y|0][x|0];
+const vast=(x,y)=>{const t=tegel(x,y);return t==='#'||t==='w';};
+const kanStaan=(x,y,r=.33)=>!vast(x-r,y-r)&&!vast(x+r,y-r)&&!vast(x-r,y+r)&&!vast(x+r,y+r);
+function vrijZicht(a,b){const d=afst(a,b),n=Math.ceil(d*4);for(let i=1;i<n;i++){const t=i/n;if(tegel(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t)==='#')return false;}return true;}
+// Kortste route over de tegels; geeft de eerstvolgende tegel terug
+function route(van,naar){
+  const sx=van.x|0,sy=van.y|0,ex=klem(naar.x|0,0,KB-1),ey=klem(naar.y|0,0,KH-1);
+  if(sx===ex&&sy===ey)return naar;
+  const vorig=new Int16Array(KB*KH).fill(-1),rij=[ey*KB+ex],doel=sy*KB+sx;vorig[rij[0]]=rij[0];
+  for(let i=0;i<rij.length;i++){
+    const c=rij[i],cx=c%KB,cy=c/KB|0;
+    if(c===doel){const p=vorig[c];return{x:p%KB+.5,y:(p/KB|0)+.5};}
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+      const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=KB||y>=KH)continue;const n=y*KB+x;
+      if(vorig[n]>=0||(vast(x,y)&&n!==doel)||(dx&&dy&&(vast(cx+dx,cy)||vast(cx,cy+dy))))continue;
+      vorig[n]=c;rij.push(n);
+    }
+  }
+  return null;
+}
+
+// ── Speltoestand ──
+const MIJN=Math.random().toString(36).slice(2,10),BROKERS=window.ARENA_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+let net=null,berichtNr=0; // net = het potje dat je samen speelt (rol: maker of gast), anders null
+const af=v=>Math.round(v*100)/100;
+function ev(...a){if(net&&net.rol==='maker'&&net.bezig)net.ev.push(a);}
+let S=null,bezig=false,gepauzeerd=false;
+const NIVEAU=[{mis:.34,wacht:.95,dmg:.55,zicht:6.5},{mis:.19,wacht:.55,dmg:.8,zicht:8},{mis:.08,wacht:.25,dmg:1,zicht:9.5}];
+// m = gegevens van een echte speler (naam, level, kleding, id), of niets voor de computer
+function maakHeld(id,x,y,team,speler,m){
+  const b=heldVan(id),extra=m?1+(klem(m.lvl|0,1,MAXLVL)-1)*.08:1,hp=Math.round(b.hp*extra);
+  return{b,x,y,kleding:m?String(m.kleding||''):Math.random()<.35?kies(KLEDING).id:'',naam:m?String(m.naam||'').slice(0,12):'',mens:!!m,gast:m&&!speler?m.id:null,stil:0,inv:null,vuur:[],f:0,sx:x,sy:y,team,speler,extra,hp,max:hp,ammo:3,kracht:0,superL:0,hoek:y<KH/2?Math.PI/2:-Math.PI/2,mx:0,my:0,vx:0,vy:0,loop:0,dood:0,rust:9,schotT:9,flits:0,traag:0,vast:0,snelT:0,stoot:null,kills:0,wacht:0,
+    bot:speler?null:{t:Math.random()*.4,doel:null,stap:null,zij:Math.random()<.5?1:-1,denk:rnd(.5,1.4)}};
+}
+const ikzelf=()=>({id:MIJN,naam:bew.naam,held:gekozen.id,lvl:lvl(gekozen.id),kleding:bew.aan[gekozen.id]||''});
+function nieuwSpel(gasten){
+  maakKaart(bew.modus);
+  const solo=bew.modus==='solo',H=[],M=[ikzelf(),...(gasten||[])];
+  S={solo,H,K:[],L:[],V:[],D:[],P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[bew.niveau],plaats:0,tel:2.6};
+  if(solo){
+    const hk=Math.PI/2; // speler begint onderaan
+    for(let i=0;i<8;i++){const a=hk+i*TAU/8,p=vrijePlek(KB/2+Math.cos(a)*12,KH/2+Math.sin(a)*12);
+      H.push(maakHeld(M[i]?M[i].held:kies(HELDEN).id,p.x,p.y,i,!i,M[i]));}
+    for(let i=0;i<14;i++){let p,n=0;do{p=vrijePlek(rnd(3,KB-3),rnd(3,KH-3));}while(++n<20&&(H.some(h=>afst(h,p)<3)||S.D.some(d=>afst(d,p)<2)));S.D.push({x:p.x,y:p.y,nr:S.D.length,hp:1700,schud:0});}
+  }else for(let i=0;i<6;i++){const team=i<3?0:1,p=vrijePlek(KB/2+(i%3-1)*4,team?1.5:KH-1.5);
+    H.push(maakHeld(M[i]?M[i].held:kies(HELDEN).id,p.x,p.y,team,!i,M[i]));}
+  S.ik=H[0];cam.x=S.ik.x;cam.y=S.ik.y;
+  toets={};stick.loop=stick.mik=stick.super=null;muis.neer=false;
+}
+function vrijePlek(x,y){
+  for(let r=0;r<9;r++)for(let i=0;i<12;i++){const px=Math.floor(x+Math.cos(i*TAU/12)*r)+.5,py=Math.floor(y+Math.sin(i*TAU/12)*r)+.5;
+    if(px>0&&py>0&&px<KB&&py<KH&&!vast(px,py))return{x:px,y:py};}
+  return{x:KB/2,y:KH/2};
+}
+const inStruik=h=>tegel(h.x,h.y)==='b';
+function ziet(a,b){return!b.dood&&(a.team===b.team||!inStruik(b)||b.schotT<.7||b.rust<.5||afst(a,b)<2.3);}
+const lob=h=>!!h.b.schot.lob;
+const dmgVan=h=>(1+h.kracht*.12)*h.extra*(h.mens?1:(S.solo||h.team?S.niv.dmg:.9));
+
+function schade(d,n,van){
+  if(d.dood||d.stoot||S.klaar)return;
+  d.hp-=n;ev('h',S.H.indexOf(d),Math.round(n),van?S.H.indexOf(van):-1,d.hp<=0?1:0);schadeBeeld(d,n,van,d.hp<=0);
+  if(van&&van!==d){if(!van.dood)van.superL=Math.min(1,van.superL+n/4200);}
+  if(d.hp>0)return;
+  d.hp=0;d.dood=S.solo?1e9:3;d.vuur=[];if(van&&van!==d)van.kills++;
+  if(S.solo){for(let i=0;i<=Math.min(3,d.kracht);i++)S.P.push({x:d.x+rnd(-.5,.5),y:d.y+rnd(-.5,.5)});}
+  else S.punten[1-d.team]++;
+}
+function schadeBeeld(d,n,van,uit){
+  d.rust=0;d.flits=.12;
+  if(d.speler||(van&&van.speler)){S.T.push({x:d.x+rnd(-.3,.3),y:d.y-1,t:0,s:String(Math.round(n)),k:d.speler?'#ff3b4e':'#fff'});d.speler?(GELUID.au(),S.schud=Math.max(S.schud,.14)):GELUID.raak();}
+  if(uit){vonken(d.x,d.y-.4,d.b.kleur,22);GELUID.uit();if(van&&van!==d&&van.speler)S.T.push({x:d.x,y:d.y-1.5,t:-.5,s:'KNAL!',k:'#ffe45c',g:1});}
+}
+function vonken(x,y,k,n){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(1,5);S.V.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,d:rnd(.25,.6),r:rnd(.06,.16),k});}}
+function duw(h,a,d){if(h.gast&&d>.8)h.f++;for(let i=0;i<8;i++){const x=h.x+Math.cos(a)*d/8,y=h.y+Math.sin(a)*d/8;if(kanStaan(x,h.y))h.x=x;if(kanStaan(h.x,y))h.y=y;}}
+function ontplofBeeld(k){S.schud=Math.max(S.schud,k.super?.35:.1);GELUID.boem();S.L.push({s:'ring',x:k.x,y:k.y,r:k.straal,t:0,d:.35,k:k.kleur});vonken(k.x,k.y,k.kleur,k.super?30:12);}
+function ontplof(k){
+  ontplofBeeld(k);
+  for(const h of S.H)if(h.team!==k.van.team&&!h.dood&&afst(h,k)<k.straal+.3){schade(h,k.dmg,k.van);if(k.traag)h.traag=k.traag;if(k.super)duw(h,Math.atan2(h.y-k.y,h.x-k.x),1.6);}
+  for(const d of S.D)if(afst(d,k)<k.straal+.35)raakDoos(d,k.dmg);
+  if(k.super)for(let y=0;y<KH;y++)for(let x=0;x<KB;x++)if(kaart[y][x]==='#'&&Math.hypot(x+.5-k.x,y+.5-k.y)<k.straal){kaart[y][x]='.';ev('m',x,y);vonken(x+.5,y+.2,'#e9b872',6);}
+}
+function raakDoos(d,n){d.hp-=n;d.schud=.15;if(d.hp<=0&&!d.weg){d.weg=1;S.P.push({x:d.x,y:d.y});vonken(d.x,d.y-.3,'#ff5fa2',14);}}
+function schiet(h,a,ver){
+  if(h.ammo<1||h.wacht>0||h.vast>0||h.dood||S.tel>0)return false;
+  h.ammo--;h.wacht=h.snelT>0?.12:.28;h.schotT=0;h.hoek=a;
+  const s=h.b.schot,d=s.dmg*dmgVan(h);if(h.speler)GELUID.schot();
+  if(s.lob){const v=klem(ver,1,h.b.bereik);gooi(h,{lob:1,x0:h.x,y0:h.y,x1:h.x+Math.cos(a)*v,y1:h.y+Math.sin(a)*v,x:h.x,y:h.y,t:0,d:.35+v*.06,dmg:d,straal:s.straal,soort:s.soort,traag:s.traag,van:h,kleur:h.b.kleur});return true;}
+  for(let i=0;i<s.n;i++){const b=a+(s.n>1?(i/(s.n-1)-.5)*s.spreid:rnd(-s.spreid,s.spreid));kogel(h,b,s.v*(s.n>3?rnd(.9,1.1):1),h.b.bereik,d,s.r,s.soort,s.traag);}
+  return true;
+}
+function gooi(h,k){S.K.push(k);ev('b',S.H.indexOf(h),af(k.x1),af(k.y1),af(k.d),k.straal,k.soort,k.super||0,k.kleur);}
+function effect(l){S.L.push(l);ev('l',l.s,af(l.x),af(l.y),af(l.a||0),l.r||0,l.L||0,l.d,l.van?S.H.indexOf(l.van):-1,l.k);}
+function kogel(h,a,v,ver,dmg,r,soort,traag){ev('k',S.H.indexOf(h),af(h.x),af(h.y),af(a),af(v),ver,r,soort);S.K.push({x:h.x+Math.cos(a)*.3,y:h.y+Math.sin(a)*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a,rest:ver,dmg,r,soort,traag,van:h,t:0,kleur:h.b.kleur});}
+function superknal(h,a,ver){
+  if(h.superL<1||h.dood||h.vast>0||S.tel>0)return false;
+  h.superL=0;h.schotT=0;h.hoek=a;const d=dmgVan(h),id=h.b.sup;if(h.speler)GELUID.super();
+  if(id==='taart'){const v=klem(ver,1,7.5);gooi(h,{lob:1,super:1,x0:h.x,y0:h.y,x1:h.x+Math.cos(a)*v,y1:h.y+Math.sin(a)*v,x:h.x,y:h.y,t:0,d:.8,dmg:1900*d,straal:2.3,soort:h.b.id==='plop'?'reuzenfles':'taart',van:h,kleur:h.b.id==='plop'?'#8df06a':'#ff8fc7'});}
+  if(id==='straal'){const L=14;effect({s:'straal',x:h.x,y:h.y,a,L,t:0,d:.4,k:h.b.id==='toeter'?'#d9a8ff':'#59f3ff'});S.schud=.25;
+    const raak=o=>{const dx=o.x-h.x,dy=o.y-h.y,l=dx*Math.cos(a)+dy*Math.sin(a);return l>0&&l<L&&Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))<.75;};
+    S.H.forEach(o=>{if(o.team!==h.team&&!o.dood&&raak(o))schade(o,1900*d,h);});S.D.forEach(o=>raak(o)&&raakDoos(o,1900));}
+  if(id==='tuin')effect({s:'tuin',x:h.x,y:h.y,r:2.7,t:0,d:5,van:h,k:'#ff8fc7'});
+  if(id==='stoot')h.stoot={a,t:.38,raak:new Set(),dmg:1500*d};
+  if(id==='ijs'){effect({s:'ring',x:h.x,y:h.y,r:3.4,t:0,d:.5,k:'#dff1ff'});vonken(h.x,h.y,'#dff1ff',36);
+    S.H.forEach(o=>{if(o.team!==h.team&&!o.dood&&afst(o,h)<3.6){schade(o,900*d,h);o.vast=1.5;}});}
+  if(id==='vuurring'){h.snelT=3.5;h.ammo=3;for(let i=0;i<14;i++)kogel(h,i*TAU/14,10,5,650*d,.22,h.b.schot.soort);}
+  return true;
+}
+// Dichtstbijzijnde doel om vanzelf op te mikken
+function autoDoel(h,ver){let b=null,bd=ver;
+  for(const o of S.H)if(o.team!==h.team&&ziet(h,o)){const d=afst(h,o);if(d<bd&&(lob(h)||vrijZicht(h,o))){bd=d;b=o;}}
+  if(!b)for(const o of S.D){const d=afst(h,o);if(d<bd&&(lob(h)||vrijZicht(h,o))){bd=d;b=o;}}
+  return b;}
+function voorspel(h,o,deel){const s=h.b.schot,t=s.lob?.35+afst(h,o)*.06:afst(h,o)/s.v;return{x:o.x+(o.vx||0)*t*deel,y:o.y+(o.vy||0)*t*deel};}
+function spelerSchiet(isSuper,mik){
+  const h=S.ik,ver=isSuper?(h.b.sup==='straal'?13:7.5):h.b.bereik;let a,d;if(h.dood||h.vast>0||S.tel>0)return false;
+  if(mik){a=mik.a;d=mik.d*ver;}
+  else{const o=autoDoel(h,ver+.6);if(o){const p=voorspel(h,o,.8);a=Math.atan2(p.y-h.y,p.x-h.x);d=afst(h,p);}else{a=h.hoek;d=ver*.7;}}
+  if(net&&net.rol==='gast'){ // de maker van het potje rekent het schot uit
+    if(isSuper?h.superL<1:h.ammo<1||h.wacht>0)return false;
+    if(isSuper)h.superL=0;else{h.ammo--;h.wacht=.28;GELUID.schot();}
+    h.hoek=a;h.schotT=0;net.lijn.stuur({t:'v',s:isSuper?1:0,a:af(a),d:af(d)});return true;}
+  return isSuper?superknal(h,a,d):schiet(h,a,d);
+}
+
+// ── Computerspelers ──
+function denk(h,dt){
+  const b=h.bot,N=S.niv;b.t-=dt;b.denk-=dt;
+  const inMist=S.solo&&Math.hypot(h.x-KB/2,h.y-KH/2)>S.mist-1.5;
+  if(b.t<=0){
+    b.t=rnd(.25,.4);
+    let v=null,vd=N.zicht+(S.solo?0:1.5);
+    for(const o of S.H)if(o.team!==h.team&&ziet(h,o)){const d=afst(h,o);if(d<vd){vd=d;v=o;}}
+    b.vijand=v;
+    if(Math.random()<.2)b.zij*=-1;
+    const zwak=h.hp<h.max*.33;let naar=null;
+    if(inMist)naar={x:KB/2,y:KH/2};
+    else if(v&&zwak&&vd<6){let beste=-1;for(let i=0;i<8;i++){const p={x:klem(h.x+Math.cos(i*TAU/8)*4,1,KB-1),y:klem(h.y+Math.sin(i*TAU/8)*4,1,KH-1)};
+      if(vast(p.x,p.y)||(S.solo&&Math.hypot(p.x-KB/2,p.y-KH/2)>S.mist-2))continue;const s=afst(p,v)+(tegel(p.x,p.y)==='b'?1.5:0);if(s>beste){beste=s;naar=p;}}}
+    else if(v){const wil=h.b.bereik*.72;
+      if(vd>wil||(!lob(h)&&!vrijZicht(h,v)))naar=v;
+      else{const a=Math.atan2(h.y-v.y,h.x-v.x)+b.zij*.7;naar={x:v.x+Math.cos(a)*wil,y:v.y+Math.sin(a)*wil,los:1};}}
+    else{
+      const p=S.P.concat(h.kracht<5?S.D:[]).filter(o=>!S.solo||Math.hypot(o.x-KB/2,o.y-KH/2)<S.mist-1).sort((p,q)=>afst(p,h)-afst(q,h))[0];
+      if(p&&afst(p,h)<9){naar=p;b.doos=p.hp?p:null;if(p.hp&&afst(p,h)<h.b.bereik*.6&&vrijZicht(h,p))naar=h;}
+      else{if(!b.zwerf||afst(b.zwerf,h)<1.5||Math.random()<.05){const o=kies(S.H.filter(o=>o.team!==h.team&&!o.dood));
+          b.zwerf=S.solo||!o?vrijePlek(KB/2+rnd(-1,1)*S.mist*.5,KH/2+rnd(-1,1)*S.mist*.5):vrijePlek(o.x+rnd(-2,2),o.y+rnd(-2,2));}naar=b.zwerf;}
+    }
+    if(!v&&!S.D.includes(b.doos))b.doos=null;
+    b.stap=!naar||naar===h?null:naar.los?naar:route(h,naar);
+  }
+  h.mx=h.my=0;
+  if(b.stap){const dx=b.stap.x-h.x,dy=b.stap.y-h.y,d=Math.hypot(dx,dy);if(d>.12){h.mx=dx/d;h.my=dy/d;}else b.t=0;}
+  if(b.denk>0)return;
+  const v=b.vijand;
+  if(v&&!v.dood&&ziet(h,v)){
+    const d=afst(h,v);if(d>h.b.bereik+.5||(!lob(h)&&!vrijZicht(h,v)))return;
+    const p=voorspel(h,v,.35+bew.niveau*.25),a=Math.atan2(p.y-h.y,p.x-h.x)+rnd(-1,1)*N.mis;
+    if(h.superL>=1&&(h.b.sup==='ijs'?d<3:h.b.sup==='tuin'?h.hp<h.max*.7:d<5.5))superknal(h,a,d);else schiet(h,a,d+rnd(-1,1)*N.mis*3);
+    b.denk=rnd(.3,.7)+N.wacht;
+  }else if(b.doos&&afst(h,b.doos)<h.b.bereik&&vrijZicht(h,b.doos)){schiet(h,Math.atan2(b.doos.y-h.y,b.doos.x-h.x),afst(h,b.doos));b.denk=rnd(.6,1)+N.wacht*.5;}
+}
+
+// ── Een stap van het spel ──
+function tikHeld(h,dt){h.wacht-=dt;h.schotT+=dt;h.rust+=dt;h.flits-=dt;h.traag-=dt;h.vast-=dt;h.snelT-=dt;h.ammo=Math.min(3,h.ammo+dt/(h.b.laad*(h.snelT>0?.4:1)));}
+function beweeg(h,dt){
+  const ox=h.x,oy=h.y;let v=h.b.snel*(h.traag>0?.6:1)*(h.snelT>0?1.45:1),mx=h.mx,my=h.my;
+  if(h.vast>0)v=0;
+  if(h.stoot&&h.stoot.raak){h.stoot.t-=dt;mx=Math.cos(h.stoot.a);my=Math.sin(h.stoot.a);v=14;vonken(h.x,h.y,'#8fe0ff',1);
+    for(const o of S.H)if(o.team!==h.team&&!o.dood&&!h.stoot.raak.has(o)&&afst(o,h)<1){h.stoot.raak.add(o);schade(o,h.stoot.dmg,h);duw(o,h.stoot.a,1.5);}
+    for(const o of S.D)if(!h.stoot.raak.has(o)&&afst(o,h)<1){h.stoot.raak.add(o);raakDoos(o,1700);}
+    if(h.stoot.t<=0){h.stoot=null;h.f++;}}
+  const nx=h.x+mx*v*dt,ny=h.y+my*v*dt;
+  const doos=(x,y)=>S.D.some(d=>Math.abs(d.x-x)<.68&&Math.abs(d.y-y)<.68&&afst(d,{x,y})<afst(d,h));
+  if(kanStaan(nx,h.y)&&!doos(nx,h.y))h.x=nx;else if(mx&&Math.abs(my)<.5)glij(h,'y',v*dt,Math.sign(mx));
+  if(kanStaan(h.x,ny)&&!doos(h.x,ny))h.y=ny;else if(my&&Math.abs(mx)<.5)glij(h,'x',v*dt,Math.sign(my));
+  loopBeeld(h,(h.x-ox)/dt,(h.y-oy)/dt,dt);
+}
+function loopBeeld(h,vx,vy,dt){h.vx=vx;h.vy=vy;const sn=Math.hypot(vx,vy);h.loop+=sn*dt*3.2;h.beweegt=sn>.4;if(h.beweegt&&h.schotT>.45&&!h.stoot)h.hoek=Math.atan2(vy,vx);}
+// Een echte speler op een ander apparaat: die loopt zelf, wij nemen de plek over
+function volgGast(h,dt){
+  h.stil+=dt;if(h.stil>4){if(!S.klaar)denk(h,dt);return beweeg(h,dt);}
+  if(h.stoot)return beweeg(h,dt);
+  const i=h.inv;
+  if(i&&i.f===h.f&&h.vast<=0){if(Math.hypot(i.x-h.x,i.y-h.y)>4||!kanStaan(i.x,i.y,.2))h.f++;else{h.x+=(i.x-h.x)*.35;h.y+=(i.y-h.y)*.35;loopBeeld(h,i.vx,i.vy,dt);}}
+  const v=h.vuur[0];if(v&&(v.s||h.wacht<=0)){h.vuur.shift();v.s?superknal(h,v.a,v.d):schiet(h,v.a,v.d);}
+}
+function stap(dt){
+  if(net&&net.rol==='gast')return gastStap(dt);
+  if(S.tel>0){S.tel-=dt;return;}
+  S.tijd+=dt;S.schud=Math.max(0,S.schud-dt);
+  if(!S.klaar){if(S.solo){if(S.tijd>15)S.mist=Math.max(1.6,S.mist-dt*.17);}else S.rest=Math.max(0,S.rest-dt);}
+  for(const h of S.H){
+    if(h.dood){if(!S.solo&&!S.klaar&&(h.dood-=dt)<=0){h.dood=0;h.hp=h.max;h.ammo=3;h.x=h.sx;h.y=h.sy;h.rust=9;h.vast=h.traag=0;h.f++;}continue;}
+    tikHeld(h,dt);
+    if(h.rust>3&&h.schotT>1.5&&h.hp<h.max)h.hp=Math.min(h.max,h.hp+h.max*.14*dt);
+    if(h.gast)volgGast(h,dt);else{if(h.speler)spelerBestuur(h);else if(!S.klaar)denk(h,dt);else h.mx=h.my=0;beweeg(h,dt);}
+    if(S.solo&&Math.hypot(h.x-KB/2,h.y-KH/2)>S.mist){h.mistT=(h.mistT||0)+dt;if(h.mistT>1){h.mistT=0;schade(h,650,null);}}
+    if(!h.dood)for(const p of S.P)if(afst(p,h)<.75){p.weg=1;h.kracht++;h.max+=350;h.hp+=350;if(h.speler){GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}}
+    S.P=S.P.filter(p=>!p.weg);
+  }
+  for(let i=0;i<S.H.length;i++)for(let j=i+1;j<S.H.length;j++){const a=S.H[i],b=S.H[j];if(a.dood||b.dood)continue;const d=afst(a,b);if(d<.62&&d>.01){const k=Math.atan2(b.y-a.y,b.x-a.x);if(!b.gast)duw(b,k,(.62-d)/2);if(!a.gast)duw(a,k+Math.PI,(.62-d)/2);}}
+  for(const k of S.K){
+    k.t+=dt;
+    if(k.lob){const p=Math.min(1,k.t/k.d);k.x=k.x0+(k.x1-k.x0)*p;k.y=k.y0+(k.y1-k.y0)*p;k.z=Math.sin(p*Math.PI)*2.2;if(p>=1){k.weg=1;ontplof(k);}continue;}
+    k.x+=k.vx*dt;k.y+=k.vy*dt;k.rest-=Math.hypot(k.vx,k.vy)*dt;
+    if(k.rest<=0||tegel(k.x,k.y)==='#'){k.weg=1;vonken(k.x,k.y,k.kleur,3);continue;}
+    for(const h of S.H)if(h.team!==k.van.team&&!h.dood&&Math.hypot(h.x-k.x,h.y-k.y)<.4+k.r){k.weg=1;if(k.traag)h.traag=k.traag;vonken(k.x,k.y,k.kleur,5);schade(h,k.dmg,k.van);break;}
+    if(!k.weg)for(const d of S.D)if(Math.hypot(d.x-k.x,d.y-k.y)<.45+k.r){k.weg=1;raakDoos(d,k.dmg);break;}
+  }
+  S.K=S.K.filter(k=>!k.weg);S.D=S.D.filter(d=>!d.weg);
+  for(const d of S.D)d.schud-=dt;
+  for(const l of S.L){l.t+=dt;if(l.s==='tuin')for(const h of S.H)if(!h.dood&&afst(h,l)<l.r){if(h.team===l.van.team)h.hp=Math.min(h.max,h.hp+550*dt);else{l.tik=(l.tik||0)+dt;if(l.tik>.5){l.tik=0;schade(h,220*dmgVan(l.van),l.van);}}}}
+  S.L=S.L.filter(l=>l.t<l.d);
+  naloop(dt);
+  if(S.klaar){S.klaar+=dt;if(S.klaar>1.7)toonEinde();return;}
+  if(S.solo){const over=S.H.filter(h=>!h.dood).length,mens=S.H.some(h=>h.mens&&!h.dood&&h.stil<4);
+    if(S.ik.dood&&!S.plaats)S.plaats=over+1;
+    if(!mens||over<=1){S.plaats=S.plaats||1;S.klaar=.01;}
+  }else if(S.punten[0]>=8||S.punten[1]>=8||S.rest<=0)S.klaar=.01;
+}
+function naloop(dt){
+  for(const v of S.V){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vx*=.94;v.vy*=.94;}S.V=S.V.filter(v=>v.t<v.d);if(S.V.length>260)S.V.splice(0,S.V.length-260);
+  for(const t of S.T)t.t+=dt;S.T=S.T.filter(t=>t.t<.8);
+}
+// Langs een hoek glijden, zodat je niet blijft haken
+function glij(h,as,d,r){for(const s of[-1,1]){const x=as==='x'?h.x+s*.35:h.x+r*.2,y=as==='y'?h.y+s*.35:h.y+r*.2;if(kanStaan(x,y)){const nx=as==='x'?h.x+s*d*.7:h.x,ny=as==='y'?h.y+s*d*.7:h.y;if(kanStaan(nx,ny)){h.x=nx;h.y=ny;}return;}}}
+
+// ── Besturing: aanraken, muis en toetsen ──
+let toets={},touch=matchMedia('(pointer:coarse)').matches;
+const stick={loop:null,mik:null,super:null},muis={x:0,y:0,neer:false};
+const veld=$('veld'),ctx=veld.getContext('2d');let W=0,H_=0,dpr=1,U=40;const cam={x:0,y:0};
+const kort=()=>Math.min(W,H_),stickR=()=>klem(kort()*.13,42,64);
+const plekLoop=()=>({x:stickR()*1.75,y:H_-stickR()*1.75}),plekMik=()=>({x:W-stickR()*1.75,y:H_-stickR()*1.75}),plekSuper=()=>({x:W-stickR()*1.15,y:H_-stickR()*3.75,r:stickR()*.68});
+function stickStand(s){if(!s)return null;const dx=s.x-s.ox,dy=s.y-s.oy,d=Math.hypot(dx,dy)/stickR();return{a:Math.atan2(dy,dx),d:Math.min(1,d)};}
+veld.addEventListener('pointerdown',e=>{
+  if(!S||gepauzeerd)return;e.preventDefault();geluidKlaar();touch=e.pointerType!=='mouse';
+  if(!touch){muis.x=e.clientX;muis.y=e.clientY;if(e.button===2)muisSuper();else muis.neer=true;return;}
+  try{veld.setPointerCapture(e.pointerId);}catch(_){}
+  const x=e.clientX,y=e.clientY,n={id:e.pointerId,x,y,ox:x,oy:y},ps=plekSuper(),pm=plekMik();
+  if(Math.hypot(x-ps.x,y-ps.y)<ps.r*1.35){stick.super={...n,ox:ps.x,oy:ps.y,x:ps.x,y:ps.y,gx:x,gy:y};}
+  else if(x<W*.5)stick.loop=n;
+  else{const dicht=Math.hypot(x-pm.x,y-pm.y)<stickR()*1.2;stick.mik=dicht?{...n}:n;}
+});
+veld.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'){muis.x=e.clientX;muis.y=e.clientY;return;}
+  for(const k in stick){const s=stick[k];if(s&&s.id===e.pointerId){if(k==='super'){s.x=s.ox+e.clientX-s.gx;s.y=s.oy+e.clientY-s.gy;}else{s.x=e.clientX;s.y=e.clientY;}}}
+});
+function los(e,af){
+  if(e.pointerType==='mouse'){muis.neer=false;return;}
+  for(const k in stick){const s=stick[k];if(!s||s.id!==e.pointerId)continue;stick[k]=null;
+    if(k==='loop'||af||!S||S.klaar||gepauzeerd)continue;
+    const m=stickStand(s);if(s.ver&&m.d<.25)continue; // teruggesleept naar het midden = toch niet schieten
+    spelerSchiet(k==='super',m.d<.25?null:m);}
+}
+veld.addEventListener('pointerup',e=>los(e,false));veld.addEventListener('pointercancel',e=>los(e,true));
+veld.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(bezig&&!gepauzeerd)e.preventDefault();},{passive:false});
+function muisMik(isSuper){const h=S.ik,w={x:(muis.x-W/2)/U+cam.x,y:(muis.y-H_/2)/U+cam.y+.3},ver=isSuper?7.5:h.b.bereik;return{a:Math.atan2(w.y-h.y,w.x-h.x),d:klem(afst(h,w)/ver,.1,1)};}
+function muisSuper(){if(S&&!S.klaar)spelerSchiet(true,touch?null:muisMik(true));}
+const PIJL={ArrowUp:'o',KeyW:'o',ArrowDown:'n',KeyS:'n',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+addEventListener('keydown',e=>{
+  if(!bezig)return;
+  if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pauze(!$('pauze').classList.contains('aan'));return;}
+  if(gepauzeerd)return;
+  if(PIJL[e.code]){toets[PIJL[e.code]]=1;e.preventDefault();}
+  if(e.code==='Space'){toets.vuur=1;e.preventDefault();}
+  if((e.code==='KeyE'||e.code==='Enter'||e.code.startsWith('Shift'))&&!e.repeat){e.preventDefault();if(!S.klaar)spelerSchiet(true,null);}
+});
+addEventListener('keyup',e=>{if(PIJL[e.code])toets[PIJL[e.code]]=0;if(e.code==='Space')toets.vuur=0;});
+addEventListener('blur',()=>{toets={};muis.neer=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&bezig&&!net&&S&&!S.klaar)pauze(true);});
+function spelerBestuur(h){
+  h.mx=h.my=0;if(S.klaar)return;
+  let x=(toets.r?1:0)-(toets.l?1:0),y=(toets.n?1:0)-(toets.o?1:0);const s=stickStand(stick.loop);
+  if(s&&s.d>.18){x=Math.cos(s.a)*Math.min(1,s.d*1.25);y=Math.sin(s.a)*Math.min(1,s.d*1.25);}
+  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}h.mx=x;h.my=y;
+  for(const k of['mik','super']){const m=stick[k];if(m&&stickStand(m).d>.4)m.ver=1;}
+  if(toets.vuur)spelerSchiet(false,null);else if(muis.neer)spelerSchiet(false,muisMik(false));
+}
+
+// ── Tekenen ──
+function maat(){dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H_=innerHeight;veld.width=W*dpr;veld.height=H_*dpr;U=klem(Math.sqrt(W*H_)/13.5,30,78);blokken.clear();}
+const blokken=new Map();
+function sprite(naam,b,h,teken){ // vaste plaatjes maar een keer tekenen
+  const k=naam+U;let c=blokken.get(k);
+  if(!c){c=document.createElement('canvas');c.width=Math.ceil(b*U*dpr);c.height=Math.ceil(h*U*dpr);const g=c.getContext('2d');g.scale(U*dpr,U*dpr);teken(g);blokken.set(k,c);}
+  return c;
+}
+function rr(g,x,y,b,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+b,y,x+b,y+h,r);g.arcTo(x+b,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+b,y,r);g.closePath();}
+function bol(g,x,y,r,k,ry){g.fillStyle=k;g.beginPath();g.ellipse(x,y,r,ry||r,0,0,TAU);g.fill();}
+const LETTERS=['R','Y','A','N'],LKLEUR=['#ff5b4d','#2f9bff','#18b98a','#ff9d1f'];
+function blok(x,y){const i=(x*7+y*3)%4;return sprite('blok'+i,1,1.5,g=>{
+  g.fillStyle='#b97a3e';rr(g,.01,.6,.98,.89,.1);g.fill();
+  g.fillStyle='#d99a57';rr(g,.01,.6,.98,.82,.1);g.fill();
+  g.fillStyle='#f8d79b';rr(g,.01,.02,.98,.98,.12);g.fill();
+  g.strokeStyle=LKLEUR[i];g.lineWidth=.07;rr(g,.11,.12,.78,.78,.08);g.stroke();
+  g.fillStyle=LKLEUR[i];g.font='900 .58px "Arial Black",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(LETTERS[i],.5,.54);
+  g.fillStyle='#b06a2e';g.fillRect(.2,1.17,.6,.05);});}
+const struik=i=>sprite('struik'+i,1.3,1.5,g=>{
+  for(const[x,y,r]of[[.35,.95,.33],[.95,.95,.33],[.65,1.05,.38]])bol(g,x,y+.08,r,'#0d6b4c');
+  for(const[x,y,r]of[[.38,.7,.34],[.92,.72,.33],[.65,.55,.36],[.65,.88,.36]])bol(g,x,y,r,'#17966a');
+  for(const[x,y,r]of[[.34,.58,.16],[.88,.6,.15],[.62,.38,.17],[.6,.78,.14]])bol(g,x,y,r,'#3fc48d');
+  if(i)for(const[x,y]of[[.5,.6],[.95,.8]]){bol(g,x,y,.07,'#ff7fb4');bol(g,x,y,.03,'#fff');}});
+const doosS=()=>sprite('doos',1.1,1.3,g=>{
+  g.fillStyle='#d93b80';rr(g,.1,.5,.9,.75,.09);g.fill();g.fillStyle='#ff5fa2';rr(g,.06,.22,.98,.62,.1);g.fill();
+  g.fillStyle='#ffe45c';g.fillRect(.46,.22,.18,1.03);g.fillRect(.06,.45,.98,.15);
+  g.strokeStyle='#ffe45c';g.lineWidth=.09;g.beginPath();g.ellipse(.4,.17,.15,.09,.4,0,TAU);g.stroke();g.beginPath();g.ellipse(.7,.17,.15,.09,-.4,0,TAU);g.stroke();});
+
+// Een held. (0,0) = de voeten, ongeveer 1,4 hoog. o: hoek, loop, beweegt, schot
+function tekenHeld(g,id,o){
+  const a=o.hoek,cx=Math.cos(a),sy=Math.sin(a),rug=sy<-.55,wip=o.beweegt?Math.abs(Math.sin(o.loop))*.07:Math.sin((o.t||0)*3)*.015;
+  const been=o.beweegt?Math.sin(o.loop)*.13:0,ex=cx*.13,ey=Math.max(0,sy)*.05,INK='#2c1033';
+  const K={bo:['#fff','#ffd2a8','#7b4a2a'],piep:['#3a7bd5','#9fdcff','#274b7a'],flora:['#3fae5a','#ffd9b8','#7a4a1e'],kwak:['#23336b','#ffe45c','#ff8a1f'],pinny:['#33406e','#33406e','#ffa726'],vonk:['#f0642b','#f0642b','#5a2413'],toeter:['#8a4fd0','#f6c9a4','#4c2380'],rots:['#8d98a5','#a9b2bd','#5c6673'],plop:['#fff','#f0c8a0','#3b7a34'],zoem:['#ffd23c','#ffd23c','#2c1033']}[id].slice();
+  const kl=KLEDING.find(k=>k.id===o.kleding)||KLEDING[0];if(kl.id){K[0]=kl.b;K[2]=kl.v;if(kl.id==='goud'&&(id==='piep'||id==='rots'||id==='vonk'||id==='pinny'))K[1]='#ffdf6b';}
+  bol(g,0,.02,.4,'rgba(20,20,60,.22)',.17);
+  bol(g,-.16,-.04+Math.min(0,been),.13,K[2],.09);bol(g,.16,-.04+Math.min(0,-been),.13,K[2],.09);
+  const wapen=()=>{g.save();g.translate(cx*.12,-.42-wip+sy*.05);g.rotate(a);if(cx<0)g.scale(1,-1);const t=o.schot<.12?-.1:0;g.translate(t,0);
+    if(id==='bo'){g.fillStyle='#c98645';rr(g,.18,-.08,.62,.17,.08);g.fill();g.fillStyle='#8a5526';g.fillRect(.1,-.035,.1,.08);g.fillRect(.78,-.035,.1,.08);}
+    if(id==='piep'){g.fillStyle='#e8f6ff';rr(g,.15,-.12,.42,.24,.08);g.fill();g.fillStyle='#ff5b4d';g.fillRect(.55,-.05,.26,.1);bol(g,.82,0,.08,'#59f3ff');}
+    if(id==='flora'){g.fillStyle='#d2693c';g.beginPath();g.moveTo(.3,-.16);g.lineTo(.66,-.16);g.lineTo(.6,.16);g.lineTo(.36,.16);g.fill();bol(g,.48,-.24,.11,'#ff5fa2');bol(g,.48,-.24,.045,'#ffe45c');}
+    if(id==='kwak'){g.fillStyle='#4a5a8a';rr(g,.1,-.14,.55,.28,.08);g.fill();g.fillStyle='#8fe0ff';rr(g,.6,-.18,.15,.36,.05);g.fill();}
+    if(id==='pinny'){bol(g,.48,0,.18,'#dcecff');bol(g,.44,-.05,.08,'#fff');}
+    if(id==='vonk'){bol(g,.5,0,.18,'#ff9d1f');bol(g,.52,.02,.1,'#ffe45c');}
+    if(id==='toeter'){g.fillStyle='#ffc62e';g.fillRect(.12,-.05,.45,.1);g.beginPath();g.moveTo(.5,-.06);g.lineTo(.82,-.21);g.lineTo(.82,.21);g.lineTo(.5,.06);g.fill();bol(g,.82,0,.06,'#b87400',.2);}
+    if(id==='rots'){bol(g,.48,0,.23,'#5c6673');bol(g,.45,-.05,.15,'#8d98a5');}
+    if(id==='plop'){g.fillStyle='#d9f7ff';g.fillRect(.42,-.28,.12,.18);bol(g,.48,.03,.18,'#d9f7ff');bol(g,.48,.07,.14,'#6fdc48');}
+    if(id==='zoem'){g.fillStyle='#2c1033';rr(g,.15,-.09,.38,.18,.06);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(.53,-.08);g.lineTo(.82,0);g.lineTo(.53,.08);g.fill();}
+    g.restore();};
+  if(sy<0)wapen();
+  g.save();g.translate(0,-wip);
+  // staart, lijf en hoofd
+  if(id==='vonk'){g.save();g.translate(-cx*.25,-.25);g.rotate(cx<0?-.6:.6+Math.PI);bol(g,.22,0,.27,'#f0642b',.14);bol(g,.42,0,.11,'#fff',.09);g.restore();}
+  if(id==='zoem'){const f=Math.sin((o.t||0)*45)*.12;for(const q of[-1,1]){g.save();g.translate(q*.24,-.5);g.rotate(q*(-.5+f));bol(g,q*.2,0,.27,'#e8fbffd0',.15);g.restore();}}
+  bol(g,0,-.33,id==='rots'?.38:.31,K[0],id==='rots'?.32:.29);
+  if(id==='zoem'){g.fillStyle='#2c1033';rr(g,-.3,-.4,.6,.08,.03);g.fill();rr(g,-.27,-.24,.54,.08,.03);g.fill();}
+  if(id==='toeter'&&!rug)for(let i=0;i<5;i++)bol(g,-.16+i*.08+ex*.4,-.5+Math.sin(i*Math.PI/4)*.07,.045,'#fff');
+  if(id==='rots')for(const[x,y]of[[-.2,-.42],[.17,-.24]])bol(g,x,y,.07,'#6fc06a',.045);
+  if(id==='plop'&&!rug){g.strokeStyle='#c9d3dc';g.lineWidth=.04;g.beginPath();g.moveTo(ex*.6,-.55);g.lineTo(ex*.6,-.08);g.stroke();bol(g,ex*.6,-.5,.08,'#ff5b4d',.05);}
+  if(id==='bo'&&!rug){g.fillStyle='#ff7f6e';rr(g,-.16+ex*.5,-.42,.32,.34,.08);g.fill();}
+  if(id==='piep'){bol(g,ex,-.32,.09,'#59f3ff');}
+  if(id==='flora'&&!rug){g.fillStyle='#ffe08a';rr(g,-.17+ex*.5,-.38,.34,.28,.09);g.fill();}
+  if(id==='kwak'&&!rug){g.fillStyle='#fff';g.fillRect(-.03+ex*.6,-.5,.06,.4);bol(g,.1+ex*.6,-.36,.035,'#ffd23c');bol(g,.1+ex*.6,-.22,.035,'#ffd23c');}
+  if((id==='pinny'||id==='vonk')&&!rug)bol(g,ex*.6,-.29,.2,'#fff',.21);
+  const hy=-.86;
+  if(id==='vonk')for(const s of[-1,1]){g.fillStyle='#f0642b';g.beginPath();g.moveTo(s*.12,hy-.25);g.lineTo(s*.38,hy-.52);g.lineTo(s*.38,hy-.05);g.fill();g.fillStyle='#5a2413';g.beginPath();g.moveTo(s*.24,hy-.3);g.lineTo(s*.35,hy-.45);g.lineTo(s*.35,hy-.2);g.fill();}
+  if(id==='flora'){bol(g,-cx*.12,hy+.05,.4,'#a8431f',.42);}
+  if(id==='piep'){g.fillStyle=K[1];rr(g,-.38,hy-.3,.76,.6,.17);g.fill();g.strokeStyle='#274b7a';g.lineWidth=.05;g.beginPath();g.moveTo(0,hy-.3);g.lineTo(0,hy-.5);g.stroke();bol(g,0,hy-.53,.08,o.schot<.3?'#fff':'#ff5b4d');bol(g,-.4,hy,.07,'#3a7bd5',.13);bol(g,.4,hy,.07,'#3a7bd5',.13);}
+  else if(id==='rots'){g.fillStyle=K[1];g.beginPath();for(const[x,y]of[[-.36,.2],[-.42,-.12],[-.22,-.36],[.15,-.4],[.4,-.18],[.38,.18],[.16,.33],[-.18,.33]])g.lineTo(x,hy+y);g.closePath();g.fill();bol(g,-.18,hy-.26,.15,'#6fc06a',.08);}
+  else{if(id==='toeter'){bol(g,0,hy-.4,.2,'#d9d3e6');bol(g,0,hy-.04,.42,'#d9d3e6',.4);}
+    bol(g,0,hy,.37,rug&&id!=='pinny'&&id!=='kwak'&&id!=='vonk'&&id!=='zoem'?{bo:'#7b4a2a',flora:'#a8431f',toeter:'#d9d3e6',plop:'#e9edf0'}[id]:K[1],.35);}
+  if(id==='plop')for(const q of[-1,1])bol(g,q*.36,hy-.12,.16,'#e9edf0',.2);
+  if(id==='zoem')for(const q of[-1,1]){g.strokeStyle='#2c1033';g.lineWidth=.045;g.beginPath();g.moveTo(q*.12,hy-.3);g.quadraticCurveTo(q*.15,hy-.5,q*.27,hy-.52);g.stroke();bol(g,q*.27,hy-.52,.06,'#2c1033');}
+  if(!rug){
+    if(id==='piep'){g.fillStyle='#17335c';rr(g,-.27+ex,hy-.17+ey,.54,.32,.12);g.fill();for(const s of[-1,1])bol(g,s*.12+ex*1.2,hy-.02+ey,.055,'#59f3ff',.085);}
+    else{
+      if(id==='pinny')for(const s of[-1,1])bol(g,s*.13+ex*.7,hy+.03+ey,.19,'#fff',.22);
+      if(id==='vonk')bol(g,ex,hy+.14+ey,.24,'#fff',.15);
+      for(const s of[-1,1]){const x=s*.14+ex;bol(g,x,hy-.02+ey,.085,'#fff',.11);bol(g,x+cx*.03,hy+ey,.05,INK,.07);bol(g,x+cx*.03+.015,hy-.03+ey,.018,'#fff');}
+      if(id==='kwak'){bol(g,ex*1.7,hy+.14+ey,.19,'#ff8a1f',.09);bol(g,ex*1.7,hy+.19+ey,.13,'#d96a0c',.05);}
+      else if(id==='pinny'){g.fillStyle='#ffa726';g.beginPath();g.moveTo(-.08+ex*1.4,hy+.08+ey);g.lineTo(.08+ex*1.4,hy+.08+ey);g.lineTo(ex*1.6,hy+.2+ey);g.fill();}
+      else if(id==='vonk'){bol(g,ex*1.6,hy+.11+ey,.055,INK,.04);}
+      else{bol(g,-.23+ex,hy+.12+ey,.06,'#ff9d8a',.04);bol(g,.23+ex,hy+.12+ey,.06,'#ff9d8a',.04);g.strokeStyle=INK;g.lineWidth=.035;g.lineCap='round';g.beginPath();g.arc(ex*1.2,hy+.1+ey,.08,.2,Math.PI-.2);g.stroke();
+        if(id==='bo'){bol(g,-.07+ex*1.2,hy+.1+ey,.08,'#7b4a2a',.035);bol(g,.07+ex*1.2,hy+.1+ey,.08,'#7b4a2a',.035);}}
+    }
+    if(id==='plop')for(const q of[-1,1]){g.strokeStyle='#2c1033';g.lineWidth=.035;g.beginPath();g.arc(q*.14+ex,hy-.01+ey,.13,0,TAU);g.stroke();}
+    if(id==='rots'){g.fillStyle='#5c6673';g.fillRect(-.26+ex,hy-.17+ey,.52,.06);}
+    if(id==='toeter')for(const q of[-1,1])bol(g,q*.36,hy+.16,.05,'#ffc62e');
+    if(kl.id==='nacht'){g.fillStyle='#14102b';rr(g,-.28+ex,hy-.12+ey,.25,.18,.06);g.fill();rr(g,.03+ex,hy-.12+ey,.25,.18,.06);g.fill();g.fillRect(-.1+ex,hy-.09+ey,.2,.05);g.fillStyle='#8f7dff';g.fillRect(-.23+ex,hy-.08+ey,.08,.04);g.fillRect(.08+ex,hy-.08+ey,.08,.04);}
+  }
+  // hoeden
+  if(kl.id==='feest'){g.fillStyle='#2f9bff';g.beginPath();g.moveTo(-.24,hy-.26);g.lineTo(0,hy-.8);g.lineTo(.24,hy-.26);g.fill();bol(g,-.05,hy-.42,.05,'#ffe45c');bol(g,.07,hy-.55,.045,'#fff');bol(g,.1,hy-.35,.045,'#ff4fa0');bol(g,0,hy-.8,.09,'#ffe45c');}
+  else if(kl.id==='goud'){g.fillStyle='#ffc62e';g.beginPath();for(const[x,y]of[[-.28,-.24],[-.33,-.58],[-.14,-.42],[0,-.66],[.14,-.42],[.33,-.58],[.28,-.24]])g.lineTo(x,hy+y);g.fill();for(const q of[-1,0,1])bol(g,q*.15,hy-.32,.045,q?'#2f9bff':'#ff3b4e');}
+  else{
+  if(id==='bo'){for(const[x,y]of[[-.2,-.46],[.2,-.46],[0,-.54]])bol(g,x,hy+y,.2,'#fff');g.fillStyle='#fff';rr(g,-.29,hy-.44,.58,.23,.05);g.fill();g.fillStyle='#e6d9ee';g.fillRect(-.29,hy-.27,.58,.05);}
+  if(id==='flora'){bol(g,0,hy-.23,.47,'#ffd45e',.14);bol(g,0,hy-.32,.27,'#ffe08a',.19);for(let i=0;i<5;i++)bol(g,.25+Math.cos(i*TAU/5)*.07,hy-.27+Math.sin(i*TAU/5)*.07,.05,'#ff5fa2');bol(g,.25,hy-.27,.045,'#fff');}
+  if(id==='kwak'){g.fillStyle='#23336b';g.beginPath();g.moveTo(-.46,hy-.2);g.quadraticCurveTo(-.3,hy-.62,0,hy-.6);g.quadraticCurveTo(.3,hy-.62,.46,hy-.2);g.quadraticCurveTo(0,hy-.36,-.46,hy-.2);g.fill();if(!rug){bol(g,ex*.4,hy-.43,.075,'#ffd23c');}}
+  if(id==='pinny'){g.strokeStyle='#ff5b4d';g.lineWidth=.07;g.beginPath();g.arc(0,hy-.03,.38,Math.PI*1.08,Math.PI*1.92);g.stroke();for(const s of[-1,1])bol(g,s*.38,hy+.02,.1,'#ff5b4d',.13);g.fillStyle='#ff5b4d';rr(g,-.27,hy+.28,.54,.11,.05);g.fill();}
+  if(id==='vonk'){g.fillStyle='#ffe45c';for(const s of[-1,0,1]){g.beginPath();g.moveTo(s*.11-.08,hy-.3);g.lineTo(s*.16,hy-.52-(s?0:.08));g.lineTo(s*.11+.08,hy-.3);g.fill();}}
+  }
+  g.restore();
+  if(sy>=0)wapen();
+}
+function tekenKogel(g,k){
+  g.save();g.translate(k.x,k.y-.35-(k.z||0));
+  if(k.lob){g.rotate(k.t*8);if(k.soort==='taart'){bol(g,0,0,.6,'#e9a95c');bol(g,0,0,.5,'#ffb3d6');for(let i=0;i<6;i++)bol(g,Math.cos(i)*.32,Math.sin(i)*.32,.09,'#ff3b4e');bol(g,0,0,.13,'#fff');}
+    else if(k.soort==='fles'||k.soort==='reuzenfles'){const q=k.super?2.4:1;g.scale(q,q);g.fillStyle='#d9f7ff';g.fillRect(-.06,-.3,.12,.2);bol(g,0,.02,.2,'#d9f7ff');bol(g,0,.05,.16,'#6fdc48');bol(g,-.05,0,.04,'#fff');}
+    else{g.fillStyle='#d2693c';g.fillRect(-.2,-.16,.4,.34);bol(g,0,-.22,.15,'#ff5fa2');bol(g,0,-.22,.06,'#ffe45c');}}
+  else{g.rotate(k.a);
+    if(k.soort==='brood'){bol(g,0,0,.27,'#c9803a',.17);bol(g,-.02,-.03,.21,'#f0b667',.11);}
+    if(k.soort==='laser'){g.fillStyle='#59f3ff';rr(g,-.45,-.1,.9,.2,.1);g.fill();g.fillStyle='#fff';rr(g,-.35,-.04,.75,.08,.04);g.fill();}
+    if(k.soort==='noot'){g.rotate(-k.a);bol(g,-.05,.1,.13,'#7b35c9',.1);g.fillStyle='#7b35c9';g.fillRect(.03,-.25,.05,.35);g.fillRect(.03,-.25,.18,.08);}
+    if(k.soort==='steen'){bol(g,0,0,.28,'#5c6673',.25);bol(g,-.03,-.05,.19,'#a9b2bd',.16);}
+    if(k.soort==='angel'){g.fillStyle='#2c1033';g.beginPath();g.moveTo(-.28,-.11);g.lineTo(.32,0);g.lineTo(-.28,.11);g.fill();g.fillStyle='#ffd23c';g.fillRect(-.24,-.05,.22,.1);}
+    if(k.soort==='water'){bol(g,-.12,0,.16,'#38b6ff',.1);bol(g,0,0,.16,'#38b6ff');bol(g,.04,-.05,.06,'#fff');}
+    if(k.soort==='sneeuw'){bol(g,0,0,.24,'#b9d4ff');bol(g,.02,-.04,.18,'#fff');}
+    if(k.soort==='vuur'){bol(g,-.2,0,.24,'#ff5b1f',.13);bol(g,0,0,.22,'#ff9d1f');bol(g,.05,0,.12,'#ffe45c');}}
+  g.restore();
+}
+function mikLijn(g){
+  const h=S.ik;if(h.dood||S.klaar)return;
+  let m=null,sup=false;const a=stickStand(stick.super),b=stickStand(stick.mik);
+  if(a&&a.d>.25&&h.superL>=1){m=a;sup=true;}else if(b&&b.d>.25)m=b;else if(!touch&&S.tel<=0&&muis.x)m=muisMik(false);
+  if(!m)return;
+  const s=h.b.schot,id=h.b.sup,gooi=sup?id==='taart':s.lob,rondom=sup&&(id==='tuin'||id==='ijs'||id==='vuurring');
+  const ver=sup?(id==='straal'?14:id==='stoot'?5.3:7.5):h.b.bereik;
+  g.fillStyle=sup?'rgba(255,228,92,.42)':h.ammo>=1?'rgba(255,255,255,.34)':'rgba(255,80,80,.25)';
+  if(!touch)g.globalAlpha=.55;
+  if(rondom){bol(g,h.x,h.y,id==='tuin'?2.7:id==='ijs'?3.4:5,g.fillStyle);}
+  else if(gooi){const d=klem(m.d*ver,1,ver);bol(g,h.x+Math.cos(m.a)*d,h.y+Math.sin(m.a)*d,sup?2.3:s.straal,g.fillStyle);}
+  else{const br=sup?0:s.n>1?s.spreid/2+.03:0;g.beginPath();g.moveTo(h.x,h.y);
+    if(br>.1)g.arc(h.x,h.y,ver,m.a-br,m.a+br);else{const w=sup?.6:.24,nx=-Math.sin(m.a)*w,ny=Math.cos(m.a)*w,ex=h.x+Math.cos(m.a)*ver,ey=h.y+Math.sin(m.a)*ver;g.moveTo(h.x+nx,h.y+ny);g.lineTo(ex+nx,ey+ny);g.lineTo(ex-nx,ey-ny);g.lineTo(h.x-nx,h.y-ny);}
+    g.closePath();g.fill();}
+  g.globalAlpha=1;
+}
+function teken(){
+  const g=ctx,ik=S.ik;
+  const kx=klem(cam.x,Math.min(KB/2,W/2/U-1),Math.max(KB/2,KB-W/2/U+1)),ky=klem(cam.y,Math.min(KH/2,H_/2/U-1.5),Math.max(KH/2,KH-H_/2/U+1.5));
+  const doel=ik.dood&&S.solo?S.H.find(h=>!h.dood)||ik:ik;cam.x+=(doel.x-cam.x)*.14;cam.y+=(doel.y-cam.y)*.14;
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#1c7fb8';g.fillRect(0,0,W,H_);
+  const s=S.schud>0?S.schud*.35:0;
+  g.setTransform(U*dpr,0,0,U*dpr,(W/2-(kx+rnd(-s,s))*U)*dpr,(H_/2-(ky+rnd(-s,s))*U)*dpr);
+  const x0=Math.max(0,Math.floor(kx-W/2/U)-1),x1=Math.min(KB-1,Math.ceil(kx+W/2/U)),y0=Math.max(0,Math.floor(ky-H_/2/U)-1),y1=Math.min(KH-1,Math.ceil(ky+H_/2/U)+1);
+  // eiland in zee
+  g.fillStyle='#4fb6e0';rr(g,-.9,-.9,KB+1.8,KH+2.5,1.2);g.fill();g.fillStyle='#c98f4d';rr(g,-.35,-.35,KB+.7,KH+1.3,.6);g.fill();g.fillStyle='#ffe6ae';rr(g,-.35,-.35,KB+.7,KH+.8,.6);g.fill();
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=kaart[y][x];
+    g.fillStyle=t==='w'?'#39a9dc':(x+y)%2?'#a5e3b4':'#b4ebc0';g.fillRect(x,y,1.02,1.02);
+    if(t==='w'){if(tegel(x+.5,y-.5)!=='w'){g.fillStyle='#7ccb92';g.fillRect(x,y,1.02,.2);}g.fillStyle='rgba(255,255,255,.4)';const p=(S.tijd*.3+x*.37+y*.61)%1;g.fillRect(x+.15+p*.4,y+.55,.3,.05);}}
+  if(!S.solo)for(const[t,k]of[[1-ik.team,'rgba(255,75,90,.25)'],[ik.team,'rgba(47,125,255,.25)']]){g.fillStyle=k;rr(g,KB/2-6,t?.2:KH-2.8,12,2.6,.5);g.fill();}
+  for(const l of S.L)if(l.s==='tuin'){g.globalAlpha=Math.min(1,(l.d-l.t)*2)*.5;bol(g,l.x,l.y,l.r,l.van.team===ik.team?'#7dffb0':'#ff9d9d');g.globalAlpha=1;for(let i=0;i<14;i++){const a=i*2.4,r=l.r*Math.sqrt((i+.5)/14),z=Math.min(1,l.t*4-i*.1);if(z<=0)continue;bol(g,l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.16*z,i%2?'#ff7fb4':'#fff');bol(g,l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.07*z,'#ffd23c');}}
+  for(const k of S.K)if(k.lob){g.strokeStyle=k.van.team===ik.team?'rgba(255,255,255,.7)':'rgba(255,50,70,.8)';g.lineWidth=.07;g.beginPath();g.arc(k.x1,k.y1,k.straal,0,TAU);g.stroke();}else bol(g,k.x,k.y,.15,'rgba(20,20,60,.15)',.08);
+  mikLijn(g);
+  for(const p of S.P){const z=Math.sin(S.tijd*4+p.x)*.06;bol(g,p.x,p.y+.12,.2,'rgba(20,20,60,.2)',.08);g.fillStyle='#fff';rr(g,p.x-.17,p.y-.42+z,.34,.5,.09);g.fill();g.fillStyle='#17c88f';rr(g,p.x-.13,p.y-.36+z,.26,.4,.06);g.fill();g.fillStyle='#fff';g.fillRect(p.x-.05,p.y-.5+z,.1,.09);g.font='900 .3px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('+',p.x,p.y-.15+z);}
+  // per rij, zodat je achter blokken langs loopt
+  const rijen=new Map(),bij=(y,f)=>{const r=y|0;if(!rijen.has(r))rijen.set(r,[]);rijen.get(r).push([y,f]);};
+  for(const d of S.D)bij(d.y,()=>g.drawImage(doosS(),d.x-.55+(d.schud>0?Math.sin(d.schud*90)*.05:0),d.y-.85,1.1,1.3));
+  for(const h of S.H)if(!h.dood&&(h.team===ik.team||ziet(ik,h)))bij(h.y,()=>poppetje(g,h));
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++)if(kaart[y][x]==='#')g.drawImage(blok(x,y),x,y-.45,1,1.5);
+    (rijen.get(y)||[]).sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+    for(let x=x0;x<=x1;x++)if(kaart[y][x]==='b'){g.globalAlpha=!ik.dood&&Math.hypot(x+.5-ik.x,y+.5-ik.y)<2.3?.55:1;g.drawImage(struik((x*5+y*3)%7<2?1:0),x-.15,y-.4,1.3,1.5);g.globalAlpha=1;}
+  }
+  for(const h of S.H)if(!h.dood&&(h.team===ik.team||ziet(ik,h)))balk(g,h);
+  for(const k of S.K)tekenKogel(g,k);
+  for(const l of S.L){const p=l.t/l.d;if(l.s==='ring'){g.globalAlpha=1-p;g.strokeStyle=l.k;g.lineWidth=.35*(1-p)+.05;g.beginPath();g.arc(l.x,l.y,l.r*Math.min(1,p*1.6),0,TAU);g.stroke();g.globalAlpha=1;}
+    if(l.s==='straal'){g.save();g.translate(l.x,l.y-.35);g.rotate(l.a);g.globalAlpha=1-p;g.fillStyle=l.k;g.fillRect(.4,-.55*(1-p),l.L,1.1*(1-p));g.fillStyle='#fff';g.fillRect(.4,-.2*(1-p),l.L,.4*(1-p));g.restore();}}
+  for(const v of S.V){g.globalAlpha=1-v.t/v.d;bol(g,v.x,v.y,v.r,v.k);}g.globalAlpha=1;
+  if(S.solo&&S.mist<KB*.74){g.fillStyle='rgba(76,20,120,.5)';g.beginPath();g.rect(-20,-20,KB+40,KH+40);g.arc(KB/2,KH/2,S.mist,0,TAU,true);g.fill();g.strokeStyle='#e7a8ff';g.lineWidth=.12;g.beginPath();g.arc(KB/2,KH/2,S.mist,0,TAU);g.stroke();}
+  for(const t of S.T){const p=Math.max(0,t.t);g.globalAlpha=klem((.8-p)*3,0,1);tekst(g,t.s,t.x,t.y-p*.9,t.g?.55:.4,t.k);g.globalAlpha=1;}
+  g.setTransform(dpr,0,0,dpr,0,0);hud(g);
+}
+function tekst(g,s,x,y,m,k,uitl){g.font='900 '+m+'px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif';g.textAlign=uitl||'center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=m*.24;g.strokeStyle='#3a1240';g.strokeText(s,x,y);g.fillStyle=k;g.fillText(s,x,y);}
+const teamKleur=h=>h.speler?'#2fe39b':h.team===S.ik.team?'#4aa3ff':'#ff4b5a';
+function poppetje(g,h){
+  g.save();g.translate(h.x,h.y+.2);
+  g.strokeStyle=teamKleur(h);g.lineWidth=.07;g.beginPath();g.ellipse(0,0,.45,.22,0,0,TAU);g.stroke();
+  if(inStruik(h))g.globalAlpha=.75;
+  if(h.flits>0)g.scale(1.12,.92);
+  tekenHeld(g,h.b.id,{hoek:h.hoek,loop:h.loop,beweegt:h.beweegt&&h.vast<=0,schot:h.schotT,t:S.tijd,kleding:h.kleding});
+  if(h.vast>0){g.globalAlpha=.6;g.fillStyle='#bfe6ff';rr(g,-.5,-1.35,1,1.45,.15);g.fill();}
+  g.restore();
+}
+function balk(g,h){
+  const x=h.x-.55,y=h.y-1.62;
+  g.fillStyle='#3a1240';rr(g,x-.05,y-.05,1.2,.26,.08);g.fill();g.fillStyle=teamKleur(h);const b=1.1*h.hp/h.max;if(b>.02)g.fillRect(x,y,b,.16);
+  if(h.speler){for(let i=0;i<3;i++){g.fillStyle='#3a1240';g.fillRect(x+i*.375,y+.21,.35,.13);g.fillStyle=h.ammo>=i+1?'#ffb22e':'#a06a3a';g.fillRect(x+.02+i*.375,y+.23,.31*klem(h.ammo-i,0,1),.09);}}
+  if(h.naam)tekst(g,h.naam,h.x,y-.24,.34,'#fff');
+  if(h.kracht){tekst(g,'+'+h.kracht,h.x+.82,y+.08,.3,'#7dffcf');}
+}
+function hud(g){
+  const ik=S.ik,m=klem(W*.045,17,26);
+  if(S.solo)tekst(g,'Nog '+S.H.filter(h=>!h.dood).length+' over',14,28,m,'#fff','left');
+  else{tekst(g,String(S.punten[ik.team]),W/2-62,30,m*1.3,'#7cc0ff');tekst(g,Math.floor(Math.ceil(S.rest)/60)+':'+String(Math.ceil(S.rest)%60).padStart(2,'0'),W/2,30,m*.85,'#fff');tekst(g,String(S.punten[1-ik.team]),W/2+62,30,m*1.3,'#ff7d88');}
+  if(S.tel>0){tekst(g,S.tel>.6?String(Math.ceil((S.tel-.6)/.67)):'Knallen!',W/2,H_*.3,kort()*.18,'#ffe45c');tekst(g,S.solo?'Blijf als laatste over':'Eerste team met 8 knallen wint',W/2,H_*.3+kort()*.15,m,'#fff');}
+  if(S.klaar)tekst(g,uitslag().kort,W/2,H_*.32,kort()*.14,'#ffe45c');
+  else if(ik.dood&&S.solo)tekst(g,'Je kijkt mee tot het potje klaar is',W/2,H_*.2,m,'#fff');
+  else if(ik.dood)tekst(g,'Terug over '+Math.ceil(ik.dood),W/2,H_*.35,m*1.4,'#fff');
+  if(S.solo&&!ik.dood&&Math.hypot(ik.x-KB/2,ik.y-KH/2)>S.mist)tekst(g,'Ga uit de paarse mist!',W/2,H_*.18,m,'#ff9d9d');
+  if(touch){
+    const R=stickR(),t=(s,p,k,a)=>{const o=s?{x:s.ox,y:s.oy}:p,q=stickStand(s);g.globalAlpha=s?.5:.3;bol(g,o.x,o.y,R,'#3a1240');g.globalAlpha=s?.95:a;bol(g,o.x+(q?Math.cos(q.a)*q.d*R:0),o.y+(q?Math.sin(q.a)*q.d*R:0),R*.45,k);g.globalAlpha=1;};
+    t(stick.loop,plekLoop(),'#4aa3ff',.7);t(stick.mik,plekMik(),'#ff5b4d',.7);
+  }
+  const p=touch?plekSuper():{x:W-58,y:H_-58,r:38},vol=ik.superL>=1,z=vol?1+Math.sin(performance.now()/130)*.05:1;
+  const q=stickStand(stick.super),sx=p.x+(q?Math.cos(q.a)*q.d*stickR():0),sy=p.y+(q?Math.sin(q.a)*q.d*stickR():0);
+  bol(g,sx,sy,p.r*z,vol?'#ffe45c':'#3a1240b0');
+  g.strokeStyle=vol?'#fff':'#ffe45c';g.lineWidth=5;g.beginPath();g.arc(sx,sy,p.r*z,-Math.PI/2,-Math.PI/2+TAU*ik.superL);g.stroke();
+  g.fillStyle=vol?'#3a1240':'#ffffff80';g.beginPath();for(let i=0;i<16;i++){const a=i*TAU/16-Math.PI/2,r=p.r*(i%2?.3:.62);g.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r);}g.fill();
+  if(!touch)tekst(g,'E',sx,sy+p.r+11,15,'#fff');
+}
+
+// ── Schermen ──
+let gekozen=heldVan(bew.held);if(!open(gekozen))gekozen=HELDEN[0];
+function losHeld(c,id,o){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),b=Math.round(r.width*d),h=Math.round(r.height*d);if(!b||!h)return;if(c.width!==b||c.height!==h){c.width=b;c.height=h;}
+  const g=c.getContext('2d'),z=Math.min(b/(o.breed||1.9),h/(o.hoog||1.85));g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,b,h);g.setTransform(z,0,0,z,b/2,h*(o.voet||.88));
+  if(o.podium){g.fillStyle='#c98645';g.beginPath();g.ellipse(0,.2,.95,.3,0,0,TAU);g.fill();g.fillStyle='#f8d79b';g.beginPath();g.ellipse(0,.08,.95,.3,0,0,TAU);g.fill();g.strokeStyle=heldVan(id).kleur;g.lineWidth=.06;g.beginPath();g.ellipse(0,.08,.8,.23,0,0,TAU);g.stroke();}
+  tekenHeld(g,id,{hoek:o.hoek??.9,loop:0,schot:9,t:o.t||0,kleding:o.kleding});}
+function menuToon(){
+  const h=gekozen;$('naamKnop').textContent=bew.naam||'Kies je naam';$('rang').innerHTML=rangHtml();$('munten').innerHTML='<i></i>'+bew.munten+' muntjes';$('stenen').innerHTML='<i class="steen"></i>'+bew.stenen+' krachtstenen';$('superKnop').style.display=bew.supersters?'flex':'none';$('superKnop').textContent='Superster openen ('+bew.supersters+')';
+  $('geluid').textContent=bew.geluid?'Geluid aan':'Geluid uit';
+  $('doosKnop').style.display=bew.dozen||bew.doos?'flex':'none';$('doosKnop').textContent='Superdoos openen ('+(bew.dozen+(bew.doos?1:0))+')';
+  $('kleren').style.display=open(h)?'flex':'none';$('kleren').innerHTML=KLEDING.map(k=>`<button data-k="${k.id}" class="${(bew.aan[h.id]||'')===k.id?'aan':''}" ${heeftK(h.id,k.id)?'':'disabled'}>${k.naam}${heeftK(h.id,k.id)?'':'<br>op slot'}</button>`).join('');
+  $('heldNaam').textContent=h.naam+' · level '+lvl(h.id);$('heldTekst').textContent=h.tekst;
+  const L=lvl(h.id),x=1+(L-1)*.08,u=$('upgrade'),m=KOST_M[L-1],t=KOST_S[L-1];
+  u.style.display=open(h)?'block':'none';u.disabled=L>=MAXLVL||bew.munten<m||bew.stenen<t;
+  u.textContent=L>=MAXLVL?'Helemaal sterk! Hoogste level':'Sterker maken naar level '+(L+1)+': '+m+' muntjes en '+t+' stenen';
+  const s=h.schot;$('stats').innerHTML=[['Leven',h.hp*x/10000],['Kracht',s.dmg*(s.n||1)*x/3090],['Snelheid',(h.snel-2)/1.75],['Bereik',h.bereik/9.5]].map(([n,v])=>`<div class="stat"><span>${n}</span><i><b style="width:${Math.round(v*100)}%"></b></i></div>`).join('');
+  $('helden').innerHTML=HELDEN.map(k=>`<button data-id="${k.id}" class="${k===h?'aan':''} ${open(k)?'':'slot'}" aria-label="${k.naam}${open(k)?'':', nog op slot'}"><canvas></canvas>${open(k)?'':`<span>Op slot</span>`}</button>`).join('');
+  document.querySelectorAll('#helden button').forEach(b=>losHeld(b.firstChild,b.dataset.id,{breed:1.45,hoog:1.7,voet:.93,kleding:bew.aan[b.dataset.id]}));
+  for(const w of['modus','niveau'])document.querySelectorAll('#'+w+' button').forEach(b=>b.classList.toggle('aan',b.dataset.v===String(bew[w])));
+  $('start').disabled=!open(h)&&bew.munten<h.prijs;$('start').textContent=open(h)?'Spelen':'Kopen voor '+h.prijs+' muntjes';
+  $('uitleg').textContent=uitlegTekst();
+}
+const uitlegTekst=()=>touch?'Links slepen is lopen. Rechts tikken is schieten, rechts slepen is zelf mikken. De ronde knop is je superknal als hij geel is. In de struiken ziet niemand je.':'Lopen met de pijltjes of WASD. Mikken en schieten met de muis, of schieten met spatie. Superknal met E of de rechter muisknop. In de struiken ziet niemand je.';
+function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
+function begin(gasten){ss=null;geluidKlaar();bew.held=gekozen.id;bewaar();maat();nieuwSpel(Array.isArray(gasten)?gasten:null);startBeeld();}
+function startBeeld(){bezig=true;gepauzeerd=false;scherm(null);if(document.activeElement)document.activeElement.blur();}
+function pauze(aan){if(!bezig||S.klaar)return;gepauzeerd=aan&&!net;stick.loop=stick.mik=stick.super=null;toets={};muis.neer=false;$('pauzeTekst').textContent=uitlegTekst();scherm(aan?'pauze':null);}
+const RANGEN=[{naam:'Beginner',w:0},{naam:'Brons',w:3},{naam:'Zilver',w:7},{naam:'Goud',w:12},{naam:'Diamant',w:18},{naam:'Meester',w:25},{naam:'Wereldkampioen 2',w:33},{naam:'Wereldkampioen 1',w:45}];
+const rangNu=()=>RANGEN.filter(x=>x.w<=bew.winst).pop();
+function rangHtml(){const a=rangNu(),n=RANGEN[RANGEN.indexOf(a)+1],nog=n?n.w-bew.winst:0;
+  return `<div class="rang"><b>${a.naam}</b><span>${n?'Nog '+nog+' keer winnen: '+n.naam:'Het hoogste!'}</span><i><u style="width:${n?Math.max(4,Math.round((bew.winst-a.w)/(n.w-a.w)*100)):100}%"></u></i></div>`;}
+function naarMenu(){ss=null;bezig=false;gepauzeerd=false;S=null;scherm('menu');menuToon();}
+// ── Superster: 6 tikken, elke tik kan hem een kleur beter maken ──
+const STERREN=[
+ {naam:'Normaal',k:'#35d07f',d:'#0f8a53',bg:'#0b5a45',munt:25,steen:8},
+ {naam:'Beetje goed',k:'#4aa9ff',d:'#1766c4',bg:'#123c86',munt:60,steen:20},
+ {naam:'Speciaal',k:'#b96bff',d:'#7428bd',bg:'#48157c',munt:130,steen:45},
+ {naam:'Super',k:'#ff5b6b',d:'#b81f3c',bg:'#7d1230',munt:180,steen:60},
+ {naam:'Zeldzaam',k:'#ffd23c',d:'#d98a00',bg:'#a85308',munt:300,steen:100},
+ {naam:'Ultra',k:'#ff8df0',d:'#2fd3ff',bg:'#23105c',munt:600,steen:200}];
+const KANS=1/3;let ss=null;
+function superOpen(){
+  if(!bew.supersters)return;geluidKlaar();bezig=false;S=null;ss={soort:'ster',rij:[],rang:0,over:6,t:0,schok:0,flits:0,prijs:null,deel:[]};
+  scherm('super');superTekst();$('sterVeld').focus({preventScroll:true});
+}
+function superTekst(){
+  const r=STERREN[ss.rang],p=ss.prijs;
+  $('superKop').textContent=p?p.kop:r.naam;
+  if(ss.soort==='doos'&&!p){$('superKop').textContent='Superdoos';$('superSub').textContent=knippert()?'Het cijfer knippert! Hier zit iets speciaals in.':'Klik op de doos';$('tikken').innerHTML='';$('superKlaar').style.display='none';return;}
+  $('superSub').textContent=p?p.sub:ss.over===6?'Tik op de Superster! Elke tik heeft 1 op 3 kans op een betere kleur.':ss.over?'Nog '+ss.over+(ss.over===1?' tik':' tikken'):'Hij gaat open...';
+  $('tikken').innerHTML=p?'':Array.from({length:6},(_,i)=>'<i class="'+(i<ss.over?'':'op')+'"></i>').join('');
+  $('superKlaar').style.display=p?'inline-block':'none';$('superKlaar').textContent=ss.rij.length?'Volgende ('+ss.rij.length+')':'Verder';
+}
+function superTik(){
+  if(!ss)return;if(ss.prijs){if(ss.t>.45)superVerder();return;}
+  if(ss.soort==='doos')return doosTik();
+  if(!ss.over||ss.t<.25)return;
+  ss.over--;ss.schok=.3;const beter=ss.rang<5&&Math.random()<KANS;
+  if(beter){ss.rang++;ss.flits=.4;GELUID.super();}else piep(300+ss.rang*90,420+ss.rang*90,.1,.12);
+  superSpat(beter?30:9);superTekst();
+  if(!ss.over){const z=ss;setTimeout(()=>{if(ss===z)superPrijs();},900);}
+}
+function superSpat(n){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.4,1.7);ss.deel.push({x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,r:rnd(.02,.05)});}}
+// Prijzen: ze worden meteen bewaard, daarna een voor een getoond
+const geefMunt=n=>{bew.munten+=n;return{kop:n+(n===1?' muntje':' muntjes'),sub:'Voor nieuwe knokkers en upgrades.',soort:'munt'};};
+const geefSteen=n=>{bew.stenen+=n;return{kop:n+' krachtstenen',sub:'Hiermee maak je een knokker sterker.',soort:'steen'};};
+function geefKnokker(){const d=HELDEN.filter(h=>!open(h));if(!d.length)return null;const h=kies(d);bew.vrij.push(h.id);gekozen=h;return{kop:h.naam+'!',sub:'Een nieuwe knokker is van jou.',held:h.id};}
+function geefKleding(){const d=[];for(const h of HELDEN)for(const k of KLEDING)if(open(h)&&!heeftK(h.id,k.id))d.push([h,k]);if(!d.length)return null;
+  const[h,k]=kies(d);bew.kleding.push(h.id+':'+k.id);bew.aan[h.id]=k.id;gekozen=h;return{kop:'Nieuwe kleding!',sub:k.naam+' voor '+h.naam+'. Hij heeft het meteen aan.',held:h.id,kleding:k.id};}
+const geefSpeciaal=()=>(Math.random()<.5?geefKnokker()||geefKleding():geefKleding()||geefKnokker())||geefMunt(60);
+const meer=(f,n)=>{const l=[];for(let i=0;i<n;i++){const p=f();if(p)l.push(p);}return l;};
+function sterPrijzen(rang){
+  const r=STERREN[rang],q=Math.random(),gewoon=()=>Math.random()<.5?geefMunt(r.munt):geefSteen(r.steen);
+  if(rang<3)return[gewoon()];
+  if(rang===3)return[q<.6?geefSpeciaal():gewoon()];
+  if(rang===4){
+    if(q<.25){const p=geefMunt(1);p.sub='Pech! Dat kan ook gebeuren bij geel.';return[p];}
+    bew.dozen++;return[geefSpeciaal(),geefMunt(r.munt),geefSteen(r.steen),{kop:'Een Superdoos!',sub:'Die kun je zo openmaken.',soort:'doos'}];}
+  const l=q<.34?meer(geefKnokker,5):q<.67?meer(geefKleding,5):meer(geefKnokker,1);
+  while(l.length<(q<.67?5:1))l.push(geefMunt(r.munt/5|0)); // alles al gewonnen: muntjes erbij
+  return l;
+}
+function superPrijs(){
+  const l=sterPrijzen(ss.rang);bew.supersters--;bewaar();ss.rij=l;GELUID.boem();toonPrijs();
+}
+function toonPrijs(){ss.prijs=ss.rij.shift();ss.t=0;ss.flits=.35;ss.deel=[];superSpat(45);if(ss.prijs.held)GELUID.win();else GELUID.pak();superTekst();}
+function superVerder(){
+  if(ss.rij.length)return toonPrijs();
+  if(ss.soort==='doos'&&bew.doos){ss.prijs=null;ss.t=0;superTekst();return;}
+  if(ss.soort==='ster'&&bew.supersters)return superOpen();
+  if(bew.dozen||bew.doos)return doosOpen();
+  if(bew.supersters)return superOpen();
+  ss=null;net?naarGroep():naarMenu();
+}
+// ── Superdoos: 5 of 10 klikken. Knippert het cijfer, dan zit er kleding of een knokker in ──
+function doosOpen(){
+  if(!bew.doos){if(!bew.dozen)return;bew.dozen--;const n=Math.random()<.5?5:10,k=new Set();while(k.size<n/5)k.add(1+(Math.random()*n|0));bew.doos={over:n,knipper:[...k]};bewaar();}
+  geluidKlaar();bezig=false;S=null;ss={soort:'doos',rij:[],rang:0,over:0,t:0,schok:0,flits:0,prijs:null,deel:[]};scherm('super');superTekst();$('sterVeld').focus({preventScroll:true});
+}
+const knippert=()=>bew.doos&&bew.doos.knipper.includes(bew.doos.over);
+function doosTik(){
+  if(ss.t<.2||!bew.doos)return;
+  const p=knippert()?geefSpeciaal():Math.random()<.65?geefMunt(5+(Math.random()*21|0)):geefSteen(3+(Math.random()*8|0));
+  if(--bew.doos.over<=0)bew.doos=null;bewaar();ss.rij=[p];toonPrijs();
+}
+function doosVorm(g){
+  g.lineJoin='round';g.fillStyle=g.strokeStyle='#3a1240';g.lineWidth=.14;rr(g,-.72,-.3,1.44,1.05,.12);g.fill();g.stroke();rr(g,-.82,-.62,1.64,.42,.12);g.fill();g.stroke();
+  g.fillStyle='#1f9bd8';rr(g,-.72,-.3,1.44,1.05,.12);g.fill();g.fillStyle='#167cb3';g.fillRect(-.72,-.24,1.44,.12);g.fillStyle='#38bdf5';rr(g,-.82,-.62,1.64,.42,.12);g.fill();
+  g.fillStyle='#ffe45c';g.fillRect(-.6,-.62,.17,1.37);g.fillRect(.43,-.62,.17,1.37);g.save();g.translate(0,-.62);g.fillStyle='#ffe45c';g.strokeStyle='#d98a00';g.lineWidth=.05;sterPad(g,.3);g.fill();g.stroke();g.restore();
+}
+function sterPad(g,r){g.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-Math.PI/2,q=i%2?r*.56:r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q);}g.closePath();}
+function superTeken(dt){
+  const c=$('sterVeld'),d=Math.min(2,devicePixelRatio||1),b=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(c.width!==b||c.height!==h){c.width=b;c.height=h;}
+  const g=c.getContext('2d'),r=ss.soort==='doos'?{k:'#38bdf5',d:'#167cb3',bg:'#0a4a78'}:STERREN[ss.rang],z=Math.min(b*.36,h*.27);ss.t+=dt;ss.schok-=dt;ss.flits-=dt;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle=r.bg;g.fillRect(0,0,b,h);g.translate(b/2,h*.38);
+  g.save();g.rotate(ss.t*.25);g.fillStyle=r.k;g.globalAlpha=.22;for(let i=0;i<12;i++){g.rotate(TAU/12);g.beginPath();g.moveTo(0,0);g.lineTo(-b*.12-h*.12,-b-h);g.lineTo(b*.12+h*.12,-b-h);g.fill();}g.restore();
+  g.scale(z,z);const p=ss.prijs;
+  if(p){const q=Math.min(1,ss.t*4);g.save();g.scale(q,q);
+    if(p.held){g.translate(0,.75);g.scale(1.25,1.25);tekenHeld(g,p.held,{hoek:Math.PI/2+Math.sin(ss.t*2)*.7,loop:0,schot:9,t:ss.t,kleding:p.kleding});}
+    else if(p.soort==='doos')doosVorm(g);
+    else for(let i=p.kop.startsWith('1 ')?6:0;i<7;i++){const a=i*TAU/6,x=i<6?Math.cos(a)*.55:0,y=i<6?Math.sin(a)*.4:0;g.save();g.translate(x,y+Math.sin(ss.t*3+i)*.04);
+      if(p.soort==='munt'){bol(g,0,.05,.29,'#b86d0a');bol(g,0,0,.29,'#ffb22e');bol(g,0,0,.21,'#ffd76b');g.fillStyle='#c97a10';sterPad(g,.15);g.fill();}
+      else{g.rotate(.3);g.lineJoin='round';g.fillStyle='#0d7f5b';g.beginPath();for(const[u,v]of[[-.16,-.28],[.16,-.28],[.26,0],[0,.32],[-.26,0]])g.lineTo(u,v);g.fill();g.fillStyle='#2ee6a8';g.beginPath();for(const[u,v]of[[-.12,-.23],[.12,-.23],[.18,0],[0,.24],[-.18,0]])g.lineTo(u,v);g.fill();g.fillStyle='#c9ffec';g.beginPath();for(const[u,v]of[[-.1,-.2],[.02,-.2],[-.04,0],[-.15,0]])g.lineTo(u,v);g.fill();}
+      g.restore();}
+    g.restore();}
+  else if(ss.soort==='doos'){const kn=knippert(),aan=kn&&ss.t*5%1<.5,w=kn?Math.sin(ss.t*30)*.03:Math.sin(ss.t*3)*.015;g.save();g.rotate(w);doosVorm(g);g.restore();
+    tekst(g,String(bew.doos.over),0,.25,aan?.78:.62,aan?'#ff3b4e':'#fff');}
+  else{const k=ss.schok>0?ss.schok:0,m=1+k*.5+Math.sin(ss.t*3)*.03+(ss.over?0:Math.min(.4,ss.t*.02));g.save();g.scale(m,m);g.rotate(Math.sin(ss.t*60)*k*.3+(ss.over?0:Math.sin(ss.t*50)*.05));
+    g.lineJoin='round';g.lineWidth=.3;g.strokeStyle='#3a1240';sterPad(g,.95);g.stroke();g.lineWidth=.16;g.strokeStyle=r.d;sterPad(g,.95);g.stroke();let vul=r.k;if(ss.rang===5){vul=g.createLinearGradient(-.8,-.8,.8,.8);['#ff5b6b','#ffd23c','#4bea9a','#3fc3ff','#c77bff'].forEach((c,i)=>vul.addColorStop(i/4,c));}g.fillStyle=g.strokeStyle=vul;g.lineWidth=.1;sterPad(g,.88);g.fill();g.stroke();
+    g.globalAlpha=.35;bol(g,-.18,-.42,.2,'#fff',.1);g.globalAlpha=1;
+    for(const s of[-1,1]){bol(g,s*.2,-.05,.1,'#fff',.14);bol(g,s*.2,-.02,.06,'#2c1033',.09);bol(g,s*.2+.02,-.06,.025,'#fff');bol(g,s*.36,.13,.08,'#ffffff66',.05);}
+    g.strokeStyle='#2c1033';g.lineWidth=.05;g.lineCap='round';g.beginPath();g.arc(0,.1,.14+ss.rang*.015,.15,Math.PI-.15);g.stroke();
+    if(ss.rang===5){g.fillStyle='#fff';g.strokeStyle='#d98a00';g.lineWidth=.04;g.beginPath();for(const[x,y]of[[-.3,-.72],[-.36,-1.12],[-.13,-.92],[0,-1.2],[.13,-.92],[.36,-1.12],[.3,-.72]])g.lineTo(x,y);g.closePath();g.fill();g.stroke();}
+    g.restore();}
+  for(const v of ss.deel){v.t+=dt;v.x+=v.vx*dt*1.8;v.y+=v.vy*dt*1.8;g.globalAlpha=Math.max(0,1-v.t);bol(g,v.x,v.y,v.r*1.3,v.t*9%2<1?'#fff':r.k);}g.globalAlpha=1;ss.deel=ss.deel.filter(v=>v.t<1);
+  if(ss.flits>0){g.setTransform(1,0,0,1,0,0);g.globalAlpha=Math.min(.85,ss.flits*1.8);g.fillStyle='#fff';g.fillRect(0,0,b,h);g.globalAlpha=1;}
+}
+function uitslag(){
+  if(S.solo){const p=S.plaats;return{win:p<=3,kort:p===1?'Gewonnen!':'Plek '+p,munt:[0,40,30,25,20,12,10,8,5][p],ster:p<=3?1:0,t:p===1?'Jij bleef als laatste over!':p<=3?'Nummer '+p+' van de 8. Bij de beste 3 heb je gewonnen!':'Je werd nummer '+p+' van de 8. Bij de beste 3 win je.'};}
+  const a=S.punten[S.ik.team],b=S.punten[1-S.ik.team];return{win:a>b,kort:a>b?'Gewonnen!':a===b?'Gelijkspel':'Verloren',munt:a>b?35:a===b?20:10,ster:a>b?1:0,t:'Jullie hadden '+a+' knallen, de anderen '+b+'.'};
+}
+function toonEinde(){
+  const u=uitslag();bezig=false;bew.munten+=u.munt;bew.supersters+=u.ster;let doos=false;if(u.win){bew.winst++;GELUID.win();if(bew.winst%3===0){bew.dozen++;doos=true;}}bewaar();
+  $('eindeKop').textContent=u.kort;
+  $('eindeTekst').textContent=u.t+' Jij had er zelf '+S.ik.kills+'. Je krijgt '+u.munt+' muntjes'+(u.ster?' en een Superster!':'.')+(doos?' En ook een Superdoos!':u.win?' Nog '+(3-bew.winst%3)+' keer winnen voor een Superdoos.':'');
+  const ra=rangNu();if(u.win&&RANGEN.some(x=>x.w===bew.winst)){bew.dozen++;$('eindeTekst').textContent+=' Je bent nu '+ra.naam+' en krijgt een extra Superdoos!';}bewaar();
+  $('eindeBalk').innerHTML=rangHtml();if(net){net.bezig=false;net.klaarNr=net.nr;}
+  $('naarMenu').textContent=net?'Terug naar de groep':'Naar je knokkers';
+  $('nogEens').textContent=net&&!u.ster?'Klaar':u.ster?'Open je Superster':'Nog een keer';
+  scherm('einde');losHeld($('eindeHeld'),S.ik.b.id,{breed:1.9,hoog:1.75,voet:.92,kleding:S.ik.kleding});
+}
+$('helden').onclick=e=>{const b=e.target.closest('button');if(!b)return;gekozen=heldVan(b.dataset.id);menuToon();};
+for(const w of['modus','niveau'])$(w).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;bew[w]=w==='niveau'?+v:v;bewaar();menuToon();};
+$('start').onclick=()=>{const h=gekozen;if(open(h))return begin();if(bew.munten<h.prijs)return;geluidKlaar();bew.munten-=h.prijs;bew.vrij.push(h.id);bewaar();GELUID.win();menuToon();};
+$('nogEens').onclick=()=>S&&uitslag().ster&&bew.supersters?superOpen():net?naarGroep():begin();
+$('upgrade').onclick=()=>{const id=gekozen.id,L=lvl(id);if(L>=MAXLVL||bew.munten<KOST_M[L-1]||bew.stenen<KOST_S[L-1])return;geluidKlaar();bew.munten-=KOST_M[L-1];bew.stenen-=KOST_S[L-1];bew.lvl[id]=L+1;bewaar();GELUID.win();menuToon();};
+$('superKnop').onclick=superOpen;$('superKlaar').onclick=()=>{if(ss&&ss.prijs&&ss.t>.2)superVerder();};$('doosKnop').onclick=doosOpen;
+$('kleren').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bew.aan[gekozen.id]=b.dataset.k;bewaar();menuToon();};
+$('sterVeld').addEventListener('pointerdown',superTik);$('sterVeld').onkeydown=e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();superTik();}};
+$('naarMenu').onclick=()=>net?naarGroep():naarMenu();$('stop').onclick=()=>{netWeg();naarMenu();};
+$('verder').onclick=()=>pauze(false);$('pauzeKnop').onclick=()=>pauze(true);
+$('geluid').onclick=()=>{bew.geluid=!bew.geluid;bewaar();geluidKlaar();menuToon();};
+// In de app draait het spel in een venster over Home heen; los geopend gaat Terug naar de app.
+$('terug').onclick=()=>{if(parent!==window)parent.postMessage('arena-dicht','*');else location.href='index.html';};
+addEventListener('resize',()=>{maat();if(!bezig&&$('menu').classList.contains('aan'))menuToon();});
+
+let vorig=0,over=0;
+function lus(nu){
+  requestAnimationFrame(lus);
+  const dt=Math.min(.1,(nu-vorig)/1000);vorig=nu;
+  if(ss){superTeken(dt);return;}
+  if(!S&&!$('menu').classList.contains('aan'))return;
+  if(!S){losHeld($('podium'),gekozen.id,{podium:1,kleding:bew.aan[gekozen.id],breed:2.3,hoog:2.1,voet:.8,hoek:Math.PI/2+Math.sin(nu/1100)*.9,t:nu/1000});return;}
+  if(bezig&&!gepauzeerd){over+=dt;while(over>=1/60&&bezig){stap(1/60);over-=1/60;}}
+  if(S&&!gepauzeerd&&!$('samen').classList.contains('aan'))teken();
+}
+
+// ── Winkel ──
+const PRIJS={ster:100,doos:200,steen:50,kleding:120};let waren=[];
+function winkelToon(){
+  $('winkelMunten').textContent=bew.munten+' muntjes';
+  waren=[{n:'Superster',t:'6 keer tikken',p:PRIJS.ster,s:'ster',koop:()=>{bew.supersters++;}},{n:'Superdoos',t:'5 of 10 klikken',p:PRIJS.doos,s:'doos',koop:()=>{bew.dozen++;}},{n:'20 krachtstenen',t:'Om sterker te worden',p:PRIJS.steen,s:'steen',koop:()=>{bew.stenen+=20;}}];
+  for(const h of HELDEN)if(!open(h))waren.push({n:h.naam,t:'Nieuwe knokker',p:h.prijs,held:h.id,koop:()=>{bew.vrij.push(h.id);gekozen=h;}});
+  for(const h of HELDEN)if(open(h))for(const k of KLEDING)if(!heeftK(h.id,k.id))waren.push({n:k.naam,t:'Kleding voor '+h.naam,p:PRIJS.kleding,held:h.id,k:k.id,koop:()=>{bew.kleding.push(h.id+':'+k.id);bew.aan[h.id]=k.id;gekozen=h;}});
+  $('waren').innerHTML=waren.map((w,i)=>`<div class="waar"><canvas></canvas>${w.n}<small>${w.t}</small><button data-i="${i}" ${bew.munten<w.p?'disabled':''}>${w.p} muntjes</button></div>`).join('');
+  document.querySelectorAll('#waren canvas').forEach((c,i)=>{const w=waren[i];if(w.held)return losHeld(c,w.held,{breed:1.9,hoog:1.7,voet:.93,kleding:w.k});
+    const d=2,b=c.clientWidth*d,h=c.clientHeight*d;c.width=b;c.height=h;const g=c.getContext('2d');g.translate(b/2,h*.54);g.scale(h*.42,h*.42);
+    if(w.s==='ster'){g.fillStyle=g.strokeStyle='#35d07f';g.lineJoin='round';g.lineWidth=.16;sterPad(g,.85);g.fill();g.stroke();for(const q of[-1,1]){bol(g,q*.2,-.05,.1,'#fff',.14);bol(g,q*.2,-.02,.06,'#2c1033',.09);}}
+    else if(w.s==='doos')doosVorm(g);else{g.fillStyle='#0d7f5b';g.beginPath();for(const[u,v]of[[-.45,-.7],[.45,-.7],[.72,0],[0,.8],[-.72,0]])g.lineTo(u,v);g.fill();g.fillStyle='#2ee6a8';g.beginPath();for(const[u,v]of[[-.34,-.58],[.34,-.58],[.5,0],[0,.6],[-.5,0]])g.lineTo(u,v);g.fill();}});
+}
+$('winkelKnop').onclick=()=>{scherm('winkel');winkelToon();$('winkel').scrollTop=0;};$('winkelTerug').onclick=naarMenu;
+$('waren').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=waren[b.dataset.i];if(!w||bew.munten<w.p)return;geluidKlaar();bew.munten-=w.p;w.koop();bewaar();GELUID.win();winkelToon();};
+
+// ── Naam ──
+$('naamKnop').onclick=()=>{scherm('naamVak');$('naamIn').value=bew.naam;$('naamIn').focus();};
+$('naamForm').onsubmit=e=>{e.preventDefault();const n=$('naamIn').value.replace(/\s+/g,' ').trim().slice(0,12);if(!n){$('naamIn').focus();return;}bew.naam=n;bewaar();$('naamIn').blur();naarMenu();};
+
+// ── Samen spelen: via dezelfde gratis openbare doorgeefluiken (MQTT) als de chat en Spring & Loop ──
+// Een speler maakt het potje en rekent alles uit; de anderen sturen hun plek en schoten. Alleen spelinformatie gaat eroverheen.
+let zaal=null,samenTimer=null; // zaal = de lijst met wie er is
+const potjes=new Map(),mensen=new Map();
+function mqttLijn(url,topic,bij,klaar,weg){
+  const tekstB=t=>{const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b];};
+  const pak=(type,body)=>{const len=[];let x=body.length;do{let d=x%128;x=x/128|0;if(x>0)d|=128;len.push(d);}while(x>0);return new Uint8Array([type,...len,...body]);};
+  const v={open:false,dicht:false};let ws,buf=new Uint8Array(0);
+  try{ws=new WebSocket(url,'mqtt');}catch(e){setTimeout(weg,0);return v;}
+  ws.binaryType='arraybuffer';ws.onopen=()=>ws.send(pak(0x10,[...tekstB('MQTT'),4,2,0,30,...tekstB('ra1a-'+Math.random().toString(36).slice(2,12))]));
+  ws.onmessage=e=>{const n=new Uint8Array(e.data),b=new Uint8Array(buf.length+n.length);b.set(buf);b.set(n,buf.length);buf=b;
+    while(buf.length>=2){let m=1,len=0,i=1,d;do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*m;m*=128;}while(d&128);if(buf.length<i+len)return;
+      const type=buf[0]>>4,q=(buf[0]>>1)&3,p=buf.slice(i,i+len);buf=buf.slice(i+len);
+      if(type===2){if(p[1]){ws.close();return;}ws.send(pak(0x82,[0,1,...tekstB(topic),0]));}
+      else if(type===9){v.open=true;v.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]));}catch(_){}},20000);klaar();}
+      else if(type===3){const s=2+((p[0]<<8)|p[1])+(q?2:0);let o=null;try{o=JSON.parse(new TextDecoder().decode(p.slice(s)));}catch(_){}if(o)bij(o);}}};
+  ws.onclose=ws.onerror=()=>{if(v.dicht)return;v.dicht=true;v.open=false;clearInterval(v.ping);weg();};
+  v.stuur=o=>{if(v.open)try{ws.send(pak(0x30,[...tekstB(topic),...new TextEncoder().encode(o)]));}catch(_){}};
+  v.sluit=()=>{v.dicht=true;v.open=false;clearInterval(v.ping);try{ws.send(new Uint8Array([0xE0,0]));ws.close();}catch(_){}};
+  return v;
+}
+function maakLijn(topic,bij){
+  const L={dicht:false,open:0,fout:0,lijnen:new Set()},gezien=new Set();
+  const start=(url,n)=>{if(L.dicht)return;const l=mqttLijn(url,'ryanappz1/arena/v1/'+topic,o=>{
+      if(L.dicht||!o||typeof o!=='object'||o.van===MIJN)return;const k=o.van+':'+o.nr;if(gezien.has(k))return;gezien.add(k);if(gezien.size>1500){let i=0;for(const x of gezien){if(i++>700)break;gezien.delete(x);}}
+      try{bij(o);}catch(e){console.warn('arena-bericht',e);}},
+    ()=>{L.open++;L.telt=1;l.telt=1;samenToon();},()=>{L.lijnen.delete(l);if(l.telt)L.open--;L.fout++;samenToon();setTimeout(()=>start(url,n+1),Math.min(15000,2000*(n+1)));});L.lijnen.add(l);};
+  BROKERS.forEach(u=>start(u,0));
+  L.stuur=o=>{const t=JSON.stringify({...o,van:MIJN,nr:++berichtNr});L.lijnen.forEach(l=>l.stuur&&l.stuur(t));};
+  L.sluit=()=>{L.dicht=true;L.lijnen.forEach(l=>l.sluit&&l.sluit());};
+  return L;
+}
+const naamVan=o=>String(o.naam||'Speler').slice(0,12);
+function samenOpen(){
+  scherm('samen');
+  if(!zaal)zaal=maakLijn('zaal',o=>{if(o.t==='hier')mensen.set(o.van,{naam:naamVan(o),held:o.held,t:Date.now()});if(o.t==='potje')potjes.set(o.van,{naam:naamVan(o),held:o.held,modus:o.modus,n:o.n|0,vol:o.vol,t:Date.now()});if(o.t==='geenpotje')potjes.delete(o.van);samenToon();});
+  if(!samenTimer)samenTimer=setInterval(samenTik,2000);samenTik();samenToon();
+}
+function samenTik(){
+  if(zaal){zaal.stuur({t:'hier',naam:bew.naam,held:gekozen.id});if(net&&net.rol==='maker'&&!net.bezig)zaal.stuur({t:'potje',naam:bew.naam,held:gekozen.id,modus:bew.modus,n:net.spelers.length+1,vol:net.spelers.length+1>=maxS()?1:0});}
+  const nu=Date.now();for(const m of[potjes,mensen])for(const[k,v]of m)if(nu-v.t>8000)m.delete(k);
+  if(net&&!net.bezig){if(net.rol==='maker'){net.spelers=net.spelers.filter(p=>nu-p.t<9000);net.lijn.stuur({t:'groep',modus:bew.modus,l:[ikzelf(),...net.spelers].map(p=>({naam:p.naam,held:p.held,kleding:p.kleding}))});}
+    else{net.lijn.stuur({t:'mee',...ikzelf()});if(nu-net.gehoord>12000){netWeg();$('samenUitleg').textContent='';samenMelding='Het potje is gestopt.';}}}
+  samenToon();
+}
+const maxS=()=>bew.modus==='solo'?8:6;let samenMelding='';
+function samenToon(){
+  if(!$('samen').classList.contains('aan'))return;
+  const st=$('samenStatus'),li=$('samenLijst'),doe=$('samenDoe');li.textContent='';
+  const rij=(p,knop,f)=>{const d=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('b');b.textContent=p.naam;d.append(c,b);if(knop){const k=document.createElement('button');k.textContent=knop;k.onclick=f;d.append(k);}li.append(d);losHeld(c,heldVan(p.held).id,{breed:1.6,hoog:1.75,voet:.94,kleding:p.kleding});};
+  if(net){
+    const l=net.rol==='maker'?[ikzelf(),...net.spelers]:net.groep||[ikzelf()];l.forEach(p=>rij(p));
+    st.textContent=net.rol==='maker'?(net.spelers.length?'Iedereen erbij? Druk op Start.':'Jouw potje staat open. Laat je vriend ook Samen spelen openen en op Doe mee drukken.'):net.gehoord0?'Je doet mee! Wacht tot '+net.naam+' start.':'Verbinden met '+net.naam+'...';
+    doe.style.display=net.rol==='maker'?'block':'none';doe.disabled=!(net.spelers&&net.spelers.length);doe.textContent='Start';
+  }else{
+    potjes.forEach((p,id)=>rij({...p,naam:p.naam+(p.modus==='solo'?' · Laatste over':' · Team')},p.vol?'':'Doe mee',()=>netMee(id,p)));
+    const los=[...mensen].filter(([id])=>!potjes.has(id)).map(([,m])=>m);los.forEach(p=>rij(p));
+    st.textContent=samenMelding||(!zaal||!zaal.telt?(zaal&&zaal.fout>=3?'Geen verbinding. Samen spelen werkt alleen in de echte app op ryanappz1.vercel.app, met internet.':'Verbinden...'):potjes.size?'Kies een potje om mee te doen.':los.length?'Deze spelers zijn er nu ook. Maak een potje, dan kunnen ze meedoen!':'Er is nu niemand anders. Maak een potje en wacht op je vriend.');
+    doe.style.display='block';doe.disabled=!zaal||!zaal.telt;doe.textContent='Zelf een potje maken';
+  }
+  $('samenUitleg').textContent=net&&net.rol!=='maker'?'':bew.modus==='solo'?'Je speelt Laatste over: iedereen tegen elkaar. Dat kies je op het eerste scherm.':'Je speelt Team: de eerste 3 spelers zitten samen in een team. Dat kies je op het eerste scherm.';
+}
+$('samenKnop').onclick=()=>{geluidKlaar();samenMelding='';samenOpen();};
+$('samenTerug').onclick=()=>{if(net){netWeg();samenToon();}else{zaalDicht();naarMenu();}};
+$('samenDoe').onclick=()=>{geluidKlaar();samenMelding='';if(!net){net={rol:'maker',id:MIJN,spelers:[],nr:0,bezig:false,ev:[],lijn:maakLijn('p/'+MIJN,makerBij)};samenTik();}else if(net.spelers.length)makerStart();};
+function zaalDicht(){if(zaal){zaal.sluit();zaal=null;}clearInterval(samenTimer);samenTimer=null;potjes.clear();mensen.clear();}
+function netWeg(){if(!net)return;const n=net;net=null;n.lijn.stuur({t:'weg'});if(zaal&&n.rol==='maker')zaal.stuur({t:'geenpotje'});clearInterval(n.timer);setTimeout(()=>n.lijn.sluit(),400);}
+function naarGroep(){ss=null;S=null;bezig=false;clearInterval(net.timer);net.gehoord=Date.now();net.spelers&&net.spelers.forEach(p=>p.t=Date.now());samenOpen();}
+function netMee(id,p){geluidKlaar();samenMelding='';net={rol:'gast',id,naam:p.naam,gehoord:Date.now(),nr:0,klaarNr:-1,bezig:false,laatst:0,lijn:null};net.lijn=maakLijn('p/'+id,gastBij);samenTik();}
+
+// De maker van het potje
+function makerBij(o){
+  if(!net||net.rol!=='maker')return;
+  let p=net.spelers.find(x=>x.id===o.van);
+  if(o.t==='mee'){const g={id:o.van,naam:naamVan(o),held:heldVan(o.held).id,kleding:o.kleding,lvl:o.lvl,t:Date.now()};if(p)Object.assign(p,g);else if(!net.bezig&&net.spelers.length+1<maxS()){net.spelers.push(g);if(!net.bezig)samenTik();}return;}
+  if(!p)return;p.t=Date.now();
+  if(o.t==='weg'){net.spelers=net.spelers.filter(x=>x!==p);const h=S&&S.H.find(h=>h.gast===o.van);if(h)h.stil=99;samenToon();return;}
+  if(!net.bezig||!S)return;const h=S.H.find(h=>h.gast===o.van);if(!h)return;
+  if(o.t==='wat')return net.lijn.stuur(startBericht());
+  if(o.t==='i'&&[o.x,o.y,o.vx,o.vy].every(Number.isFinite)){if(h.stil>4)h.f++;h.stil=0;h.inv=o;}
+  if(o.t==='v'&&Number.isFinite(o.a)&&Number.isFinite(o.d)&&h.vuur.length<3)h.vuur.push(o);
+}
+function makerStart(){net.nr++;net.bezig=true;net.ev=[];begin(net.spelers.slice(0,maxS()-1));net.lijn.stuur(startBericht());if(zaal)zaal.stuur({t:'geenpotje'});zaalDicht();clearInterval(net.timer);net.timer=setInterval(makerStuur,90);}
+function startBericht(){return{t:'start',n:net.nr,modus:S.solo?'solo':'team',kaart:kaart.map(r=>r.join('')),D:S.D.map(d=>[d.x,d.y,d.nr]),H:S.H.map(h=>({id:h.b.id,naam:h.naam,kleding:h.kleding,team:h.team,x:af(h.x),y:af(h.y),max:h.max,sp:h.gast||(h.speler?MIJN:null)}))};}
+function makerStuur(){
+  if(!net||!S)return;const e=net.ev;net.ev=[];
+  net.lijn.stuur({t:'s',n:net.nr,q:++net.laatsteQ||(net.laatsteQ=1),tel:af(S.tel),m:af(S.mist),r:af(S.rest),tt:af(S.tijd),p:S.punten,k:S.klaar?1:0,P:S.P.map(p=>[af(p.x),af(p.y)]),D:S.D.map(d=>d.nr),e,
+    h:S.H.map(h=>[af(h.x),af(h.y),Math.round(h.hp),h.max,af(h.hoek),af(h.ammo),af(h.superL),h.dood>99?99:af(h.dood),af(Math.max(0,h.vast)),af(Math.max(0,h.traag)),af(Math.max(0,h.snelT)),h.kracht,h.kills,af(Math.min(9,h.schotT)),af(Math.min(9,h.rust)),h.f,h.stoot?1:0])});
+}
+// Iemand die meedoet
+function gastBij(o){
+  if(!net||net.rol!=='gast'||o.van!==net.id)return;net.gehoord=Date.now();net.gehoord0=1;
+  if(o.t==='groep'){net.groep=(Array.isArray(o.l)?o.l:[]).slice(0,8).map(p=>({naam:naamVan(p),held:p.held,kleding:p.kleding}));samenToon();}
+  if(o.t==='weg')return gastKwijt(net.naam+' is gestopt.');
+  if(o.t==='start'&&o.n!==net.klaarNr&&!(net.bezig&&net.nr===o.n))gastStart(o);
+  if(o.t==='s'){if(o.n===net.klaarNr)return;if(!net.bezig||net.nr!==o.n){if(Date.now()-(net.vroeg||0)>700){net.vroeg=Date.now();net.lijn.stuur({t:'wat'});}return;}if(S)gastBeeld(o);}
+}
+function gastKwijt(m){netWeg();S=null;bezig=false;samenMelding=m;samenOpen();}
+function gastStart(o){
+  if(!o.H.some(h=>h.sp===MIJN))return;
+  ss=null;maat();kaart=o.kaart.map(r=>r.split(''));KH=kaart.length;KB=kaart[0].length;const solo=o.modus==='solo';
+  S={solo,H:[],K:[],L:[],V:[],D:o.D.map(d=>({x:d[0],y:d[1],nr:d[2],hp:1,schud:0})),P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[0],plaats:0,tel:2.6};
+  for(const h of o.H){const ik=h.sp===MIJN,x=maakHeld(h.id,h.x,h.y,h.team,ik,{id:h.sp||'pc',naam:h.naam,kleding:h.kleding,lvl:1});x.max=x.hp=h.max;x.tx=h.x;x.ty=h.y;S.H.push(x);if(ik)S.ik=x;}
+  net.nr=o.n;net.bezig=true;net.laatst=0;cam.x=S.ik.x;cam.y=S.ik.y;toets={};stick.loop=stick.mik=stick.super=null;zaalDicht();startBeeld();
+  clearInterval(net.timer);net.timer=setInterval(()=>{const h=S&&S.ik;if(h)net.lijn.stuur({t:'i',x:af(h.x),y:af(h.y),vx:af(h.vx),vy:af(h.vy),f:h.f});},80);
+}
+function gastBeeld(o){
+  if(o.q<=net.laatst)return;net.laatst=o.q;
+  if(Math.abs(S.tel-o.tel)>.3)S.tel=o.tel;S.mist=o.m;S.rest=o.r;S.punten=o.p;S.P=o.P.map(p=>({x:p[0],y:p[1]}));
+  const over=new Set(o.D);S.D=S.D.filter(d=>{if(over.has(d.nr))return true;vonken(d.x,d.y-.3,'#ff5fa2',14);return false;});
+  o.h.forEach((a,i)=>{const h=S.H[i];if(!h)return;const was=h.dood,kr=h.kracht;
+    h.tx=a[0];h.ty=a[1];h.hp=a[2];h.max=a[3];if(!h.speler){h.hoek=a[4];h.schotT=a[13];}else if(Math.abs(h.ammo-a[5])<1.2||h.wacht<-.3)h.ammo=a[5];
+    if(!h.speler||h.schotT>.4)h.superL=a[6];h.dood=a[7];h.vast=a[8];h.traag=a[9];h.snelT=a[10];h.kracht=a[11];h.kills=a[12];h.rust=a[14];h.stoot=a[16]?{}:null;
+    if(h.speler&&a[15]!==h.f){h.f=a[15];h.x=a[0];h.y=a[1];}
+    if((was&&!h.dood)||Math.hypot(h.tx-h.x,h.ty-h.y)>5&&!h.speler){h.x=h.tx;h.y=h.ty;}
+    if(h.speler&&h.kracht>kr){GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}});
+  for(const e of o.e){const h=S.H[e[1]];
+    if(e[0]==='k'&&h){S.K.push({x:e[2]+Math.cos(e[4])*.3,y:e[3]+Math.sin(e[4])*.3,vx:Math.cos(e[4])*e[5],vy:Math.sin(e[4])*e[5],a:e[4],rest:e[6],r:e[7],soort:e[8],van:h,t:0,kleur:h.b.kleur});}
+    if(e[0]==='b'&&h)S.K.push({lob:1,x0:h.x,y0:h.y,x:h.x,y:h.y,x1:e[2],y1:e[3],t:0,d:e[4],straal:e[5],soort:e[6],super:e[7],van:h,kleur:e[8]});
+    if(e[0]==='l'){S.L.push({s:e[1],x:e[2],y:e[3],a:e[4],r:e[5],L:e[6],t:0,d:e[7],van:S.H[e[8]]||S.ik,k:e[9]});if(e[1]==='ring')vonken(e[2],e[3],e[9],30);}
+    if(e[0]==='m'&&kaart[e[2]]){kaart[e[2]][e[1]]='.';vonken(e[1]+.5,e[2]+.2,'#e9b872',6);}
+    if(e[0]==='h'&&h)schadeBeeld(h,e[2],S.H[e[3]],e[4]);}
+  if(!S.klaar){const n=S.H.filter(h=>!h.dood).length;if(S.solo&&S.ik.dood){S.plaats=n+1;S.klaar=.01;}else if(o.k){S.plaats=1;S.klaar=.01;}}
+}
+function gastStap(dt){
+  if(Date.now()-net.gehoord>7000)return gastKwijt('De verbinding met '+net.naam+' is weg.');
+  if(S.tel>0){S.tel-=dt;return;}
+  S.tijd+=dt;S.schud=Math.max(0,S.schud-dt);
+  for(const h of S.H){if(h.dood){if(!S.solo)h.dood=Math.max(.01,h.dood-dt);continue;}
+    tikHeld(h,dt);
+    if(h.speler&&!h.stoot){spelerBestuur(h);beweeg(h,dt);}
+    else{const ox=h.x,oy=h.y,k=Math.min(1,dt*13);h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k;const hk=h.hoek;loopBeeld(h,(h.x-ox)/dt,(h.y-oy)/dt,dt);h.hoek=hk;if(h.stoot)vonken(h.x,h.y,'#8fe0ff',1);}}
+  for(const k of S.K){k.t+=dt;
+    if(k.lob){const p=Math.min(1,k.t/k.d);k.x=k.x0+(k.x1-k.x0)*p;k.y=k.y0+(k.y1-k.y0)*p;k.z=Math.sin(p*Math.PI)*2.2;if(p>=1){k.weg=1;ontplofBeeld(k);}continue;}
+    k.x+=k.vx*dt;k.y+=k.vy*dt;k.rest-=Math.hypot(k.vx,k.vy)*dt;
+    if(k.rest<=0||tegel(k.x,k.y)==='#'||S.H.some(h=>h.team!==k.van.team&&!h.dood&&Math.hypot(h.x-k.x,h.y-k.y)<.4+k.r)||S.D.some(d=>Math.hypot(d.x-k.x,d.y-k.y)<.45+k.r)){k.weg=1;vonken(k.x,k.y,k.kleur,4);}}
+  S.K=S.K.filter(k=>!k.weg);for(const l of S.L)l.t+=dt;S.L=S.L.filter(l=>l.t<l.d);naloop(dt);
+  if(S.klaar){S.klaar+=dt;if(S.klaar>1.7)toonEinde();}
+}
+addEventListener('pagehide',()=>{if(net)net.lijn.stuur({t:'weg'});});
+maat();menuToon();if(!bew.naam)scherm('naamVak');requestAnimationFrame(lus);
+</script></body></html>
