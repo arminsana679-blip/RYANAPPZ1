@@ -17,46 +17,26 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .kop{display:flex;align-items:center;gap:10px;max-width:1060px;margin:0 auto 8px}
 .kop h1{margin:0;flex:1;font-size:clamp(25px,6vw,44px);line-height:1;font-weight:900;color:#fff;text-shadow:0 4px 0 var(--pruim)}
 .rond{min-width:46px;height:46px;border-radius:15px;background:var(--pruim);color:#fff;padding:0 13px;font-size:16px}
-.beurs{max-width:1060px;margin:0 auto 6px;display:flex;flex-wrap:wrap;gap:8px}
-.beurs>*{min-height:44px;border-radius:14px;padding:0 13px;background:var(--room);display:flex;align-items:center;gap:7px;font-size:15px}
-.beurs i{width:18px;height:18px;border-radius:50%;background:#ffb22e;border:3px solid #c97a10}.beurs i.steen{border-radius:4px;background:#17c88f;border-color:#0d7f5b;transform:rotate(45deg) scale(.85)}
-.wie{max-width:1060px;margin:0 auto 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}#naamKnop{background:var(--room);border-radius:14px;padding:0 14px;min-height:50px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rang{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:baseline;background:#3a1240;color:#fff;border-radius:14px;padding:7px 12px 9px;font-size:14px;text-align:left}.rang span{font-size:13px;text-align:right;color:#ffd9cf}.rang i{grid-column:1/-1;height:10px;border-radius:9px;background:#fff3;overflow:hidden}.rang u{display:block;height:100%;border-radius:9px;background:#ffe45c;transition:width .6s}
+.bk b{font-weight:inherit}.rang{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:baseline;background:#3a1240;color:#fff;border-radius:14px;padding:7px 12px 9px;font-size:14px;text-align:left}.rang span{font-size:13px;text-align:right;color:#ffd9cf}.rang i{grid-column:1/-1;height:10px;border-radius:9px;background:#fff3;overflow:hidden}.rang u{display:block;height:100%;border-radius:9px;background:#ffe45c;transition:width .6s}
 #eindeBalk{margin:0 0 14px}
 #winkel,#samen{background:#5b2a86;color:#fff}#waren{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
 #winkelMunten{background:var(--room);color:var(--pruim);display:flex;align-items:center;white-space:nowrap}
 .waar{background:var(--room);color:var(--pruim);border-radius:20px;padding:8px 10px 10px;display:flex;flex-direction:column;text-align:center;font-size:15px}.waar canvas{width:100%;height:112px}.waar small{font-size:13px;flex:1}.waar button{min-height:44px;border-radius:13px;background:var(--munt);margin-top:7px}.waar button:disabled{background:#d8c7b4;opacity:.8}
 .groep{max-width:560px;margin:0 auto}#samenLijst>div{display:flex;align-items:center;gap:10px;background:#ffffff1f;border-radius:16px;padding:8px 12px;margin:8px 0;min-height:60px}#samenLijst canvas{width:46px;height:46px}#samenLijst b{flex:1;overflow:hidden;text-overflow:ellipsis}#samenLijst button{min-height:44px;border-radius:13px;background:var(--munt);color:var(--pruim);padding:0 16px}#samenDoe{color:var(--pruim)}
 #naamIn{width:100%;height:56px;font:inherit;font-size:21px;text-align:center;border:3px solid var(--pruim);border-radius:16px;background:#fff;color:var(--pruim);margin-bottom:10px;-webkit-user-select:text;user-select:text}
-#winkelKnop,#samenKnop{background:#5b2a86!important;color:#fff}
-#superKnop,#doosKnop{background:var(--munt);box-shadow:0 4px 0 #158a69}
 #upgrade{width:100%;min-height:48px;border-radius:15px;background:var(--pruim);color:#fff;margin-top:8px;font-size:15px;padding:6px 10px}#upgrade:disabled{opacity:.55}
 #super.aan{display:block;padding:0;overflow:hidden}#sterVeld{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer;outline:none}
 #superTekst{position:absolute;inset:auto 0 0;padding:0 20px max(26px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;color:#fff}
 #superTekst h2{margin:0;font-size:clamp(30px,8vw,50px);line-height:1.05;font-weight:900;text-shadow:0 4px 0 var(--pruim)}#superTekst p{margin:6px 0 12px;font-size:18px;text-shadow:0 2px 0 var(--pruim)}
 #superTekst .groot{pointer-events:auto;max-width:340px;color:var(--pruim)}#tikken{display:flex;gap:10px;justify-content:center;height:22px}#tikken i{width:20px;height:20px;border-radius:50%;background:#fff}#tikken i.op{background:#0004}
-.vlak{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-#podium{width:100%;height:min(58vh,440px);display:block;position:sticky;top:0}
-.info h2{margin:0;font-size:32px;line-height:1.05;font-weight:900;color:#fff}
-.info p{margin:4px 0 10px;color:var(--pruim)}
-.stat{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:4px 0}
-.stat i{display:block;height:11px;border-radius:9px;background:#0002;overflow:hidden}.stat b{display:block;height:100%;border-radius:9px;background:var(--room)}
-#helden{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-#helden button{position:relative;aspect-ratio:1;border-radius:16px;background:#fff4df;padding:0;overflow:hidden;border:4px solid transparent}
-#helden button.aan{border-color:var(--pruim)}
-#helden canvas{width:100%;height:100%;display:block}
-#helden .slot canvas{filter:brightness(0) opacity(.35)}
-#helden .slot span{position:absolute;inset:auto 0 3px;font-size:13px;text-align:center}
 .keus{display:flex;gap:6px;margin:8px 0;background:#3a124033;border-radius:16px;padding:5px}
 .keus button{flex:1;min-height:44px;border-radius:12px;background:none;color:#fff;font-size:15px;padding:4px}
 .keus button.aan{background:var(--room);color:var(--pruim)}
 .groot{width:100%;min-height:62px;border-radius:20px;background:var(--munt);font-size:25px;font-weight:900;box-shadow:0 6px 0 #158a69;margin-top:6px}
-#start{position:sticky;bottom:4px;z-index:2}#kleren{display:flex;gap:6px;margin-top:8px}#kleren button{flex:1;min-height:44px;border-radius:12px;background:#3a124033;color:#fff;font-size:14px;padding:3px}#kleren button.aan{background:var(--room);color:var(--pruim)}#kleren button:disabled{opacity:.55}
 #super.doos #sterVeld{cursor:pointer}
 .groot:active{transform:translateY(5px);box-shadow:0 1px 0 #158a69}
 .groot:disabled{background:#d9b7a6;box-shadow:0 6px 0 #a67d6d;font-size:18px}
 .tweede{width:100%;min-height:50px;border-radius:16px;background:var(--pruim);color:#fff;margin-top:14px;font-size:17px}
-#uitleg{font-size:14px;margin:12px 0 0;color:var(--pruim)}
 .dim{background:#1d0a22b8}
 .dim.aan{display:flex}
 .paneel{margin:auto;width:min(410px,100%);background:var(--room);border-radius:28px;padding:22px;text-align:center}
@@ -64,32 +44,75 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .paneel p{margin:6px 0 14px}
 #eindeHeld{width:180px;height:170px}
 #pauzeKnop{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:3;display:none;background:#3a1240cc}
-@media(max-width:700px){#stats{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.stat{grid-template-columns:62px minmax(0,1fr);gap:4px;font-size:13px}.info p{font-size:15px;margin-bottom:6px}.vlak{grid-template-columns:minmax(0,1fr);gap:4px}#podium{height:25vh;min-height:160px;position:static}.info h2{font-size:27px}}
-@media(max-height:480px) and (min-width:560px){#podium{height:62vh}.info h2{font-size:24px}.info p{margin:2px 0 5px}#helden{margin:7px 0}.groot{min-height:50px}.kop h1{font-size:25px}.paneel{padding:14px}#eindeHeld{width:110px;height:100px}}
+#munten,#stenen,#munten2,#stenen2{display:inline-flex;align-items:center;gap:6px;background:var(--room);border-radius:12px;padding:0 10px;height:34px;font-size:15px;white-space:nowrap}
+.geld{display:flex;gap:6px;margin-left:auto}.geld i{width:17px;height:17px;border-radius:50%;background:#ffb22e;border:3px solid #c97a10}.geld i.steen{border-radius:4px;background:#17c88f;border-color:#0d7f5b;transform:rotate(45deg) scale(.85)}
+#menu.aan{display:block;overflow:hidden;background:#ff9c78}#podium,#heldToneel{position:absolute;inset:0;width:100%;height:100%;display:block}
+.boven{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#profielKnop{display:flex;align-items:center;gap:8px;background:var(--pruim);color:#fff;border-radius:16px;padding:4px 14px 4px 5px;height:54px;text-align:left}#profielKnop canvas{width:44px;height:44px;border-radius:12px;background:var(--munt)}#profielKnop>span{display:grid;line-height:1.15}#profielBekers{color:#ffe45c;font-size:14px}
+.zij{position:absolute;top:50%;transform:translateY(-54%);display:grid;gap:9px;width:88px}.links{left:max(12px,env(safe-area-inset-left))}.rechts{right:max(12px,env(safe-area-inset-right))}
+.zij button{position:relative;background:var(--room);border-radius:20px;padding:4px 2px 7px;font-size:13px;box-shadow:0 5px 0 #3a124040}.zij button:active{transform:translateY(3px)}.zij canvas{display:block;width:52px;height:46px;margin:0 auto}
+.zij em{position:absolute;top:-6px;right:-5px;min-width:25px;height:25px;border-radius:13px;background:#e0244a;color:#fff;font-style:normal;font-size:14px;line-height:25px;padding:0 6px}.zij em:empty{display:none}
+#heldChip{position:absolute;left:50%;top:92px;transform:translateX(-50%);background:var(--pruim);color:#fff;border-radius:18px;padding:0 16px;min-height:44px;font-size:16px;white-space:nowrap}#heldChip b{color:#ffe45c}
+.onder{position:absolute;inset:auto max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;max-width:1100px;margin:0 auto}
+.onder .groot{margin:0 0 6px}#modusKnop{min-height:62px;border-radius:20px;background:var(--room);padding:6px 14px;text-align:left;line-height:1.2;margin-bottom:6px}#modusKnop small{display:block;font-size:13px}
+#doosBaan{background:#3a1240;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;min-height:62px;margin-bottom:6px;display:flex;align-items:center;gap:7px}#doosBaan i{width:26px;height:26px;flex:none;border-radius:50%;background:#fff3;font-style:normal;text-align:center;line-height:26px}#doosBaan i.op{background:var(--munt);color:var(--pruim)}#doosBaan span{line-height:1.15}
+.keus.donker{background:#3a1240}
+#lijst{background:#127a83;color:#fff}.teller{display:flex;align-items:center;background:var(--room);color:var(--pruim)}
+.filter{max-width:1060px;margin:0 auto 12px;display:flex;gap:8px}.filter>*{height:46px;border-radius:14px;border:0;background:var(--room);color:var(--pruim);font:inherit;font-size:16px;padding:0 13px;white-space:nowrap}#zoek{flex:1;min-width:0;-webkit-user-select:text;user-select:text}#hartFilter[aria-pressed=true]{background:#e0244a;color:#fff}
+#helden{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}#helden p{grid-column:1/-1}
+.kn{display:flex;flex-direction:column;align-items:stretch;color:var(--pruim);position:relative;border-radius:22px;padding:0;overflow:hidden;background:var(--room);text-align:left;box-shadow:0 5px 0 #0a4c52}.kn.aan{outline:5px solid #ffe45c}.kn canvas{display:block;width:100%;height:112px;background:var(--k)}.kn.slot canvas{filter:grayscale(1) brightness(.6)}
+.kn div{padding:6px 12px 10px;display:grid;gap:4px}.kn .bk{padding:0}.kn b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kn .lv{position:absolute;top:8px;right:8px;background:var(--pruim);color:#fff;border-radius:12px;padding:3px 9px;font-size:13px}.kn .lv.kan{background:var(--munt);color:var(--pruim)}.kn .h{position:absolute;top:6px;left:10px;color:#e0244a;font-size:22px;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.kn .nw{position:absolute;top:82px;left:8px;background:#e0244a;color:#fff;border-radius:9px;padding:2px 8px;font-size:13px}
+.bk{display:grid;gap:3px;font-size:13px}.bk i{display:block;height:9px;border-radius:9px;background:#3a124033;overflow:hidden}.bk u{display:block;height:100%;border-radius:9px;background:#ffb22e}
+#held.aan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 18px}#held .boven{grid-column:1/-1}#held>*:not(canvas){position:relative}
+.hl{align-self:start}.hl h2{margin:0;font-size:34px;line-height:1.05;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--pruim)}#heldSoort{display:inline-block;background:var(--pruim);color:#fff;border-radius:10px;padding:3px 11px;margin:7px 0;font-size:14px}#heldBeker{background:var(--room);border-radius:14px;padding:8px 12px;max-width:300px}.hl p{max-width:340px;margin:10px 0;background:#fff4dfe6;border-radius:14px;padding:9px 12px;font-size:15px}
+#kleren{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:340px}#kleren button{min-height:44px;border-radius:12px;background:#3a1240b0;color:#fff;font-size:14px}#kleren button.aan{background:var(--room);color:var(--pruim)}#kleren button:disabled{color:#ffffffa0}
+.hr{grid-column:3;align-self:end;background:#3a1240e6;color:#fff;border-radius:22px;padding:12px}.kr{display:flex;align-items:baseline;justify-content:space-between;font-size:18px}.kr small{font-size:13px;color:#ffd9cf}.pip{display:flex;gap:4px;margin:6px 0 8px}.pip i{flex:1;height:10px;border-radius:5px;background:#fff3}.pip i.op{background:#17c88f}
+.rg{display:flex;align-items:center;gap:10px;background:#ffffff1a;border-radius:13px;padding:6px 10px;margin-top:6px;line-height:1.2}.rg small{display:block;font-size:13px;color:#ffd9cf}.rg em{font-style:normal;color:#5dffc0}.rg canvas{width:34px;height:34px;flex:none}
+#upgrade{width:100%;min-height:52px;border-radius:15px;background:var(--munt);margin-top:9px;font-size:16px;padding:6px 10px;color:var(--pruim)}#upgrade:disabled{background:#fff3;color:#fff}
+.hk{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,340px) auto auto;gap:10px;align-items:center;justify-content:start}.hk .groot{margin:0}.hk button:not(.groot){min-height:58px;border-radius:18px;background:var(--room);padding:0 18px;font-size:17px}#hart{font-size:28px!important;color:#bfae9c}#hart.aan{color:#e0244a}
+#profiel{background:#2f5fc4;color:#fff}.prof{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}.kaart{background:var(--room);color:var(--pruim);border-radius:26px;padding:12px;text-align:center}.kaart canvas{width:100%;height:230px;border-radius:18px;display:block}.kaart div{display:grid;margin-top:8px}.kaart b{font-size:26px}.kaart .tweede{margin-top:10px}
+#cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin:10px 0}#cijfers div{background:#ffffff24;border-radius:16px;padding:9px 13px;font-size:14px}#cijfers b{display:block;font-size:28px;line-height:1.1;color:#ffe45c}#profiel h2{margin:14px 0 8px;font-size:22px}
+#medailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px}#medailles div{background:#ffffff24;border-radius:18px;padding:6px;text-align:center;font-size:14px}#medailles canvas{width:62px;height:62px;border-radius:50%;border:5px solid var(--m);background:#fff4df;display:block;margin:0 auto 3px}#medailles .slot canvas{filter:grayscale(1) brightness(.55)}
+#taken{background:#c2571a;color:#fff}#taakLijst>div{background:var(--room);color:var(--pruim);border-radius:20px;padding:12px 14px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}#taakLijst .bk{grid-column:1}#taakLijst button{grid-column:2;grid-row:1/4;min-height:48px;border-radius:14px;background:var(--munt);padding:0 16px}#taakLijst button:disabled{background:#d8c7b4}#taakLijst small{font-size:14px}
+@media(max-width:760px){
+ .onder{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 9px}.onder .groot{grid-column:1/-1}#doosBaan{padding:6px 9px;gap:4px}#doosBaan i{width:21px;height:21px;line-height:21px;font-size:13px}#doosBaan span{font-size:13px}#modusKnop{padding:6px 11px}
+ #menu .geld{order:5;width:100%;margin:0}#menu #geluid{margin-left:auto;font-size:14px}#heldChip{top:122px}.zij{width:78px;font-size:13px}.zij button{font-size:13px}
+ #held.aan{display:flex;flex-direction:column}#heldToneel{height:300px;bottom:auto}#held{background:#ff8a68}.hl{padding-top:246px;align-self:stretch}.hl p,#kleren,#heldBeker{max-width:none}.hr{align-self:stretch}.hk{grid-template-columns:minmax(0,1fr) auto auto;position:sticky!important;bottom:0;z-index:2}.hk .groot{font-size:21px}
+ #kleren{grid-template-columns:repeat(4,minmax(0,1fr))}#kleren button{font-size:13px;padding:2px}.prof{grid-template-columns:minmax(0,1fr)}.kaart canvas{height:180px}#helden{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:480px) and (min-width:560px){.zij{gap:7px;width:auto;top:47%;transform:translateY(-50%)}.zij button{display:flex;align-items:center;gap:4px;padding:1px 12px 1px 4px;border-radius:15px;height:44px}.zij canvas{width:40px;height:36px;margin:0}#heldChip{top:70px;min-height:38px;font-size:14px}.groot{min-height:52px}#modusKnop,#doosBaan{min-height:52px;padding-block:3px}.kop h1{font-size:25px}.paneel{padding:14px}.paneel p{margin:3px 0 6px;font-size:14px}#eindeHeld{width:110px;height:90px}
+ #held.aan{grid-template-rows:auto auto auto;gap:6px 14px}.hl h2{font-size:25px}.hl p{font-size:14px;margin:6px 0}#kleren{grid-template-columns:repeat(4,minmax(0,1fr))}#kleren button{font-size:13px;padding:0}.hr{padding:8px 11px}.rg{padding:2px 9px;margin-top:3px}.rg canvas{width:26px;height:26px}.pip{margin:3px 0 5px}#upgrade{min-height:44px;margin-top:5px;font-size:14px;padding:2px 6px}#eindeBalk{margin-bottom:6px}.tweede{min-height:44px;margin-top:8px}.paneel h2{font-size:26px}.hk{position:sticky!important;bottom:0;z-index:2}}
 </style></head><body>
 <canvas id="veld" aria-label="Speelveld"></canvas>
 <button id="pauzeKnop" class="rond" aria-label="Pauze">II</button>
 
 <div class="laag aan" id="menu">
-  <div class="kop"><button class="rond" id="terug">Terug</button><h1>Knal Arena</h1><button class="rond" id="geluid"></button></div>
-  <div class="wie"><button id="naamKnop"></button><div id="rang"></div></div>
-  <div class="beurs"><span id="munten"></span><span id="stenen"></span><button id="superKnop"></button><button id="doosKnop"></button><button id="winkelKnop">Winkel</button><button id="samenKnop">Samen spelen</button></div>
-  <div class="vlak">
-    <canvas id="podium" aria-hidden="true"></canvas>
-    <div class="info">
-      <div id="helden"></div>
-      <h2 id="heldNaam"></h2><p id="heldTekst"></p><div id="stats"></div>
-      <button id="upgrade"></button><div id="kleren"></div>
-      <div class="keus" id="modus"><button data-v="solo">Laatste over</button><button data-v="team">Team 3 tegen 3</button></div>
-      <div class="keus" id="niveau"><button data-v="0">Makkelijk</button><button data-v="1">Normaal</button><button data-v="2">Moeilijk</button></div>
-      <button class="groot" id="start"></button>
-      <p id="uitleg"></p>
-    </div>
-  </div>
+  <canvas id="podium" aria-hidden="true"></canvas>
+  <div class="boven"><button class="rond" id="terug">Terug</button><button id="profielKnop" aria-label="Jouw profiel"><canvas></canvas><span><b id="profielNaam"></b><span id="profielBekers"></span></span></button><div class="geld"><span id="munten"></span><span id="stenen"></span></div><button class="rond" id="geluid"></button></div>
+  <button id="heldChip"></button>
+  <div class="zij links"><button id="winkelKnop"><canvas data-i="winkel"></canvas>Winkel</button><button id="lijstKnop"><canvas data-i="knokkers"></canvas>Knokkers<em></em></button><button id="taakKnop"><canvas data-i="taken"></canvas>Opdrachten<em></em></button></div>
+  <div class="zij rechts"><button id="samenKnop"><canvas data-i="samen"></canvas>Samen</button><button id="superKnop"><canvas data-i="ster"></canvas>Superster<em></em></button><button id="doosKnop"><canvas data-i="doos"></canvas>Superdoos<em></em></button></div>
+  <div class="onder"><div id="doosBaan"></div><button id="modusKnop"></button><button class="groot" id="start">Spelen</button></div>
 </div>
 
+<div class="laag dim" id="modusVak"><div class="paneel"><h2>Wat wil je spelen?</h2><div class="keus donker" id="modus"><button data-v="solo">Laatste over</button><button data-v="team">Team 3 tegen 3</button></div><p id="modusUitleg"></p><div class="keus donker" id="niveau"><button data-v="0">Makkelijk</button><button data-v="1">Normaal</button><button data-v="2">Moeilijk</button></div><p id="uitleg"></p><button class="groot" id="modusKlaar">Klaar</button></div></div>
+
+<div class="laag" id="lijst"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Knokkers</h1><span class="rond teller" id="lijstTel"></span></div>
+  <div class="filter"><input id="zoek" type="search" placeholder="Zoeken" aria-label="Zoek een knokker"><button id="sorteer"></button><button id="hartFilter" aria-pressed="false">Alleen ♥</button></div>
+  <div id="helden"></div></div>
+
+<div class="laag" id="held"><canvas id="heldToneel" aria-hidden="true"></canvas>
+  <div class="boven"><button class="rond" id="heldTerug">Terug</button><div class="geld"><span id="munten2"></span><span id="stenen2"></span></div><button class="rond" data-thuis>Home</button></div>
+  <div class="hl"><h2 id="heldNaam"></h2><span id="heldSoort"></span><div id="heldBeker"></div><p id="heldTekst"></p><div id="kleren"></div></div>
+  <div class="hr"><div id="stats"></div><button id="upgrade"></button></div>
+  <div class="hk"><button class="groot" id="kiesHeld"></button><button id="probeer">Proberen</button><button id="hart" aria-label="Favoriet">♥</button></div></div>
+
+<div class="laag" id="profiel"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Profiel</h1></div><div class="prof"><section class="kaart"><canvas id="profHeld"></canvas><div><b id="profNaam"></b><span id="profSpreuk"></span></div><button class="tweede" id="naamKnop">Naam veranderen</button></section><div><div id="rang"></div><div id="cijfers"></div><h2>Mijn knokkers</h2><div id="medailles"></div></div></div></div>
+
+<div class="laag" id="taken"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Opdrachten</h1></div><div class="groep"><p>Elke dag krijg je 3 nieuwe opdrachten.</p><div id="taakLijst"></div></div></div>
+
 <div class="laag dim" id="pauze"><div class="paneel"><h2>Pauze</h2><p id="pauzeTekst"></p><button class="groot" id="verder">Verder spelen</button><button class="tweede" id="stop">Stoppen</button></div></div>
-<div class="laag dim" id="einde"><div class="paneel"><canvas id="eindeHeld" aria-hidden="true"></canvas><h2 id="eindeKop"></h2><p id="eindeTekst"></p><div id="eindeBalk"></div><button class="groot" id="nogEens">Nog een keer</button><button class="tweede" id="naarMenu">Naar je knokkers</button></div></div>
+<div class="laag dim" id="einde"><div class="paneel"><canvas id="eindeHeld" aria-hidden="true"></canvas><h2 id="eindeKop"></h2><p id="eindeTekst"></p><div id="eindeBalk"></div><button class="groot" id="nogEens">Nog een keer</button><button class="tweede" id="naarMenu">Naar het begin</button></div></div>
 
 <div class="laag" id="winkel"><div class="kop"><button class="rond" id="winkelTerug">Terug</button><h1>Winkel</h1><span class="rond" id="winkelMunten"></span></div><div id="waren"></div></div>
 <div class="laag" id="samen"><div class="kop"><button class="rond" id="samenTerug">Terug</button><h1>Samen spelen</h1></div><div class="groep"><p id="samenStatus"></p><div id="samenLijst"></div><button class="groot" id="samenDoe"></button><p id="samenUitleg"></p></div></div>
@@ -143,8 +166,21 @@ const heldVan=id=>HELDEN.find(h=>h.id===id)||HELDEN[0];
 // ── Bewaren (per gebruiker van de app) ──
 let wie='Armin';try{wie=localStorage.getItem('la_actieve_gebruiker')||'Armin';}catch(e){}
 const SLEUTEL='la_arena_'+wie;
-let bew={naam:'',munten:0,stenen:0,supersters:1,dozen:0,doos:null,vrij:[],kleding:[],aan:{},lvl:{},held:'bo',modus:'solo',niveau:0,geluid:true,winst:0};
+let bew={naam:'',bekers:null,hoogst:0,hart:[],stat:{solo:0,team:0,samen:0,knal:0,potjes:0},taak:null,gezien:null,sorteer:0,munten:0,stenen:0,supersters:1,dozen:0,doos:null,vrij:[],kleding:[],aan:{},lvl:{},held:'bo',modus:'solo',niveau:0,geluid:true,winst:0};
 try{Object.assign(bew,JSON.parse(localStorage.getItem(SLEUTEL)||'{}'));}catch(e){}
+if(!bew.bekers){bew.bekers={};if(bew.winst)bew.bekers[bew.held]=bew.winst*8;} // wie al speelde krijgt bekers voor eerdere winst
+const SOORT={bo:'Vechter',piep:'Verre schutter',flora:'Helper',kwak:'Dichtbij',pinny:'Vertrager',vonk:'Snelle vechter',toeter:'Vechter',rots:'Sterke muur',plop:'Gooier',zoem:'Snelle vechter'},
+  KNAL={bo:'Reuzentaart',piep:'Laserstraal',flora:'Bloementuin',kwak:'Stormloop',pinny:'IJskring',vonk:'Vuurring',toeter:'Supertoeter',rots:'Rolsteen',plop:'Reuzenfles',zoem:'Angelregen'};
+const bekers=id=>bew.bekers[id]||0,alleBekers=()=>HELDEN.reduce((n,h)=>n+bekers(h.id),0);
+const MEDAL=[{naam:'Hout',w:0,k:'#b97a3e'},{naam:'Brons',w:25,k:'#e08a4a'},{naam:'Zilver',w:75,k:'#c9d3e6'},{naam:'Goud',w:150,k:'#ffc62e'},{naam:'Diamant',w:300,k:'#59e3ff'},{naam:'Kampioen',w:500,k:'#ff6fd8'}];
+const medal=id=>MEDAL.filter(m=>m.w<=bekers(id)).pop();
+// Opdrachten: 3 per dag, voor iedereen dezelfde op dezelfde datum
+const TAKEN=[{s:'win',n:1,t:'Win 1 potje',b:'ster'},{s:'win',n:2,t:'Win 2 potjes',b:'doos'},{s:'knal',n:5,t:'Maak 5 knallen',b:'munt',a:40},{s:'knal',n:10,t:'Maak 10 knallen',b:'munt',a:80},{s:'potje',n:3,t:'Speel 3 potjes',b:'steen',a:25},{s:'super',n:4,t:'Gebruik 4 keer je superknal',b:'steen',a:20},{s:'sterker',n:4,t:'Pak 4 batterijen',b:'munt',a:35},{s:'team',n:2,t:'Speel 2 keer Team 3 tegen 3',b:'munt',a:45},{s:'solo',n:2,t:'Speel 2 keer Laatste over',b:'steen',a:20}];
+function takenNu(){const d=new Date(),dag=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  if(!bew.taak||bew.taak.dag!==dag){const nr=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);bew.taak={dag,l:[0,1,2].map(i=>({i:[[0,1],[2,3,5],[4,6,7,8]][i][nr%[2,3,4][i]],p:0,op:0}))};}
+  return bew.taak.l;}
+function telTaak(s,n=1){if(S&&S.oefen)return;for(const t of takenNu())if(TAKEN[t.i].s===s)t.p=Math.min(TAKEN[t.i].n,t.p+n);}
+const kanSterker=h=>open(h)&&lvl(h.id)<MAXLVL&&bew.munten>=KOST_M[lvl(h.id)-1]&&bew.stenen>=KOST_S[lvl(h.id)-1];
 // Sterker maken: kosten om van level 1 naar 2, 2 naar 3 enz. te gaan
 const MAXLVL=8,KOST_M=[20,35,60,100,160,240,350],KOST_S=[10,20,35,55,80,110,150];
 const lvl=id=>bew.lvl[id]||1,open=h=>!h.prijs||bew.vrij.includes(h.id);
@@ -213,7 +249,7 @@ function maakHeld(id,x,y,team,speler,m){
     bot:speler?null:{t:Math.random()*.4,doel:null,stap:null,zij:Math.random()<.5?1:-1,denk:rnd(.5,1.4)}};
 }
 const ikzelf=()=>({id:MIJN,naam:bew.naam,held:gekozen.id,lvl:lvl(gekozen.id),kleding:bew.aan[gekozen.id]||''});
-function nieuwSpel(gasten){
+function nieuwSpel(gasten,oefen){
   maakKaart(bew.modus);
   const solo=bew.modus==='solo',H=[],M=[ikzelf(),...(gasten||[])];
   S={solo,H,K:[],L:[],V:[],D:[],P:[],T:[],tijd:0,rest:150,punten:[0,0],mist:KB*.75,klaar:0,schud:0,niv:NIVEAU[bew.niveau],plaats:0,tel:2.6};
@@ -224,6 +260,9 @@ function nieuwSpel(gasten){
     for(let i=0;i<14;i++){let p,n=0;do{p=vrijePlek(rnd(3,KB-3),rnd(3,KH-3));}while(++n<20&&(H.some(h=>afst(h,p)<3)||S.D.some(d=>afst(d,p)<2)));S.D.push({x:p.x,y:p.y,nr:S.D.length,hp:1700,schud:0});}
   }else for(let i=0;i<6;i++){const team=i<3?0:1,p=vrijePlek(KB/2+(i%3-1)*4,team?1.5:KH-1.5);
     H.push(maakHeld(M[i]?M[i].held:kies(HELDEN).id,p.x,p.y,team,!i,M[i]));}
+  if(oefen){ // uitproberen: poppen die niets doen en steeds terugkomen
+    H.length=1;H[0].team=0;S.solo=false;S.oefen=true;S.tel=0;S.D.length=0;const q=H[0];H[0].x=KB/2;H[0].y=KH/2+3;q.sx=q.x;q.sy=q.y;
+    for(const[x,y]of[[0,-1],[-3,-3],[3,-3],[0,-6]]){const p=vrijePlek(KB/2+x,KH/2+y),d=maakHeld(kies(HELDEN).id,p.x,p.y,1,false);d.pop=true;d.hoek=Math.PI/2;H.push(d);}}
   S.ik=H[0];cam.x=S.ik.x;cam.y=S.ik.y;
   toets={};stick.loop=stick.mik=stick.super=null;muis.neer=false;
 }
@@ -274,7 +313,7 @@ function effect(l){S.L.push(l);ev('l',l.s,af(l.x),af(l.y),af(l.a||0),l.r||0,l.L|
 function kogel(h,a,v,ver,dmg,r,soort,traag){ev('k',S.H.indexOf(h),af(h.x),af(h.y),af(a),af(v),ver,r,soort);S.K.push({x:h.x+Math.cos(a)*.3,y:h.y+Math.sin(a)*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a,rest:ver,dmg,r,soort,traag,van:h,t:0,kleur:h.b.kleur});}
 function superknal(h,a,ver){
   if(h.superL<1||h.dood||h.vast>0||S.tel>0)return false;
-  h.superL=0;h.schotT=0;h.hoek=a;const d=dmgVan(h),id=h.b.sup;if(h.speler)GELUID.super();
+  if(h.speler)telTaak('super');h.superL=0;h.schotT=0;h.hoek=a;const d=dmgVan(h),id=h.b.sup;if(h.speler)GELUID.super();
   if(id==='taart'){const v=klem(ver,1,7.5);gooi(h,{lob:1,super:1,x0:h.x,y0:h.y,x1:h.x+Math.cos(a)*v,y1:h.y+Math.sin(a)*v,x:h.x,y:h.y,t:0,d:.8,dmg:1900*d,straal:2.3,soort:h.b.id==='plop'?'reuzenfles':'taart',van:h,kleur:h.b.id==='plop'?'#8df06a':'#ff8fc7'});}
   if(id==='straal'){const L=14;effect({s:'straal',x:h.x,y:h.y,a,L,t:0,d:.4,k:h.b.id==='toeter'?'#d9a8ff':'#59f3ff'});S.schud=.25;
     const raak=o=>{const dx=o.x-h.x,dy=o.y-h.y,l=dx*Math.cos(a)+dy*Math.sin(a);return l>0&&l<L&&Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))<.75;};
@@ -298,7 +337,7 @@ function spelerSchiet(isSuper,mik){
   else{const o=autoDoel(h,ver+.6);if(o){const p=voorspel(h,o,.8);a=Math.atan2(p.y-h.y,p.x-h.x);d=afst(h,p);}else{a=h.hoek;d=ver*.7;}}
   if(net&&net.rol==='gast'){ // de maker van het potje rekent het schot uit
     if(isSuper?h.superL<1:h.ammo<1||h.wacht>0)return false;
-    if(isSuper)h.superL=0;else{h.ammo--;h.wacht=.28;GELUID.schot();}
+    if(isSuper){h.superL=0;telTaak('super');}else{h.ammo--;h.wacht=.28;GELUID.schot();}
     h.hoek=a;h.schotT=0;net.lijn.stuur({t:'v',s:isSuper?1:0,a:af(a),d:af(d)});return true;}
   return isSuper?superknal(h,a,d):schiet(h,a,d);
 }
@@ -369,14 +408,15 @@ function stap(dt){
   if(net&&net.rol==='gast')return gastStap(dt);
   if(S.tel>0){S.tel-=dt;return;}
   S.tijd+=dt;S.schud=Math.max(0,S.schud-dt);
-  if(!S.klaar){if(S.solo){if(S.tijd>15)S.mist=Math.max(1.6,S.mist-dt*.17);}else S.rest=Math.max(0,S.rest-dt);}
+  if(!S.klaar){if(S.solo){if(S.tijd>15)S.mist=Math.max(1.6,S.mist-dt*.17);}else if(!S.oefen)S.rest=Math.max(0,S.rest-dt);}
   for(const h of S.H){
     if(h.dood){if(!S.solo&&!S.klaar&&(h.dood-=dt)<=0){h.dood=0;h.hp=h.max;h.ammo=3;h.x=h.sx;h.y=h.sy;h.rust=9;h.vast=h.traag=0;h.f++;}continue;}
     tikHeld(h,dt);
     if(h.rust>3&&h.schotT>1.5&&h.hp<h.max)h.hp=Math.min(h.max,h.hp+h.max*.14*dt);
-    if(h.gast)volgGast(h,dt);else{if(h.speler)spelerBestuur(h);else if(!S.klaar)denk(h,dt);else h.mx=h.my=0;beweeg(h,dt);}
+    if(h.gast)volgGast(h,dt);else{if(h.speler)spelerBestuur(h);else if(!S.klaar&&!h.pop)denk(h,dt);else h.mx=h.my=0;beweeg(h,dt);}
+    if(S.oefen&&h.speler)h.superL=Math.min(1,h.superL+dt*.2);
     if(S.solo&&Math.hypot(h.x-KB/2,h.y-KH/2)>S.mist){h.mistT=(h.mistT||0)+dt;if(h.mistT>1){h.mistT=0;schade(h,650,null);}}
-    if(!h.dood)for(const p of S.P)if(afst(p,h)<.75){p.weg=1;h.kracht++;h.max+=350;h.hp+=350;if(h.speler){GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}}
+    if(!h.dood)for(const p of S.P)if(afst(p,h)<.75){p.weg=1;h.kracht++;h.max+=350;h.hp+=350;if(h.speler){telTaak('sterker');GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}}
     S.P=S.P.filter(p=>!p.weg);
   }
   for(let i=0;i<S.H.length;i++)for(let j=i+1;j<S.H.length;j++){const a=S.H[i],b=S.H[j];if(a.dood||b.dood)continue;const d=afst(a,b);if(d<.62&&d>.01){const k=Math.atan2(b.y-a.y,b.x-a.x);if(!b.gast)duw(b,k,(.62-d)/2);if(!a.gast)duw(a,k+Math.PI,(.62-d)/2);}}
@@ -393,6 +433,7 @@ function stap(dt){
   for(const l of S.L){l.t+=dt;if(l.s==='tuin')for(const h of S.H)if(!h.dood&&afst(h,l)<l.r){if(h.team===l.van.team)h.hp=Math.min(h.max,h.hp+550*dt);else{l.tik=(l.tik||0)+dt;if(l.tik>.5){l.tik=0;schade(h,220*dmgVan(l.van),l.van);}}}}
   S.L=S.L.filter(l=>l.t<l.d);
   naloop(dt);
+  if(S.oefen)return;
   if(S.klaar){S.klaar+=dt;if(S.klaar>1.7)toonEinde();return;}
   if(S.solo){const over=S.H.filter(h=>!h.dood).length,mens=S.H.some(h=>h.mens&&!h.dood&&h.stil<4);
     if(S.ik.dood&&!S.plaats)S.plaats=over+1;
@@ -606,7 +647,7 @@ function teken(){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=kaart[y][x];
     g.fillStyle=t==='w'?'#39a9dc':(x+y)%2?'#a5e3b4':'#b4ebc0';g.fillRect(x,y,1.02,1.02);
     if(t==='w'){if(tegel(x+.5,y-.5)!=='w'){g.fillStyle='#7ccb92';g.fillRect(x,y,1.02,.2);}g.fillStyle='rgba(255,255,255,.4)';const p=(S.tijd*.3+x*.37+y*.61)%1;g.fillRect(x+.15+p*.4,y+.55,.3,.05);}}
-  if(!S.solo)for(const[t,k]of[[1-ik.team,'rgba(255,75,90,.25)'],[ik.team,'rgba(47,125,255,.25)']]){g.fillStyle=k;rr(g,KB/2-6,t?.2:KH-2.8,12,2.6,.5);g.fill();}
+  if(!S.solo&&!S.oefen)for(const[t,k]of[[1-ik.team,'rgba(255,75,90,.25)'],[ik.team,'rgba(47,125,255,.25)']]){g.fillStyle=k;rr(g,KB/2-6,t?.2:KH-2.8,12,2.6,.5);g.fill();}
   for(const l of S.L)if(l.s==='tuin'){g.globalAlpha=Math.min(1,(l.d-l.t)*2)*.5;bol(g,l.x,l.y,l.r,l.van.team===ik.team?'#7dffb0':'#ff9d9d');g.globalAlpha=1;for(let i=0;i<14;i++){const a=i*2.4,r=l.r*Math.sqrt((i+.5)/14),z=Math.min(1,l.t*4-i*.1);if(z<=0)continue;bol(g,l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.16*z,i%2?'#ff7fb4':'#fff');bol(g,l.x+Math.cos(a)*r,l.y+Math.sin(a)*r,.07*z,'#ffd23c');}}
   for(const k of S.K)if(k.lob){g.strokeStyle=k.van.team===ik.team?'rgba(255,255,255,.7)':'rgba(255,50,70,.8)';g.lineWidth=.07;g.beginPath();g.arc(k.x1,k.y1,k.straal,0,TAU);g.stroke();}else bol(g,k.x,k.y,.15,'rgba(20,20,60,.15)',.08);
   mikLijn(g);
@@ -649,7 +690,8 @@ function balk(g,h){
 }
 function hud(g){
   const ik=S.ik,m=klem(W*.045,17,26);
-  if(S.solo)tekst(g,'Nog '+S.H.filter(h=>!h.dood).length+' over',14,28,m,'#fff','left');
+  if(S.oefen)tekst(g,'Uitproberen',14,28,m,'#fff','left');
+  else if(S.solo)tekst(g,'Nog '+S.H.filter(h=>!h.dood).length+' over',14,28,m,'#fff','left');
   else{tekst(g,String(S.punten[ik.team]),W/2-62,30,m*1.3,'#7cc0ff');tekst(g,Math.floor(Math.ceil(S.rest)/60)+':'+String(Math.ceil(S.rest)%60).padStart(2,'0'),W/2,30,m*.85,'#fff');tekst(g,String(S.punten[1-ik.team]),W/2+62,30,m*1.3,'#ff7d88');}
   if(S.tel>0){tekst(g,S.tel>.6?String(Math.ceil((S.tel-.6)/.67)):'Knallen!',W/2,H_*.3,kort()*.18,'#ffe45c');tekst(g,S.solo?'Blijf als laatste over':'Eerste team met 8 knallen wint',W/2,H_*.3+kort()*.15,m,'#fff');}
   if(S.klaar)tekst(g,uitslag().kort,W/2,H_*.32,kort()*.14,'#ffe45c');
@@ -669,29 +711,96 @@ function hud(g){
 }
 
 // ── Schermen ──
+if(!bew.gezien)bew.gezien=HELDEN.filter(open).map(h=>h.id);
 let gekozen=heldVan(bew.held);if(!open(gekozen))gekozen=HELDEN[0];
 function losHeld(c,id,o){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),b=Math.round(r.width*d),h=Math.round(r.height*d);if(!b||!h)return;if(c.width!==b||c.height!==h){c.width=b;c.height=h;}
   const g=c.getContext('2d'),z=Math.min(b/(o.breed||1.9),h/(o.hoog||1.85));g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,b,h);g.setTransform(z,0,0,z,b/2,h*(o.voet||.88));
   if(o.podium){g.fillStyle='#c98645';g.beginPath();g.ellipse(0,.2,.95,.3,0,0,TAU);g.fill();g.fillStyle='#f8d79b';g.beginPath();g.ellipse(0,.08,.95,.3,0,0,TAU);g.fill();g.strokeStyle=heldVan(id).kleur;g.lineWidth=.06;g.beginPath();g.ellipse(0,.08,.8,.23,0,0,TAU);g.stroke();}
   tekenHeld(g,id,{hoek:o.hoek??.9,loop:0,schot:9,t:o.t||0,kleding:o.kleding});}
+let kijk=gekozen,alleenHart=false;
+const geldHtml=[()=>'<i></i>'+bew.munten,()=>'<i class="steen"></i>'+bew.stenen];
+function geldToon(){for(const x of['','2']){$('munten'+x).innerHTML=geldHtml[0]();$('munten'+x).title='Muntjes';$('stenen'+x).innerHTML=geldHtml[1]();$('stenen'+x).title='Krachtstenen';}}
+function bekerBalk(id){const m=medal(id),n=MEDAL[MEDAL.indexOf(m)+1],b=bekers(id);return `<div class="bk"><span>${b}${n?' / '+n.w:''} bekers · ${m.naam}</span><i><u style="width:${n?Math.round(b/n.w*100):100}%"></u></i></div>`;}
 function menuToon(){
-  const h=gekozen;$('naamKnop').textContent=bew.naam||'Kies je naam';$('rang').innerHTML=rangHtml();$('munten').innerHTML='<i></i>'+bew.munten+' muntjes';$('stenen').innerHTML='<i class="steen"></i>'+bew.stenen+' krachtstenen';$('superKnop').style.display=bew.supersters?'flex':'none';$('superKnop').textContent='Superster openen ('+bew.supersters+')';
+  const h=gekozen,n=(k,v)=>{$(k).querySelector('em').textContent=v||'';};geldToon();
+  $('profielNaam').textContent=bew.naam||'Kies je naam';$('profielBekers').textContent=alleBekers()+' bekers';
+  losHeld($('profielKnop').firstChild,h.id,{breed:1.05,hoog:1.05,voet:1.35,hoek:1.4,kleding:bew.aan[h.id]});
+  $('heldChip').innerHTML=`${h.naam} · level ${lvl(h.id)} · <b>${bekers(h.id)} bekers</b>`;
   $('geluid').textContent=bew.geluid?'Geluid aan':'Geluid uit';
-  $('doosKnop').style.display=bew.dozen||bew.doos?'flex':'none';$('doosKnop').textContent='Superdoos openen ('+(bew.dozen+(bew.doos?1:0))+')';
-  $('kleren').style.display=open(h)?'flex':'none';$('kleren').innerHTML=KLEDING.map(k=>`<button data-k="${k.id}" class="${(bew.aan[h.id]||'')===k.id?'aan':''}" ${heeftK(h.id,k.id)?'':'disabled'}>${k.naam}${heeftK(h.id,k.id)?'':'<br>op slot'}</button>`).join('');
-  $('heldNaam').textContent=h.naam+' · level '+lvl(h.id);$('heldTekst').textContent=h.tekst;
-  const L=lvl(h.id),x=1+(L-1)*.08,u=$('upgrade'),m=KOST_M[L-1],t=KOST_S[L-1];
-  u.style.display=open(h)?'block':'none';u.disabled=L>=MAXLVL||bew.munten<m||bew.stenen<t;
-  u.textContent=L>=MAXLVL?'Helemaal sterk! Hoogste level':'Sterker maken naar level '+(L+1)+': '+m+' muntjes en '+t+' stenen';
-  const s=h.schot;$('stats').innerHTML=[['Leven',h.hp*x/10000],['Kracht',s.dmg*(s.n||1)*x/3090],['Snelheid',(h.snel-2)/1.75],['Bereik',h.bereik/9.5]].map(([n,v])=>`<div class="stat"><span>${n}</span><i><b style="width:${Math.round(v*100)}%"></b></i></div>`).join('');
-  $('helden').innerHTML=HELDEN.map(k=>`<button data-id="${k.id}" class="${k===h?'aan':''} ${open(k)?'':'slot'}" aria-label="${k.naam}${open(k)?'':', nog op slot'}"><canvas></canvas>${open(k)?'':`<span>Op slot</span>`}</button>`).join('');
-  document.querySelectorAll('#helden button').forEach(b=>losHeld(b.firstChild,b.dataset.id,{breed:1.45,hoog:1.7,voet:.93,kleding:bew.aan[b.dataset.id]}));
-  for(const w of['modus','niveau'])document.querySelectorAll('#'+w+' button').forEach(b=>b.classList.toggle('aan',b.dataset.v===String(bew[w])));
-  $('start').disabled=!open(h)&&bew.munten<h.prijs;$('start').textContent=open(h)?'Spelen':'Kopen voor '+h.prijs+' muntjes';
-  $('uitleg').textContent=uitlegTekst();
+  n('superKnop',bew.supersters);n('doosKnop',bew.dozen+(bew.doos?1:0));n('lijstKnop',HELDEN.filter(kanSterker).length);n('taakKnop',takenNu().filter(t=>!t.op&&t.p>=TAKEN[t.i].n).length);
+  $('superKnop').style.display=bew.supersters?'':'none';$('doosKnop').style.display=bew.dozen||bew.doos?'':'none';
+  document.querySelectorAll('.zij canvas').forEach(icoon);
+  const w=bew.winst%3;$('doosBaan').innerHTML=[0,1,2].map(i=>`<i class="${i<w?'op':''}">${i<w?'✓':i+1}</i>`).join('')+`<span>Nog ${3-w} keer winnen: Superdoos</span>`;
+  $('modusKnop').innerHTML=(bew.modus==='solo'?'Laatste over':'Team 3 tegen 3')+'<small>'+['Makkelijk','Normaal','Moeilijk'][bew.niveau]+' · tik om te kiezen</small>';
 }
+function icoon(c){const d=2,b=c.clientWidth*d,h=c.clientHeight*d;if(!b)return;c.width=b;c.height=h;const g=c.getContext('2d'),t=c.dataset.i;g.translate(b/2,h/2);g.scale(h/2.3,h/2.3);
+  const kop=(id,x,z)=>{g.save();g.translate(x,1.02*z);g.scale(z,z);tekenHeld(g,id,{hoek:1.4,loop:0,schot:9,t:0,kleding:bew.aan[id]});g.restore();};
+  if(t==='winkel'){g.fillStyle='#d99a57';g.fillRect(-.8,-.1,1.6,1);g.fillStyle='#5b2a86';g.fillRect(-.55,.2,.45,.7);g.fillStyle='#8fe0ff';g.fillRect(.1,.2,.45,.4);for(let i=0;i<5;i++){g.fillStyle=i%2?'#fff':'#ff5b4d';rr(g,-1+i*.4,-.8,.4,.85,.12);g.fill();}}
+  if(t==='knokkers'){g.beginPath();g.rect(-2,-2,4,3.05);g.clip();kop(gekozen.id,0,1.75);}
+  if(t==='samen'){g.beginPath();g.rect(-2,-2,4,3.05);g.clip();kop('kwak',-.62,1.35);kop('vonk',.68,1.35);}
+  if(t==='taken'){g.fillStyle='#c2571a';rr(g,-.75,-.85,1.5,1.85,.15);g.fill();g.fillStyle='#fff';g.fillRect(-.58,-.62,1.16,1.45);g.fillStyle='#3a1240';rr(g,-.3,-1,.6,.32,.1);g.fill();g.lineWidth=.13;g.lineCap='round';for(let i=0;i<3;i++){const y=-.3+i*.43;g.strokeStyle='#17b985';g.beginPath();g.moveTo(-.42,y);g.lineTo(-.32,y+.1);g.lineTo(-.14,y-.13);g.stroke();g.strokeStyle='#c9b9a6';g.beginPath();g.moveTo(.08,y);g.lineTo(.42,y);g.stroke();}}
+  if(t==='ster'){g.fillStyle=g.strokeStyle='#35d07f';g.lineJoin='round';g.lineWidth=.2;sterPad(g,.9);g.fill();g.stroke();for(const q of[-1,1])bol(g,q*.2,0,.09,'#2c1033',.14);}
+  if(t==='doos')doosVorm(g);
+}
+// Het speelgoedeiland achter je knokker. o: cx = plek van de knokker (0-1), y = grond (0-1), hg = hoogte van de knokker in beeld
+function toneel(c,id,o){
+  const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),b=Math.round(r.width*d),h=Math.round(r.height*d);if(!b||!h)return;if(c.width!==b||c.height!==h){c.width=b;c.height=h;}
+  const g=c.getContext('2d'),hh=heldVan(id),gy=h*o.y,z=h*o.hg/1.55,cx=b*o.cx;g.setTransform(1,0,0,1,0,0);
+  const l=g.createLinearGradient(0,0,0,gy);l.addColorStop(0,o.kleur?hh.kleur:'#ff7d5e');l.addColorStop(1,o.kleur?'#fff4df':'#ffd9a0');g.fillStyle=l;g.fillRect(0,0,b,h);
+  bol(g,cx,gy-z*.75,z*1.15,'#ffffff40');bol(g,cx,gy-z*.75,z*.85,'#ffffff40');
+  g.fillStyle='#4fb6e0';g.fillRect(0,gy-z*.32,b,h);g.fillStyle='#ffffff66';for(let i=0;i<9;i++){const x=((i*.137+(o.t||0)*.006)%1.1-.05)*b;g.fillRect(x,gy-z*(.26-(i%3)*.05),z*.3,z*.022);}
+  bol(g,cx,gy+z*.55,Math.max(b*.42,z*1.9),'#e9c48a',z*.72);bol(g,cx,gy+z*.5,Math.max(b*.4,z*1.75),'#a5e3b4',z*.62);g.fillStyle='#a5e3b4';g.fillRect(0,gy+z*.62,b,h);
+  const blk=(x,y,i,q)=>g.drawImage(blok(i,0),cx+x*z,gy+y*z,z*q,z*q*1.5);
+  const str=(x,y,q)=>g.drawImage(struik(1),cx+x*z,gy+y*z,z*q*1.3,z*q*1.5);
+  str(-1.75,-.62,.5);str(1.15,-.6,.5);blk(-1.25,-.5,0,.4);blk(-.86,-.44,3,.4);blk(.78,-.48,2,.4);blk(.98,-.83,1,.4);
+  bol(g,cx,gy+z*.17,z*.72,'#c98645',z*.22);bol(g,cx,gy+z*.08,z*.72,'#f8d79b',z*.22);g.strokeStyle=hh.kleur;g.lineWidth=z*.045;g.beginPath();g.ellipse(cx,gy+z*.08,z*.6,z*.165,0,0,TAU);g.stroke();
+  g.translate(cx,gy+z*.07);g.scale(z,z);if(o.slot){g.filter='brightness(.35)';}tekenHeld(g,id,{hoek:Math.PI/2+Math.sin((o.t||0)/1.1)*.9,loop:0,schot:9,t:o.t||0,kleding:bew.aan[id]});g.filter='none';
+}
+function toneelTeken(t){
+  const smal=innerWidth<=760;
+  if($('menu').classList.contains('aan')){const laag=innerHeight<=480;toneel($('podium'),gekozen.id,{cx:.5,y:smal?.66:laag?.7:.7,hg:smal?Math.min(.34,innerWidth*.62/innerHeight):laag?.46:.48,t});}
+  if($('held').classList.contains('aan')){const laag=innerHeight<=480;toneel($('heldToneel'),kijk.id,smal?{cx:.5,y:.82,hg:.6,t,kleur:1,slot:!open(kijk)}:{cx:.5,y:laag?.74:.72,hg:laag?.5:.48,t,kleur:1,slot:!open(kijk)});}
+}
+const SORT=['Bekers','Level','Naam'];
+function lijstToon(){
+  const z=$('zoek').value.trim().toLowerCase();$('sorteer').textContent='Op '+SORT[bew.sorteer].toLowerCase();$('hartFilter').setAttribute('aria-pressed',alleenHart);
+  $('lijstTel').textContent=HELDEN.filter(open).length+' van '+HELDEN.length;
+  const l=HELDEN.filter(h=>h.naam.toLowerCase().includes(z)&&(!alleenHart||bew.hart.includes(h.id))).sort((a,b)=>open(b)-open(a)||[bekers(b.id)-bekers(a.id),lvl(b.id)-lvl(a.id),0][bew.sorteer]||(bew.sorteer===2?a.naam.localeCompare(b.naam):0));
+  $('helden').innerHTML=l.map(h=>`<button class="kn ${h===gekozen?'aan':''} ${open(h)?'':'slot'}" data-id="${h.id}" style="--k:${h.kleur}"><canvas></canvas>${bew.hart.includes(h.id)?'<span class="h">♥</span>':''}${open(h)?`<span class="lv ${kanSterker(h)?'kan':''}">${kanSterker(h)?'↑ ':''}Level ${lvl(h.id)}</span>${bew.gezien.includes(h.id)?'':'<span class="nw">Nieuw</span>'}`:''}<div><b>${h.naam}</b>${open(h)?bekerBalk(h.id):`<span class="bk">Op slot · ${h.prijs} muntjes</span>`}</div></button>`).join('')||'<p>Geen knokker gevonden.</p>';
+  document.querySelectorAll('.kn').forEach(b=>losHeld(b.firstChild,b.dataset.id,{breed:1.15,hoog:1.12,voet:1.24,hoek:1.35,kleding:bew.aan[b.dataset.id]}));
+}
+function heldToon(){
+  const h=kijk,o=open(h),L=lvl(h.id),x=1+(L-1)*.08,max=L>=MAXLVL,m=KOST_M[L-1],t=KOST_S[L-1],u=$('upgrade'),s=h.schot,dmg=s.dmg*(s.n||1);geldToon();
+  if(o&&!bew.gezien.includes(h.id)){bew.gezien.push(h.id);bewaar();}
+  $('heldNaam').textContent=h.naam;$('heldSoort').textContent=SOORT[h.id];$('heldTekst').textContent=h.tekst;$('heldBeker').innerHTML=bekerBalk(h.id);
+  const plus=v=>max||!o?'':` <em>+${Math.round(v*.08)}</em>`;
+  $('stats').innerHTML=`<div class="kr"><b>Kracht level ${L}</b><small>hoogste is ${MAXLVL}</small></div><div class="pip">${Array.from({length:MAXLVL},(_,i)=>`<i class="${i<L?'op':''}"></i>`).join('')}</div>`+[['hart','Leven',Math.round(h.hp*x)+plus(h.hp)],['vuist','Aanval',Math.round(dmg*x)+plus(dmg)],['knal','Superknal',KNAL[h.id]]].map(([i,n,v])=>`<div class="rg"><canvas data-i="${i}"></canvas><span><small>${n}</small>${v}</span></div>`).join('');
+  document.querySelectorAll('.rg canvas').forEach(c=>{c.width=c.height=68;const g=c.getContext('2d');g.translate(34,34);g.scale(30,30);
+    if(c.dataset.i==='hart'){g.fillStyle='#ff5b7d';g.beginPath();g.moveTo(0,.85);g.bezierCurveTo(-1.5,-.2,-.75,-1.15,0,-.4);g.bezierCurveTo(.75,-1.15,1.5,-.2,0,.85);g.fill();}
+    else if(c.dataset.i==='vuist')g.scale(2.6,2.6),tekenKogel(g,{x:0,y:.35,a:0,t:0,soort:s.soort,lob:s.lob}); // het eigen schot van deze knokker
+    else{g.fillStyle='#ffe45c';g.beginPath();for(let i=0;i<16;i++){const a=i*TAU/16,q=i%2?.45:.95;g.lineTo(Math.cos(a)*q,Math.sin(a)*q);}g.fill();}});
+  u.style.display=o?'':'none';u.disabled=!kanSterker(h);u.textContent=max?'Hoogste level!':'Upgraden: '+m+' muntjes + '+t+' stenen';
+  $('kleren').style.display=o?'':'none';$('kleren').innerHTML=KLEDING.map(k=>`<button data-k="${k.id}" class="${(bew.aan[h.id]||'')===k.id?'aan':''}" ${heeftK(h.id,k.id)?'':'disabled'}>${k.naam}${heeftK(h.id,k.id)?'':'<br>op slot'}</button>`).join('');
+  $('kiesHeld').disabled=!o&&bew.munten<h.prijs;$('kiesHeld').textContent=o?'Kiezen':'Kopen: '+h.prijs+' muntjes';$('hart').classList.toggle('aan',bew.hart.includes(h.id));
+}
+function profielToon(){
+  const top=HELDEN.filter(open).sort((a,b)=>bekers(b.id)-bekers(a.id))[0],lief=heldVan(bew.hart[0]||top.id),t=bew.stat;
+  $('profNaam').textContent=bew.naam||'Nog geen naam';$('profSpreuk').textContent=(bew.hart.length?'Favoriet: ':'Beste knokker: ')+lief.naam;toneel($('profHeld'),lief.id,{cx:.5,y:.8,hg:.66,kleur:1});
+  $('rang').innerHTML=rangHtml();
+  $('cijfers').innerHTML=[[alleBekers(),'bekers'],[Math.max(bew.hoogst,alleBekers()),'hoogste ooit'],[bew.winst,'keer gewonnen'],[t.solo,'Laatste over gewonnen'],[t.team,'Team gewonnen'],[t.samen,'samen gewonnen'],[t.knal,'knallen'],[HELDEN.filter(open).length+'/'+HELDEN.length,'knokkers']].map(([v,n])=>`<div><b>${v}</b>${n}</div>`).join('');
+  $('medailles').innerHTML=HELDEN.map(h=>`<div class="${open(h)?'':'slot'}" style="--m:${medal(h.id).k}" title="${h.naam}"><canvas data-id="${h.id}"></canvas>${open(h)?bekers(h.id):'Op slot'}</div>`).join('');
+  document.querySelectorAll('#medailles canvas').forEach(c=>losHeld(c,c.dataset.id,{breed:1.2,hoog:1.2,voet:1.22,hoek:1.4,kleding:bew.aan[c.dataset.id]}));
+}
+const LOON={munt:a=>{bew.munten+=a;return a+' muntjes';},steen:a=>{bew.stenen+=a;return a+' krachtstenen';},ster:()=>{bew.supersters++;return '1 Superster';},doos:()=>{bew.dozen++;return '1 Superdoos';}};
+function takenToon(){
+  $('taakLijst').innerHTML=takenNu().map((t,i)=>{const q=TAKEN[t.i],kl=t.p>=q.n,wat=q.b==='munt'?q.a+' muntjes':q.b==='steen'?q.a+' krachtstenen':q.b==='ster'?'1 Superster':'1 Superdoos';return `<div><b>${q.t}</b><small>Je krijgt ${wat}</small><div class="bk"><span>${t.p} van ${q.n}</span><i><u style="width:${t.p/q.n*100}%"></u></i></div><button data-i="${i}" ${kl&&!t.op?'':'disabled'}>${t.op?'Gepakt':kl?'Pakken':'Bezig'}</button></div>`;}).join('');
+}
+function modusToon(){for(const w of['modus','niveau'])document.querySelectorAll('#'+w+' button').forEach(b=>b.classList.toggle('aan',b.dataset.v===String(bew[w])));
+  $('modusUitleg').textContent=bew.modus==='solo'?'8 knokkers, ieder voor zich. Bij de beste 3 heb je gewonnen.':'Jij en 2 anderen tegen 3. Eerste team met 8 knallen wint.';$('uitleg').textContent=uitlegTekst();}
+function naarHeld(h){kijk=h;scherm('held');heldToon();$('held').scrollTop=0;}
+function naarLijst(){scherm('lijst');lijstToon();}
 const uitlegTekst=()=>touch?'Links slepen is lopen. Rechts tikken is schieten, rechts slepen is zelf mikken. De ronde knop is je superknal als hij geel is. In de struiken ziet niemand je.':'Lopen met de pijltjes of WASD. Mikken en schieten met de muis, of schieten met spatie. Superknal met E of de rechter muisknop. In de struiken ziet niemand je.';
-function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
+function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak','modusVak','lijst','held','profiel','taken'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
 function begin(gasten){ss=null;geluidKlaar();bew.held=gekozen.id;bewaar();maat();nieuwSpel(Array.isArray(gasten)?gasten:null);startBeeld();}
 function startBeeld(){bezig=true;gepauzeerd=false;scherm(null);if(document.activeElement)document.activeElement.blur();}
 function pauze(aan){if(!bezig||S.klaar)return;gepauzeerd=aan&&!net;stick.loop=stick.mik=stick.super=null;toets={};muis.neer=false;$('pauzeTekst').textContent=uitlegTekst();scherm(aan?'pauze':null);}
@@ -700,6 +809,8 @@ const rangNu=()=>RANGEN.filter(x=>x.w<=bew.winst).pop();
 function rangHtml(){const a=rangNu(),n=RANGEN[RANGEN.indexOf(a)+1],nog=n?n.w-bew.winst:0;
   return `<div class="rang"><b>${a.naam}</b><span>${n?'Nog '+nog+' keer winnen: '+n.naam:'Het hoogste!'}</span><i><u style="width:${n?Math.max(4,Math.round((bew.winst-a.w)/(n.w-a.w)*100)):100}%"></u></i></div>`;}
 function naarMenu(){ss=null;bezig=false;gepauzeerd=false;S=null;scherm('menu');menuToon();}
+function proberen(){const oud=gekozen,m=bew.modus;ss=null;geluidKlaar();maat();gekozen=kijk;bew.modus='solo';nieuwSpel(null,true);gekozen=oud;bew.modus=m;startBeeld();}
+function stoppen(){const o=S&&S.oefen;netWeg();naarMenu();if(o)naarHeld(kijk);}
 // ── Superster: 6 tikken, elke tik kan hem een kleur beter maken ──
 const STERREN=[
  {naam:'Normaal',k:'#35d07f',d:'#0f8a53',bg:'#0b5a45',munt:25,steen:8},
@@ -810,37 +921,47 @@ function uitslag(){
   const a=S.punten[S.ik.team],b=S.punten[1-S.ik.team];return{win:a>b,kort:a>b?'Gewonnen!':a===b?'Gelijkspel':'Verloren',munt:a>b?35:a===b?20:10,ster:a>b?1:0,t:'Jullie hadden '+a+' knallen, de anderen '+b+'.'};
 }
 function toonEinde(){
-  const u=uitslag();bezig=false;bew.munten+=u.munt;bew.supersters+=u.ster;let doos=false;if(u.win){bew.winst++;GELUID.win();if(bew.winst%3===0){bew.dozen++;doos=true;}}bewaar();
+  const u=uitslag(),hid=S.ik.b.id,wasB=bekers(hid),bk=S.solo?[0,10,8,6,3,1,0,-1,-2][S.plaats]:u.win?8:S.punten[0]===S.punten[1]?2:-2;
+  bew.bekers[hid]=Math.max(0,wasB+bk);const dB=bew.bekers[hid]-wasB;bew.hoogst=Math.max(bew.hoogst,alleBekers());
+  bew.stat.potjes++;bew.stat.knal+=S.ik.kills;if(u.win){bew.stat[S.solo?'solo':'team']++;if(net)bew.stat.samen++;telTaak('win');}telTaak('potje');telTaak(S.solo?'solo':'team');telTaak('knal',S.ik.kills);
+  bezig=false;bew.munten+=u.munt;bew.supersters+=u.ster;let doos=false;if(u.win){bew.winst++;GELUID.win();if(bew.winst%3===0){bew.dozen++;doos=true;}}bewaar();
   $('eindeKop').textContent=u.kort;
-  $('eindeTekst').textContent=u.t+' Jij had er zelf '+S.ik.kills+'. Je krijgt '+u.munt+' muntjes'+(u.ster?' en een Superster!':'.')+(doos?' En ook een Superdoos!':u.win?' Nog '+(3-bew.winst%3)+' keer winnen voor een Superdoos.':'');
+  $('eindeTekst').textContent=u.t+' Jij had '+(S.ik.kills===1?'1 knal':S.ik.kills+' knallen')+'. '+S.ik.b.naam+': '+(dB>=0?'+':'')+dB+' bekers. Je krijgt '+u.munt+' muntjes'+(u.ster?' en een Superster!':'.')+(doos?' En ook een Superdoos!':u.win?' Nog '+(3-bew.winst%3)+' keer winnen voor een Superdoos.':'');
   const ra=rangNu();if(u.win&&RANGEN.some(x=>x.w===bew.winst)){bew.dozen++;$('eindeTekst').textContent+=' Je bent nu '+ra.naam+' en krijgt een extra Superdoos!';}bewaar();
   $('eindeBalk').innerHTML=rangHtml();if(net){net.bezig=false;net.klaarNr=net.nr;}
-  $('naarMenu').textContent=net?'Terug naar de groep':'Naar je knokkers';
+  $('naarMenu').textContent=net?'Terug naar de groep':'Naar het begin';
   $('nogEens').textContent=net&&!u.ster?'Klaar':u.ster?'Open je Superster':'Nog een keer';
   scherm('einde');losHeld($('eindeHeld'),S.ik.b.id,{breed:1.9,hoog:1.75,voet:.92,kleding:S.ik.kleding});
 }
-$('helden').onclick=e=>{const b=e.target.closest('button');if(!b)return;gekozen=heldVan(b.dataset.id);menuToon();};
-for(const w of['modus','niveau'])$(w).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;bew[w]=w==='niveau'?+v:v;bewaar();menuToon();};
-$('start').onclick=()=>{const h=gekozen;if(open(h))return begin();if(bew.munten<h.prijs)return;geluidKlaar();bew.munten-=h.prijs;bew.vrij.push(h.id);bewaar();GELUID.win();menuToon();};
+$('helden').onclick=e=>{const b=e.target.closest('button');if(b)naarHeld(heldVan(b.dataset.id));};
+for(const w of['modus','niveau'])$(w).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;bew[w]=w==='niveau'?+v:v;bewaar();modusToon();};
+$('modusKnop').onclick=()=>{scherm('modusVak');modusToon();};$('modusKlaar').onclick=naarMenu;
+$('start').onclick=()=>begin();$('lijstKnop').onclick=naarLijst;$('heldTerug').onclick=naarLijst;$('heldChip').onclick=()=>naarHeld(gekozen);
+$('profielKnop').onclick=()=>{scherm('profiel');profielToon();};$('taakKnop').onclick=()=>{scherm('taken');takenToon();};
+document.querySelectorAll('[data-thuis]').forEach(b=>b.onclick=naarMenu);
+$('zoek').oninput=lijstToon;$('sorteer').onclick=()=>{bew.sorteer=(bew.sorteer+1)%3;bewaar();lijstToon();};$('hartFilter').onclick=()=>{alleenHart=!alleenHart;lijstToon();};
+$('hart').onclick=()=>{const i=bew.hart.indexOf(kijk.id);if(i<0)bew.hart.push(kijk.id);else bew.hart.splice(i,1);bewaar();heldToon();};
+$('kiesHeld').onclick=()=>{const h=kijk;if(!open(h)){if(bew.munten<h.prijs)return;geluidKlaar();bew.munten-=h.prijs;bew.vrij.push(h.id);bewaar();GELUID.win();heldToon();return;}gekozen=h;bew.held=h.id;bewaar();naarMenu();};
+$('probeer').onclick=proberen;
+$('taakLijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=takenNu()[b.dataset.i],q=TAKEN[t.i];if(t.op||t.p<q.n)return;geluidKlaar();t.op=1;LOON[q.b](q.a);bewaar();GELUID.win();takenToon();};
 $('nogEens').onclick=()=>S&&uitslag().ster&&bew.supersters?superOpen():net?naarGroep():begin();
-$('upgrade').onclick=()=>{const id=gekozen.id,L=lvl(id);if(L>=MAXLVL||bew.munten<KOST_M[L-1]||bew.stenen<KOST_S[L-1])return;geluidKlaar();bew.munten-=KOST_M[L-1];bew.stenen-=KOST_S[L-1];bew.lvl[id]=L+1;bewaar();GELUID.win();menuToon();};
+$('upgrade').onclick=()=>{const id=kijk.id,L=lvl(id);if(L>=MAXLVL||bew.munten<KOST_M[L-1]||bew.stenen<KOST_S[L-1])return;geluidKlaar();bew.munten-=KOST_M[L-1];bew.stenen-=KOST_S[L-1];bew.lvl[id]=L+1;bewaar();GELUID.win();heldToon();};
 $('superKnop').onclick=superOpen;$('superKlaar').onclick=()=>{if(ss&&ss.prijs&&ss.t>.2)superVerder();};$('doosKnop').onclick=doosOpen;
-$('kleren').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bew.aan[gekozen.id]=b.dataset.k;bewaar();menuToon();};
+$('kleren').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;bew.aan[kijk.id]=b.dataset.k;bewaar();heldToon();};
 $('sterVeld').addEventListener('pointerdown',superTik);$('sterVeld').onkeydown=e=>{if((e.code==='Space'||e.code==='Enter')&&!e.repeat){e.preventDefault();superTik();}};
-$('naarMenu').onclick=()=>net?naarGroep():naarMenu();$('stop').onclick=()=>{netWeg();naarMenu();};
+$('naarMenu').onclick=()=>net?naarGroep():naarMenu();$('stop').onclick=stoppen;
 $('verder').onclick=()=>pauze(false);$('pauzeKnop').onclick=()=>pauze(true);
 $('geluid').onclick=()=>{bew.geluid=!bew.geluid;bewaar();geluidKlaar();menuToon();};
 // In de app draait het spel in een venster over Home heen; los geopend gaat Terug naar de app.
 $('terug').onclick=()=>{if(parent!==window)parent.postMessage('arena-dicht','*');else location.href='index.html';};
-addEventListener('resize',()=>{maat();if(!bezig&&$('menu').classList.contains('aan'))menuToon();});
+addEventListener('resize',()=>{maat();for(const[n,f]of[['menu',menuToon],['lijst',lijstToon],['held',heldToon],['profiel',profielToon]])if($(n).classList.contains('aan'))f();});
 
 let vorig=0,over=0;
 function lus(nu){
   requestAnimationFrame(lus);
   const dt=Math.min(.1,(nu-vorig)/1000);vorig=nu;
   if(ss){superTeken(dt);return;}
-  if(!S&&!$('menu').classList.contains('aan'))return;
-  if(!S){losHeld($('podium'),gekozen.id,{podium:1,kleding:bew.aan[gekozen.id],breed:2.3,hoog:2.1,voet:.8,hoek:Math.PI/2+Math.sin(nu/1100)*.9,t:nu/1000});return;}
+  if(!S){toneelTeken(nu/1000);return;}
   if(bezig&&!gepauzeerd){over+=dt;while(over>=1/60&&bezig){stap(1/60);over-=1/60;}}
   if(S&&!gepauzeerd&&!$('samen').classList.contains('aan'))teken();
 }
@@ -980,7 +1101,7 @@ function gastBeeld(o){
     if(!h.speler||h.schotT>.4)h.superL=a[6];h.dood=a[7];h.vast=a[8];h.traag=a[9];h.snelT=a[10];h.kracht=a[11];h.kills=a[12];h.rust=a[14];h.stoot=a[16]?{}:null;
     if(h.speler&&a[15]!==h.f){h.f=a[15];h.x=a[0];h.y=a[1];}
     if((was&&!h.dood)||Math.hypot(h.tx-h.x,h.ty-h.y)>5&&!h.speler){h.x=h.tx;h.y=h.ty;}
-    if(h.speler&&h.kracht>kr){GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}});
+    if(h.speler&&h.kracht>kr){telTaak('sterker',h.kracht-kr);GELUID.pak();S.T.push({x:h.x,y:h.y-1.4,t:-.3,s:'Sterker!',k:'#7dffcf',g:1});}});
   for(const e of o.e){const h=S.H[e[1]];
     if(e[0]==='k'&&h){S.K.push({x:e[2]+Math.cos(e[4])*.3,y:e[3]+Math.sin(e[4])*.3,vx:Math.cos(e[4])*e[5],vy:Math.sin(e[4])*e[5],a:e[4],rest:e[6],r:e[7],soort:e[8],van:h,t:0,kleur:h.b.kleur});}
     if(e[0]==='b'&&h)S.K.push({lob:1,x0:h.x,y0:h.y,x:h.x,y:h.y,x1:e[2],y1:e[3],t:0,d:e[4],straal:e[5],soort:e[6],super:e[7],van:h,kleur:e[8]});
