@@ -1,6 +1,7 @@
 // Geeft tijdelijke TURN-gegevens (Cloudflare) aan de app, zodat bellen ook via 4G/5G werkt.
 // De geheime sleutels staan NIET in de code, maar in Vercel:
 //   Settings > Environment Variables: CF_TURN_KEY_ID en CF_TURN_API_TOKEN
+// Na het wijzigen van een sleutel moet de app opnieuw live gezet worden; pas dan geldt hij.
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const id = (process.env.CF_TURN_KEY_ID || '').trim(), token = (process.env.CF_TURN_API_TOKEN || '').trim();
@@ -14,7 +15,10 @@ module.exports = async (req, res) => {
     // Alleen het foutnummer van Cloudflare doorgeven (bijv. 401 = sleutel klopt niet), nooit de sleutel zelf
     if (!r.ok) { res.status(200).json({ iceServers: [], fout: 'cloudflare-' + r.status }); return; }
     const d = await r.json();
-    res.status(200).json({ iceServers: d.iceServers || [] });
+    // Browsers blokkeren poort 53; die adressen weglaten scheelt wachttijd bij het verbinden
+    const servers = [].concat(d.iceServers || []).map(s => ({ ...s, urls: [].concat(s.urls || []).filter(u => !/:53(\?|$)/.test(u)) }))
+      .filter(s => s.urls.length);
+    res.status(200).json({ iceServers: servers });
   } catch (e) {
     res.status(200).json({ iceServers: [], fout: 'mislukt' });
   }
