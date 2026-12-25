@@ -4776,12 +4776,25 @@ let bel=null; // {id, rol:'beller'|'gebelde', ander, pc, stream, staat, start, t
 function belLaag(aan){document.getElementById('belLaag').style.display=aan?'flex':'none';}
 function belKnoppen(lijst){document.getElementById('belKnoppen').innerHTML=lijst.map(k=>'<div><button onclick="'+k.f+'" style="width:68px;height:68px;border-radius:50%;border:none;font-size:28px;cursor:pointer;background:'+k.k+';color:#fff">'+k.i+'</button><div style="font-size:12px;margin-top:6px;color:#d1d1d6">'+k.t+'</div></div>').join('');}
 function belZet(naam,status){document.getElementById('belNaam').textContent=naam;document.getElementById('belStatus').textContent=status;}
+// Geluid bij het overgaan. 'uit' = jij belt (rustige toon zoals een gewone telefoon: 1 s toon, 4 s stil), 'in' = je wordt gebeld (deuntje)
 function belRingel(aan){
-  clearInterval(belRingel.t);if(!aan)return;
-  const piep=()=>{try{const c=belRingel.c||(belRingel.c=new (window.AudioContext||window.webkitAudioContext)());[0,0.25].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=aan==='uit'?425:880;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.18);});}catch(e){}};
-  piep();belRingel.t=setInterval(piep,aan==='uit'?3000:1500);
-  if(aan==='in')try{navigator.vibrate&&navigator.vibrate([300,200,300]);}catch(e){}
+  clearInterval(belRingel.t);if(belRingel.uit){try{belRingel.uit.disconnect();}catch(e){}belRingel.uit=null;}
+  if(!aan){try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}return;}
+  const speel=()=>{
+    if(aan==='in')try{navigator.vibrate&&navigator.vibrate([300,200,300]);}catch(e){}
+    try{const c=belRingel.c||(belRingel.c=new (window.AudioContext||window.webkitAudioContext)());
+      if(c.state!=='running'){c.resume&&c.resume();return;} // geluid nog geblokkeerd: niet opsparen, anders klinkt straks alles tegelijk
+      if(!belRingel.uit){belRingel.uit=c.createGain();belRingel.uit.connect(c.destination);}
+      (aan==='uit'?[[425,0,1,.05]]:[[659,0,.22,.09],[784,.22,.22,.09],[1047,.44,.5,.09]]).forEach(([hz,van,duur,hard])=>{
+        const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+van;o.frequency.value=hz;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hard,t+.02);g.gain.setValueAtTime(hard,t+duur-.05);g.gain.linearRampToValueAtTime(0,t+duur);
+        o.connect(g);g.connect(belRingel.uit);o.start(t);o.stop(t+duur);});
+    }catch(e){}};
+  speel();belRingel.t=setInterval(speel,aan==='uit'?5000:2500);
 }
+// Staat de app twee keer open op dit apparaat? Dan stopt het rinkelen overal zodra je op één plek opneemt of weigert.
+let belTabs=null;try{belTabs=new BroadcastChannel('la_bel');belTabs.onmessage=e=>{if(bel&&bel.id===e.data&&bel.staat==='gaat')belEinde('Al beantwoord');};}catch(e){}
+function belTabsMeld(id){try{belTabs&&belTabs.postMessage(id);}catch(e){}}
 async function belMicro(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('geen micro');
   return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
@@ -4848,11 +4861,18 @@ function belIceKlaar(pc){return new Promise(r=>{if(pc.iceGatheringState==='compl
 const belKlaarIds=new Set();
 async function belBericht(m){
   if(m.t==='bel'){
-    if(bel||belKlaarIds.has(m.id)){return;} // al in gesprek of al afgelopen
-    bel={id:m.id,rol:'gebelde',ander:m.naam,beller:m.van,staat:'gaat'};
+    if(belKlaarIds.has(m.id))return; // al afgelopen
+    if(bel){
+      if(bel.id===m.id){bel.gehoord=Date.now();if(bel.staat==='verbinden'&&bel.stream&&!bel.pc)belJa();} // beller wacht nog: ons antwoord is niet aangekomen
+      else if(bel.rol==='beller'&&bel.staat==='bellen'&&bel.stream&&m.van<chatMijnId())belTegelijk(m);
+      return;
+    }
+    bel={id:m.id,rol:'gebelde',ander:m.naam,beller:m.van,staat:'gaat',gehoord:Date.now()};
     belLaag(true);document.getElementById('belIcoon').textContent='📲';belZet(m.naam||'Iemand','belt je...');belRingel('in');
     belKnoppen([{i:'✕',t:'Weigeren',k:'#ff453a',f:'belOphangen()'},{i:'📞',t:'Opnemen',k:'#30d158',f:'belOpnemen()'}]);
     bel.timer=setTimeout(()=>{if(bel&&bel.staat==='gaat')belEinde('Gemist gesprek');},45000);
+    // De beller herhaalt de oproep elke 3 s. Horen we 20 s niets, dan is de beller weg en stopt het rinkelen.
+    const b=bel;b.herhaal=setInterval(()=>{if(bel!==b||b.staat!=='gaat')clearInterval(b.herhaal);else if(Date.now()-b.gehoord>20000)belEinde('Gemist gesprek');},2000);
     return;
   }
   if(!bel||m.id!==bel.id)return;
@@ -4872,16 +4892,24 @@ async function belBericht(m){
     } else if(m.soort==='answer'&&bel.rol==='beller'&&bel.pc){await bel.pc.setRemoteDescription({type:'answer',sdp:m.sdp});}
     return;
   }
-  if(m.t==='bel-bezet'&&bel.rol==='gebelde'&&m.aan!==chatMijnId()&&bel.staat==='gaat'){belEinde('Iemand anders nam op');}
+  if((m.t==='bel-bezet'||m.t==='bel-ok')&&bel.rol==='gebelde'&&bel.staat==='gaat'){belEinde('Iemand anders nam op');}
+}
+function belJa(){chatZend({t:'bel-ok',id:bel.id,aan:bel.beller,naam:chatNaam()});chatZend({t:'bel-bezet',id:bel.id,aan:chatMijnId()});}
+function belWachtVerbinding(){const b=bel;setTimeout(()=>{if(bel===b&&b.staat==='verbinden')belEinde('Verbinding mislukt. Probeer het op wifi.',true);},25000);}
+// Jullie bellen elkaar op hetzelfde moment: één oproep blijft over en die nemen we meteen op
+function belTegelijk(m){
+  const b=bel;clearTimeout(b.timer);clearInterval(b.herhaal);belKlaarIds.add(b.id);chatZend({t:'bel-uit',id:b.id});
+  bel={id:m.id,rol:'gebelde',ander:m.naam,beller:m.van,staat:'verbinden',stream:b.stream};
+  belRingel(false);belZet(m.naam||'Iemand','Verbinden...');belJa();belWachtVerbinding();
 }
 function belOpnemen(){
   if(!bel||bel.staat!=='gaat')return;
-  belOntgrendel();belIceLaad();
+  belOntgrendel();belIceLaad();belTabsMeld(bel.id);
   bel.staat='verbinden';clearTimeout(bel.timer);belRingel(false);belZet(bel.ander,'Verbinden...');
   belKnoppen([{i:'✕',t:'Ophangen',k:'#ff453a',f:'belOphangen()'}]);
-  belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;chatZend({t:'bel-ok',id:bel.id,aan:bel.beller,naam:chatNaam()});chatZend({t:'bel-bezet',id:bel.id,aan:chatMijnId()});})
+  belMicro().then(st=>{if(!bel)return st.getTracks().forEach(t=>t.stop());bel.stream=st;belJa();})
     .catch(()=>{chatZend({t:'bel-uit',id:bel.id});belEinde('Je microfoon mag niet gebruikt worden. Sta de microfoon toe en probeer opnieuw.');});
-  setTimeout(()=>{if(bel&&bel.staat==='verbinden')belEinde('Verbinding mislukt. Probeer het op wifi.',true);},25000);
+  belWachtVerbinding();
 }
 function belVerbonden(){
   if(!bel)return;belSpeel();
@@ -4893,11 +4921,11 @@ function belVerbonden(){
   tik();bel.klok=setInterval(tik,1000);
 }
 function belDemp(knop){if(!bel||!bel.stream)return;const t=bel.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;knop.style.background=t.enabled?'rgba(255,255,255,.2)':'#fff';knop.textContent=t.enabled?'🎙️':'🔇';}
-function belOphangen(){if(!bel)return;chatZend({t:'bel-uit',id:bel.id});belEinde('Opgehangen');}
+function belOphangen(){if(!bel)return;if(bel.rol==='gebelde')belTabsMeld(bel.id);chatZend({t:'bel-uit',id:bel.id});belEinde('Opgehangen');}
 function belEinde(tekst,stuurUit,wachtMs){
   if(!bel)return;const b=bel;bel=null;belKlaarIds.add(b.id);
   if(stuurUit)chatZend({t:'bel-uit',id:b.id});
-  clearTimeout(b.timer);clearInterval(b.klok);belRingel(false);
+  clearTimeout(b.timer);clearInterval(b.klok);clearInterval(b.herhaal);belRingel(false);
   try{b.pc&&b.pc.close();}catch(e){}try{b.stream&&b.stream.getTracks().forEach(t=>t.stop());}catch(e){}
   document.getElementById('belAudio').srcObject=null;{const k=document.getElementById('belGeluidKnop');if(k)k.remove();}
   belZet(b.ander||'',tekst||'Gesprek beëindigd');belKnoppen([]);
