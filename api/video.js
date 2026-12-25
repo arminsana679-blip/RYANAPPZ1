@@ -27,21 +27,30 @@ function verzamel(html) {
   return uit.slice(0, 24);
 }
 
+async function zoek(q) {
+  const r = await fetch('https://www.youtube.com/results?hl=nl&gl=NL&search_query=' + encodeURIComponent(q), {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+      'Accept-Language': 'nl-NL,nl;q=0.9,en;q=0.8',
+      Cookie: 'CONSENT=YES+1; SOCS=CAI; PREF=f2=8000000'
+    }
+  });
+  if (!r.ok) throw new Error('status ' + r.status);
+  const html = await r.text();
+  if (!html.includes('ytInitialData')) throw new Error('geen resultaten in de pagina');
+  return verzamel(html);
+}
+
 module.exports = async (req, res) => {
   const q = String((req.query && req.query.q) || '').slice(0, 200).trim();
   if (!q) { res.status(200).json({ videos: [] }); return; }
   try {
-    const r = await fetch('https://www.youtube.com/results?hl=nl&gl=NL&search_query=' + encodeURIComponent(q), {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
-        'Accept-Language': 'nl-NL,nl;q=0.9,en;q=0.8',
-        Cookie: 'CONSENT=YES+1; SOCS=CAI; PREF=f2=8000000'
-      }
-    });
-    if (!r.ok) throw new Error('status ' + r.status);
-    const html = await r.text();
-    if (!html.includes('ytInitialData')) throw new Error('geen resultaten in de pagina');
-    const videos = verzamel(html);
+    // YouTube geeft soms een lege pagina terug: dan nog een paar keer proberen.
+    let videos = [], gelukt = false;
+    for (let poging = 0; poging < 4 && !videos.length; poging++) {
+      try { videos = await zoek(q); gelukt = true; } catch (e) {}
+    }
+    if (!gelukt) throw new Error('youtube niet bereikbaar');
     if (videos.length) res.setHeader('Cache-Control', 's-maxage=3600');
     res.status(200).json({ videos });
   } catch (e) {

@@ -3,7 +3,7 @@
 //   Settings > Environment Variables: CF_TURN_KEY_ID en CF_TURN_API_TOKEN
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const id = process.env.CF_TURN_KEY_ID, token = process.env.CF_TURN_API_TOKEN;
+  const id = (process.env.CF_TURN_KEY_ID || '').trim(), token = (process.env.CF_TURN_API_TOKEN || '').trim();
   if (!id || !token) { res.status(200).json({ iceServers: [], fout: 'geen-sleutel' }); return; }
   try {
     const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + id + '/credentials/generate-ice-servers', {
@@ -11,6 +11,8 @@ module.exports = async (req, res) => {
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ ttl: 86400 })
     });
+    // Alleen het foutnummer van Cloudflare doorgeven (bijv. 401 = sleutel klopt niet), nooit de sleutel zelf
+    if (!r.ok) { res.status(200).json({ iceServers: [], fout: 'cloudflare-' + r.status }); return; }
     const d = await r.json();
     res.status(200).json({ iceServers: d.iceServers || [] });
   } catch (e) {
