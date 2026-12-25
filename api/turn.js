@@ -13,7 +13,11 @@ module.exports = async (req, res) => {
       body: JSON.stringify({ ttl: 86400 })
     });
     // Alleen het foutnummer van Cloudflare doorgeven (bijv. 401 = sleutel klopt niet), nooit de sleutel zelf
-    if (!r.ok) { res.status(200).json({ iceServers: [], fout: 'cloudflare-' + r.status }); return; }
+    // plus of de twee waarden de goede vorm hebben (Key ID = 32 tekens, geheime code = 64 tekens, 0-9 en a-f)
+    if (!r.ok) {
+      res.status(200).json({ iceServers: [], fout: 'cloudflare-' + r.status, idVormGoed: /^[0-9a-f]{32}$/i.test(id), codeVormGoed: /^[0-9a-f]{64}$/i.test(token) });
+      return;
+    }
     const d = await r.json();
     // Browsers blokkeren poort 53; die adressen weglaten scheelt wachttijd bij het verbinden
     const servers = [].concat(d.iceServers || []).map(s => ({ ...s, urls: [].concat(s.urls || []).filter(u => !/:53(\?|$)/.test(u)) }))

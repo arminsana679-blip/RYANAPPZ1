@@ -119,7 +119,7 @@ async function open(browser, naam, relay) {
     }),
     (async () => { // twee telefoons: chat, tekenen, samen spelen, bellen
       let a, b; try {
-        const turn = await fetch(URL_APP + 'api/turn').then((r) => r.json()).then((d) => ({ n: [].concat(d.iceServers || []).length, fout: d.fout || '' })).catch(() => ({ n: 0, fout: 'geen antwoord' }));
+        const turn = await fetch(URL_APP + 'api/turn').then((r) => r.json()).then((d) => ({ n: [].concat(d.iceServers || []).length, fout: d.fout ? `${d.fout} (vorm Key ID goed: ${d.idVormGoed}, vorm geheime code goed: ${d.codeVormGoed})` : '' })).catch(() => ({ n: 0, fout: 'geen antwoord' }));
         [a, b] = await Promise.all([open(browser, 'Armin', turn.n > 0), open(browser, 'Faro', turn.n > 0)]);
         const ver = (p) => wacht(p, () => chatNet && chatNet.lijnen.some((l) => l.open), 20000);
         const va = await ver(a), vb = await ver(b);
