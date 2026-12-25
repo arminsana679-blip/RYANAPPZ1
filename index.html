@@ -2628,9 +2628,10 @@ function resetAlleGebruikers(){
         </div>
 
         <!-- SPEL CANVAS (verborgen tot start) -->
+        <style>@media(max-width:520px){.pf-knoppen{gap:5px!important}.pf-knoppen>div{gap:5px!important;flex:2}.pf-knoppen button{padding:14px 0!important;flex:1;min-width:0;font-size:12px!important;white-space:nowrap}.pf-knoppen #btnLeft,.pf-knoppen #btnRight{font-size:18px!important}.pf-knoppen #btnJump{flex:1.5}}</style>
         <div id="pfGameArea" style="display:none">
           <canvas id="platformCanvas" width="640" height="320" style="width:100%;border-radius:10px;border:2px solid #1e1e2e;display:block;image-rendering:pixelated"></canvas>
-          <div style="display:flex;justify-content:space-between;margin-top:8px;gap:6px">
+          <div class="pf-knoppen" style="display:flex;justify-content:space-between;margin-top:8px;gap:6px">
             <div style="display:flex;gap:6px">
               <button id="btnLeft"  ontouchstart="pfKeys['ArrowLeft']=true" ontouchend="pfKeys['ArrowLeft']=false" onmousedown="pfKeys['ArrowLeft']=true" onmouseup="pfKeys['ArrowLeft']=false" style="padding:14px 20px;background:#1d4ed8;border:none;color:#fff;border-radius:8px;font-size:20px;cursor:pointer;user-select:none;-webkit-user-select:none">◀</button>
               <button id="btnRight" ontouchstart="pfKeys['ArrowRight']=true" ontouchend="pfKeys['ArrowRight']=false" onmousedown="pfKeys['ArrowRight']=true" onmouseup="pfKeys['ArrowRight']=false" style="padding:14px 20px;background:#1d4ed8;border:none;color:#fff;border-radius:8px;font-size:20px;cursor:pointer;user-select:none;-webkit-user-select:none">▶</button>
@@ -4748,7 +4749,8 @@ setInterval(()=>{try{if(chatNet&&chatNet.lijnen.some(l=>l.open))chatZend({t:'hie
 function chatDeel(){
   const g=chatGroep(),t='Chat en bel met mij in de app! Tik op deze link: '+location.origin+location.pathname+'?groep='+g;
   if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
-  try{navigator.clipboard.writeText(t);chatStatus('📋 gekopieerd','#30d158');}catch(e){prompt('Kopieer dit:',t);}
+  const zelf=()=>prompt('Kopieer dit:',t);
+  try{navigator.clipboard.writeText(t).then(()=>chatStatus('📋 gekopieerd','#30d158'),zelf);}catch(e){zelf();}
 }
 setTimeout(()=>{try{chatOudeSamenvoegen();chatBadge();chatVerbind();}catch(e){}},2500);
 // Telefoon weer aan / app weer op voorgrond: chat opnieuw verbinden als de lijn dicht is
@@ -5003,12 +5005,14 @@ function muzZoek(){
   // eerst in je eigen gekozen liedjes zoeken (werkt ook in de Claude-voorbeeldpagina)
   const w=term.toLowerCase(),eigen=(muz.eigen||[]).filter(x=>x.titel.toLowerCase().includes(w));
   muz.lijst=eigen;muz.nr=-1;muzToonLijst();
+  const vraag=muz.vraag=(muz.vraag||0)+1;
   muzHaal(term).then(d=>{
+    if(muz.vraag!==vraag||muz.pl||muz.plOpen)return;
     const r=((d&&d.results)||[]).filter(x=>x.previewUrl).map(x=>({id:x.trackId,titel:x.trackName,artiest:x.artistName,hoes:(x.artworkUrl100||'').replace('100x100','300x300'),url:x.previewUrl}));
     muz.lijst=eigen.concat(r);muz.nr=-1;
     m.textContent=muz.lijst.length?('🎶 '+muz.lijst.length+' liedjes gevonden. Tik op een liedje om te luisteren.'):'Niets gevonden. Probeer een ander woord.';
     muzToonLijst();
-  }).catch(()=>{m.textContent=eigen.length?('🎧 '+eigen.length+' eigen liedje(s) gevonden.'):(location.hostname.includes('vercel.app')?'❌ Zoeken lukt even niet. Check je internet en probeer het nog eens.':'⚠️ In deze voorbeeldpagina van Claude mag de app niet op internet zoeken. Open de echte app op ryanappz1.vercel.app om te zoeken. Hier kun je wel je eigen muziek kiezen met 🎧.');});
+  }).catch(()=>{if(muz.vraag!==vraag)return;m.textContent=eigen.length?('🎧 '+eigen.length+' eigen liedje(s) gevonden.'):(location.hostname.includes('vercel.app')?'❌ Zoeken lukt even niet. Check je internet en probeer het nog eens.':'⚠️ In deze voorbeeldpagina van Claude mag de app niet op internet zoeken. Open de echte app op ryanappz1.vercel.app om te zoeken. Hier kun je wel je eigen muziek kiezen met 🎧.');});
 }
 // Eigen muziekbestanden (mp3 enz.) van het apparaat: speelt het hele liedje, ook in de Claude-voorbeeldpagina
 function muzEigen(inp){
@@ -5018,6 +5022,7 @@ function muzEigen(inp){
   muzToonLijst();muzSpeel(0);inp.value='';
 }
 function muzToonFav(){
+  muz.vraag=(muz.vraag||0)+1;
   const f=muzFavs();muz.lijst=f;muz.nr=-1;muz.pl=null;muz.plOpen=false;document.getElementById('muzPlVak').innerHTML='';
   document.getElementById('muzMelding').textContent=f.length?'💾 Jouw opgeslagen muziek ('+f.length+')':'Nog geen opgeslagen muziek. Zoek een liedje en tik op 💾 om het op te slaan.';
   muzToonLijst();
@@ -6632,7 +6637,7 @@ function kwkPlaatsZoek(){
     if(!r){document.getElementById('kwkPlaatsIn').value='';document.getElementById('kwkPlaatsIn').placeholder='Niet gevonden';return;}
     try{localStorage.setItem('la_weer_plaats',JSON.stringify({naam:r.name,lat:r.latitude,lon:r.longitude}));}catch(e){}
     document.getElementById('kwkPlaatsVak').style.display='none';kwkWeer();
-  }).catch(()=>{});
+  }).catch(()=>{const i=document.getElementById('kwkPlaatsIn');i.value='';i.placeholder='Geen internet, probeer later';});
 }
 setInterval(kwkKlok,1000);setTimeout(()=>{kwkKlok();kwkToonKalender();kwkWeer();},150);
 setInterval(kwkWeer,15*60*1000);
@@ -7735,14 +7740,17 @@ function mailboxToon(){
 }
 setTimeout(()=>{try{mailboxZichtbaar();}catch(e){}},600);
 function inlogKlaar(){
+  const vorige=localStorage.getItem('la_actieve_gebruiker');
   try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);localStorage.setItem('la_inlog_armin',inlog.naam==='Armin'?'1':'0');
     if(localStorage.getItem('la_chat_groep')!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}chatOudeSamenvoegen();
     chatVerbind();setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}
+  if(vorige!==inlog.naam){vid.lijst=[];if(muz.nr<0){muz.lijst=[];muz.pl=null;muz.plOpen=false;}}
   inlogWieToon();mailboxZichtbaar();try{inlogLijnNodig();}catch(e){}inlogDicht();spNaarApp(true);
 }
 function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&INLOG_NAMEN[n]){b.textContent=INLOG_NAMEN[n]+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';const h=document.getElementById('homeBanWie');if(h){h.textContent=INLOG_NAMEN[n]+' '+n+' · Uitloggen';h.style.display='inline-block';}}}
 function inlogUit(){inlogDicht();const b=document.getElementById('inlogWieKnop');if(b)b.style.display='none';const h=document.getElementById('homeBanWie');if(h)h.style.display='none';spOpenStartpagina();}
 function spOpenStartpagina(){
+  spellenStop();
   vidStop();
   const sp=document.getElementById('startPagina');
   sp.style.display='flex';requestAnimationFrame(()=>{sp.style.opacity='1';});
@@ -7807,7 +7815,7 @@ function speelWekkerFaro(){
     spreekNL(
       'Faro! Goedemorgen! Het is nu '+wekkerUur+'. '+
       'Je moet je handen poetsen, je gezicht wassen, en dan ga je naar de douche. '+
-      'Daarna ga je naar het werk. Fijn dag, Faro!',
+      'Daarna ga je naar het werk. Fijne dag, Faro!',
       {rate:0.88,pitch:1.1,volume:1}
     );
   },900);
@@ -7832,24 +7840,13 @@ try{
 }catch(err){
   document.getElementById('netwerkStatus').textContent='— alleen lokaal';
 }
-// Polling via server (als de server draait)
-function netwerkPoll(){
-  fetch('/armin_cmd',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-    if(d&&d.type==='start') speelMuziek(d.idx);
-    else if(d&&d.type==='stop') stopMuziek();
-  }).catch(()=>{});
-  setTimeout(netwerkPoll,2000);
-}
-netwerkPoll();
 function netwerkMuziekStart(idx){
   speelMuziek(idx);
   if(netwerkKanaal) netwerkKanaal.postMessage({type:'start',idx});
-  fetch('/armin_cmd',{method:'POST',body:JSON.stringify({type:'start',idx}),headers:{'Content-Type':'application/json'}}).catch(()=>{});
 }
 function netwerkMuziekStop(){
   stopMuziek();
   if(netwerkKanaal) netwerkKanaal.postMessage({type:'stop'});
-  fetch('/armin_cmd',{method:'POST',body:JSON.stringify({type:'stop'}),headers:{'Content-Type':'application/json'}}).catch(()=>{});
 }
 let muziekInterval=null,muziekPos=0,huidigNum=null;
 // noten: [freq_hz, dur_ms]  freq=0=rust
@@ -8263,7 +8260,7 @@ function startMarioUDirect(){
   showTab('spellen');
   setTimeout(()=>{
     document.getElementById('gameMenu').style.display='none';
-    ['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform','gameKart','gamePogo'].forEach(id=>{
+    SPEL_VAKKEN.forEach(id=>{
       const el=document.getElementById(id);if(el)el.style.display='none';
     });
     const mu=document.getElementById('gameMarioU');
@@ -8292,7 +8289,7 @@ function startSpelDirect(naam){
   showTab('spellen');
   setTimeout(()=>{
     document.getElementById('gameMenu').style.display='none';
-    ['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform','gameKart'].forEach(id=>{
+    SPEL_VAKKEN.forEach(id=>{
       const el=document.getElementById(id);if(el)el.style.display='none';
     });
     startGame(naam);
@@ -8307,7 +8304,7 @@ function startMarioKartDirect(){
     showTab('spellen');
     // Verberg game-selectie menu, toon alleen Mario Kart
     setTimeout(()=>{const gm=document.getElementById('gameMenu');if(gm)gm.style.display='none';},0);
-    ['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform'].forEach(id=>{
+    SPEL_VAKKEN.forEach(id=>{
       const el=document.getElementById(id);if(el)el.style.display='none';
     });
     const gk=document.getElementById('gameKart');
@@ -8330,7 +8327,7 @@ function startPokemonGoDirect(){
   showTab('spellen');
   setTimeout(()=>{
     document.getElementById('gameMenu').style.display='none';
-    ['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform','gameKart'].forEach(id=>{
+    SPEL_VAKKEN.forEach(id=>{
       const el=document.getElementById(id);if(el)el.style.display='none';
     });
     const gp=document.getElementById('gamePogo');
@@ -8348,6 +8345,7 @@ function appLinkKopieren(btn){
   function fallback(){const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');klaar();}catch(e){}ta.remove();}
 }
 function terugNaarStartpagina(){
+  spellenStop();
   try{homePagina('');}catch(e){}
   // Stop een eventueel spelende YouTube-video (anders speelt het geluid
   // onzichtbaar door achter het startscherm).
@@ -8388,20 +8386,26 @@ function initSpellenTab(){
   // Zorg dat het spelkeuze menu zichtbaar is en alle spellen verborgen
   const gm=document.getElementById('gameMenu');
   if(gm) gm.style.display='block';
-  ['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform','gameKart'].forEach(id=>{
+  SPEL_VAKKEN.forEach(id=>{
     const el=document.getElementById(id);if(el)el.style.display='none';
   });
 }
+const SPEL_VAKKEN=['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform','gameKart','gamePogo','gameMarioU'];
+// Stop alle spellen (ook als je via Home of Startpagina weggaat), anders lopen ze door
+// en pakken ze de spatiebalk en pijltjes af in bijvoorbeeld de chat.
+function spellenStop(){
+  [simonStop,keersomStop,platformStop,kartStop,pogoStop,marioUStop].forEach(f=>{try{f();}catch(e){}});
+}
 function backToGameMenu(){
-  simonStop(); platformStop(); kartStop(); pogoStop(); if(typeof marioUStop==='function')marioUStop();
+  spellenStop();
   document.getElementById('gameMenu').style.display='block';
-  ['gameSimon','gameKeersom','gameRitme','gameNoten','gamePlatform','gameKart','gamePogo','gameMarioU'].forEach(id=>{
+  SPEL_VAKKEN.forEach(id=>{
     const el=document.getElementById(id);if(el)el.style.display='none';
   });
 }
 function startGame(name){
   document.getElementById('gameMenu').style.display='none';
-  document.getElementById('game'+name.charAt(0).toUpperCase()+name.slice(1)).style.display='block';
+  document.getElementById(name==='mariou'?'gameMarioU':'game'+name.charAt(0).toUpperCase()+name.slice(1)).style.display='block';
   if(name==='keersom') keersomNieuw();
   if(name==='noten') notenNieuw();
   if(name==='ritme') ritmeReset();
@@ -9329,7 +9333,12 @@ function simonFlash(btn,on){
   el.style.opacity=on?'1':'0.35';
   el.style.transform=on?'scale(1.08)':'scale(1)';
 }
-function simonStop(){ simonPlaying=false; simonCanTap=false; }
+let simonTimer=null,simonWacht=null;
+function simonStop(){
+  if(simonPlaying)for(let i=0;i<4;i++)simonFlash(i,false);
+  simonPlaying=false; simonCanTap=false; clearInterval(simonTimer); clearTimeout(simonWacht);
+  const k=document.getElementById('simonStartBtn');if(k)k.style.display='block';
+}
 function simonStart(){
   simonStop();
   simonRound=1; simonSeq=[];
@@ -9342,9 +9351,10 @@ function simonNextRound(){
   document.getElementById('simonMsg').textContent='🔊 Kijk en luister...';
   document.getElementById('simonScore').textContent='Ronde: '+simonRound;
   let i=0;
-  const interval=setInterval(()=>{
+  clearInterval(simonTimer);
+  simonTimer=setInterval(()=>{
     if(i>0) simonFlash(simonSeq[i-1],false);
-    if(i>=simonSeq.length){ clearInterval(interval); simonCanTap=true; document.getElementById('simonMsg').textContent='👆 Jouw beurt! Herhaal de volgorde.'; return; }
+    if(i>=simonSeq.length){ clearInterval(simonTimer); simonCanTap=true; document.getElementById('simonMsg').textContent='👆 Jouw beurt! Herhaal de volgorde.'; return; }
     simonFlash(simonSeq[i],true);
     try{ simonDrums[simonSeq[i]](); }catch(e){}
     i++;
@@ -9362,7 +9372,7 @@ function simonTap(btn){
       document.getElementById('simonMsg').textContent='✅ Goed! Volgende ronde...';
       simonRound++;
       updateMunten(3);
-      setTimeout(simonNextRound,1000);
+      simonWacht=setTimeout(simonNextRound,1000);
     }
   } else {
     simonCanTap=false;
@@ -9373,7 +9383,8 @@ function simonTap(btn){
 }
 
 // ── KEERSOM LEREN ──
-let keersomTafel=2,keersomSc=0,keersomAntwoord=0,keersomTimer=null,keersomSecs=0;
+let keersomTafel=2,keersomSc=0,keersomAntwoord=0,keersomTimer=null,keersomSecs=0,keersomKlaar=false,keersomWacht=null;
+function keersomStop(){clearInterval(keersomTimer);clearTimeout(keersomWacht);}
 function buildTafelKnoppen(){
   const c=document.getElementById('tafelKnoppen');if(!c)return;
   c.innerHTML='';
@@ -9391,16 +9402,16 @@ function keersomNieuw(){
   keersomAntwoord=a*keersomTafel;
   document.getElementById('keersomVraag').textContent=a+' × '+keersomTafel+' = ?';
   document.getElementById('keersomFeedback').textContent='';
-  clearInterval(keersomTimer); keersomSecs=10;
+  keersomStop(); keersomSecs=10; keersomKlaar=false;
   document.getElementById('keersomTimer').textContent='⏱ '+keersomSecs+'s';
   keersomTimer=setInterval(()=>{
     keersomSecs--;
     document.getElementById('keersomTimer').textContent='⏱ '+keersomSecs+'s';
-    if(keersomSecs<=0){ clearInterval(keersomTimer); keersomFout(); }
+    if(keersomSecs<=0){ clearInterval(keersomTimer); keersomKlaar=true; keersomFout(); keersomWacht=setTimeout(keersomNieuw,1800); }
   },1000);
   // 4 answer options: correct + 3 wrong
   const opts=new Set([keersomAntwoord]);
-  while(opts.size<4){ opts.add(keersomAntwoord+Math.floor(Math.random()*10)-5); }
+  while(opts.size<4){ const v=keersomAntwoord+Math.floor(Math.random()*10)-5; if(v>0)opts.add(v); }
   const arr=[...opts].sort(()=>Math.random()-.5);
   const g=document.getElementById('keersomAntwoorden');g.innerHTML='';
   arr.forEach(v=>{
@@ -9412,6 +9423,7 @@ function keersomNieuw(){
   });
 }
 function keersomKies(v){
+  if(keersomKlaar)return; keersomKlaar=true; // één antwoord per som
   clearInterval(keersomTimer);
   if(v===keersomAntwoord){
     keersomSc++;
@@ -9420,7 +9432,7 @@ function keersomKies(v){
     document.getElementById('keersomFeedback').innerHTML='<span style="color:#22c55e">✅ Goed!</span>';
     try{ playNote('C',5,0.1,0.3); }catch(e){}
   } else { keersomFout(v); }
-  setTimeout(keersomNieuw,900);
+  keersomWacht=setTimeout(keersomNieuw,900);
 }
 function keersomFout(v){
   document.getElementById('keersomFeedback').innerHTML='<span style="color:#ef4444">❌ Fout! Het was: '+keersomAntwoord+'</span>';
@@ -10446,6 +10458,7 @@ function pfKoppelKnop(id,toets){
   nb.removeAttribute('ontouchstart');nb.removeAttribute('ontouchend');nb.removeAttribute('onmousedown');nb.removeAttribute('onmouseup');
   nb.addEventListener('touchstart',e=>{pfKeys[toets]=true;e.preventDefault();},{passive:false});
   nb.addEventListener('touchend',()=>pfKeys[toets]=false);
+  nb.addEventListener('touchcancel',()=>pfKeys[toets]=false);
   nb.addEventListener('mousedown',()=>pfKeys[toets]=true);
   nb.addEventListener('mouseup',()=>pfKeys[toets]=false);
   nb.addEventListener('mouseleave',()=>pfKeys[toets]=false);
@@ -10815,8 +10828,9 @@ function pfAnderInfo(){
 
 // ── RAAD DE NOOT ──
 const NOTE_NAMES=['C','D','E','F','G','A','B'];
-let notenHuidigeNoot='C',notenHuidigeOct=4,notenSc=0;
+let notenHuidigeNoot='C',notenHuidigeOct=4,notenSc=0,notenKlaar=false;
 function notenNieuw(){
+  notenKlaar=false;
   notenHuidigeNoot=NOTE_NAMES[Math.floor(Math.random()*NOTE_NAMES.length)];
   notenHuidigeOct=4;
   document.getElementById('notenFeedback').textContent='';
@@ -10834,6 +10848,7 @@ function notenSpeel(){
   try{ playNote(notenHuidigeNoot,notenHuidigeOct,0.1,0.8); }catch(e){}
 }
 function notenKies(n){
+  if(notenKlaar)return; notenKlaar=true;
   if(n===notenHuidigeNoot){
     notenSc++;
     document.getElementById('notenScore').textContent='Score: '+notenSc;
@@ -10878,6 +10893,7 @@ const POGO_SHIRTS=['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899'];
 const POGO_PANTS=['#1e3a5f','#111','#4a2a0a','#1a4a1a'];
 
 let pogoCurrentUser=null;
+let pogoGeladen=false; // pas opslaan als de bewaarde gegevens geladen zijn
 let pogoUserData={};  // name -> {trainer, caught[], balls}
 let pogoTrainer={skin:0,hair:0,shirt:0,pants:0};
 let pogoPX=4000,pogoPY=4000,pogoDir=0; // player world pos (op gras)
@@ -10894,9 +10910,11 @@ let pogoDrag={active:false,sx:0,sy:0};
 let pogoMsg='';
 
 function pogoLoadData(){
-  try{const d=localStorage.getItem('pogo_data');if(d)pogoUserData=JSON.parse(d);}catch(e){}
+  try{const d=localStorage.getItem('pogo_data');if(d)pogoUserData=JSON.parse(d)||{};}catch(e){}
+  pogoGeladen=true;
 }
 function pogoSaveData(){
+  if(!pogoGeladen)return;
   try{localStorage.setItem('pogo_data',JSON.stringify(pogoUserData));}catch(e){}
 }
 function pogoGetUser(name){
@@ -11471,7 +11489,7 @@ function pogoShowHomeScreen(){
     if(mon){
       const c2=document.createElement('canvas');c2.width=42;c2.height=42;
       pogoDrawMonCircleSmall(c2,mon);d.appendChild(c2);
-      d.innerHTML+='<div style="font-size:9px;color:'+mon.col+';font-weight:700;margin-top:2px">'+mon.name+'</div>';
+      d.insertAdjacentHTML('beforeend','<div style="font-size:9px;color:'+mon.col+';font-weight:700;margin-top:2px">'+mon.name+'</div>');
       d.title='Klik om uit team te halen';
       const idx=i;d.onclick=()=>pogoRemoveFromTeam(idx);
     } else {
@@ -11530,8 +11548,8 @@ function pogoDex(){
     d.style.cssText='background:#111118;border:1px solid '+mon.col+';border-radius:10px;padding:8px;text-align:center';
     const cv2=document.createElement('canvas');cv2.width=60;cv2.height=60;cv2.style.cssText='border-radius:6px';
     pogoDrawMonCircleSmall(cv2,mon);d.appendChild(cv2);
-    d.innerHTML+='<div style="font-size:11px;font-weight:800;color:#fff;margin-top:4px">'+mon.name+'</div>';
-    d.innerHTML+='<div style="font-size:10px;color:'+mon.col+'">x'+count+'</div>';
+    d.insertAdjacentHTML('beforeend','<div style="font-size:11px;font-weight:800;color:#fff;margin-top:4px">'+mon.name+'</div>');
+    d.insertAdjacentHTML('beforeend','<div style="font-size:10px;color:'+mon.col+'">x'+count+'</div>');
     const inTeam=ud.team&&ud.team.includes(mon.name);
     const btn=document.createElement('button');
     btn.textContent=inTeam?'✓ Team':'+ Team';
@@ -11799,13 +11817,13 @@ function marioUBuildCharGrid(){
     const cv=document.createElement('canvas');cv.width=48;cv.height=64;
     marioUDrawChar(cv.getContext('2d'),ch,24,48,isLocked);
     d.appendChild(cv);
-    d.innerHTML+='<div style="font-size:9px;color:#ccc;font-weight:700;margin-top:2px">'+ch.naam+'</div>';
-    if(isLocked)d.innerHTML+='<div style="font-size:8px;color:#f59e0b">🔒 '+ch.unlockMsg+'</div>';
+    d.insertAdjacentHTML('beforeend','<div style="font-size:9px;color:#ccc;font-weight:700;margin-top:2px">'+ch.naam+'</div>');
+    if(isLocked)d.insertAdjacentHTML('beforeend','<div style="font-size:8px;color:#f59e0b">🔒 '+ch.unlockMsg+'</div>');
     // Badges tonen
     const badges=[];
     if(sel1)badges.push('<span style="background:#dc2626;border-radius:4px;padding:1px 4px;font-size:8px;font-weight:800;color:#fff">P1</span>');
     if(sel2)badges.push('<span style="background:#16a34a;border-radius:4px;padding:1px 4px;font-size:8px;font-weight:800;color:#fff">P2</span>');
-    if(badges.length)d.innerHTML+='<div style="margin-top:2px">'+badges.join(' ')+'</div>';
+    if(badges.length)d.insertAdjacentHTML('beforeend','<div style="margin-top:2px">'+badges.join(' ')+'</div>');
     if(!isLocked)d.onclick=()=>{
       muSelectedChar[muSelectingFor-1]=i;
       // Automatisch wisselen naar de andere speler
@@ -12406,22 +12424,14 @@ function shopToggleWifi(){
 </script>
 
 <script>
+// Het vak dat je nu echt ziet: Home en de pagina's (welcomeScreen), anders de spellen eronder
+function scrollVak(){
+  const w=document.getElementById('welcomeScreen');
+  if(w&&getComputedStyle(w).display!=='none')return w;
+  return [document.getElementById('mainContent'),document.documentElement].find(e=>e&&e.scrollHeight>e.clientHeight+20)||document.documentElement;
+}
 function scrollPagina(richting){
-  // Probeer alle mogelijke scrollbare elementen
-  const els=[
-    document.getElementById('mainContent'),
-    document.querySelector('.content'),
-    document.documentElement,
-    document.body
-  ];
-  const px=richting==='down'?250:-250;
-  for(const el of els){
-    if(el && el.scrollHeight>el.clientHeight){
-      el.scrollBy?el.scrollBy({top:px,behavior:'smooth'}):(el.scrollTop+=px);
-      return;
-    }
-  }
-  window.scrollBy(0,px);
+  scrollVak().scrollBy({top:richting==='down'?250:-250,behavior:'smooth'});
 }
 </script>
 <!-- QR-CODE POPUP: scan = app openen (https://ryanappz1.vercel.app) -->
@@ -12452,8 +12462,7 @@ function scrollPagina(richting){
   function zichtbaar(id){const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none';}
   function check(){
     const wrap=document.getElementById('scrollPijlen'); if(!wrap)return;
-    const els=[document.getElementById('mainContent'),document.querySelector('.content'),document.documentElement,document.body];
-    const kanScrollen=els.some(el=>el&&el.scrollHeight>el.clientHeight+20);
+    const v=scrollVak(),kanScrollen=v.scrollHeight>v.clientHeight+20;
     const toon=kanScrollen&&!zichtbaar('loginScreen')&&!zichtbaar('introScherm')&&!zichtbaar('startPagina')&&!zichtbaar('belLaag')&&!zichtbaar('inlogLaag');
     wrap.style.display=toon?'flex':'none';
   }
@@ -12481,7 +12490,7 @@ const INLOGGEN_AAN=false;
   try{homeKaartFilter();}catch(e){}
 })();
 </script>
-<div id="versieLabel" style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.1 — auto-deploy test ✅</div>
+<div id="versieLabel" style="position:fixed;left:8px;bottom:6px;font-size:10px;color:#6b7280;z-index:99999;opacity:.6">v1.2</div>
 <style id="appleLook">
 /* ══ Nieuwe Home (2026-12-19): geen zijbalk, grote banner met logo + kaarten ══ */
 #zijBalk{display:none!important}
