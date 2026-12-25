@@ -2,6 +2,7 @@
 // De geheime sleutels staan NIET in de code, maar in Vercel:
 //   Settings > Environment Variables: CF_TURN_KEY_ID en CF_TURN_API_TOKEN
 // Na het wijzigen van een sleutel moet de app opnieuw live gezet worden; pas dan geldt hij.
+// Sleutel voor het laatst vervangen: 25-12-2026.
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const id = (process.env.CF_TURN_KEY_ID || '').trim(), token = (process.env.CF_TURN_API_TOKEN || '').trim();
