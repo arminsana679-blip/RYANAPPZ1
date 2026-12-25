@@ -4649,7 +4649,8 @@ function kwkToonKalender(){
   kalToonLijst();kalToonBinnenkort();kalBadge();
 }
 // ── Chat tussen apparaten (via dezelfde gratis MQTT-servers als online spelen) ──
-// Berichten per groep bewaard in la_chat_<groep>; wie binnenkomt krijgt de laatste berichten van de anderen.
+// Berichten per groep bewaard in la_chat_<groep>; wie (opnieuw) verbinding krijgt, wisselt de laatste berichten uit met de anderen.
+// De berichtnummers beginnen bij de tijd: na herladen tellen ze door, anders ziet de ander nieuwe berichten als dubbel.
 let chatNet=null,chatPaginaOpen=false;
 function chatGroep(){let g='';try{g=localStorage.getItem('la_chat_groep')||'';const u=localStorage.getItem('la_actieve_gebruiker');if((u==='Armin'||u==='Faro')&&typeof FAMILIE_GROEP!=='undefined'&&g!==FAMILIE_GROEP){g=FAMILIE_GROEP;localStorage.setItem('la_chat_groep',g);}}catch(e){}
   if(!/^[A-Z0-9]{6,12}$/.test(g)){const t='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';g='';for(let i=0;i<8;i++)g+=t[Math.floor(Math.random()*t.length)];try{localStorage.setItem('la_chat_groep',g);}catch(e){}}
@@ -4684,12 +4685,13 @@ function chatStatus(t,k){const e=document.getElementById('chatStatus');if(e){e.t
 function chatVerbind(){
   if(chatNet&&chatNet.groep===chatGroep())return;
   chatStop();
-  const net={groep:chatGroep(),lijnen:[],gezien:new Set(),nr:0,klaar:false,mijn:chatMijnId()};chatNet=net;
+  const net={groep:chatGroep(),lijnen:[],gezien:new Set(),nr:Date.now(),klaar:false,mijn:chatMijnId()};chatNet=net;
   const topic='ryanappz1/chat/v1/'+net.groep;
   chatStatus('⏳ verbinden...');
   const ontvang=m=>{
     if(chatNet!==net||!m||m.van===net.mijn)return;
     const k=m.van+':'+m.nr;if(net.gezien.has(k))return;net.gezien.add(k);
+    if(net.gezien.size>2000)net.gezien=new Set([...net.gezien].slice(-1000));
     if(m.t==='msg')chatVoegToe([m]);
     else if(m.t==='hoi'){chatZend({t:'hier',naam:chatNaam()});const l=chatBerichten().slice(-30);if(l.length)setTimeout(()=>chatZend({t:'hist',lijst:l}),300+Math.random()*700);}
     else if(m.t==='hist')chatVoegToe(m.lijst);
@@ -4699,7 +4701,7 @@ function chatVerbind(){
   };
   const verbind=(url,poging)=>{
     const l=pfMqttVerbind(url,'ra1c-'+net.mijn+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
-      ()=>{if(chatNet!==net)return;chatStatus('🟢 verbonden','#30d158');if(!net.klaar){net.klaar=true;setTimeout(()=>{chatZend({t:'hoi'});chatZend({t:'hier',naam:chatNaam()});},400);}},
+      ()=>{if(chatNet!==net)return;chatStatus('🟢 verbonden','#30d158');clearTimeout(net.hoi);net.hoi=setTimeout(()=>{if(chatNet!==net)return;chatZend({t:'hoi'});chatZend({t:'hier',naam:chatNaam()});const l=chatBerichten().slice(-30);if(l.length)chatZend({t:'hist',lijst:l});},400);},
       ()=>{if(chatNet!==net)return;net.lijnen=net.lijnen.filter(x=>x!==l);if(!net.lijnen.some(x=>x.open))chatStatus('🔴 geen verbinding','#ff453a');
         setTimeout(()=>{if(chatNet===net)verbind(url,(poging||0)+1);},Math.min(20000,3000*((poging||0)+1)));});
     net.lijnen.push(l);
@@ -6115,7 +6117,7 @@ function tkStatus(t,k){const e=document.getElementById('tkStatus');if(e){e.textC
 function tkVerbind(){
   if(tk.net)return;
   if(typeof pfMqttVerbind!=='function')return;
-  const net={lijnen:[],gezien:new Set(),nr:0,klaar:false,mijn:chatMijnId()};tk.net=net;
+  const net={lijnen:[],gezien:new Set(),nr:Date.now(),klaar:false,mijn:chatMijnId()};tk.net=net;
   const topic='ryanappz1/teken/v1/'+(typeof FAMILIE_GROEP!=='undefined'?FAMILIE_GROEP:chatGroep());
   tkStatus('⏳ verbinden...');
   const ontvang=m=>{
@@ -6126,7 +6128,7 @@ function tkVerbind(){
   };
   const verbind=(url,poging)=>{
     const l=pfMqttVerbind(url,'ra1t-'+net.mijn+'-'+Math.random().toString(36).slice(2,6),topic,ontvang,
-      ()=>{if(tk.net!==net)return;tkStatus('🟢 verbonden','#30d158');if(!net.klaar){net.klaar=true;setTimeout(()=>tkZend({t:'hoi',naam:tkIk()}),400);}},
+      ()=>{if(tk.net!==net)return;tkStatus('🟢 verbonden','#30d158');clearTimeout(net.hoi);net.hoi=setTimeout(()=>{if(tk.net===net)tkZend({t:'hoi',naam:tkIk()});},400);},
       ()=>{if(tk.net!==net)return;net.lijnen=net.lijnen.filter(x=>x!==l);if(!net.lijnen.some(x=>x.open))tkStatus('🔴 geen verbinding','#ff453a');
         setTimeout(()=>{if(tk.net===net)verbind(url,(poging||0)+1);},Math.min(20000,3000*((poging||0)+1)));});
     net.lijnen.push(l);
@@ -10570,7 +10572,7 @@ function pfMqttVerbind(url,clientId,topic,opBericht,opKlaar,opWeg){
 // Verbinden met alle brokers; berichten die dubbel binnenkomen worden genegeerd
 function pfNetStart(code,mijnId,opBericht,opKlaar,opMislukt){
   pfNetStop();
-  const net={code,mijnId,lijnen:[],gezien:new Set(),nr:0,klaar:false,mislukt:0};
+  const net={code,mijnId,lijnen:[],gezien:new Set(),nr:Date.now(),klaar:false,mislukt:0};
   pfNet=net;
   const topic='ryanappz1/springloop/v1/'+code;
   const ontvang=m=>{
