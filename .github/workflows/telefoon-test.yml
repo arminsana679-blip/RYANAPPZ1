@@ -16,10 +16,9 @@ jobs:
         with:
           node-version: 22
       - name: Playwright
-        if: false
         run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.55.0
       - name: Test
-        run: node test/diag.js
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/telefoon-test.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:

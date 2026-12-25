@@ -12,6 +12,8 @@ function meld(naam, goed, info) {
   const regel = (goed ? '✅ ' : '❌ ') + naam + (info ? ' | ' + String(info).replace(/\s+/g, ' ').slice(0, 260) : '');
   uitslag.push(regel); console.log(regel);
 }
+// Iets wat vanaf GitHub niet te testen is (bijv. YouTube denkt dat we een robot zijn): geen fout, wel melden
+function overslaan(naam, info) { const regel = '⚪ ' + naam + ' | ' + info; uitslag.push(regel); console.log(regel); }
 async function wacht(p, f, ms = 15000, arg) {
   try { await p.waitForFunction(f, arg, { timeout: ms, polling: 300 }); return true; } catch (e) { return false; }
 }
@@ -25,7 +27,7 @@ async function open(browser, naam, relay) {
     window.RTCPeerConnection = function (o) { return new R({ ...o, iceTransportPolicy: 'relay' }); };
   });
   const p = await c.newPage(); p.fouten = [];
-  p.on('pageerror', (e) => p.fouten.push(e.message));
+  p.on('pageerror', (e) => { if (!/google\.com|youtube/.test(e.stack || '')) p.fouten.push(e.message); }); // fouten van andere websites tellen niet mee
   p.on('dialog', (d) => d.accept().catch(() => {}));
   let vervangen = 0;
   await p.route((u) => u.href.split('?')[0] === URL_APP, async (r) => {
@@ -89,7 +91,8 @@ async function open(browser, naam, relay) {
       await p.evaluate(() => vidSpeel(vid.lijst[0] || { id: 'aqz-KE-bpKQ', titel: 'Test', kanaal: '', duur: '' }));
       const sp = await wacht(p, () => { try { return vid.speler.getCurrentTime() > 1; } catch (e) { return false; } }, 30000);
       const st = await p.evaluate(() => { try { return 'staat ' + vid.speler.getPlayerState() + ' tijd ' + vid.speler.getCurrentTime(); } catch (e) { return 'geen speler'; } });
-      meld('Filmpjes: speelt af', sp, st + ' ' + (await tekst(p, '#vidInfo')) + ' ' + (await p.frames().find((f) => /youtube/.test(f.url()))?.locator('body').innerText().catch(() => '') || ''));
+      if (!sp && /bot bent|not a bot/.test((await Promise.all(p.frames().map((f) => f.locator('body').innerText({ timeout: 1000 }).catch(() => '')))).join(' '))) overslaan('Filmpjes: speelt af', 'YouTube laat deze testcomputer niet kijken');
+      else meld('Filmpjes: speelt af', sp, st + ' ' + (await tekst(p, '#vidInfo')) + ' ' + (await p.frames().find((f) => /youtube/.test(f.url()))?.locator('body').innerText().catch(() => '') || ''));
     }),
     doe('muziek', async (p) => {
       await p.evaluate(() => { homePagina('muziek'); document.getElementById('muzZoekIn').value = 'Frozen'; muzZoek(); });
@@ -116,15 +119,15 @@ async function open(browser, naam, relay) {
     }),
     (async () => { // twee telefoons: chat, tekenen, samen spelen, bellen
       let a, b; try {
-        [a, b] = await Promise.all([open(browser, 'Armin', true), open(browser, 'Faro', true)]);
+        const turn = await fetch(URL_APP + 'api/turn').then((r) => r.json()).then((d) => ({ n: [].concat(d.iceServers || []).length, fout: d.fout || '' })).catch(() => ({ n: 0, fout: 'geen antwoord' }));
+        [a, b] = await Promise.all([open(browser, 'Armin', turn.n > 0), open(browser, 'Faro', turn.n > 0)]);
         const ver = (p) => wacht(p, () => chatNet && chatNet.lijnen.some((l) => l.open), 20000);
         const va = await ver(a), vb = await ver(b);
         meld('Chat: verbinding met de servers', va && vb, await a.evaluate(() => chatNet.lijnen.map((l) => l.url + ' ' + l.open).join(', ')));
         for (const p of [a, b]) await p.evaluate(() => homePagina('chat'));
         await a.evaluate(() => { document.getElementById('chatTyp').value = 'Test hallo'; chatStuur(); });
         meld('Chat: bericht komt aan', await wacht(b, () => /Test hallo/.test(document.getElementById('chatLijst').innerText)));
-        const ice = await a.evaluate(() => fetch('/api/turn').then((r) => r.json()).then((d) => ({ n: [].concat(d.iceServers || []).length, fout: d.fout || '' })));
-        meld('Bellen: tussenserver voor 4G ingesteld', ice.n > 0, ice.n + ' servers ' + ice.fout);
+        meld('Bellen: tussenserver voor 4G ingesteld', turn.n > 0, turn.n + ' servers ' + turn.fout);
         await a.waitForTimeout(3000);
         await a.evaluate(() => belStart());
         const gaat = await wacht(b, () => bel && bel.staat === 'gaat', 15000); meld('Bellen: gaat over', gaat);
@@ -132,7 +135,7 @@ async function open(browser, naam, relay) {
           const pr = await wacht(a, () => bel && bel.staat === 'praten', 25000) && await wacht(b, () => bel && bel.staat === 'praten', 5000);
           await a.waitForTimeout(6000);
           const by = pr ? await b.evaluate(async () => { let n = 0; (await bel.pc.getStats()).forEach((r) => { if (r.type === 'inbound-rtp') n += r.bytesReceived || 0; }); return n; }) : 0;
-          meld('Bellen: gesprek met geluid via tussenserver', pr && by > 0, by + ' bytes geluid; ' + (await tekst(a, '#belStatus'))); }
+          meld('Bellen: gesprek met geluid' + (turn.n ? ' via tussenserver' : ' op hetzelfde netwerk'), pr && by > 0, by + ' bytes geluid; ' + (await tekst(a, '#belStatus'))); }
         await a.evaluate(() => belOphangen());
         for (const p of [a, b]) await p.evaluate(() => homePagina('tekenen'));
         await a.waitForTimeout(4000); await a.evaluate(() => tkIkTeken());
@@ -153,5 +156,5 @@ async function open(browser, naam, relay) {
   const kop = goed + ' van ' + uitslag.length + ' goed';
   console.log('::notice title=' + kop + '::' + uitslag.join('\n').replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A'));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## ' + kop + '\n\n' + uitslag.join('\n\n') + '\n');
-  process.exit(goed === uitslag.length ? 0 : 1);
+  process.exit(uitslag.some((r) => r.startsWith('❌')) ? 1 : 0);
 })();
