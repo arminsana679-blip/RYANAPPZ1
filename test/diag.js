@@ -1,6 +1,10 @@
+const y = require('../api/_youtube.js');
 (async () => { const uit = [];
-  const b = 'https://ryanappz1-git-' + process.env.TAK + '-af-team7.vercel.app';
-  for (const u of [b + '/api/turn', b + '/api/video?q=voetbal', b + '/api/video?q=dino']) { try { const r = await fetch(u, { redirect: 'manual' }); let t = await r.text(); if (/turn/.test(u)) { try { const d = JSON.parse(t); t = 'aantal ' + [].concat(d.iceServers || []).length + ' fout ' + d.fout; } catch (e) {} } uit.push(u + ' ' + r.status + ' ' + t.slice(0, 150)); } catch (e) { uit.push(u + ' ' + e.message); } }
-  const w = ['dinosaurus voor kinderen', 'lego', 'minecraft', 'sinterklaas', 'paw patrol', 'schoolplein', 'tekenen', 'treinen', 'vulkaan', 'hamster'];
-  for (const q of w) { const d = await fetch('https://ryanappz1.vercel.app/api/video?q=' + encodeURIComponent(q)).then((r) => r.json()); uit.push('LIVE ' + q + ' ' + d.videos.length + ' ' + (d.fout || '')); }
+  const t = async (n, f) => { try { const v = await f(); uit.push(n + ' ' + v.length + ' ' + JSON.stringify(v[0] || '')); } catch (e) { uit.push(n + ' FOUT ' + e.message); } };
+  await t('dienst beperkt', () => y.viaDienst('vulkaan', true)); await t('dienst gewoon', () => y.viaDienst('vulkaan', false));
+  await t('dienst beperkt test', () => y.viaDienst('horror gore bloody', true)); await t('dienst gewoon test', () => y.viaDienst('horror gore bloody', false));
+  await t('pagina beperkt', () => y.viaPagina('vulkaan', true));
+  const res = { setHeader() {}, status() { return this; }, json(x) { uit.push('api ' + JSON.stringify(x).slice(0, 150)); } };
+  await require('../api/yt.js')({ query: { q: 'Frozen let it go' } }, res); await require('../api/video.js')({ query: { q: 'hamster' } }, res);
+  for (const q of ['schoolplein', 'treinen']) uit.push('LIVE ' + q + ' ' + (await fetch('https://ryanappz1.vercel.app/api/video?q=' + q).then((r) => r.text())).slice(0, 80));
   console.log('::notice title=diag::' + uit.join('\n').replace(/%/g, '%25').replace(/\n/g, '%0A')); })();

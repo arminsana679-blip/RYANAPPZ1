@@ -19,7 +19,7 @@ jobs:
         if: false
         run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.55.0
       - name: Test
-        run: sleep 40; TAK=claude-live-test-179823462010628 node test/diag.js
+        run: node test/diag.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
