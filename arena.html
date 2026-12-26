@@ -195,7 +195,8 @@ function takenNu(){const d=new Date(),dag=d.getFullYear()*10000+(d.getMonth()+1)
 function telTaak(s,n=1){if(S&&S.oefen)return;for(const t of takenNu())if(TAKEN[t.i].s===s)t.p=Math.min(TAKEN[t.i].n,t.p+n);}
 const kanSterker=h=>open(h)&&lvl(h.id)<MAXLVL&&bew.munten>=KOST_M[lvl(h.id)-1]&&bew.stenen>=KOST_S[lvl(h.id)-1];
 // Sterker maken: kosten om van level 1 naar 2, 2 naar 3 enz. te gaan
-const MAXLVL=8,KOST_M=[20,35,60,100,160,240,350],KOST_S=[10,20,35,55,80,110,150];
+const MAXLVL=11,KOST_M=[20,35,60,100,160,240,350,480,640,850],KOST_S=[10,20,35,55,80,110,150,200,260,330];
+// Speciale kracht op het hoogste level: wie je raakt, ligt er meteen uit
 const lvl=id=>bew.lvl[id]||1,open=h=>!h.prijs||bew.vrij.includes(h.id);
 const heeftK=(id,k)=>!k||bew.kleding.includes(id+':'+k);
 const bewaar=()=>{try{localStorage.setItem(SLEUTEL,JSON.stringify(bew));}catch(e){}};
@@ -316,7 +317,7 @@ const NIVEAU=[{mis:.34,wacht:.95,dmg:.55,zicht:6.5},{mis:.19,wacht:.55,dmg:.8,zi
 // m = gegevens van een echte speler (naam, level, kleding, id), of niets voor de computer
 function maakHeld(id,x,y,team,speler,m){
   const b=heldVan(id),extra=m?1+(klem(m.lvl|0,1,MAXLVL)-1)*.08:1,hp=Math.round(b.hp*extra);
-  return{b,x,y,kleding:m?String(m.kleding||''):Math.random()<.35?kies(KLEDING).id:'',naam:m?String(m.naam||'').slice(0,12):'',mens:!!m,gast:m&&!speler?m.id:null,stil:0,inv:null,vuur:[],f:0,sx:x,sy:y,team,speler,extra,hp,max:hp,ammo:3,kracht:0,superL:0,hoek:y<KH/2?Math.PI/2:-Math.PI/2,mx:0,my:0,vx:0,vy:0,loop:0,dood:0,gx:0,gy:0,goals:0,rust:9,schotT:9,flits:0,traag:0,vast:0,snelT:0,stoot:null,kills:0,wacht:0,
+  return{b,x,y,dodelijk:!!m&&(m.lvl|0)>=MAXLVL,kleding:m?String(m.kleding||''):Math.random()<.35?kies(KLEDING).id:'',naam:m?String(m.naam||'').slice(0,12):'',mens:!!m,gast:m&&!speler?m.id:null,stil:0,inv:null,vuur:[],f:0,sx:x,sy:y,team,speler,extra,hp,max:hp,ammo:3,kracht:0,superL:0,hoek:y<KH/2?Math.PI/2:-Math.PI/2,mx:0,my:0,vx:0,vy:0,loop:0,dood:0,gx:0,gy:0,goals:0,rust:9,schotT:9,flits:0,traag:0,vast:0,snelT:0,stoot:null,kills:0,wacht:0,
     bot:speler?null:{t:Math.random()*.4,doel:null,stap:null,zij:Math.random()<.5?1:-1,denk:rnd(.5,1.4)}};
 }
 const ikzelf=()=>({id:MIJN,naam:bew.naam,held:gekozen.id,lvl:lvl(gekozen.id),kleding:bew.aan[gekozen.id]||''});
@@ -350,6 +351,7 @@ const dmgVan=h=>(1+h.kracht*.12)*h.extra*(h.mens?1:(S.solo||h.team?S.niv.dmg:.9)
 
 function schade(d,n,van){
   if(d.dood||d.stoot||S.klaar||S.goalT>0)return;
+  if(van&&van.dodelijk&&van.team!==d.team)n=d.hp;
   d.hp-=n;ev('h',S.H.indexOf(d),Math.round(n),van?S.H.indexOf(van):-1,d.hp<=0?1:0);schadeBeeld(d,n,van,d.hp<=0);
   if(van&&van!==d){if(!van.dood)van.superL=Math.min(1,van.superL+n/4200);}
   if(S.sport==='hockey'&&heeftBal(d)&&d.hp>0)balLos(d,van?Math.atan2(d.y-van.y,d.x-van.x):rnd(0,TAU));
@@ -998,7 +1000,7 @@ function heldToon(){
   if(o&&!bew.gezien.includes(h.id)){bew.gezien.push(h.id);bewaar();}
   $('heldNaam').textContent=h.naam;$('heldSoort').textContent=SOORT[h.id];$('heldTekst').textContent=h.tekst;$('heldBeker').innerHTML=bekerBalk(h.id);
   const plus=v=>max||!o?'':` <em>+${Math.round(v*.08)}</em>`;
-  $('stats').innerHTML=`<div class="kr"><b>Kracht level ${L}</b><small>hoogste is ${MAXLVL}</small></div><div class="pip">${Array.from({length:MAXLVL},(_,i)=>`<i class="${i<L?'op':''}"></i>`).join('')}</div>`+[['hart','Leven',Math.round(h.hp*x)+plus(h.hp)],['vuist','Aanval',Math.round(dmg*x)+plus(dmg)],['knal','Superknal',KNAL[h.id]]].map(([i,n,v])=>`<div class="rg"><canvas data-i="${i}"></canvas><span><small>${n}</small>${v}</span></div>`).join('');
+  $('stats').innerHTML=`<div class="kr"><b>Kracht level ${L}</b><small>hoogste is ${MAXLVL}</small></div><div class="pip">${Array.from({length:MAXLVL},(_,i)=>`<i class="${i<L?'op':''}"></i>`).join('')}</div>`+[['hart','Leven',Math.round(h.hp*x)+plus(h.hp)],['vuist','Aanval',Math.round(dmg*x)+plus(dmg)],['knal','Superknal',KNAL[h.id]],['knal','Speciale kracht (level '+MAXLVL+')',max?'Aan: raak = meteen uit':'Op slot']].map(([i,n,v])=>`<div class="rg"><canvas data-i="${i}"></canvas><span><small>${n}</small>${v}</span></div>`).join('');
   document.querySelectorAll('.rg canvas').forEach(c=>{c.width=c.height=68;const g=c.getContext('2d');g.translate(34,34);g.scale(30,30);
     if(c.dataset.i==='hart'){g.fillStyle='#ff5b7d';g.beginPath();g.moveTo(0,.85);g.bezierCurveTo(-1.5,-.2,-.75,-1.15,0,-.4);g.bezierCurveTo(.75,-1.15,1.5,-.2,0,.85);g.fill();}
     else if(c.dataset.i==='vuist')g.scale(2.6,2.6),tekenKogel(g,{x:0,y:.35,a:0,t:0,soort:s.soort,lob:s.lob}); // het eigen schot van deze knokker
