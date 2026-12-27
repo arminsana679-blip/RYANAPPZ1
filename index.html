@@ -1400,6 +1400,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="handig" data-zoek="kalender dagen, verjaardagen en notities." onclick="homePagina('kalender')" style="--k:#7c3aed"><span id="kalTegelBadge" class="hk-badge" style="display:none">📝</span><div class="hk-boven"><span class="hk-ico">📅</span><div><b>Kalender</b><span>Dagen, verjaardagen en notities.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="mijn tekst schrijf je eigen tekst." onclick="homePagina('tekst')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">✏️</span><div><b>Mijn tekst</b><span>Schrijf je eigen tekst.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="bibliotheek boeken zoeken lenen reserveren borre groep bonnetje" onclick="homePagina('bieb')" style="--k:#facc15"><div class="hk-boven"><span class="hk-ico">📚</span><div><b>Bibliotheek</b><span>Boeken zoeken en lenen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="handig" data-zoek="pasjes wallet klantenkaart kaart scannen barcode qr bibliotheekpas lidmaatschap" onclick="homePagina('pasjes')" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">💳</span><div><b>Pasjes</b><span>Bewaar je kaarten en laat ze scannen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="winkels open is de winkel open? lidl albert heijn jumbo aldi makelaar huisarts navigatie route kaart" onclick="homePagina('winkels')" style="--k:#30d158"><div class="hk-boven"><span class="hk-ico">🏪</span><div><b>Winkels open?</b><span>Open? En navigatie erheen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="internet snel naar je websites." onclick="homePagina('internet')" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">🌍</span><div><b>Internet</b><span>Snel naar je websites.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="bluetooth apparaten verbinden hartslag batterij." onclick="homePagina('bluetooth')" style="--k:#3b82f6"><div class="hk-boven"><span class="hk-ico">🔵</span><div><b>Bluetooth</b><span>Apparaten verbinden.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
@@ -1676,6 +1677,7 @@ function resetAlleGebruikers(){
       </div>
     </div>
     <div id="biebPop" class="bieb-pop" style="display:none" onclick="if(event.target===this)biebSluit()"><div class="bieb-pop-in" id="biebPopIn"></div></div>
+    <div class="home-pagina" data-pagina="pasjes" style="display:none"><div id="pjPagina"></div></div>
     <div class="home-pagina" data-pagina="winkels" style="display:none">
       <div id="wkZoekDeel">
       <div class="kwk-kaart" style="text-align:left">
@@ -6850,7 +6852,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',video:'🎬 Filmpjes kijken',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?',bieb:'📚 Bibliotheek'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',video:'🎬 Filmpjes kijken',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?',bieb:'📚 Bibliotheek',pasjes:'💳 Pasjes'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -7587,9 +7589,9 @@ function wkNavStop(){
   const z=document.getElementById('wkZoekDeel');if(z)z.style.display='block';
 }
 // ── 💥 Knal Arena (arena.html) in een venster over Home, zodat je ingelogd blijft ──
-function arenaOpen(){
+function arenaOpen(pas){
   if(document.getElementById('arenaLaag'))return;
-  const f=document.createElement('iframe');f.id='arenaLaag';f.src='arena.html';f.title='Knal Arena';f.allow='autoplay';
+  const f=document.createElement('iframe');f.id='arenaLaag';f.src='arena.html'+(typeof pas==='string'&&/^[\w-]+$/.test(pas)?'?pas='+pas:'');f.title='Knal Arena';f.allow='autoplay';
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;background:#ff6b57';
   f.onload=()=>{try{f.contentWindow.focus();}catch(e){}};
   document.body.appendChild(f);
@@ -7612,6 +7614,7 @@ function homePagina(naam){
   if(naam==='radio')radioToon();
   if(naam==='winkels')wkToon();else if(typeof wkNavStopVolgen==='function')wkNavStopVolgen();
   if(naam==='mailbox')mailboxToon();
+  if(typeof pjToon==='function'){if(naam==='pasjes')pjToon();else pjSluit();}
   if(naam==='video')vidOpen();else vidStop();
   if(naam==='muziek')muzPaginaOpen();
   if(naam==='bieb')biebToonPagina();else if(typeof biebSluit==='function')biebSluit();
@@ -12708,5 +12711,6 @@ function waNummerTik(e){if(!belIsComputer())return true;e.preventDefault();docum
 body.wk-nav-aan #scrollPijlen,body.wk-nav-aan #versieLabel{display:none!important}
 .wk-pijl svg{transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 </style>
+<script src="pasjes/pasjes.js"></script>
 </body>
 </html>
