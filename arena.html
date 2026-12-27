@@ -74,6 +74,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #upgrade{width:100%;min-height:52px;border-radius:15px;background:var(--munt);margin-top:9px;font-size:16px;padding:6px 10px;color:var(--pruim)}#upgrade:disabled{background:#fff3;color:#fff}
 .hk{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,340px) auto auto;gap:10px;align-items:center;justify-content:start}.hk .groot{margin:0}.hk button:not(.groot){min-height:58px;border-radius:18px;background:var(--room);padding:0 18px;font-size:17px}#hart{font-size:28px!important;color:#bfae9c}#hart.aan{color:#e0244a}
 #profiel{background:#2f5fc4;color:#fff}.prof{max-width:1060px;margin:0 auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}.kaart{background:var(--room);color:var(--pruim);border-radius:26px;padding:12px;text-align:center}.kaart canvas{width:100%;height:230px;border-radius:18px;display:block}.kaart div{display:grid;margin-top:8px}.kaart b{font-size:26px}.kaart .tweede{margin-top:10px}
+#pas{background:#1d5f8a;color:#fff}.pas{position:relative;background:linear-gradient(135deg,#ffffff38,#ffffff00 55%),var(--k);color:var(--pruim);border-radius:26px;padding:16px;box-shadow:0 8px 0 #0b3a58;display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:2px 12px;align-items:start;overflow:hidden}.pas>b{font-size:14px;letter-spacing:.04em}.pas #pasRang{font-size:14px;text-align:right}.pas #pasHeld{width:100%;height:150px}.pas #pasCode{width:152px;height:152px;border-radius:12px;background:#fff;align-self:center}.pas h2{grid-column:1/-1;margin:4px 0 0;font-size:29px;line-height:1.1;overflow-wrap:anywhere}.pas p{grid-column:1/-1;margin:0}
+#pas h3{margin:22px 0 4px;font-size:20px}#vrienden>div{display:flex;align-items:center;gap:10px;background:#ffffff1f;border-radius:16px;padding:6px 10px;margin:8px 0;min-height:60px}#vrienden canvas{width:46px;height:46px;flex:none}#vrienden span{flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}#vrienden small{display:block;font-size:14px}#vrienden button{min-height:44px;border-radius:13px;background:#3a1240;color:#fff;padding:0 13px;font-size:14px}
 #cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin:10px 0}#cijfers div{background:#ffffff24;border-radius:16px;padding:9px 13px;font-size:14px}#cijfers b{display:block;font-size:28px;line-height:1.1;color:#ffe45c}#profiel h2{margin:14px 0 8px;font-size:22px}
 #medailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px}#medailles div{background:#ffffff24;border-radius:18px;padding:6px;text-align:center;font-size:14px}#medailles canvas{width:62px;height:62px;border-radius:50%;border:5px solid var(--m);background:#fff4df;display:block;margin:0 auto 3px}#medailles .slot canvas{filter:grayscale(1) brightness(.55)}
 #taken{background:#c2571a;color:#fff}#taakLijst>div{background:var(--room);color:var(--pruim);border-radius:20px;padding:12px 14px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}#taakLijst .bk{grid-column:1}#taakLijst button{grid-column:2;grid-row:1/4;min-height:48px;border-radius:14px;background:var(--munt);padding:0 16px}#taakLijst button:disabled{background:#d8c7b4}#taakLijst small{font-size:14px}
@@ -109,7 +111,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
   <div class="hr"><div id="stats"></div><button id="upgrade"></button></div>
   <div class="hk"><button class="groot" id="kiesHeld"></button><button id="probeer">Proberen</button><button id="hart" aria-label="Favoriet">♥</button></div></div>
 
-<div class="laag" id="profiel"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Profiel</h1></div><div class="prof"><section class="kaart"><canvas id="profHeld"></canvas><div><b id="profNaam"></b><span id="profSpreuk"></span></div><button class="tweede" id="naamKnop">Naam veranderen</button></section><div><div id="rang"></div><div id="cijfers"></div><h2>Mijn knokkers</h2><div id="medailles"></div></div></div></div>
+<div class="laag" id="profiel"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Profiel</h1></div><div class="prof"><section class="kaart"><canvas id="profHeld"></canvas><div><b id="profNaam"></b><span id="profSpreuk"></span></div><button class="tweede" id="naamKnop">Naam veranderen</button><button class="tweede" id="pasKnop">Mijn pas</button></section><div><div id="rang"></div><div id="cijfers"></div><h2>Mijn knokkers</h2><div id="medailles"></div></div></div></div>
+
+<div class="laag" id="pas"><div class="kop"><button class="rond" id="pasTerug">Terug</button><h1 id="pasKop"></h1></div><div class="groep"><div class="pas" id="pasKaart"><b>KNAL ARENA</b><span id="pasRang"></span><canvas id="pasHeld" aria-hidden="true"></canvas><canvas id="pasCode" role="img" aria-label="Code om te scannen"></canvas><h2 id="pasNaam"></h2><p id="pasInfo"></p></div><p id="pasTekst" role="status"></p><button class="groot" id="pasDoe"></button><h3>Mijn vrienden</h3><div id="vrienden"></div></div></div>
 
 <div class="laag" id="taken"><div class="kop"><button class="rond" data-thuis>Terug</button><h1>Opdrachten</h1></div><div class="groep"><p>Elke dag krijg je 3 nieuwe opdrachten.</p><div id="taakLijst"></div></div></div>
 
@@ -1036,7 +1040,7 @@ function modusToon(){for(const w of['modus','niveau'])document.querySelectorAll(
 function naarHeld(h){kijk=h;scherm('held');heldToon();$('held').scrollTop=0;}
 function naarLijst(){scherm('lijst');lijstToon();}
 const uitlegTekst=()=>touch?'Links slepen is lopen. Rechts tikken is schieten, rechts slepen is zelf mikken. De ronde knop is je superknal als hij geel is. In de struiken ziet niemand je.':'Lopen met de pijltjes of WASD. Mikken en schieten met de muis, of schieten met spatie. Superknal met E of de rechter muisknop. In de struiken ziet niemand je.';
-function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak','modusVak','lijst','held','profiel','taken','geluidVak'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
+function scherm(n){for(const s of['menu','pauze','einde','super','winkel','samen','naamVak','modusVak','lijst','held','profiel','taken','geluidVak','pas'])$(s).classList.toggle('aan',s===n);const sp=!n||n==='pauze'||n==='einde';veld.style.display=sp?'block':'none';$('pauzeKnop').style.display=bezig&&!n?'block':'none';}
 function begin(gasten){ss=null;geluidKlaar();bew.held=gekozen.id;bewaar();maat();nieuwSpel(Array.isArray(gasten)?gasten:null);startBeeld();}
 function startBeeld(){bezig=true;gepauzeerd=false;scherm(null);if(document.activeElement)document.activeElement.blur();}
 function pauze(aan){if(!bezig||S.klaar)return;gepauzeerd=aan&&!net;stick.loop=stick.mik=stick.super=null;toets={};muis.neer=false;$('pauzeTekst').textContent=uitlegTekst();geluidToon();scherm(aan?'pauze':null);}
@@ -1167,12 +1171,62 @@ function toonEinde(){
   $('eindeBalk').innerHTML=rangHtml();if(net){net.bezig=false;net.klaarNr=net.nr;}
   $('naarMenu').textContent=net?'Terug naar de groep':'Naar het begin';
   $('nogEens').textContent=net&&!u.ster?'Klaar':u.ster?'Open je Superster':'Nog een keer';
+  if(inWallet())walletZet();
   scherm('einde');losHeld($('eindeHeld'),S.ik.b.id,{breed:1.9,hoog:1.75,voet:.92,kleding:S.ik.kleding});
 }
 $('helden').onclick=e=>{const b=e.target.closest('button');if(b)naarHeld(heldVan(b.dataset.id));};
 for(const w of['modus','niveau'])$(w).onclick=e=>{const k=e.target.closest('button');if(!k)return;const v=k.dataset.v;bew[w]=w==='niveau'?+v:v;bewaar();modusToon();};
 $('modusKnop').onclick=()=>{scherm('modusVak');modusToon();};$('modusKlaar').onclick=naarMenu;
 $('start').onclick=()=>begin();$('lijstKnop').onclick=naarLijst;$('heldTerug').onclick=naarLijst;$('heldChip').onclick=()=>naarHeld(gekozen);
+// ── Spelerspas: je eigen pas met een code die een ander kan scannen ──
+// In de code staat: id-knokker-level-bekers-winst-kleding-naam (naam in base64url)
+const PASLINK='https://ryanappz1.vercel.app/arena.html?pas=',WALLET='la_wallet_knal_'+wie;
+if(!/^[a-z0-9]{6}$/.test(bew.pasId||''))bew.pasId=(Math.random().toString(36).slice(2)+'000000').slice(0,6);
+if(!Array.isArray(bew.vrienden))bew.vrienden=[];
+const rangVan=w=>RANGEN.filter(x=>x.w<=w).pop().naam;
+const mijnPas=()=>({id:bew.pasId,held:gekozen.id,lvl:lvl(gekozen.id),bekers:alleBekers(),winst:bew.winst,kleding:bew.aan[gekozen.id]||'',naam:bew.naam||'Speler'});
+function pasCode(p){return[p.id,p.held,p.lvl,Math.min(99999,p.bekers),Math.min(9999,p.winst),p.kleding,btoa(String.fromCharCode(...new TextEncoder().encode(p.naam))).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,'')].join('-');}
+function pasLees(t){
+  const m=/^([a-z0-9]{6})-([a-z]{1,8})-(\d{1,2})-(\d{1,5})-(\d{1,4})-([a-z]{0,6})-([\w-]{1,64})$/.exec(t||'');if(!m||!HELDEN.some(h=>h.id===m[2]))return null;
+  try{const naam=new TextDecoder().decode(Uint8Array.from(atob(m[7].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).replace(/[\u0000-\u001f]/g,'').trim().slice(0,12);
+    return{id:m[1],held:m[2],lvl:klem(+m[3],1,MAXLVL),bekers:+m[4],winst:+m[5],kleding:KLEDING.some(k=>k.id===m[6])?m[6]:'',naam:naam||'Speler'};}catch(e){return null;}
+}
+// QR-code maken (versie 6, foutherstel L: 41 bij 41 blokjes, tot 134 tekens)
+function qrMaak(tekst){
+  const N=41,M=Array.from({length:N},()=>Array(N).fill(null)),data=new TextEncoder().encode(tekst);if(data.length>134)throw new Error('te lang');
+  const bits=[],zet=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>i&1);};zet(4,4);zet(data.length,8);data.forEach(b=>zet(b,8));zet(0,Math.min(4,1088-bits.length));while(bits.length%8)bits.push(0);
+  const by=[];for(let i=0;i<bits.length;i+=8)by.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;by.length<136;i++)by.push(i%2?17:236);
+  const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=285;}const maal=(a,b)=>a&&b?E[(L[a]+L[b])%255]:0;
+  let G=[1];for(let i=0;i<18;i++){const n=Array(G.length+1).fill(0);G.forEach((c,j)=>{n[j]^=c;n[j+1]^=maal(c,E[i]);});G=n;}
+  const rest=d=>{const q=[...d,...Array(18).fill(0)];for(let i=0;i<d.length;i++){const c=q[i];if(c)G.forEach((k,j)=>q[i+j]^=maal(k,c));}return q.slice(d.length);};
+  const A=by.slice(0,68),B=by.slice(68),a=rest(A),b=rest(B),uit=[];for(let i=0;i<68;i++)uit.push(A[i],B[i]);for(let i=0;i<18;i++)uit.push(a[i],b[i]);
+  const oog=(X,Y)=>{for(let y=-1;y<8;y++)for(let x=-1;x<8;x++)if(M[Y+y]&&M[Y+y][X+x]!==undefined){const d=Math.max(Math.abs(x-3),Math.abs(y-3));M[Y+y][X+x]=d!==2&&d<4?1:0;}};
+  oog(0,0);oog(N-7,0);oog(0,N-7);for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)M[34+y][34+x]=Math.max(Math.abs(x),Math.abs(y))===1?0:1;
+  for(let i=8;i<N-8;i++)M[6][i]=M[i][6]=i%2?0:1;
+  const vorm=0x77c4; // vaste gegevens voor niveau L met masker 0
+  for(let i=0;i<15;i++){const v=vorm>>i&1;M[i<6?i:i<8?i+1:N-15+i][8]=v;M[8][i<8?N-1-i:i<9?7:14-i]=v;}M[N-8][8]=1;
+  let i=0;for(let x=N-1,op=true;x>0;x-=2,op=!op){if(x===6)x--;for(let k=0;k<N;k++){const y=op?N-1-k:k;for(const q of[x,x-1])if(M[y][q]===null){const v=i<uit.length*8?uit[i>>3]>>(7-i%8)&1:0;i++;M[y][q]=v^((y+q)%2===0?1:0);}}}
+  return M;
+}
+function qrTeken(c,tekst){const M=qrMaak(tekst),z=8,n=M.length+8;c.width=c.height=n*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n*z,n*z);g.fillStyle='#000';M.forEach((r,y)=>r.forEach((v,x)=>{if(v)g.fillRect((x+4)*z,(y+4)*z,z,z);}));}
+let pasVan=null; // de pas van een vriend die nu open staat, of null voor je eigen pas
+function pasToon(p){
+  pasVan=p&&p.id!==bew.pasId?p:null;const q=pasVan||mijnPas(),h=heldVan(q.held),ken=bew.vrienden.some(v=>v.id===q.id);scherm('pas');
+  $('pasKop').textContent=pasVan?'Pas van een vriend':'Mijn pas';$('pasKaart').style.setProperty('--k',h.kleur);$('pasRang').textContent=rangVan(q.winst);$('pasNaam').textContent=q.naam;$('pasInfo').textContent=h.naam+' · level '+q.lvl+' · '+q.bekers+' bekers';
+  losHeld($('pasHeld'),h.id,{breed:1.5,hoog:1.6,voet:.94,hoek:1.2,kleding:q.kleding});qrTeken($('pasCode'),PASLINK+pasCode(q));
+  if(pasVan&&ken){bew.vrienden=bew.vrienden.map(v=>v.id===q.id?q:v);bewaar();}
+  $('pasTekst').textContent=pasVan?(ken?q.naam+' staat al bij je vrienden.':'Je hebt de pas van '+q.naam+' gescand!'):'Laat een vriend deze code scannen met de camera. Dan ziet die jouw pas.';
+  $('pasDoe').textContent=pasVan?'Bewaren als vriend':inWallet()?'Staat in je Wallet':'In mijn Wallet zetten';$('pasDoe').disabled=pasVan?ken:inWallet();
+  const l=$('vrienden');l.textContent='';if(!bew.vrienden.length)l.textContent='Nog niemand. Scan de pas van een vriend, dan komt die hier te staan.';
+  for(const v of bew.vrienden){const d=document.createElement('div'),c=document.createElement('canvas'),t=document.createElement('span'),k=document.createElement('small'),x=document.createElement('button');t.textContent=v.naam;k.textContent=rangVan(v.winst)+' · '+v.bekers+' bekers';t.append(k);x.textContent='Weghalen';x.onclick=()=>{bew.vrienden=bew.vrienden.filter(o=>o!==v);bewaar();pasToon(pasVan);};d.append(c,t,x);l.append(d);losHeld(c,heldVan(v.held).id,{breed:1.6,hoog:1.75,voet:.94,kleding:v.kleding});}
+}
+const inWallet=()=>{try{return!!localStorage.getItem(WALLET);}catch(e){return false;}};
+// De Wallet in de app leest deze gegevens en laat de pas daar zien
+function walletZet(){const p=mijnPas(),h=heldVan(p.held),c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.setTransform(92,0,0,92,80,146);tekenHeld(g,h.id,{hoek:1.2,loop:0,schot:9,t:0,kleding:p.kleding});
+  try{localStorage.setItem(WALLET,JSON.stringify({naam:p.naam,held:h.naam,rang:rangVan(p.winst),bekers:p.bekers,kleur:h.kleur,code:PASLINK+pasCode(p),plaatje:c.toDataURL('image/png'),tijd:Date.now()}));return true;}catch(e){return false;}}
+$('pasKnop').onclick=()=>pasToon();$('pasTerug').onclick=()=>{const v=pasVan;pasVan=null;if(!bew.naam)scherm('naamVak');else if(v)naarMenu();else{scherm('profiel');profielToon();}};
+$('pasDoe').onclick=()=>{geluidKlaar();if(pasVan){bew.vrienden.unshift(pasVan);bew.vrienden=bew.vrienden.slice(0,50);bewaar();GELUID.win();pasToon(pasVan);$('pasTekst').textContent=pasVan.naam+' staat nu bij je vrienden.';}
+  else{const ok=walletZet();if(ok)GELUID.win();pasToon();$('pasTekst').textContent=ok?'Gelukt! Je pas staat in je Wallet in de app.':'Dat lukte niet. Het geheugen van je telefoon is vol.';}};
 $('profielKnop').onclick=()=>{scherm('profiel');profielToon();};$('taakKnop').onclick=()=>{scherm('taken');takenToon();};
 document.querySelectorAll('[data-thuis]').forEach(b=>b.onclick=naarMenu);
 $('zoek').oninput=lijstToon;$('sorteer').onclick=()=>{bew.sorteer=(bew.sorteer+1)%3;bewaar();lijstToon();};$('hartFilter').onclick=()=>{alleenHart=!alleenHart;lijstToon();};
@@ -1371,5 +1425,7 @@ function gastStap(dt){
   if(S.klaar)feest(dt);
 }
 addEventListener('pagehide',()=>{if(net)net.lijn.stuur({t:'weg'});});
-maat();menuToon();if(!bew.naam)scherm('naamVak');requestAnimationFrame(lus);
+maat();menuToon();if(!bew.naam)scherm('naamVak');bewaar();if(inWallet())walletZet();
+{const t=new URLSearchParams(location.search).get('pas');if(t){const p=pasLees(t);if(p)pasToon(p);history.replaceState(null,'',location.pathname);}} // iemand heeft een pas gescand
+requestAnimationFrame(lus);
 </script></body></html>
