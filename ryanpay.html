@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RyanPay (nep) · RYANAPPZ1</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#14213d;color:#fff;min-height:100dvh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px;gap:16px}
+.nep{background:#ffe45c;color:#14213d;font-weight:800;border-radius:99px;padding:6px 14px;font-size:14px}
+section{display:none;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:380px}section.aan{display:flex}
+button,input{font:inherit;border:0;border-radius:16px;padding:14px;width:100%}
+button{background:#f0a878;color:#14213d;font-weight:800;cursor:pointer}button.stil{background:#2b4a85;color:#fff}
+input{font-size:40px;text-align:center}
+.rij{display:flex;gap:8px;width:100%}
+#scanvlak{width:200px;height:200px;border-radius:50%;background:#2b4a85;font-size:70px;animation:p 1.2s infinite alternate}
+@keyframes p{to{transform:scale(1.08)}}
+.groot{font-size:96px}
+a{color:#aab8d8}
+</style></head><body>
+<div class="nep">🎭 GRAP · nepgeld · er wordt niets betaald</div>
+<h1>RyanPay</h1>
+<section id="s1" class="aan">
+  <p>Hoeveel euro wil je van die persoon pakken?</p>
+  <input id="bedrag" inputmode="decimal" placeholder="0,50" aria-label="Bedrag in euro">
+  <div class="rij"><button class="stil" data-b="0,50">€0,50</button><button class="stil" data-b="10,00">€10</button><button class="stil" data-b="100,00">€100</button></div>
+  <button id="verder">Verder</button>
+  <a href="index.html">Terug naar de app</a>
+</section>
+<section id="s2">
+  <h2 id="toon"></h2>
+  <p><b>⬆️ Houd de kaart bovenaan de achterkant.</b><br>Gebeurt er niets? Probeer ⬇️ lager op de achterkant.</p>
+  <button id="scanvlak" aria-label="Scannen">📶</button>
+  <p id="status"></p>
+  <button class="stil" id="stop">Stoppen</button>
+</section>
+<section id="s3">
+  <div class="groot">✅</div><h2>Akkoord</h2><p id="klaar"></p>
+</section>
+<section id="s4">
+  <div class="groot">😂</div><h2>Grapje!</h2><p>Er is <b>geen geld</b> afgeschreven. Je kaart is niet gelezen of opgeslagen.</p>
+  <button id="opnieuw">Nog een keer</button><a href="index.html">Terug naar de app</a>
+</section>
+<script>
+const $=id=>document.getElementById(id);let stopper=null,timer=0,bedrag='';
+const scherm=n=>{for(const s of ['s1','s2','s3','s4'])$(s).classList.toggle('aan',s===n);};
+function stopScan(){if(stopper){stopper.abort();stopper=null;}}
+function akkoord(){
+  if(!$('s2').classList.contains('aan'))return;
+  stopScan();if(navigator.vibrate)navigator.vibrate([80,60,160]);
+  $('klaar').textContent='€'+bedrag+' (nepgeld)';scherm('s3');timer=setTimeout(()=>scherm('s4'),3000);
+}
+// Echt NFC kan alleen in Chrome op Android. We kijken alleen OF er iets is, de inhoud wordt niet bekeken.
+async function scan(){
+  $('status').textContent='Zoeken…';
+  if(!('NDEFReader' in window)){$('status').textContent='Deze telefoon kan hier niet echt scannen. Tik op de cirkel als de kaart ertegen ligt.';return;}
+  try{stopper=new AbortController();const r=new NDEFReader();r.onreading=akkoord;r.onreadingerror=akkoord;await r.scan({signal:stopper.signal});
+    $('status').textContent='NFC staat aan. Lukt het niet? Tik op de cirkel.';}
+  catch(e){$('status').textContent='NFC starten lukte niet. Zet NFC aan, of tik op de cirkel.';}
+}
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>$('bedrag').value=b.dataset.b);
+$('verder').onclick=()=>{const n=Number($('bedrag').value.replace(',','.'));if(!(n>0&&n<=10000)){$('bedrag').focus();return;}
+  bedrag=n.toFixed(2).replace('.',',');$('toon').textContent='€'+bedrag;scherm('s2');scan();};
+$('scanvlak').onclick=akkoord;
+$('stop').onclick=()=>{stopScan();scherm('s1');};
+$('opnieuw').onclick=()=>{clearTimeout(timer);$('bedrag').value='';scherm('s1');};
+</script></body></html>
