@@ -43,10 +43,14 @@ a{color:#aab8d8}
 const $=id=>document.getElementById(id);let stopper=null,timer=0,bedrag='';
 const scherm=n=>{for(const s of ['s1','s2','s3','s4'])$(s).classList.toggle('aan',s===n);};
 function stopScan(){if(stopper){stopper.abort();stopper=null;}}
+let ac=null;
+function klaarGeluid(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}}
+function tsjing(){if(!ac)return;for(const start of [0,.28])for(const [f,v] of [[1975,.25],[2637,.18],[3951,.08]]){
+  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+start;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+.45);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.5);}}
 function akkoord(){
   if(!$('s2').classList.contains('aan'))return;
-  stopScan();if(navigator.vibrate)navigator.vibrate([80,60,160]);
-  $('klaar').textContent='€'+bedrag+' (nepgeld)';scherm('s3');timer=setTimeout(()=>scherm('s4'),3000);
+  stopScan();tsjing();if(navigator.vibrate)navigator.vibrate([80,60,160]);
+  $('klaar').textContent='€'+bedrag+' gepakt! (nepgeld)';scherm('s3');timer=setTimeout(()=>scherm('s4'),3000);
 }
 // Echt NFC kan alleen in Chrome op Android. We kijken alleen OF er iets is, de inhoud wordt niet bekeken.
 async function scan(){
@@ -57,9 +61,9 @@ async function scan(){
   catch(e){$('status').textContent='NFC starten lukte niet. Zet NFC aan, of tik op de cirkel.';}
 }
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>$('bedrag').value=b.dataset.b);
-$('verder').onclick=()=>{const n=Number($('bedrag').value.replace(',','.'));if(!(n>0&&n<=10000)){$('bedrag').focus();return;}
+$('verder').onclick=()=>{klaarGeluid();const n=Number($('bedrag').value.replace(',','.'));if(!(n>0&&n<=10000)){$('bedrag').focus();return;}
   bedrag=n.toFixed(2).replace('.',',');$('toon').textContent='€'+bedrag;scherm('s2');scan();};
-$('scanvlak').onclick=akkoord;
+$('scanvlak').onclick=()=>{klaarGeluid();akkoord();};
 $('stop').onclick=()=>{stopScan();scherm('s1');};
 $('opnieuw').onclick=()=>{clearTimeout(timer);$('bedrag').value='';scherm('s1');};
 </script></body></html>
