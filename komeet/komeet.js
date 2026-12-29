@@ -1,4 +1,4 @@
-// ── ☄️ Komeet: eigen zoekpagina, te openen vanaf het startscherm (naast Enter) en vanaf Home ──
+// ── ☄️ Chromia (code heet komeet): eigen zoekpagina, te openen vanaf het startscherm (naast Enter) en vanaf Home ──
 // Boven: websites zoeken (netNaarUrl/netBrowserOpen uit index.html). Daaronder: YouTube zoeken via /api/video.
 // Bewaarde websites staan in la_net_sites, dezelfde lijst als de pagina 🌍 Internet.
 (function(){
@@ -59,9 +59,9 @@ function maak(){
 #komeet .km-rij a.km-pil{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:480px){#komeet .km-films{grid-template-columns:1fr 1fr;gap:14px 10px}#komeet .km-logo{margin-top:2vh}#komeet form>span{padding-left:8px}#komeet form button{padding:0 14px}}`;
   document.head.appendChild(st);
-  vak=document.createElement('div');vak.id='komeet';vak.setAttribute('role','dialog');vak.setAttribute('aria-label','Komeet zoeken');
+  vak=document.createElement('div');vak.id='komeet';vak.setAttribute('role','dialog');vak.setAttribute('aria-label','Chromia zoeken');
   vak.innerHTML='<div class="km-in"><div class="km-top"><button class="km-pil" id="kmTerug">← Terug</button><button class="km-pil" id="kmAccount" aria-expanded="false">👤 Google-account</button></div>'+
-    '<div class="km-logo">'+LOGO+'<b>Komeet</b></div>'+
+    '<div class="km-logo">'+LOGO+'<b>Chromia</b></div>'+
     '<div class="km-paneel" id="kmAccountVak"><b>Je Google-account</b><br>Inloggen doe je bij Google zelf, in een eigen tabblad. Typ je wachtwoord alleen daar, nooit in deze app. Daarna ben je ook op YouTube ingelogd in deze browser. Zonder account kun je hier gewoon als gast kijken.<br>'+
       '<a href="https://accounts.google.com/AddSession" target="_blank" rel="noopener">Inloggen bij Google</a><a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube openen</a></div>'+
     '<form id="kmWeb"><span>🔎</span><input id="kmWebIn" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" aria-label="Zoek websites" placeholder="Zoek een website"><button>Zoek</button></form>'+
@@ -90,7 +90,7 @@ function ga(u){
   let h='';try{h=new URL(u).hostname;}catch(e){meld('Dit adres klopt niet. Kijk het nog eens na.');return;}
   meld('');
   const zoeken=u.includes('/search?igu=1');
-  if(!ECHT){window.open(zoeken?u.replace('igu=1&',''):u,'_blank','noopener');meld('In dit voorbeeld gaat de website open in een nieuw tabblad. In de echte app blijf je in Komeet.');return;}
+  if(!ECHT){window.open(zoeken?u.replace('igu=1&',''):u,'_blank','noopener');meld('In dit voorbeeld gaat de website open in een nieuw tabblad. In de echte app blijf je in Chromia.');return;}
   if(!zoeken&&APART.test(h)){window.open(u,'_blank','noopener');return;}
   $('kmKijk').innerHTML=''; // filmpje stopt als je naar een website gaat
   netBrowserOpen(u);
