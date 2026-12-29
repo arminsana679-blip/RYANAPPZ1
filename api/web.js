@@ -17,18 +17,25 @@ function leesRss(xml) {
     return { titel: kaal(veld('title')), url: los(veld('link')).trim(), tekst: kaal(veld('description')).slice(0, 220) };
   }).filter((x) => x.titel && /^https?:\/\//i.test(x.url));
 }
-// Bing geeft soms een lege lijst terug: dan nog eens vragen met andere instellingen. De kinderfilter (adlt=strict) blijft altijd aan.
-const BING = ['&setlang=nl&cc=NL', '&mkt=nl-NL', '', '&setlang=nl&cc=NL&count=10'];
+// Bing geeft soms een lege lijst of iets heel anders terug: dan nog eens vragen met andere instellingen.
+// De kinderfilter (adlt=strict) blijft altijd aan.
+const BING = [['&setlang=nl&cc=NL', ''], ['', ''], ['&setlang=nl', ' online'], ['', ' nederlands'], ['&setlang=en&cc=US', '']];
+// Alleen resultaten waar minstens een zoekwoord in voorkomt
+function past(q) {
+  const w = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2).map((x) => (x.length > 6 ? x.slice(0, -2) : x));
+  return (x) => !w.length || w.some((y) => (x.titel + ' ' + x.url + ' ' + x.tekst).toLowerCase().includes(y));
+}
 async function viaBing(q, log) {
   let fout = '';
-  for (const extra of BING) {
+  for (const [extra, erbij] of BING) {
+    const naam = extra + erbij || 'kaal';
     try {
-      const r = await haal('https://www.bing.com/search?format=rss&adlt=strict' + extra + '&q=' + encodeURIComponent(q), 3500);
-      const l = r.ok ? leesRss(await r.text()) : [];
-      if (log) log.push((extra || 'kaal') + '=' + r.status + '/' + l.length);
-      if (l.length) return l;
+      const r = await haal('https://www.bing.com/search?format=rss&adlt=strict' + extra + '&q=' + encodeURIComponent(q + erbij), 3000);
+      const alle = r.ok ? leesRss(await r.text()) : [], l = alle.filter(past(q));
+      if (log) log.push(naam + '=' + l.length + '/' + alle.length);
+      if (l.length > 2) return l;
       if (!r.ok) fout = 'bing-' + r.status;
-    } catch (e) { fout = 'bing-mislukt'; if (log) log.push((extra || 'kaal') + '=mislukt'); }
+    } catch (e) { fout = 'bing-mislukt'; if (log) log.push(naam + '=mislukt'); }
   }
   if (fout) throw new Error(fout);
   return [];
