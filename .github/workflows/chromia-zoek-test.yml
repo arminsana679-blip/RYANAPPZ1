@@ -12,7 +12,6 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.55.0
-      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/web-test.js
+      - run: node test/web-test.js
         env:
           LIVE: ${{ github.event_name == 'workflow_dispatch' && 'https://ryanappz1.vercel.app' || '' }}

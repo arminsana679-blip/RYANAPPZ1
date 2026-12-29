@@ -4,7 +4,7 @@
 (function(){
 const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname); // in de voorbeeldpagina is internet geblokkeerd
 // Deze websites weigeren om in een andere app te laden: meteen in een eigen tabblad openen
-const APART=/(^|\.)(youtube\.com|youtu\.be|google\.(com|nl)|facebook\.com|instagram\.com|tiktok\.com|netflix\.com|disneyplus\.com|primevideo\.com|amazon\.(com|nl|de)|claude\.ai|roblox\.com|github\.com|whatsapp\.com)$/i;
+const APART=/(^|\.)(youtube\.com|youtu\.be|google\.(com|nl)|facebook\.com|instagram\.com|tiktok\.com|netflix\.com|disneyplus\.com|primevideo\.com|amazon\.(com|nl|de)|claude\.ai|nos\.nl|jeugdjournaal\.nl|schooltv\.nl|buienradar\.nl|squla\.nl|roblox\.com|github\.com|whatsapp\.com)$/i;
 const KLEUREN=['#ff8a3d','#ffc23d','#4cc9a6','#4da3ff','#b28dff','#ff6f91'];
 const LOGO='<svg viewBox="0 0 120 60" aria-hidden="true"><defs><linearGradient id="kmStaart" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0"/><stop offset="1" stop-color="#ffc23d"/></linearGradient></defs>'+
   '<path d="M4 50 Q58 44 92 12 L106 28 Q66 50 4 50Z" fill="url(#kmStaart)"/><circle cx="98" cy="20" r="12" fill="#fff3d6"/><circle cx="94" cy="17" r="2.6" fill="#ffc23d"/><circle cx="102" cy="24" r="1.8" fill="#ffc23d"/></svg>';
