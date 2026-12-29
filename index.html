@@ -5014,7 +5014,15 @@ function muzAppToon(){const v=document.getElementById('muzAppLijst');if(!v)retur
     '<div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px">'+muzEsc(x.titel)+'</div><div style="font-size:12px;color:#cbd5e1">'+muzEsc(x.artiest)+'</div></div>'+
     '<button class="sp-knop" style="margin:0;background:#0a84ff!important">▶️ Luister</button></div>'+
     // opslaan op het apparaat kan alleen in de echte app, niet in de Claude-voorbeeldpagina
-    (/vercel\.app$|^localhost$/.test(location.hostname)?'<a class="sp-knop" href="'+muzEsc(x.url)+'" download="'+muzEsc(x.titel)+'.mp3" style="margin:0;text-align:center;text-decoration:none">⬇️ Opslaan op je laptop of telefoon</a>':'')).join('');}
+    (/vercel\.app$|^localhost$/.test(location.hostname)?'<a class="sp-knop" href="'+muzEsc(x.url)+'" download="'+muzEsc(x.titel)+'.mp3" style="margin:0;text-align:center;text-decoration:none">⬇️ Opslaan op je laptop of telefoon</a>':'')+
+    '<button class="sp-knop" style="margin:0 0 8px" onclick="muzQr('+i+')">🔳 QR-code om te delen</button>').join('');}
+// QR-code van eigen muziek: gaat naar luister.html, en die stuurt door naar YouTube als de link daar is ingevuld
+function muzQr(i){
+  const x=MUZ_APP[i],l=document.createElement('div');
+  l.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.75);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:16px';
+  l.innerHTML='<img src="'+muzEsc(x.url.replace('muziek/','muziek/qr-').replace('.mp3','.png'))+'" alt="QR-code van '+muzEsc(x.titel)+'" style="max-width:min(92vw,440px);max-height:76vh;border-radius:24px"><button class="sp-knop" style="margin:0">✕ Sluiten</button>';
+  l.onclick=e=>{if(e.target.tagName!=='IMG')l.remove();};document.body.appendChild(l);
+}
 function muzAppSpeel(i){
   muz.vraag=(muz.vraag||0)+1;muz.pl=null;muz.plOpen=false;muz.lijst=MUZ_APP.slice();
   document.getElementById('muzPlVak').innerHTML='';document.getElementById('muzMelding').textContent='';muzSpeel(i);
