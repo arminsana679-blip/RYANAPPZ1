@@ -1134,6 +1134,8 @@ function resetAlleGebruikers(){
   <div style="display:flex;justify-content:center;padding-top:24vh">
     <button onclick="spNaarApp()" class="sp-enter-knop">Enter →</button>
   </div>
+  <!-- ☄️ Komeet: eigen zoekpagina (komeet/komeet.js) -->
+  <div class="km-start"><button onclick="komeetOpen()"><span data-komeet-logo style="display:inline-flex"></span>Wil je naar Komeet?</button></div>
 </div>
 
 <!-- Panelen van de tegels (Kalender, Weer, Spellen, Info) en de achtergrondkiezer -->
@@ -1404,6 +1406,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="handig" data-zoek="bibliotheek boeken zoeken lenen reserveren borre groep bonnetje" onclick="homePagina('bieb')" style="--k:#facc15"><div class="hk-boven"><span class="hk-ico">📚</span><div><b>Bibliotheek</b><span>Boeken zoeken en lenen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="pasjes wallet klantenkaart kaart scannen barcode qr bibliotheekpas lidmaatschap" onclick="homePagina('pasjes')" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">💳</span><div><b>Wallet</b><span>Bewaar je pasjes en laat ze scannen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="winkels open is de winkel open? lidl albert heijn jumbo aldi makelaar huisarts navigatie route kaart" onclick="homePagina('winkels')" style="--k:#30d158"><div class="hk-boven"><span class="hk-ico">🏪</span><div><b>Winkels open?</b><span>Open? En navigatie erheen.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="handig" data-zoek="komeet zoeken google youtube websites bewaren internet." onclick="komeetOpen()" style="--k:#ffc23d"><div class="hk-boven"><span class="hk-ico">☄️</span><div><b>Komeet</b><span>Zoek websites en YouTube.</span></div></div><div class="hk-onder"><span class="hk-tag">Zoeken</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="internet snel naar je websites." onclick="homePagina('internet')" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">🌍</span><div><b>Internet</b><span>Snel naar je websites.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="bluetooth apparaten verbinden hartslag batterij." onclick="homePagina('bluetooth')" style="--k:#3b82f6"><div class="hk-boven"><span class="hk-ico">🔵</span><div><b>Bluetooth</b><span>Apparaten verbinden.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="app-info alles over de app." onclick="homePagina('info')" style="--k:#16a34a"><div class="hk-boven"><span class="hk-ico">ℹ️</span><div><b>App-info</b><span>Alles over de app.</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
@@ -12741,6 +12744,11 @@ function belNummerKopieer(b,nr){const t=nr||'0615414946';const klaar=()=>{b.text
 <script>
 function waNummerTik(e){if(!belIsComputer())return true;e.preventDefault();document.getElementById('waQrLaag').style.display='flex';return false;}
 </script>
+<style id="komeetStart">
+.km-start{display:flex;justify-content:center}
+.km-start button{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,194,61,.7);background:rgba(13,16,48,.82);color:#fff;border-radius:999px;padding:9px 20px;min-height:46px;font:600 16px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;cursor:pointer}
+.km-start svg{width:34px}
+</style>
 <style id="wkNavStijl">
 #wkNav.wk-volg{position:fixed;inset:0;z-index:10060;background:#0f172a;display:flex!important;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #wkNav.wk-volg>*:not(#wkNavNu):not(#wkKaart):not(#wkNavOnder):not(#wkNavCentreer){display:none!important}
@@ -12754,5 +12762,6 @@ body.wk-nav-aan #scrollPijlen,body.wk-nav-aan #versieLabel{display:none!importan
 .wk-pijl svg{transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 </style>
 <script src="pasjes/pasjes.js"></script>
+<script src="komeet/komeet.js"></script>
 </body>
 </html>
