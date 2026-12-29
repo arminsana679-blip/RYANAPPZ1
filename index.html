@@ -4985,7 +4985,7 @@ function netBrowserMaak(){
 let netBrowserNu='',netMuziekTik=0;
 function netBrowserLaad(u){if(!u)return;netBrowserNu=u;document.getElementById('netBrowserIn').value=u.includes('google.com/search?igu=1')?decodeURIComponent((u.split('&q=')[1]||'').replace(/\+/g,' ')):u;document.getElementById('netBrowserFrame').src=u;}
 function netBrowserOpen(u){const b=netBrowserMaak();b.style.display='flex';netBrowserLaad(u);netMuziekToon();clearInterval(netMuziekTik);netMuziekTik=setInterval(netMuziekToon,1500);}
-function netBrowserGa(){netBrowserLaad(netNaarUrl(document.getElementById('netBrowserIn').value));}
+function netBrowserGa(){const t=document.getElementById('netBrowserIn').value.trim();if(t&&netNaarUrl(t)===netZoekUrl(t)&&window.komeetZoekt&&komeetZoekt(t))return;netBrowserLaad(netNaarUrl(document.getElementById('netBrowserIn').value));}
 // ⛶ Groot scherm: balken weg en (waar het kan) echt volledig scherm; je blijft in de app
 function netGroot(aan){const b=document.getElementById('netBrowser');if(!b)return;
   b.classList.toggle('net-groot',aan);document.getElementById('netKleinKnop').style.display=aan?'block':'none';

@@ -17,10 +17,21 @@ function leesRss(xml) {
     return { titel: kaal(veld('title')), url: los(veld('link')).trim(), tekst: kaal(veld('description')).slice(0, 220) };
   }).filter((x) => x.titel && /^https?:\/\//i.test(x.url));
 }
-async function viaBing(q) {
-  const r = await haal('https://www.bing.com/search?format=rss&adlt=strict&setlang=nl&cc=NL&count=12&q=' + encodeURIComponent(q), 6000);
-  if (!r.ok) throw new Error('bing-' + r.status);
-  return leesRss(await r.text());
+// Bing geeft soms een lege lijst terug: dan nog eens vragen met andere instellingen. De kinderfilter (adlt=strict) blijft altijd aan.
+const BING = ['&setlang=nl&cc=NL', '&mkt=nl-NL', '', '&setlang=nl&cc=NL&count=10'];
+async function viaBing(q, log) {
+  let fout = '';
+  for (const extra of BING) {
+    try {
+      const r = await haal('https://www.bing.com/search?format=rss&adlt=strict' + extra + '&q=' + encodeURIComponent(q), 3500);
+      const l = r.ok ? leesRss(await r.text()) : [];
+      if (log) log.push((extra || 'kaal') + '=' + r.status + '/' + l.length);
+      if (l.length) return l;
+      if (!r.ok) fout = 'bing-' + r.status;
+    } catch (e) { fout = 'bing-mislukt'; if (log) log.push((extra || 'kaal') + '=mislukt'); }
+  }
+  if (fout) throw new Error(fout);
+  return [];
 }
 async function viaWikipedia(q) {
   const r = await haal('https://nl.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=10&srsearch=' + encodeURIComponent(q), 6000);
@@ -42,11 +53,11 @@ async function kijk(x) {
     return { ...x, inApp };
   } catch (e) { return { ...x, inApp: false }; }
 }
-async function zoek(q) {
+async function zoek(q, log) {
   const fouten = [];
   for (const [bron, f] of [['bing', viaBing], ['wikipedia', viaWikipedia]]) {
     try {
-      const l = (await f(q)).slice(0, 12);
+      const l = (await f(q, log)).slice(0, 12);
       if (l.length) return { items: await Promise.all(l.map(kijk)), bron };
       fouten.push(bron + '-niets');
     } catch (e) { fouten.push(/^(bing|wikipedia)-/.test(e.message) ? e.message : bron + '-mislukt'); }

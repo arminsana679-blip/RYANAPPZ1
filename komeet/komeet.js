@@ -1,5 +1,5 @@
 // ── ☄️ Chromia (code heet komeet): eigen zoekpagina, te openen vanaf het startscherm (naast Enter) en vanaf Home ──
-// Boven: websites zoeken (netNaarUrl/netBrowserOpen uit index.html). Daaronder: YouTube zoeken via /api/video.
+// Boven: websites zoeken via /api/web, resultaten staan in Chromia zelf; openen met netBrowserOpen uit index.html. Daaronder: YouTube zoeken via /api/video.
 // Bewaarde websites staan in la_net_sites, dezelfde lijst als de pagina 🌍 Internet.
 (function(){
 const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname); // in de voorbeeldpagina is internet geblokkeerd
@@ -53,6 +53,12 @@ function maak(){
 #komeet .km-film em{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px}
 #komeet .km-film b{display:block;overflow-wrap:anywhere}
 #komeet .km-film small{color:#c3bfe0;font-size:13px}
+#komeet .km-webs{display:grid;gap:10px}
+#komeet .km-web{display:block;text-align:left;text-decoration:none;color:#f4f1ff;background:rgba(255,255,255,.09);border-radius:18px;padding:14px 16px;line-height:1.4}
+#komeet .km-web small{display:block;color:#ffc23d;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#komeet .km-web b{display:block;font-size:17px;overflow-wrap:anywhere}
+#komeet .km-web span{display:block;font-size:14px;color:#d9d5f2;margin-top:3px;overflow-wrap:anywhere}
+#komeet .km-web i{display:block;font-style:normal;font-size:13px;color:#b9b4dc;margin-top:6px}
 #komeet #kmKijk iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
 #komeet .km-rij{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
 #komeet .km-rij h2{margin:0}
@@ -75,23 +81,22 @@ function maak(){
   $('kmTerug').onclick=dicht;
   $('kmAccount').onclick=()=>$('kmAccount').setAttribute('aria-expanded',wissel('kmAccountVak'));
   $('kmWeb').onsubmit=e=>{e.preventDefault();const t=$('kmWebIn').value.trim();if(!t){meld('Typ eerst wat je wilt zoeken.');return;}
-    $('kmWebIn').blur();const u=netNaarUrl(t);ga(u===netZoekUrl(t)?u.replace('igu=1&','igu=1&safe=active&'):u);};
+    $('kmWebIn').blur();const u=netNaarUrl(t);if(u===netZoekUrl(t))zoekWeb(t);else ga(u);};
   $('kmYt').onsubmit=e=>{e.preventDefault();zoekYt();};
   $('kmPlus').onsubmit=e=>{e.preventDefault();bewaar();};
   $('kmSites').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.weg){netWeg(+b.dataset.weg);sites();}
     else if(b.dataset.plus){if(wissel('kmPlusVak')){$('kmPlusMeld').textContent='';$('kmPlusIn').focus();}}
     else if(b.dataset.u)ga(b.dataset.u);};
-  $('kmFilms').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sluit)filmsWeg();else speel(videos[+b.dataset.nr]);};
+  $('kmFilms').onclick=e=>{const w=e.target.closest('a[data-hier]');if(w){e.preventDefault();$('kmKijk').innerHTML='';netBrowserOpen(w.href);return;}const b=e.target.closest('button');if(!b)return;if(b.dataset.sluit)filmsWeg();else speel(videos[+b.dataset.nr]);};
 }
 function wissel(id){const p=$(id),open=p.style.display!=='block';p.style.display=open?'block':'none';return open;}
 function meld(t){$('kmMelding').textContent=t;}
 function ga(u){
   let h='';try{h=new URL(u).hostname;}catch(e){meld('Dit adres klopt niet. Kijk het nog eens na.');return;}
   meld('');
-  const zoeken=u.includes('/search?igu=1');
-  if(!ECHT){window.open(zoeken?u.replace('igu=1&',''):u,'_blank','noopener');meld('In dit voorbeeld gaat de website open in een nieuw tabblad. In de echte app blijf je in Chromia.');return;}
-  if(!zoeken&&APART.test(h)){window.open(u,'_blank','noopener');return;}
+  if(!ECHT){window.open(u,'_blank','noopener');meld('In dit voorbeeld gaat de website open in een nieuw tabblad. In de echte app blijf je in Chromia.');return;}
+  if(APART.test(h)){window.open(u,'_blank','noopener');return;}
   $('kmKijk').innerHTML=''; // filmpje stopt als je naar een website gaat
   netBrowserOpen(u);
 }
@@ -113,6 +118,22 @@ function bewaar(){
   l.unshift({n:u.hostname.replace(/^www\./,''),u:u.href,i:'⭐'});
   try{localStorage.setItem('la_net_sites',JSON.stringify(l));}catch(e){$('kmPlusMeld').textContent='Bewaren lukt niet op dit apparaat.';return;}
   $('kmPlusIn').value='';$('kmPlusVak').style.display='none';sites();try{netToon();}catch(e){}
+}
+// ── Websites zoeken: resultaten in Chromia zelf, zonder Google en zonder account ──
+function zoekWeb(q){
+  filmsWeg();
+  if(!ECHT){meld('In dit voorbeeld kan Chromia niet op internet zoeken. In de echte app op ryanappz1.vercel.app wel.');return;}
+  const nr=++vraag;meld('Zoeken…');
+  fetch('/api/web?q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{
+    if(nr!==vraag)return;if(!d||d.fout||!Array.isArray(d.items))throw 0;
+    const l=d.items.filter(x=>/^https?:\/\//i.test(x.url));
+    if(!l.length){meld('Niets gevonden. Probeer een ander woord.');return;}
+    meld(d.bron==='wikipedia'?'Nu alleen resultaten van Wikipedia. Probeer het straks nog eens voor meer websites.':'');
+    $('kmFilms').innerHTML='<div class="km-rij"><h2>Gevonden websites</h2><button class="km-pil" data-sluit="1">✕ Sluiten</button></div><div class="km-webs">'+l.map(x=>{
+      let h=x.url;try{h=new URL(x.url).hostname.replace(/^www\./,'');}catch(e){}
+      const hier=x.inApp&&!APART.test(h);
+      return '<a class="km-web" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(hier?' data-hier="1"':'')+'><small>'+esc(h)+'</small><b>'+esc(x.titel)+'</b><span>'+esc(x.tekst)+'</span><i>'+(hier?'Opent hier in de app':'Opent in een nieuw tabblad')+'</i></a>';}).join('')+'</div>';
+  }).catch(()=>{if(nr===vraag)meld('Zoeken lukt nu niet. Probeer het zo nog eens.');});
 }
 // ── YouTube ──
 function zoekYt(){
@@ -141,6 +162,8 @@ function speel(x){
   $('kmKijk').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function dicht(){filmsWeg();vak.style.display='none';}
+// Zoekbalk van de browser in de app: kom je uit Chromia, dan zoekt hij ook hier en niet bij Google
+window.komeetZoekt=function(t){if(!vak||vak.style.display==='none')return false;netBrowserDicht();$('kmWebIn').value=t;zoekWeb(t);vak.scrollTop=0;return true;};
 window.komeetOpen=function(){if(!vak)maak();sites();vak.style.display='block';vak.scrollTop=0;};
 document.querySelectorAll('[data-komeet-logo]').forEach(e=>{e.innerHTML=LOGO.replace(/kmStaart/g,'kmStaartKnop');});
 })();
