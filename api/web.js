@@ -19,18 +19,22 @@ function leesRss(xml) {
 }
 // Bing geeft soms een lege lijst of iets heel anders terug: dan nog eens vragen met andere instellingen.
 // De kinderfilter (adlt=strict) blijft altijd aan.
-const BING = [['&setlang=nl&cc=NL', ''], ['', ''], ['&setlang=nl', ' online'], ['', ' nederlands'], ['&setlang=en&cc=US', '']];
-// Alleen resultaten waar minstens een zoekwoord in voorkomt
+const BING = ['&setlang=nl&cc=NL', '', '&setlang=nl'];
+const langste = (q) => q.toLowerCase().split(/[^\p{L}\p{N}]+/u).reduce((a, w) => (w.length > a.length ? w : a), '');
+// Alleen resultaten waar het belangrijkste (langste) zoekwoord in voorkomt
 function past(q) {
-  const w = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2).map((x) => (x.length > 6 ? x.slice(0, -2) : x));
-  return (x) => !w.length || w.some((y) => (x.titel + ' ' + x.url + ' ' + x.tekst).toLowerCase().includes(y));
+  const l = langste(q), w = l.length > 6 ? l.slice(0, -2) : l;
+  return (x) => (x.titel + ' ' + x.url + ' ' + x.tekst).toLowerCase().includes(w);
 }
 async function viaBing(q, log) {
   let fout = '';
-  for (const [extra, erbij] of BING) {
-    const naam = extra + erbij || 'kaal';
+  const pogingen = BING.map((x) => [x, q]);
+  // Helpt dat niet, dan alleen het belangrijkste woord: "leuke spelletjes" -> "spelletjes"
+  if (langste(q) !== q.toLowerCase()) pogingen.push([BING[0], langste(q)], ['', langste(q)]);
+  for (const [extra, vraag] of pogingen) {
+    const naam = vraag + ' ' + (extra || 'kaal');
     try {
-      const r = await haal('https://www.bing.com/search?format=rss&adlt=strict' + extra + '&q=' + encodeURIComponent(q + erbij), 3000);
+      const r = await haal('https://www.bing.com/search?format=rss&adlt=strict' + extra + '&q=' + encodeURIComponent(vraag), 3000);
       const alle = r.ok ? leesRss(await r.text()) : [], l = alle.filter(past(q));
       if (log) log.push(naam + '=' + l.length + '/' + alle.length);
       if (l.length > 2) return l;

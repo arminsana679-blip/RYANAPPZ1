@@ -132,7 +132,7 @@ function zoekWeb(q){
     $('kmFilms').innerHTML='<div class="km-rij"><h2>Gevonden websites</h2><button class="km-pil" data-sluit="1">✕ Sluiten</button></div><div class="km-webs">'+l.map(x=>{
       let h=x.url;try{h=new URL(x.url).hostname.replace(/^www\./,'');}catch(e){}
       const hier=x.inApp&&!APART.test(h);
-      return '<a class="km-web" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(hier?' data-hier="1"':'')+'><small>'+esc(h)+'</small><b>'+esc(x.titel)+'</b><span>'+esc(x.tekst)+'</span><i>'+(hier?'Opent hier in de app':'Opent in een nieuw tabblad')+'</i></a>';}).join('')+'</div>';
+      return '<a class="km-web" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(hier?' data-hier="1"':'')+'><small>'+esc(h)+'</small><b>'+esc(x.titel)+'</b><span>'+esc(x.tekst)+'</span><i>'+(hier?'Opent hier in de app':'Opent in een nieuw tabblad')+'</i></a>';}).join('')+'</div><div class="km-rij"><a class="km-pil" href="https://www.google.com/search?safe=active&hl=nl&q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Niet gevonden? Zoek verder op Google</a></div>';
   }).catch(()=>{if(nr===vraag)meld('Zoeken lukt nu niet. Probeer het zo nog eens.');});
 }
 // ── YouTube ──
