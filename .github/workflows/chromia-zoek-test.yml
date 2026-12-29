@@ -13,3 +13,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node test/web-test.js
+        env:
+          LIVE: ${{ github.event_name == 'workflow_dispatch' && 'https://ryanappz1.vercel.app' || '' }}
