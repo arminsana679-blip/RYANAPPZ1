@@ -1,15 +1,13 @@
-// Proef van api/web.js met echt internet (draait op GitHub): toont wat elke zoekvraag oplevert.
-const LIVE = process.env.LIVE; // adres van de echte app: dan testen we de dienst zoals hij op Vercel draait
-const zoek = LIVE ? (q) => fetch(LIVE + '/api/web?q=' + encodeURIComponent(q)).then((r) => r.json()) : require('../api/web.js').zoek;
-(async () => {
-  const regels = []; let goed = 0;
-  for (const [q, moet] of [['claude ai', /claude|anthropic/i], ['voetbal', /voetbal/i], ['leuke spelletjes', /spel/i], ['roblox', /roblox/i], ['minecraft', /minecraft/i], ['spelletjes', /spel/i], ['grappige dieren', /dier/i], ['auto kleurplaat', /kleur/i], ['dinosaurus', /dino/i], ['nos', /nos/i], ['weer nijverdal', /nijverdal|weer/i]]) {
-    const log = [], t = Date.now(), u = await zoek(q, log), raak = u.items.filter((x) => moet.test(x.titel + x.url)).length;
-    const ok = u.bron === 'bing' && raak >= 3; goed += ok ? 1 : 0;
-    regels.push((ok ? '✅ ' : '❌ ') + q + ' | ' + (u.bron || u.fout || 'niets') + ' ' + raak + '/' + u.items.length + ' raak, ' + (Date.now() - t) + ' ms | ' + log.join(' ') + ' | ' + u.items.map((x) => x.url.slice(0, 60) + (x.inApp ? ' [app]' : '')).slice(0, 5).join(' ; '));
-  }
-  console.log(regels.join('\n'));
-  console.log('::notice title=Chromia zoeken::' + regels.join('\n').replace(/%/g, '%25').replace(/\n/g, '%0A'));
-  // De zoekdienst van buiten geeft soms niets terug (dan toont de app Wikipedia): minstens 70% moet raak zijn
-  process.exit(goed / regels.length >= 0.7 ? 0 : 1);
-})();
+const { chromium } = require('playwright');
+(async () => { const uit = [];
+  const b = await chromium.launch({ channel: 'chrome' });
+  await Promise.all(['https://www.disneyplus.com', 'https://www.disneyplus.com/nl-nl', 'https://www.disneyplus.com/identity/login', 'https://www.netflix.com', 'https://www.netflix.com/login', 'https://www.primevideo.com', 'https://nl.wikipedia.org', 'https://schooltv.nl'].map(async (u) => {
+    const p = await (await b.newContext({ locale: 'nl-NL' })).newPage(); const fout = []; const kop = [];
+    p.on('console', (m) => { if (/frame/i.test(m.text())) fout.push(m.text().slice(0, 220)); });
+    p.on('response', (r) => { if (r.request().isNavigationRequest() && r.frame() !== p.mainFrame()) { const h = r.headers(); kop.push(r.status() + ' xfo=' + (h['x-frame-options'] || '-') + ' fa=' + ((/frame-ancestors[^;]*/i.exec(h['content-security-policy'] || '') || ['-'])[0]).slice(0, 120)); } });
+    await p.goto('https://ryanappz1.vercel.app/').catch(() => {});
+    await p.evaluate((x) => { spNaarApp(true); netBrowserOpen(x); }, u); await p.waitForTimeout(9000);
+    const f = p.frames().find((x) => x !== p.mainFrame()); const t = f ? await f.evaluate(() => document.body.innerText.slice(0, 80)).catch(() => 'x') : 'geen';
+    uit.push(u + ' | ' + kop.join(' > ') + ' | ' + (f ? f.url().slice(0, 60) : '') + ' | ' + t.replace(/\s+/g, ' ') + ' | ' + (fout[0] || ''));
+  }));
+  await b.close(); console.log('::notice title=proef::' + uit.join('%0A')); })();
