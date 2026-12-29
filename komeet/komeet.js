@@ -54,7 +54,10 @@ function maak(){
 #komeet .km-film b{display:block;overflow-wrap:anywhere}
 #komeet .km-film small{color:#c3bfe0;font-size:13px}
 #komeet .km-webs{display:grid;gap:10px}
-#komeet .km-web{display:block;text-align:left;text-decoration:none;color:#f4f1ff;background:rgba(255,255,255,.09);border-radius:18px;padding:14px 16px;line-height:1.4}
+#komeet .km-web{display:block;text-align:left;text-decoration:none;color:#f4f1ff;padding:14px 16px 10px;line-height:1.4}
+#komeet .km-webvak{background:rgba(255,255,255,.09);border-radius:18px;padding-bottom:14px;text-align:left}
+#komeet .km-bewaar{margin:0 16px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #ffc23d;background:none;color:#ffc23d;font-size:15px;font-weight:700}
+#komeet .km-bewaar:disabled{border-color:rgba(255,255,255,.25);color:#d9d5f2;cursor:default}
 #komeet .km-web small{display:block;color:#ffc23d;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #komeet .km-web b{display:block;font-size:17px;overflow-wrap:anywhere}
 #komeet .km-web span{display:block;font-size:14px;color:#d9d5f2;margin-top:3px;overflow-wrap:anywhere}
@@ -88,7 +91,26 @@ function maak(){
     if(b.dataset.weg){netWeg(+b.dataset.weg);sites();}
     else if(b.dataset.plus){if(wissel('kmPlusVak')){$('kmPlusMeld').textContent='';$('kmPlusIn').focus();}}
     else if(b.dataset.u)ga(b.dataset.u);};
-  $('kmFilms').onclick=e=>{const w=e.target.closest('a[data-hier]');if(w){e.preventDefault();$('kmKijk').innerHTML='';netBrowserOpen(w.href);return;}const b=e.target.closest('button');if(!b)return;if(b.dataset.sluit)filmsWeg();else speel(videos[+b.dataset.nr]);};
+  $('kmFilms').onclick=e=>{const w=e.target.closest('a.km-web');
+    if(w){e.preventDefault();$('kmKijk').innerHTML='';if(w.dataset.hier)netBrowserOpen(w.href);else openApart(w.href);return;}
+    const bw=e.target.closest('[data-bewaar]');
+    if(bw){if(zetErbij(new URL(bw.dataset.bewaar))){bw.textContent='✓ Bewaard';bw.disabled=true;}else meld('Bewaren lukt niet op dit apparaat.');return;}
+    const b=e.target.closest('button');if(!b)return;if(b.dataset.sluit)filmsWeg();else speel(videos[+b.dataset.nr]);};
+}
+// Websites die niet in een app mogen (Netflix, YouTube...): op een computer in een venster boven de app, op een telefoon in een tabblad
+const GROOT=()=>matchMedia('(min-width:900px) and (pointer:fine)').matches;
+function openApart(u){
+  if(!GROOT()){window.open(u,'_blank','noopener');return;}
+  const b=Math.min(1100,screen.availWidth-120),h=Math.min(760,screen.availHeight-120);
+  window.open(u,'_blank','noopener,popup,width='+b+',height='+h+',left='+Math.round((screen.availWidth-b)/2)+',top='+Math.round((screen.availHeight-h)/2));
+}
+const zelfde=(a,b)=>String(a).replace(/\/$/,'')===String(b).replace(/\/$/,'');
+const bewaard=u=>netEigen().concat(NET_STANDAARD).some(s=>zelfde(s.u,u));
+// Zet een website bij Mijn websites; geeft false als het apparaat niet kan bewaren
+function zetErbij(u){
+  const l=netEigen();l.unshift({n:u.hostname.replace(/^www\./,''),u:u.href,i:'⭐'});
+  try{localStorage.setItem('la_net_sites',JSON.stringify(l));}catch(e){return false;}
+  sites();try{netToon();}catch(e){}return true;
 }
 function wissel(id){const p=$(id),open=p.style.display!=='block';p.style.display=open?'block':'none';return open;}
 function meld(t){$('kmMelding').textContent=t;}
@@ -96,7 +118,7 @@ function ga(u){
   let h='';try{h=new URL(u).hostname;}catch(e){meld('Dit adres klopt niet. Kijk het nog eens na.');return;}
   meld('');
   if(!ECHT){window.open(u,'_blank','noopener');meld('In dit voorbeeld gaat de website open in een nieuw tabblad. In de echte app blijf je in Chromia.');return;}
-  if(APART.test(h)){window.open(u,'_blank','noopener');return;}
+  if(APART.test(h)){openApart(u);return;}
   $('kmKijk').innerHTML=''; // filmpje stopt als je naar een website gaat
   netBrowserOpen(u);
 }
@@ -113,11 +135,9 @@ function bewaar(){
   const t=$('kmPlusIn').value.trim();let u=null;
   try{u=new URL(netAdres(t));}catch(e){}
   if(!t||/\s/.test(t)||!u||!/^[^.].*\.[a-z0-9-]{2,}$/i.test(u.hostname)){$('kmPlusMeld').textContent='Typ een adres met een punt erin, zoals voetbal.nl';return;}
-  const l=netEigen();
-  if(l.some(s=>s.u.replace(/\/$/,'')===u.href.replace(/\/$/,''))){$('kmPlusMeld').textContent='Deze website heb je al bewaard.';return;}
-  l.unshift({n:u.hostname.replace(/^www\./,''),u:u.href,i:'⭐'});
-  try{localStorage.setItem('la_net_sites',JSON.stringify(l));}catch(e){$('kmPlusMeld').textContent='Bewaren lukt niet op dit apparaat.';return;}
-  $('kmPlusIn').value='';$('kmPlusVak').style.display='none';sites();try{netToon();}catch(e){}
+  if(netEigen().some(x=>zelfde(x.u,u.href))){$('kmPlusMeld').textContent='Deze website heb je al bewaard.';return;}
+  if(!zetErbij(u)){$('kmPlusMeld').textContent='Bewaren lukt niet op dit apparaat.';return;}
+  $('kmPlusIn').value='';$('kmPlusVak').style.display='none';
 }
 // ── Websites zoeken: resultaten in Chromia zelf, zonder Google en zonder account ──
 function zoekWeb(q){
@@ -132,7 +152,8 @@ function zoekWeb(q){
     $('kmFilms').innerHTML='<div class="km-rij"><h2>Gevonden websites</h2><button class="km-pil" data-sluit="1">✕ Sluiten</button></div><div class="km-webs">'+l.map(x=>{
       let h=x.url;try{h=new URL(x.url).hostname.replace(/^www\./,'');}catch(e){}
       const hier=x.inApp&&!APART.test(h);
-      return '<a class="km-web" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(hier?' data-hier="1"':'')+'><small>'+esc(h)+'</small><b>'+esc(x.titel)+'</b><span>'+esc(x.tekst)+'</span><i>'+(hier?'Opent hier in de app':'Opent in een nieuw tabblad')+'</i></a>';}).join('')+'</div><div class="km-rij"><a class="km-pil" href="https://www.google.com/search?safe=active&hl=nl&q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Niet gevonden? Zoek verder op Google</a></div>';
+      const heb=bewaard(x.url);
+      return '<div class="km-webvak"><a class="km-web" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(hier?' data-hier="1"':'')+'><small>'+esc(h)+'</small><b>'+esc(x.titel)+'</b><span>'+esc(x.tekst)+'</span><i>'+(hier?'Opent hier in de app':GROOT()?'Opent in een venster boven de app':'Opent in een nieuw tabblad')+'</i></a><button class="km-bewaar" data-bewaar="'+esc(x.url)+'"'+(heb?' disabled':'')+' aria-label="'+esc(h)+' bewaren">'+(heb?'✓ Bewaard':'+ Bewaar')+'</button></div>';}).join('')+'</div><div class="km-rij"><a class="km-pil" href="https://www.google.com/search?safe=active&hl=nl&q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Niet gevonden? Zoek verder op Google</a></div>';
   }).catch(()=>{if(nr===vraag)meld('Zoeken lukt nu niet. Probeer het zo nog eens.');});
 }
 // ── YouTube ──
