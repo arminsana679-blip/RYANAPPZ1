@@ -4960,7 +4960,7 @@ function netOpen(u){if(window.komeetApart&&komeetApart(u))return;netBrowserOpen(
 // ── 🌍 Browser in de app: website in een venster, je blijft in de app en je muziek speelt door ──
 function netZoekUrl(t){return 'https://www.google.com/search?igu=1&hl=nl&q='+encodeURIComponent(t);}
 function netNaarUrl(t){t=String(t||'').trim();if(!t)return '';
-  const lijktAdres=!/\s/.test(t)&&/^[^.]+\.[a-z]{2,}(\/.*)?$/i.test(t.replace(/^https?:\/\//i,''));
+  const lijktAdres=!/\s/.test(t)&&/^([^.\/?#]+\.)+[a-z]{2,}([\/?#].*)?$/i.test(t.replace(/^https?:\/\//i,''));
   return lijktAdres?netAdres(t):netZoekUrl(t);}
 function netBrowserMaak(){
   let b=document.getElementById('netBrowser');if(b)return b;

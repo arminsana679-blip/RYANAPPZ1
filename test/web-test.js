@@ -8,6 +8,10 @@ const zoek = LIVE ? (q) => fetch(LIVE + '/api/web?q=' + encodeURIComponent(q)).t
     const ok = u.bron === 'bing' && raak >= 3; goed += ok ? 1 : 0;
     regels.push((ok ? '✅ ' : '❌ ') + q + ' | ' + (u.bron || u.fout || 'niets') + ' ' + raak + '/' + u.items.length + ' raak, ' + (Date.now() - t) + ' ms | ' + log.join(' ') + ' | ' + u.items.map((x) => x.url.slice(0, 60) + (x.inApp ? ' [app]' : '')).slice(0, 5).join(' ; '));
   }
+  if (LIVE) { // naam van een geplakt filmpje
+    const v = await fetch(LIVE + '/api/video?id=aqz-KE-bpKQ').then((r) => r.json()), ok = !!v.titel; goed += ok ? 1 : 0;
+    regels.push((ok ? '✅ ' : '❌ ') + 'naam van filmpje | ' + JSON.stringify(v));
+  }
   console.log(regels.join('\n'));
   console.log('::notice title=Chromia zoeken::' + regels.join('\n').replace(/%/g, '%25').replace(/\n/g, '%0A'));
   // De zoekdienst van buiten geeft soms niets terug (dan toont de app Wikipedia): minstens 70% moet raak zijn
