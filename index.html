@@ -5011,7 +5011,9 @@ function muzAppToon(){const v=document.getElementById('muzAppLijst');if(!v)retur
   v.innerHTML=MUZ_APP.map((x,i)=>'<div onclick="muzAppSpeel('+i+')" style="display:flex;gap:10px;align-items:center;cursor:pointer">'+
     '<img src="'+muzEsc(x.hoes)+'" alt="" style="width:52px;height:52px;border-radius:10px;flex-shrink:0">'+
     '<div style="flex:1;min-width:0"><div style="font-weight:800;color:#fff;font-size:15px">'+muzEsc(x.titel)+'</div><div style="font-size:12px;color:#cbd5e1">'+muzEsc(x.artiest)+'</div></div>'+
-    '<button class="sp-knop" style="margin:0;background:#0a84ff!important">▶️ Luister</button></div>').join('');}
+    '<button class="sp-knop" style="margin:0;background:#0a84ff!important">▶️ Luister</button></div>'+
+    // opslaan op het apparaat kan alleen in de echte app, niet in de Claude-voorbeeldpagina
+    (/vercel\.app$|^localhost$/.test(location.hostname)?'<a class="sp-knop" href="'+muzEsc(x.url)+'" download="'+muzEsc(x.titel)+'.mp3" style="margin:0;text-align:center;text-decoration:none">⬇️ Opslaan op je laptop of telefoon</a>':'')).join('');}
 function muzAppSpeel(i){
   muz.vraag=(muz.vraag||0)+1;muz.pl=null;muz.plOpen=false;muz.lijst=MUZ_APP.slice();
   document.getElementById('muzPlVak').innerHTML='';document.getElementById('muzMelding').textContent='';muzSpeel(i);
