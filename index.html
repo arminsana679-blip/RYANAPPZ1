@@ -4948,6 +4948,7 @@ function belEinde(tekst,stuurUit,wachtMs){
 // ── Internet: websites kiezen en openen (eigen sites in la_net_sites) ──
 const NET_STANDAARD=[
   {n:'Google',u:'https://www.google.com',i:'🔎'},{n:'YouTube',u:'https://www.youtube.com',i:'▶️'},
+  {n:'Netflix',u:'https://www.netflix.com',i:'🍿'},{n:'Disney+',u:'https://www.disneyplus.com',i:'🏰'},{n:'Prime Video',u:'https://www.primevideo.com',i:'🎬'},
   {n:'Wikipedia',u:'https://nl.wikipedia.org',i:'📚'},{n:'Jeugdjournaal',u:'https://jeugdjournaal.nl',i:'📰'},
   {n:'NOS',u:'https://nos.nl',i:'🗞️'},{n:'Schooltv',u:'https://schooltv.nl',i:'🎓'},
   {n:'Buienradar',u:'https://www.buienradar.nl',i:'🌧️'},{n:'Google Maps',u:'https://maps.google.com',i:'🗺️'},
@@ -4955,7 +4956,7 @@ const NET_STANDAARD=[
 ];
 function netEigen(){try{return JSON.parse(localStorage.getItem('la_net_sites')||'[]')||[];}catch(e){return [];}}
 function netAdres(t){t=String(t||'').trim();if(!t)return '';if(/^https?:\/\//i.test(t))return t;return 'https://'+t;}
-function netOpen(u){netBrowserOpen(u);}
+function netOpen(u){if(window.komeetApart&&komeetApart(u))return;netBrowserOpen(u);} // Netflix, YouTube... mogen niet in een app: eigen venster
 // ── 🌍 Browser in de app: website in een venster, je blijft in de app en je muziek speelt door ──
 function netZoekUrl(t){return 'https://www.google.com/search?igu=1&hl=nl&q='+encodeURIComponent(t);}
 function netNaarUrl(t){t=String(t||'').trim();if(!t)return '';

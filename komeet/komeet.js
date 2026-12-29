@@ -4,7 +4,7 @@
 (function(){
 const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname); // in de voorbeeldpagina is internet geblokkeerd
 // Deze websites weigeren om in een andere app te laden: meteen in een eigen tabblad openen
-const APART=/(^|\.)(youtube\.com|youtu\.be|google\.(com|nl)|facebook\.com|instagram\.com|tiktok\.com|netflix\.com|roblox\.com|github\.com|whatsapp\.com)$/i;
+const APART=/(^|\.)(youtube\.com|youtu\.be|google\.(com|nl)|facebook\.com|instagram\.com|tiktok\.com|netflix\.com|disneyplus\.com|primevideo\.com|amazon\.(com|nl|de)|claude\.ai|roblox\.com|github\.com|whatsapp\.com)$/i;
 const KLEUREN=['#ff8a3d','#ffc23d','#4cc9a6','#4da3ff','#b28dff','#ff6f91'];
 const LOGO='<svg viewBox="0 0 120 60" aria-hidden="true"><defs><linearGradient id="kmStaart" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0"/><stop offset="1" stop-color="#ffc23d"/></linearGradient></defs>'+
   '<path d="M4 50 Q58 44 92 12 L106 28 Q66 50 4 50Z" fill="url(#kmStaart)"/><circle cx="98" cy="20" r="12" fill="#fff3d6"/><circle cx="94" cy="17" r="2.6" fill="#ffc23d"/><circle cx="102" cy="24" r="1.8" fill="#ffc23d"/></svg>';
@@ -104,6 +104,7 @@ function openApart(u){
   const b=Math.min(1100,screen.availWidth-120),h=Math.min(760,screen.availHeight-120);
   window.open(u,'_blank','noopener,popup,width='+b+',height='+h+',left='+Math.round((screen.availWidth-b)/2)+',top='+Math.round((screen.availHeight-h)/2));
 }
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return '';}};
 const zelfde=(a,b)=>String(a).replace(/\/$/,'')===String(b).replace(/\/$/,'');
 const bewaard=u=>netEigen().concat(NET_STANDAARD).some(s=>zelfde(s.u,u));
 // Zet een website bij Mijn websites; geeft false als het apparaat niet kan bewaren
@@ -129,7 +130,7 @@ function sites(){
     return '<div class="km-site"><button data-u="'+esc(s.u)+'" title="'+esc(naam)+'"><span class="km-rond" style="'+(i>=0?'background:'+KLEUREN[(naam.charCodeAt(0)||0)%KLEUREN.length]:'')+'">'+esc(i>=0?naam.charAt(0).toUpperCase():(s.i||'🌍'))+'</span><span class="km-naam">'+esc(naam)+'</span></button>'+
       (i>=0?'<button class="km-weg" data-weg="'+i+'" aria-label="'+esc(naam)+' weghalen"><i>✕</i></button>':'')+'</div>';};
   $('kmSites').innerHTML='<div class="km-site km-plus"><button data-plus="1"><span class="km-rond">+</span><span class="km-naam">Toevoegen</span></button></div>'+
-    eigen.map(tegel).join('')+NET_STANDAARD.map(s=>tegel(s,-1)).join('');
+    eigen.map(tegel).join('')+NET_STANDAARD.filter(s=>!eigen.some(e=>host(e.u)===host(s.u))).map(s=>tegel(s,-1)).join('');
 }
 function bewaar(){
   const t=$('kmPlusIn').value.trim();let u=null;
@@ -185,6 +186,8 @@ function speel(x){
 function dicht(){filmsWeg();vak.style.display='none';}
 // Zoekbalk van de browser in de app: kom je uit Chromia, dan zoekt hij ook hier en niet bij Google
 window.komeetZoekt=function(t){if(!vak||vak.style.display==='none')return false;netBrowserDicht();$('kmWebIn').value=t;zoekWeb(t);vak.scrollTop=0;return true;};
+// Ook voor de pagina 🌍 Internet: opent websites die niet in een app mogen apart (true = gedaan)
+window.komeetApart=function(u){if(!APART.test(host(u)))return false;openApart(u);return true;};
 window.komeetOpen=function(){if(!vak)maak();sites();vak.style.display='block';vak.scrollTop=0;};
 document.querySelectorAll('[data-komeet-logo]').forEach(e=>{e.innerHTML=LOGO.replace(/kmStaart/g,'kmStaartKnop');});
 })();
