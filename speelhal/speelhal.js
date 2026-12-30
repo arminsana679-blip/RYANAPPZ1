@@ -1,7 +1,7 @@
 // ── 🕹️ Speelhal: bestaande gratis spellen spelen in de app (Home > Spelen) ──
 // Alleen spellen waarvan de makers toestaan dat ze in een andere website laden (gemeten met een echte browser, 2026-12-30).
 // Startscherm: 10 spellen (START). De rest vind je met zoeken: eerst de eigen lijst, dan Scratch via api/games.js.
-// Inloggen is een profiel op dit apparaat (la_speelhal_profielen): e-mail + naam, nooit een wachtwoord, er wordt niets verstuurd.
+// Inloggen is een profiel op dit apparaat (la_speelhal_profielen): e-mail + naam, nooit een wachtwoord. De e-mail gaat alleen naar api/mailcode.js om een code te sturen.
 // Per profiel bewaard: la_speelhal_eigen__<e-mail> (geplakte links) en la_speelhal_laatst__<e-mail>. Een gast bewaart niets.
 (function(){
 const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname);
@@ -141,7 +141,7 @@ function maak(){
   const sp=document.createElement('div');sp.id='shSpeler';
   sp.innerHTML='<div class="sh-balk"><button id="shStop">← Spellen</button><b id="shNaam"></b><button id="shGroot">⛶ Groot</button></div><div id="shVak" style="flex:1;display:flex;min-height:0"></div>';
   document.body.appendChild(sp);
-  $('shTerug').onclick=()=>{if(scherm==='start'||(scherm==='inlog'&&!ik()&&!gast))vak.style.display='none';else naar(scherm==='naam'?'inlog':'start');};
+  $('shTerug').onclick=()=>{if(scherm==='start'||(scherm==='inlog'&&!ik()&&!gast))vak.style.display='none';else naar(scherm==='naam'||scherm==='code'?'inlog':'start');};
   $('shIk').onclick=()=>naar(ik()?'profiel':'inlog');
   $('shStop').onclick=stop;
   $('shGroot').onclick=()=>{const f=$('shVak'),g=f.requestFullscreen||f.webkitRequestFullscreen;if(g){const r=g.call(f);if(r&&r.catch)r.catch(()=>{});}};
@@ -150,7 +150,8 @@ function maak(){
   $('shIn').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(isLink(t)){e.preventDefault();$('shIn').value=t;toevoegen(t);}});
   $('shLijst').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();
     if(e.target.id==='shMail'){const m=v.toLowerCase();if(!/^[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}$/.test(m)){$('shFout').textContent='Dit is geen goed e-mailadres. Er moet een @ in, zoals naam@gmail.com.';return;}
-      if(Object.prototype.hasOwnProperty.call(profielen().lijst,m))inloggen(m);else{mailNieuw=m;naar('naam');}}
+      metMail(m);}
+    if(e.target.id==='shCode')codeNakijken(v);
     if(e.target.id==='shNaamKies'){if(!v){$('shFout').textContent='Typ eerst een naam.';return;}
       const m=mailNieuw||(ik()||{}).mail;if(!m)return;const p=profielen(),eerste=!Object.keys(p.lijst).length;p.lijst[m]={naam:v.slice(0,20)};
       if(!zetRuw('la_speelhal_profielen',p)){$('shFout').textContent='Bewaren lukt niet op dit apparaat.';return;}
@@ -160,7 +161,8 @@ function maak(){
   $('shLijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='shWeghalen'){weghalen=!weghalen;toon();return;}
     if(b.dataset.weg){zet('la_speelhal_eigen',mijn().filter(s=>s.u!==b.dataset.weg));zet('la_speelhal_laatst',laatst().filter(s=>s.u!==b.dataset.weg));toon();return;}
-    if(b.dataset.wie){inloggen(b.dataset.wie);return;}
+    if(b.dataset.wie){metMail(b.dataset.wie);return;}
+    if(b.id==='shOpnieuw'){metMail(codeMail);return;}
     if(b.id==='shGast'){gast=true;geheugen={};naar('start');return;}
     if(b.id==='shUit'){const p=profielen();p.actief='';zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('inlog');return;}
     if(b.id==='shMeer'){zoek(gevonden.q,gevonden.p+1);return;}
@@ -173,6 +175,28 @@ const alle=()=>mijn().concat(SPELLEN,gevonden?gevonden.l:[],laatst());
 const isLink=t=>/https?:\/\/\S+/i.test(t)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);
 function naar(x){scherm=x;weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;
   if(x==='profiel')oudeOmzetten();}
+// Inloggen met een code per e-mail (api/mailcode.js). Zolang de maildienst nog niet is ingesteld, gaat het zonder code verder.
+let codeMail='',codeBon='',mailBezig=false;
+const fout=t=>{const f=$('shFout');if(f)f.textContent=t;};
+const verder=m=>{if(Object.prototype.hasOwnProperty.call(profielen().lijst,m))inloggen(m);else{mailNieuw=m;naar('naam');}};
+const mailcode=b=>fetch('/api/mailcode',b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined).then(async r=>Object.assign({ok:r.ok},await r.json()));
+async function metMail(m){
+  if(mailBezig)return;mailBezig=true;const van=scherm;fout('Even wachten…');
+  try{
+    const aan=ECHT&&(await mailcode()).aan;if(scherm!==van)return;
+    if(!aan){verder(m);return;}
+    const d=await mailcode({mail:m});if(scherm!==van)return;
+    if(!d.ok){fout(d.fout==='vaak'?'Je hebt al een paar keer een code gevraagd. Wacht 10 minuten en probeer het dan opnieuw.':'De mail sturen lukt nu niet. Probeer het straks nog een keer, of speel als gast.');return;}
+    codeMail=m;codeBon=d.bon;naar('code');if(van==='code')fout('Er is een nieuwe code gestuurd.');
+  }catch(e){if(scherm===van)fout('Geen verbinding. Kijk of je internet hebt.');}finally{mailBezig=false;}
+}
+async function codeNakijken(c){
+  if(!/^\d{3}\s?\d{3}$/.test(c)){fout('De code heeft 6 cijfers.');return;}
+  if(mailBezig)return;mailBezig=true;fout('Even kijken…');
+  try{const d=await mailcode({mail:codeMail,code:c,bon:codeBon});if(scherm!=='code')return;
+    if(d.goed)verder(codeMail);else fout(d.fout==='oud'?'Deze code is te oud. Vraag een nieuwe.':d.fout==='vaak'?'Te vaak geprobeerd. Vraag een nieuwe code.':'Dat is niet de goede code. Kijk nog eens in je mail.');
+  }catch(e){fout('Geen verbinding. Kijk of je internet hebt.');}finally{mailBezig=false;}
+}
 function inloggen(m){const p=profielen();p.actief=m;zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('start');}
 async function zoek(q,p){
   p=p||0;const nr=++zoekNr,w=q.toLowerCase().split(/\s+/).filter(x=>x&&!/^(spel|spellen|spelletjes?|games?)$/.test(x));
@@ -196,19 +220,22 @@ function tegel(s,weg){
 }
 function toon(){
   const p=ik(),rij=(l,weg)=>'<div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>',deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2>'+rij(l,weg):'';
-  const inlog=scherm==='inlog'||scherm==='naam';
+  const inlog=scherm==='inlog'||scherm==='naam'||scherm==='code';
   $('shIk').textContent=p?'👤 '+p.naam:'Inloggen';$('shIk').style.display=inlog?'none':'';
   $('shPlak').style.display=inlog||scherm==='profiel'?'none':'';
-  $('shTitel').textContent={inlog:'Wie speelt er?',naam:'Kies je naam',profiel:'Jouw profiel'}[scherm]||'Speelhal';
+  $('shTitel').textContent={inlog:'Wie speelt er?',code:'Kijk in je mail',naam:'Kies je naam',profiel:'Jouw profiel'}[scherm]||'Speelhal';
   const naamVeld=(knop,naam)=>'<label for="shNieuw">Welke naam wil je gebruiken?</label><form id="shNaamKies"><input id="shNieuw" type="text" maxlength="20" autocomplete="off" placeholder="Jouw profielnaam" value="'+esc(naam)+'"><button>'+knop+'</button></form><p id="shFout" role="alert"></p>';
   let h='';
   if(scherm==='inlog'){
     const l=Object.entries(profielen().lijst);
     h='<div class="sh-in2">'+l.map(([m,x])=>'<button class="sh-pil sh-breed" data-wie="'+esc(m)+'">👤 '+esc(x.naam)+'</button>').join('')+
       '<label for="shAdres">'+(l.length?'Of typ een ander e-mailadres':'Typ je e-mail')+'</label><form id="shMail" novalidate><input id="shAdres" type="email" autocomplete="email" autocapitalize="off" placeholder="naam@gmail.com"><button>Verder</button></form><p id="shFout" role="alert"></p>'+
-      '<p>Gmail, Outlook, Ziggo of een andere e-mail: alles mag. Je e-mail blijft op dit apparaat. We vragen nooit om je wachtwoord.</p>'+
+      '<p>Gmail, Outlook, Ziggo of een andere e-mail: alles mag. We gebruiken je e-mail alleen om in te loggen. We vragen nooit om je wachtwoord.</p>'+
       '<button class="sh-pil sh-breed" id="shGast">Speel als gast</button><p>Als gast wordt er niets opgeslagen.</p></div>';
-  }else if(scherm==='naam')h='<div class="sh-in2">'+naamVeld('Klaar','')+'</div>';
+  }else if(scherm==='code')h='<div class="sh-in2"><p style="overflow-wrap:anywhere">We hebben een code gestuurd naar '+esc(codeMail)+'. Zie je niets? Kijk dan ook bij ongewenste mail.</p>'+
+      '<label for="shCijfers">Typ de code</label><form id="shCode" novalidate><input id="shCijfers" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"><button>Verder</button></form><p id="shFout" role="alert"></p>'+
+      '<button class="sh-pil sh-breed" id="shOpnieuw">Stuur een nieuwe code</button></div>';
+  else if(scherm==='naam')h='<div class="sh-in2">'+naamVeld('Klaar','')+'</div>';
   else if(scherm==='profiel'&&p){
     const m=mijn(),v=laatst().filter(s=>!s.nee).slice(0,10);
     h='<div class="sh-in2"><p style="overflow-wrap:anywhere">E-mail: '+esc(p.mail)+'</p>'+naamVeld('Bewaar',p.naam)+'</div>'+deel('Verder spelen',v)+deel('Opgeslagen spellen',m,weghalen)+
