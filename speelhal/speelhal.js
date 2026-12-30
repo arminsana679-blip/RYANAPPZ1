@@ -10,6 +10,12 @@ const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname);
 const F='speelhal/fotos/';
 const SPELLEN=[
   {g:'Avontuur',n:'Schoolboy Escape Runaway',u:'https://www.crazygames.com/embed/schoolboy-escape-runaway',k:'schoolboy',m:'CrazyGames',foto:'https://imgs.crazygames.com/schoolboy-escape-runaway_16x9/20260210042614/schoolboy-escape-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
+  {g:'Avontuur',n:'Schoolboy Escape 2',u:'https://playgama.com/export/game/schoolboy-escape-2',k:'schoolboy2',m:'Mirra Games',foto:'https://static.playgama.com/p-img/pg/schoolboy-escape-2/big_preview/ff5718a08a344b6d85e319632ec65366_og.jpg'},
+  {g:'Avontuur',n:'Schoolboy Runaway: Room Escape',u:'https://playgama.com/export/game/schoolboy-runaway-room-escape',k:'schoolboyroom',m:'Pavel Divnenko',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-room-escape/big_preview/9b9e3fdc39c24965aa1545974fa64602_og.jpg'},
+  {g:'Avontuur',n:'Schoolboy Runaway: Graveyard Escape',u:'https://playgama.com/export/game/schoolboy-runaway-graveyard-escape',k:'schoolboygraf',m:'Welwise Studio',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-graveyard-escape/big_preview/efbde01dcb0d4b7ebc06445e98705fab?width=1200'},
+  // Deze twee weigeren elke andere website (gemeten 2026-12-31): alleen met een knop naar hun eigen plek
+  {g:'Avontuur',n:'Schoolboy Escape 3: Summer Camp',u:'https://yandex.com/games/app/449680',k:'schoolboy3',echt:true,b:'Deel 3 mag niet binnen een andere app. Je kunt het wel op Yandex Games spelen.',foto:'https://kbhgames.com/wp-content/uploads/2026/12/schoolboy-escape-3-summer-camp-og.webp'},
+  {g:'Avontuur',n:'Escape from Vlogger: Runaway',z:'schoolboy',u:'https://www.crazygames.com/game/escape-from-vlogger-runaway',k:'vlogger',echt:true,b:'Dit spel mag niet binnen een andere app. Je kunt het wel op CrazyGames spelen.',foto:'https://imgs.crazygames.com/escape-from-vlogger-runaway_16x9/20260611103612/escape-from-vlogger-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
   {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
   {g:'Bouwen',n:'Paper Minecraft',s:10128407,m:'griffpatch',t:1},
   {g:'Bouwen',n:'Toren bouwen',u:'https://iamkun.github.io/tower_game/',f:'toren',m:'iamkun'},
@@ -48,7 +54,7 @@ const SPELLEN=[
   {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
   {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-const START=['schoolboy','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
+const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','schoolboy3','vlogger','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
   {z:/subway|surfers/i,n:'Subway Surfers',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen.'},
@@ -62,8 +68,8 @@ function speelLink(h){
     h.match(/^https?:\/\/games\.crazygames\.com\/\w+\/([\w-]+)/i);
   return m?'https://www.crazygames.com/embed/'+m[1]:'';
 }
-// Alleen spellen van play-games.com die daar zelf een insluitcode hebben; de knoppen naar hun site openen niets
-const isPG=u=>/^https:\/\/www\.play-games\.com\//.test(u);
+// Playgama: hun export-pagina's zijn bedoeld om in te sluiten (gemeten: spel en geluid werken); knoppen naar hun site openen niets
+const isPG=u=>/^https:\/\/playgama\.com\//.test(u);
 const isCG=u=>/^https?:\/\/([\w-]+\.)*crazygames\.[a-z.]+(\/|$)/i.test(u);
 const site=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return 'De maker';}};
 // Vraagt of een spel in de app mag en haalt de foto op. Er opent nooit vanzelf een andere website: mag het niet (nee), dan zegt de app dat zelf
@@ -182,8 +188,7 @@ function maak(){
 const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n);
 const alle=()=>mijn().concat(SPELLEN,gevonden?gevonden.l:[],laatst());
 const isLink=t=>/https?:\/\/\S+/i.test(t)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);
-function naar(x){scherm=x;weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;
-  if(x==='profiel')oudeOmzetten();}
+function naar(x){scherm=x;if(x==='profiel')oudeOmzetten();weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;}
 // Inloggen met een code per e-mail (api/mailcode.js). Zolang de maildienst nog niet is ingesteld, gaat het zonder code verder.
 let codeMail='',codeBon='',mailBezig=false;
 const fout=t=>{const f=$('shFout');if(f)f.textContent=t;};
@@ -245,7 +250,7 @@ async function zoek(q,p){
 function tegel(s,weg){
   return '<div class="sh-spel"><button data-u="'+esc(s.u)+'"><span class="sh-plaat" style="background:'+KLEUREN[s.n.length%KLEUREN.length]+'"><span aria-hidden="true">🎮</span>'+
     (s.foto?'<img src="'+esc(s.foto)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span><span class="sh-naam">'+esc(s.n)+
-    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>Opent op eigen website</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>play-games.com'+(s.l?', '+s.l+'+':'')+'</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
+    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>Opent op eigen website</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>Playgama</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
 }
 function toon(){
   const p=ik(),rij=(l,weg)=>'<div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>',deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2>'+rij(l,weg):'';
