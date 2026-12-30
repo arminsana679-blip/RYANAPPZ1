@@ -169,6 +169,8 @@ function maak(){
     if(b.dataset.weg){zet('la_speelhal_eigen',mijn().filter(s=>s.u!==b.dataset.weg));zet('la_speelhal_laatst',laatst().filter(s=>s.u!==b.dataset.weg));toon();return;}
     if(b.dataset.wie){metMail(b.dataset.wie);return;}
     if(b.id==='shOpnieuw'){metMail(codeMail);return;}
+    if(b.id==='shGoogleUit'){fout('Inloggen met Google komt eraan. Typ nu eerst je e-mail.');return;}
+    if(b.id==='shMinecraft'){fout('Inloggen met Minecraft kan nog niet. Typ nu eerst je e-mail.');return;}
     if(b.id==='shGast'){gast=true;geheugen={};naar('start');return;}
     if(b.id==='shUit'){const p=profielen();p.actief='';zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('inlog');return;}
     if(b.id==='shMeer'){zoek(gevonden.q,gevonden.p+1);return;}
@@ -185,13 +187,31 @@ let codeMail='',codeBon='',mailBezig=false;
 const fout=t=>{const f=$('shFout');if(f)f.textContent=t;};
 const verder=m=>{if(Object.prototype.hasOwnProperty.call(profielen().lijst,m))inloggen(m);else{mailNieuw=m;naar('naam');}};
 const mailcode=b=>fetch('/api/mailcode',b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:undefined).then(async r=>Object.assign({ok:r.ok},await r.json()));
+// Google: de knop komt van Google zelf en laat de Google-accounts van deze computer zien. Werkt zodra GOOGLE_ID in Vercel staat.
+let googleId=null,naamTip='';
+async function googleKnop(){
+  if(!ECHT)return;
+  try{
+    if(googleId===null)googleId=(await mailcode()).google||'';
+    if(!googleId||scherm!=='inlog')return;
+    if(!(window.google&&google.accounts&&google.accounts.id)){await new Promise((ja,nee)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=nl';s.onload=ja;s.onerror=nee;document.head.appendChild(s);});}
+    if(!googleKnop.klaar){google.accounts.id.initialize({client_id:googleId,callback:metGoogle});googleKnop.klaar=true;}
+    const v=$('shGoogle');if(!v)return;
+    v.innerHTML='';google.accounts.id.renderButton(v,{type:'standard',theme:'outline',size:'large',text:'signin_with',locale:'nl',width:Math.min(v.clientWidth||320,400)});
+  }catch(e){}
+}
+async function metGoogle(antwoord){
+  fout('Even wachten…');
+  try{const d=await mailcode({google:antwoord.credential});if(scherm!=='inlog')return;if(!d.ok||!d.mail){fout('Inloggen met Google lukt nu niet. Probeer het nog een keer.');return;}naamTip=d.naam||'';verder(d.mail);}
+  catch(e){fout('Geen verbinding. Kijk of je internet hebt.');}
+}
 async function metMail(m){
   if(mailBezig)return;mailBezig=true;const van=scherm;fout('Even wachten…');
   try{
     const aan=ECHT&&(await mailcode()).aan;if(scherm!==van)return;
     if(!aan){verder(m);return;}
     const d=await mailcode({mail:m});if(scherm!==van)return;
-    if(!d.ok){fout(d.fout==='vaak'?'Je hebt al een paar keer een code gevraagd. Wacht 10 minuten en probeer het dan opnieuw.':'De mail sturen lukt nu niet. Probeer het straks nog een keer, of speel als gast.');return;}
+    naamTip='';if(!d.ok){fout(d.fout==='vaak'?'Je hebt al een paar keer een code gevraagd. Wacht 10 minuten en probeer het dan opnieuw.':'De mail sturen lukt nu niet. Probeer het straks nog een keer, of speel als gast.');return;}
     codeMail=m;codeBon=d.bon;naar('code');if(van==='code')fout('Er is een nieuwe code gestuurd.');
   }catch(e){if(scherm===van)fout('Geen verbinding. Kijk of je internet hebt.');}finally{mailBezig=false;}
 }
@@ -236,13 +256,14 @@ function toon(){
   if(scherm==='inlog'){
     const l=Object.entries(profielen().lijst);
     h='<div class="sh-in2">'+l.map(([m,x])=>'<button class="sh-pil sh-breed" data-wie="'+esc(m)+'">👤 '+esc(x.naam)+'</button>').join('')+
-      '<label for="shAdres">'+(l.length?'Of typ een ander e-mailadres':'Typ je e-mail')+'</label><form id="shMail" novalidate><input id="shAdres" type="email" autocomplete="email" autocapitalize="off" placeholder="naam@gmail.com"><button>Verder</button></form><p id="shFout" role="alert"></p>'+
+      '<div id="shGoogle" style="min-height:62px;display:flex;justify-content:center;align-items:end"><button class="sh-pil sh-breed" id="shGoogleUit">Google</button></div><button class="sh-pil sh-breed" id="shMinecraft">Minecraft</button>'+
+      '<label for="shAdres">'+(l.length?'Of typ een andere e-mail':'Of typ je e-mail')+'</label><form id="shMail" novalidate><input id="shAdres" type="email" autocomplete="email" autocapitalize="off" placeholder="naam@gmail.com"><button>Verder</button></form><p id="shFout" role="alert"></p>'+
       '<p>Gmail, Outlook, Ziggo of een andere e-mail: alles mag. We gebruiken je e-mail alleen om in te loggen. We vragen nooit om je wachtwoord.</p>'+
       '<button class="sh-pil sh-breed" id="shGast">Speel als gast</button><p>Als gast wordt er niets opgeslagen.</p></div>';
   }else if(scherm==='code')h='<div class="sh-in2"><p style="overflow-wrap:anywhere">We hebben een code gestuurd naar '+esc(codeMail)+'. Zie je niets? Kijk dan ook bij ongewenste mail.</p>'+
       '<label for="shCijfers">Typ de code</label><form id="shCode" novalidate><input id="shCijfers" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"><button>Verder</button></form><p id="shFout" role="alert"></p>'+
       '<button class="sh-pil sh-breed" id="shOpnieuw">Stuur een nieuwe code</button></div>';
-  else if(scherm==='naam')h='<div class="sh-in2">'+naamVeld('Klaar','')+'</div>';
+  else if(scherm==='naam')h='<div class="sh-in2">'+naamVeld('Klaar',naamTip)+'</div>';
   else if(scherm==='profiel'&&p){
     const m=mijn(),v=laatst().filter(s=>!s.nee).slice(0,10);
     h='<div class="sh-in2"><p style="overflow-wrap:anywhere">E-mail: '+esc(p.mail)+'</p>'+naamVeld('Bewaar',p.naam)+'</div>'+deel('Verder spelen',v)+deel('Opgeslagen spellen',m,weghalen)+
@@ -258,6 +279,7 @@ function toon(){
     SPELLEN.map(s=>'<li><a href="'+esc(s.s?'https://scratch.mit.edu/projects/'+s.s+'/':s.u)+'" target="_blank" rel="noopener">'+esc(s.n)+'</a>: '+esc(s.m)+(s.s?' (Scratch)':'')+'</li>').join('')+'</ul></details>';
   }
   $('shLijst').innerHTML=h;
+  if(scherm==='inlog')googleKnop();
   // Foto weg of geblokkeerd: dan blijft het gekleurde vlak staan
   $('shLijst').querySelectorAll('img').forEach(i=>{i.onerror=()=>i.remove();});
 }

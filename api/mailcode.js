@@ -1,6 +1,7 @@
-// Inlogcode per e-mail voor de Speelhal.
-// GET  -> { aan } : zijn de sleutels in Vercel ingesteld?
+// Inloggen voor de Speelhal: code per e-mail, of met Google.
+// GET  -> { aan, google } : is mailen ingesteld, en de (openbare) client-ID van Google uit GOOGLE_ID
 // POST { mail }              -> stuurt een code van 6 cijfers, geeft { bon } terug (daar staat de code NIET leesbaar in)
+// POST { google: <bewijs van Google> } -> { mail, naam } : laat Google zelf controleren of het bewijs echt en voor deze app is
 // POST { mail, code, bon }   -> { goed: true|false }
 // Nodig in Vercel: BREVO_KEY (geheime sleutel) en BREVO_VAN (het bevestigde afzender-adres). Er wordt niets bewaard.
 const crypto = require('crypto');
@@ -17,12 +18,21 @@ function teVaak(sleutel, max, ms) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const aan = !!(process.env.BREVO_KEY && process.env.BREVO_VAN);
-  if (req.method === 'GET') { res.status(200).json({ aan }); return; }
+  if (req.method === 'GET') { res.status(200).json({ aan, google: process.env.GOOGLE_ID || '' }); return; }
   if (req.method !== 'POST') { res.status(405).json({ fout: 'kan niet' }); return; }
   let host = ''; try { host = new URL(req.headers.origin || '').host; } catch (e) {}
   if (!host || host !== req.headers.host) { res.status(403).json({ fout: 'kan niet' }); return; }
-  if (!aan) { res.status(503).json({ fout: 'uit' }); return; }
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
+  if (b && b.google) {
+    if (!process.env.GOOGLE_ID) { res.status(503).json({ fout: 'uit' }); return; }
+    try {
+      const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(b.google).slice(0, 4000)), { signal: AbortSignal.timeout(8000) }), g = await r.json();
+      if (!r.ok || g.aud !== process.env.GOOGLE_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || String(g.email_verified) !== 'true' || !(Number(g.exp) * 1000 > Date.now())) { res.status(401).json({ fout: 'google' }); return; }
+      res.status(200).json({ mail: String(g.email).toLowerCase(), naam: String(g.given_name || '').slice(0, 20) });
+    } catch (e) { res.status(502).json({ fout: 'google' }); }
+    return;
+  }
+  if (!aan) { res.status(503).json({ fout: 'uit' }); return; }
   const mail = String((b && b.mail) || '').trim().toLowerCase(), ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   if (mail.length > 120 || !/^[^\s@"'<>,;|]+@[^\s@"'<>,;|]+\.[a-z]{2,}$/.test(mail)) { res.status(400).json({ fout: 'mail' }); return; }
   if (b.code !== undefined) {
