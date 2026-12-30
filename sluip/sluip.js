@@ -52,14 +52,16 @@ const G={start(){if(ac){ac.resume();return;}try{ac=new(window.AudioContext||wind
  stap(v){G.sis(.07,v,sp.z<-45||kamer(sp.x,sp.z)?420:900);},deur(){G.toon(170,.28,.06,'sawtooth',95);G.sis(.12,.12,700,.2);},vind(){[659,880,1175].forEach((f,i)=>G.toon(f,.25,.14,'triangle',0,i*.09));},niks(){G.toon(220,.14,.1,'triangle',170);},fout(){G.toon(190,.3,.12,'square',120);},tik(){G.toon(700,.05,.07,'square');},
  schrik(){G.toon(330,.5,.16,'sawtooth',660);G.toon(349,.5,.14,'sawtooth',698);G.sis(.3,.25,2500);},gepakt(){[392,330,262,196].forEach((f,i)=>G.toon(f,.3,.17,'triangle',0,i*.16));},feest(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>G.toon(f,.32,.16,'triangle',0,i*.12));},blaf(){G.toon(330,.09,.2,'square',180);G.toon(300,.1,.2,'square',150,.16);},
  motor(v){if(!ac)return;if(!G.m){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f).connect(g).connect(uit);o.start();G.m={o,g};}G.m.o.frequency.setTargetAtTime(55+abs(v)*7,ac.currentTime,.06);G.m.g.gain.setTargetAtTime(sp.auto&&bezig?.09:0,ac.currentTime,.08);}};
-// muziek: elk level een eigen liedje (sluip/muziek.js), snel als iemand je achterna zit
+// muziek: elk level een eigen liedje (sluip/muziek.js en sluip/muziek/*.mp3), snel als iemand je achterna zit
 let mT=0,mI=0,mNu='',mKlaar=false;
 const appSpeelt=()=>{try{return parent!==window&&[...parent.document.querySelectorAll('audio,video')].some(a=>!a.paused&&!a.muted);}catch(e){return false;}};
 setInterval(()=>{
- if(!ac||!bew.muziek||ac.state!=='running'||document.hidden||appSpeelt()||!(bezig||['menu','levels'].some(x=>$(x).classList.contains('aan')))){mT=0;return;}
+ if(!ac||!bew.muziek||ac.state!=='running'||document.hidden||appSpeelt()||!(bezig||['menu','levels'].some(x=>$(x).classList.contains('aan')))){mT=0;if(ac)SPELER.stop(ac);return;}
  if(!mKlaar){MUZIEK.begin(ac,mUit);mKlaar=true;}
  const jacht=bezig&&mensen.some(a=>a.st==='jaag'),lied=bezig&&sp.auto?'auto':bezig&&st&&MUZIEK.LIED[st.level]?st.level:'huis',nu=lied+jacht,n=ac.currentTime;
  mUit.gain.setTargetAtTime(window.speechSynthesis&&speechSynthesis.speaking?.25:.55,n,.12); // zachter als de lamp praat
+ SPELER.laad(ac,'jacht');if(bezig&&st.level==='huis')SPELER.laad(ac,'auto');
+ if(SPELER.speel(ac,mUit,jacht&&!SPELER.stuk.jacht&&SPELER.klaar.jacht?'jacht':lied)!=='stuk'){mT=0;return;}
  if(nu!==mNu){mNu=nu;mI=0;}
  if(mT<n)mT=n+.05;
  while(mT<n+.35)mT+=MUZIEK.stap(lied,mI++,mT,jacht);
