@@ -68,3 +68,21 @@ const MUZIEK=(()=>{
   return d;}
  return{LIED,begin,stap};
 })();
+// De echte liedjes staan als mp3 in sluip/muziek/ en lopen naadloos rond. Lukt laden niet, dan speelt MUZIEK hierboven het liedje live.
+const SPELER=(()=>{
+ const LUS={huis:32*4*60/122,school:60,oma:32*4*60/118,schim:60,auto:60,jacht:24*4*60/152},RAND=.25,klaar={},bezig={},stuk={},plek={};let nu=null;
+ async function laad(ac,naam){
+  if(klaar[naam]||bezig[naam]||stuk[naam])return;bezig[naam]=true;
+  try{const r=await fetch('sluip/muziek/'+naam+'.mp3');if(!r.ok)throw 0;const b=await r.arrayBuffer();klaar[naam]=await new Promise((ja,nee)=>{const p=ac.decodeAudioData(b,ja,nee);if(p&&p.catch)p.catch(nee);});
+   // hooguit drie liedjes onthouden, dat scheelt geheugen op een telefoon
+   const weg=Object.keys(klaar).filter(k=>k!==naam&&k!=='jacht'&&!(nu&&nu.naam===k));if(Object.keys(klaar).length>3&&weg[0])delete klaar[weg[0]];
+  }catch(e){stuk[naam]=true;}bezig[naam]=false;}
+ function stop(ac,t=.25){if(!nu)return;const n=ac.currentTime,o=nu;nu=null;plek[o.naam]=(o.van+n-o.begin)%LUS[o.naam];o.g.gain.cancelScheduledValues(n);o.g.gain.setTargetAtTime(0,n,t/3);o.s.stop(n+t*2);}
+ // zorgt dat dit liedje klinkt; geeft 'stuk' terug als het niet geladen kan worden
+ function speel(ac,doel,naam){
+  if(nu&&nu.naam===naam)return;if(stuk[naam]){stop(ac);return'stuk';}
+  if(!klaar[naam]){laad(ac,naam);return;} // het vorige liedje speelt door tot dit klaar is
+  stop(ac);const s=ac.createBufferSource(),g=ac.createGain(),n=ac.currentTime,van=naam==='jacht'?0:plek[naam]||0;
+  s.buffer=klaar[naam];s.loop=true;s.loopStart=RAND;s.loopEnd=RAND+LUS[naam];g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.6,n+(van?.35:.03));s.connect(g).connect(doel);s.start(n,RAND+van);nu={naam,s,g,begin:n,van};}
+ return{speel,stop,laad,vergeet:()=>{for(const k in plek)delete plek[k];},get nu(){return nu&&nu.naam;},klaar,stuk};
+})();
