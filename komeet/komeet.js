@@ -8,6 +8,10 @@ const APART=/(^|\.)(youtube\.com|youtu\.be|google\.(com|nl)|facebook\.com|instag
 const KLEUREN=['#ff8a3d','#ffc23d','#4cc9a6','#4da3ff','#b28dff','#ff6f91'];
 const LOGO='<svg viewBox="0 0 120 60" aria-hidden="true"><defs><linearGradient id="kmStaart" x1="0" x2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0"/><stop offset="1" stop-color="#ffc23d"/></linearGradient></defs>'+
   '<path d="M4 50 Q58 44 92 12 L106 28 Q66 50 4 50Z" fill="url(#kmStaart)"/><circle cx="98" cy="20" r="12" fill="#ffb224"/><circle cx="94" cy="17" r="2.6" fill="#e07f1f"/><circle cx="102" cy="24" r="1.8" fill="#e07f1f"/></svg>';
+// Knop met 4 vierkantjes. Een website kan de Chrome-app zelf niet openen, daarom gaat Chrome naar de Google-pagina.
+const APPS=[['Gmail','https://mail.google.com/','✉️'],['Chrome','https://www.google.com/','🌐'],['YouTube','https://www.youtube.com/','▶️'],
+  ['Netflix','https://www.netflix.com/','🍿'],['Disney+','https://www.disneyplus.com/','🏰'],['Prime Video','https://www.primevideo.com/','🎬'],
+  ["Google Foto's",'https://photos.google.com/','🖼️'],['Google Maps','https://maps.google.com/','🗺️']];
 let vak=null,vraag=0,videos=[],nu=null;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -20,7 +24,16 @@ function maak(){
 #komeet button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #komeet button:focus-visible,#komeet a:focus-visible{outline:3px solid #e07f1f;outline-offset:2px}
 #komeet .km-in{width:min(720px,100%);margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
-#komeet .km-top{display:flex;justify-content:space-between;gap:8px}
+#komeet .km-top{position:relative;display:flex;align-items:center;gap:8px}
+#komeet #kmAccount{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#komeet #kmTerug{white-space:nowrap}
+#komeet .km-vier{display:grid;grid-template-columns:9px 9px;gap:4px;place-content:center;flex:none;width:46px;height:46px;padding:0}
+#komeet .km-vier i{width:9px;height:9px;border-radius:2px;background:#1d1f33}
+#komeet .km-vier[aria-expanded=true]{background:#fff3dc;border-color:#e07f1f}
+#komeet #kmApps{display:none;position:absolute;right:0;top:54px;z-index:5;width:min(320px,100%);grid-template-columns:repeat(3,1fr);gap:4px;padding:12px;background:#fff;border:1px solid #d5d7e2;border-radius:22px;box-shadow:0 10px 34px rgba(29,31,51,.2)}
+#komeet #kmApps button{border:0;background:none;color:#1d1f33;border-radius:14px;padding:10px 2px;font-size:13px;line-height:1.25}
+#komeet #kmApps button:hover{background:#f1f2f7}
+#komeet #kmApps span{display:block;font-size:30px;margin-bottom:5px}
 #komeet .km-pil{border:1px solid #d5d7e2;background:#fff;color:#1d1f33;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;min-height:44px}
 #komeet .km-logo{margin:4vh 0 22px}
 #komeet .km-logo svg{width:112px;display:block;margin:0 auto -6px}
@@ -78,7 +91,9 @@ function maak(){
 @media(max-width:480px){#komeet .km-films{grid-template-columns:1fr 1fr;gap:14px 10px}#komeet .km-logo{margin-top:2vh}#komeet form>span{padding-left:8px}#komeet form button{padding:0 14px}}`;
   document.head.appendChild(st);
   vak=document.createElement('div');vak.id='komeet';vak.setAttribute('role','dialog');vak.setAttribute('aria-label','Chromia zoeken');
-  vak.innerHTML='<div class="km-in"><div class="km-top"><button class="km-pil" id="kmTerug">← Terug</button><button class="km-pil" id="kmAccount" aria-expanded="false">👤 Google-account</button></div>'+
+  vak.innerHTML='<div class="km-in"><div class="km-top"><button class="km-pil" id="kmTerug">← Terug</button><button class="km-pil" id="kmAccount" aria-expanded="false">👤 Google-account</button>'+
+    '<button class="km-pil km-vier" id="kmVier" aria-label="Apps" title="Apps" aria-expanded="false"><i></i><i></i><i></i><i></i></button>'+
+    '<div id="kmApps">'+APPS.map(a=>'<button data-u="'+a[1]+'"><span>'+a[2]+'</span>'+a[0]+'</button>').join('')+'</div></div>'+
     '<div class="km-logo">'+LOGO+'<b>Chromia</b></div>'+
     '<div class="km-paneel" id="kmAccountVak"><b>Je Google-account</b><br>Inloggen doe je bij Google zelf, in een eigen tabblad. Typ je wachtwoord alleen daar, nooit in deze app. Daarna ben je ook op YouTube ingelogd in deze browser. Zonder account kun je hier gewoon als gast kijken.<br>'+
       '<a href="https://accounts.google.com/AddSession" target="_blank" rel="noopener">Inloggen bij Google</a><a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube openen</a></div>'+
@@ -97,6 +112,11 @@ function maak(){
   $('kmWeb').onsubmit=e=>{e.preventDefault();const t=$('kmWebIn').value.trim();if(!t){meld('Typ eerst wat je wilt zoeken.');return;}
     $('kmWebIn').blur();if(plakFilm(t))return;const u=netNaarUrl(t);if(u===netZoekUrl(t))zoekWeb(t);else ga(u);};
   $('kmYt').onsubmit=e=>{e.preventDefault();zoekYt();};
+  const apps=aan=>{$('kmApps').style.display=aan?'grid':'none';$('kmVier').setAttribute('aria-expanded',aan);};
+  $('kmVier').onclick=()=>apps($('kmApps').style.display!=='grid');
+  $('kmApps').onclick=e=>{const b=e.target.closest('button');if(b){apps(false);ga(b.dataset.u);}};
+  vak.addEventListener('click',e=>{if(!e.target.closest('#kmApps,#kmVier'))apps(false);});
+  vak.addEventListener('keydown',e=>{if(e.key==='Escape')apps(false);});
   $('kmPlak').onsubmit=e=>{e.preventDefault();plakOpslaan();};
   $('kmMijnFilms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=mijnFilms();
     if(b.dataset.weg){l.splice(+b.dataset.weg,1);filmsBewaren(l);}else speel(l[+b.dataset.nr]);};
