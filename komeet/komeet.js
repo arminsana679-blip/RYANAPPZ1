@@ -274,6 +274,7 @@ function dicht(){filmsWeg();vak.style.display='none';}
 window.komeetZoekt=function(t){if(!vak||vak.style.display==='none')return false;netBrowserDicht();$('kmWebIn').value=t;zoekWeb(t);vak.scrollTop=0;return true;};
 // Ook voor de pagina 🌍 Internet: opent websites die niet in een app mogen apart (true = gedaan)
 window.komeetApart=function(u){if(!APART.test(host(u)))return false;openApart(u);return true;};
+window.komeetVenster=function(u){openApart(u);return true;}; // voor de Speelhal
 window.komeetOpen=function(){if(!vak)maak();sites();filmsToon();vak.style.display='block';vak.scrollTop=0;};
 document.querySelectorAll('[data-komeet-logo]').forEach(e=>{e.innerHTML=LOGO.replace(/kmStaart/g,'kmStaartKnop');});
 })();
