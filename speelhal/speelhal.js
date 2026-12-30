@@ -21,23 +21,27 @@ const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
 let vak=null,nu=null,weghalen=false;
 // CrazyGames biedt zelf een speel-link (/embed/) aan voor andere websites; de gewone spelpagina weigert dat
 function speelLink(h){
-  const m=h.match(/^https?:\/\/(?:www\.)?crazygames\.[a-z.]+\/(?:[a-z]{2}(?:[-_][a-z]{2})?\/)?(game|spel|spiel|jeu|juego|gioco|jogo|gra|embed)\/([\w-]+)/i);
-  return m?'https://www.crazygames.com/embed/'+m[2]:'';
+  const m=h.match(/^https?:\/\/(?:www\.|kids\.)?crazygames\.[a-z.]+\/(?:[a-z]{2}(?:[-_][a-z]{2})?\/)?(?:game|spel|spiel|jeu|juego|gioco|jogo|gra|embed)\/([\w-]+)/i)||
+    h.match(/^https?:\/\/games\.crazygames\.com\/\w+\/([\w-]+)/i);
+  return m?'https://www.crazygames.com/embed/'+m[1]:'';
 }
-// Kijkt of een spel in de app mag; lukt de speel-link niet, dan opent de gewone pagina apart
+const isCG=u=>/^https?:\/\/([\w-]+\.)*crazygames\.[a-z.]+(\/|$)/i.test(u);
+// Vraagt of een spel in de app mag. CrazyGames opent nooit vanzelf apart: mag het niet (nee), dan zegt de app dat zelf
 async function nakijken(s){
-  const kan=u=>fetch('/api/web?kan='+encodeURIComponent(u)).then(r=>r.json()).then(d=>d.inApp!==false);
-  const uit={u:s.u,apart:!(await kan(s.u))};
-  if(uit.apart&&s.bron)uit.u=s.bron;
-  const l=mijn(),x=l.find(y=>y.u===s.u);if(!x)return uit;
-  x.u=uit.u;x.apart=uit.apart;x.na=1;delete x.bron;zet('la_speelhal_eigen',l);toon();return uit;
+  const d=await fetch('/api/web?kan='+encodeURIComponent(s.u)).then(r=>r.json()),mag=d.inApp!==false||(isCG(s.u)&&d.zeker===false);
+  const l=mijn(),x=l.find(y=>y.u===s.u);
+  if(x){if(isCG(x.u)){x.nee=!mag;x.apart=false;}else x.apart=!mag;zet('la_speelhal_eigen',l);toon();}
+  return mag;
 }
-// Eerder bewaarde CrazyGames-spellen ook omzetten
+// Eerder bewaarde CrazyGames-spellen omzetten naar hun speel-link en opnieuw nakijken
 function oudeOmzetten(){
-  const l=mijn();let anders=false;
-  l.forEach(s=>{const e=!s.na&&speelLink(s.u);if(e&&e!==s.u&&!l.some(y=>y.u===e)){s.bron=s.u;s.u=e;s.apart=false;anders=true;}});
-  if(anders)zet('la_speelhal_eigen',l);
-  if(ECHT)l.filter(s=>s.bron).forEach(s=>nakijken(s).catch(()=>{}));
+  const uit=[];let anders=false;
+  mijn().forEach(s=>{const e=speelLink(s.u);
+    if(e&&e!==s.u){anders=true;s.u=e;}
+    if(isCG(s.u)&&s.apart){anders=true;s.apart=false;}
+    if(uit.some(y=>y.u===s.u))anders=true;else uit.push(s);});
+  if(anders)zet('la_speelhal_eigen',uit);
+  if(ECHT)uit.filter(s=>speelLink(s.u)).forEach(s=>nakijken(s).catch(()=>{}));
 }
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -100,7 +104,7 @@ function maak(){
 const alle=()=>mijn().concat(SPELLEN);
 function tegel(s,weg){
   return '<div class="sh-spel"><button '+(s.f?'data-f="'+s.f+'"':'data-u="'+esc(s.u)+'"')+'><span class="sh-plaat" style="background:'+(s.k||KLEUREN[s.n.length%KLEUREN.length])+'">'+(s.i||'🎮')+'</span><span class="sh-naam">'+esc(s.n)+
-    (s.pc?'<small>Met toetsenbord</small>':s.apart?'<small>Opent apart</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
+    (s.pc?'<small>Met toetsenbord</small>':s.nee?'<small>Mag niet in de app</small>':s.apart?'<small>Opent apart</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
 }
 function toon(){
   const m=mijn(),a=alle(),laatst=lees('la_speelhal_laatst').map(u=>a.find(s=>s.u===u)).filter(Boolean).slice(0,4);
@@ -121,21 +125,30 @@ function toevoegen(t){
   // Speciale speel-links die deze websites zelf aanbieden voor andere websites
   let m;
   if((m=u.href.match(/scratch\.mit\.edu\/projects\/(\d+)/)))u=new URL('https://scratch.mit.edu/projects/'+m[1]+'/embed');
-  const naam=m?'Scratch-spel '+m[1]:naamVan(u),bron=speelLink(u.href)?u.href:'';
-  if(bron)u=new URL(speelLink(bron));
+  const cg=speelLink(u.href);
+  if(isCG(u.href)&&!cg){zeg('Dit is nog geen spel. Klik op CrazyGames eerst op een spel en kopieer dan de link bovenin.');$('shIn').select();return;}
+  if(cg)u=new URL(cg);
+  const naam=m?'Scratch-spel '+m[1]:naamVan(u);
   if(alle().some(s=>s.u===u.href)){zeg('Dit spel staat er al.');$('shIn').value='';return;}
-  const s={n:naam,u:u.href},l=mijn();if(bron&&bron!==s.u)s.bron=bron;l.unshift(s);
+  const s={n:naam,u:u.href},l=mijn();l.unshift(s);
   if(!zet('la_speelhal_eigen',l)){zeg('Bewaren lukt niet op dit apparaat.');return;}
   $('shIn').value='';zeg('✓ '+naam+' staat bij Mijn spellen.');toon();
-  if(ECHT)nakijken(s).then(d=>{if(d.apart)zeg('✓ '+naam+' staat bij Mijn spellen. De maker laat het niet in een andere app spelen, dus het opent apart.');}).catch(()=>{});
+  if(ECHT)nakijken(s).then(mag=>{if(!mag)zeg(cg?naam+' mag van CrazyGames niet in een andere app. Kies daar een ander spel.':'✓ '+naam+' staat bij Mijn spellen. De maker laat het niet in een andere app spelen, dus het opent apart.');}).catch(()=>{});
 }
 function speel(s){
   zet('la_speelhal_laatst',[s.u].concat(lees('la_speelhal_laatst').filter(u=>u!==s.u)).slice(0,12));toon();
-  if(s.apart||!ECHT){if(!(window.komeetVenster&&komeetVenster(s.u)))window.open(s.u,'_blank','noopener');return;}
+  if(!ECHT)return bericht(s.n,'Dit is het voorbeeld van je app. Hier is geen internet, dus spelen kan alleen in de echte app.','Open de echte app','https://ryanappz1.vercel.app');
+  if(s.nee||(isCG(s.u)&&!speelLink(s.u)))return bericht(s.n,'CrazyGames laat dit spel niet in een andere app spelen. Kies een ander spel van CrazyGames, veel spellen mogen wel.','Toch naar CrazyGames',s.u.replace('/embed/','/game/'));
+  if(s.apart){if(!(window.komeetVenster&&komeetVenster(s.u)))window.open(s.u,'_blank','noopener');return;}
   nu=s;$('shNaam').textContent=s.n;$('shSpeler').style.display='flex';
-  // Het spel mag de app zelf niet wegsturen (geen allow-top-navigation)
-  $('shVak').innerHTML='<iframe src="'+esc(s.u)+'" title="'+esc(s.n)+'" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-pointer-lock allow-orientation-lock" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>';
+  // Het spel mag de app zelf niet wegsturen (geen allow-top-navigation); vanuit CrazyGames opent ook geen nieuw tabblad
+  $('shVak').innerHTML='<iframe src="'+esc(s.u)+'" title="'+esc(s.n)+'" sandbox="allow-scripts allow-same-origin allow-forms'+(isCG(s.u)?'':' allow-popups')+' allow-modals allow-pointer-lock allow-orientation-lock" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>';
   const f=$('shVak').firstChild;f.onload=()=>{try{f.focus();}catch(e){}};
+}
+function bericht(naam,tekst,knop,u){
+  $('shNaam').textContent=naam;$('shSpeler').style.display='flex';
+  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fdf6e3;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p><button id="shToch">'+esc(knop)+'</button></div>';
+  $('shToch').onclick=()=>window.open(u,'_blank','noopener');
 }
 function stop(){nu=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('shVak').innerHTML='';$('shSpeler').style.display='none';}
 window.speelhalOpen=function(){if(!vak)maak();weghalen=false;oudeOmzetten();toon();$('shMeld').textContent='';vak.style.display='block';vak.scrollTop=0;};
