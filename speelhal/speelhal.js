@@ -54,9 +54,7 @@ const SPELLEN=[
 const START=['schoolboy','schoolboy2','schoolboy3','schoolboy4','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
-  {z:/roblox/i,n:'Roblox',u:'https://www.roblox.com/charts',b:'Roblox mag niet binnen een andere app. Je kunt het wel op de website van Roblox spelen, in Chrome op een computer.'},
   {z:/subway|surfers/i,n:'Subway Surfers',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen.'},
-  {z:/fortnite|fortnight/i,n:'Fortnite',u:'https://www.fortnite.com/',b:'Fortnite mag niet binnen een andere app. Op de website van Fortnite staat hoe je het kunt spelen.'},
   {z:/brawl ?stars/i,n:'Brawl Stars',u:'https://supercell.com/en/games/brawlstars/',b:'Brawl Stars is alleen een app voor telefoon en tablet.'}
 ].map(x=>Object.assign(x,{echt:1}));
 const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
