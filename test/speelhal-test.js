@@ -19,6 +19,9 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{ka
     }catch(e){fout++;uit='FOUT '+u+' '+e.message.slice(0,120);}
     console.log('PROEF',uit,'server zegt:',await kan(u));
   }));
+  // CrazyGames: de speel-link van een toegevoegd spel mag in de app, een onbekend spel niet
+  const cg=await Promise.all(['schoolboy-escape-runaway','smash-karts','geen-echt-spel'].map(n=>kan('https://www.crazygames.com/embed/'+n)));
+  console.log('PROEF crazygames',cg.join(' '));if(cg.join()!=='true,true,false')fout++;
   for(const u of ['https://poki.com/','https://www.google.com/','https://en.wikipedia.org/wiki/Game'])console.log('PROEF kan',u,await kan(u));
   await b.close();process.exit(fout?1:0);
 })();

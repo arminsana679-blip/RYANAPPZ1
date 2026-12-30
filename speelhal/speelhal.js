@@ -18,7 +18,27 @@ const SPELLEN=[
 ];
 const EIGEN=[{n:"Armin's Stad",f:'stadOpen',i:'🏙️',k:'#ffb35c'},{n:'Sluipnacht',f:'sluipOpen',i:'🏮',k:'#b49be0'},{n:'Knal Arena',f:'arenaOpen',i:'💥',k:'#ff8f80'}];
 const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
-let vak=null,nu=null;
+let vak=null,nu=null,weghalen=false;
+// CrazyGames biedt zelf een speel-link (/embed/) aan voor andere websites; de gewone spelpagina weigert dat
+function speelLink(h){
+  const m=h.match(/^https?:\/\/(?:www\.)?crazygames\.[a-z.]+\/(?:[a-z]{2}(?:[-_][a-z]{2})?\/)?(game|spel|spiel|jeu|juego|gioco|jogo|gra|embed)\/([\w-]+)/i);
+  return m?'https://www.crazygames.com/embed/'+m[2]:'';
+}
+// Kijkt of een spel in de app mag; lukt de speel-link niet, dan opent de gewone pagina apart
+async function nakijken(s){
+  const kan=u=>fetch('/api/web?kan='+encodeURIComponent(u)).then(r=>r.json()).then(d=>d.inApp!==false);
+  const uit={u:s.u,apart:!(await kan(s.u))};
+  if(uit.apart&&s.bron)uit.u=s.bron;
+  const l=mijn(),x=l.find(y=>y.u===s.u);if(!x)return uit;
+  x.u=uit.u;x.apart=uit.apart;x.na=1;delete x.bron;zet('la_speelhal_eigen',l);toon();return uit;
+}
+// Eerder bewaarde CrazyGames-spellen ook omzetten
+function oudeOmzetten(){
+  const l=mijn();let anders=false;
+  l.forEach(s=>{const e=!s.na&&speelLink(s.u);if(e&&e!==s.u&&!l.some(y=>y.u===e)){s.bron=s.u;s.u=e;s.apart=false;anders=true;}});
+  if(anders)zet('la_speelhal_eigen',l);
+  if(ECHT)l.filter(s=>s.bron).forEach(s=>nakijken(s).catch(()=>{}));
+}
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const lees=k=>{try{const l=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(l)?l:[];}catch(e){return [];}};
@@ -72,6 +92,7 @@ function maak(){
   // Plakken (Ctrl+V) bewaart meteen
   $('shIn').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(t){e.preventDefault();$('shIn').value=t;toevoegen(t);}});
   $('shLijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='shWeghalen'){weghalen=!weghalen;toon();return;}
     if(b.dataset.weg){zet('la_speelhal_eigen',mijn().filter(s=>s.u!==b.dataset.weg));zet('la_speelhal_laatst',lees('la_speelhal_laatst').filter(u=>u!==b.dataset.weg));toon();return;}
     if(b.dataset.f){window[b.dataset.f]();return;} // opent boven de Speelhal, daarna kom je hier terug
     const s=alle().find(x=>x.u===b.dataset.u);if(s)speel(s);};
@@ -84,7 +105,7 @@ function tegel(s,weg){
 function toon(){
   const m=mijn(),a=alle(),laatst=lees('la_speelhal_laatst').map(u=>a.find(s=>s.u===u)).filter(Boolean).slice(0,4);
   const deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2><div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>':'';
-  $('shLijst').innerHTML=deel('Verder spelen',laatst)+deel('Mijn spellen',m,true)+deel('Alle spellen',SPELLEN)+deel('Onze eigen spellen',EIGEN.filter(s=>typeof window[s.f]==='function'));
+  $('shLijst').innerHTML=deel('Verder spelen',laatst)+deel('Mijn spellen',m,weghalen)+(m.length?'<button class="sh-pil" id="shWeghalen" style="margin-top:14px">'+(weghalen?'Klaar':'Spel weghalen')+'</button>':'')+deel('Alle spellen',SPELLEN)+deel('Onze eigen spellen',EIGEN.filter(s=>typeof window[s.f]==='function'));
 }
 function naamVan(u){
   const deel=decodeURIComponent(u.pathname).split('/').filter(x=>/[a-z]{3}/i.test(x)).pop()||'';
@@ -100,14 +121,13 @@ function toevoegen(t){
   // Speciale speel-links die deze websites zelf aanbieden voor andere websites
   let m;
   if((m=u.href.match(/scratch\.mit\.edu\/projects\/(\d+)/)))u=new URL('https://scratch.mit.edu/projects/'+m[1]+'/embed');
-  const naam=m?'Scratch-spel '+m[1]:naamVan(u);
+  const naam=m?'Scratch-spel '+m[1]:naamVan(u),bron=speelLink(u.href)?u.href:'';
+  if(bron)u=new URL(speelLink(bron));
   if(alle().some(s=>s.u===u.href)){zeg('Dit spel staat er al.');$('shIn').value='';return;}
-  const s={n:naam,u:u.href},l=mijn();l.unshift(s);
+  const s={n:naam,u:u.href},l=mijn();if(bron&&bron!==s.u)s.bron=bron;l.unshift(s);
   if(!zet('la_speelhal_eigen',l)){zeg('Bewaren lukt niet op dit apparaat.');return;}
   $('shIn').value='';zeg('✓ '+naam+' staat bij Mijn spellen.');toon();
-  if(ECHT)fetch('/api/web?kan='+encodeURIComponent(s.u)).then(r=>r.json()).then(d=>{if(!d||d.inApp!==false)return;
-    const l2=mijn(),x=l2.find(y=>y.u===s.u);if(!x)return;x.apart=true;zet('la_speelhal_eigen',l2);toon();
-    zeg('✓ '+naam+' staat bij Mijn spellen. De maker laat het niet in een andere app spelen, dus het opent apart.');}).catch(()=>{});
+  if(ECHT)nakijken(s).then(d=>{if(d.apart)zeg('✓ '+naam+' staat bij Mijn spellen. De maker laat het niet in een andere app spelen, dus het opent apart.');}).catch(()=>{});
 }
 function speel(s){
   zet('la_speelhal_laatst',[s.u].concat(lees('la_speelhal_laatst').filter(u=>u!==s.u)).slice(0,12));toon();
@@ -118,5 +138,5 @@ function speel(s){
   const f=$('shVak').firstChild;f.onload=()=>{try{f.focus();}catch(e){}};
 }
 function stop(){nu=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('shVak').innerHTML='';$('shSpeler').style.display='none';}
-window.speelhalOpen=function(){if(!vak)maak();toon();$('shMeld').textContent='';vak.style.display='block';vak.scrollTop=0;};
+window.speelhalOpen=function(){if(!vak)maak();weghalen=false;oudeOmzetten();toon();$('shMeld').textContent='';vak.style.display='block';vak.scrollTop=0;};
 })();
