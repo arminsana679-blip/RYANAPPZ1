@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sluipnacht</title>
+<meta name="claude:search" content="Sluipnacht, een eigen 3D-ontsnapspel. Je sluipt 's nachts uit je kamer, zoekt sleutels en codes, ontwijkt papa en mama en rijdt met je auto naar school.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<style>
+:root{color-scheme:dark;--nacht:#1b1840;--diep:#110e2b;--lamp:#ffcb6b;--rood:#ff5a4d;--papier:#fff6e0;--paars:#4a3f8c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--diep);color:var(--papier);font:700 16px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+#wereld{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#rand{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 60%,#0a072299 100%);transition:background .3s}
+#rand.jaag{background:radial-gradient(ellipse at 50% 45%,transparent 45%,#d4201899 100%);animation:klop .7s infinite}#rand.onder{background:radial-gradient(ellipse at 50% 50%,transparent 25%,#0a0722e0 100%)}@keyframes klop{50%{opacity:.55}}
+.laag{position:fixed;inset:0;display:none;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:20;background:#110e2be0}
+.laag.aan{display:flex}.laag>div{margin:auto;width:min(440px,100%);text-align:center}
+#menu{background:linear-gradient(180deg,#110e2b00 30%,#110e2bd9 75%);align-items:flex-end}#menu>div{margin-bottom:max(10px,env(safe-area-inset-bottom))}
+h1{margin:0;font-size:clamp(44px,13vw,68px);line-height:1;font-weight:900;color:var(--lamp);text-shadow:0 4px 0 #0009,0 0 34px #ffb24d88}h2{margin:0 0 10px;font-size:27px;font-weight:900}h3{margin:20px 0 8px;font-size:18px;text-align:left}
+p{margin:8px 0 14px;font-weight:600;color:#ddd6f3}
+.groot{width:100%;min-height:58px;border-radius:18px;background:var(--lamp);color:#33200a;font-size:22px;font-weight:900;margin-top:10px}.stil{width:100%;min-height:48px;border-radius:15px;background:#ffffff24;margin-top:10px}.twee{background:var(--paars);color:var(--papier)}
+.vier{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}#hud.aan{display:block}#hud button{pointer-events:auto}
+#doel{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));max-width:min(34vw,300px);font-size:15px;line-height:1.25;text-shadow:0 2px 3px #000,0 0 8px #000a}#plek{display:block;color:var(--lamp);font-size:14px}
+#leven{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);font-size:27px;font-weight:900;text-shadow:0 2px 3px #000c;white-space:nowrap}
+#rechts{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;gap:8px}.vk{width:48px;height:48px;border-radius:15px;background:#231d55d9;font-size:22px;padding:0}#kM{background:var(--lamp);color:#33200a;font-weight:900}
+#oog{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 48px);transform:translateX(-50%);width:130px;text-align:center;opacity:0;transition:opacity .2s;font-size:14px;text-shadow:0 2px 3px #000}#oog div{height:9px;border-radius:9px;background:#0009;overflow:hidden;margin-top:3px}#oogV{display:block;height:100%;background:#ff9a3a}#oog.jaag{color:#ff8a7d;font-size:18px}#oog.jaag #oogV{background:var(--rood)}
+#roep{position:absolute;left:14px;right:14px;top:25%;text-align:center;font-size:clamp(23px,6.4vw,38px);font-weight:900;text-shadow:0 3px 0 #0009,0 0 14px #000a;opacity:0;transition:opacity .25s}#roep small{display:block;font-size:17px;font-weight:700}
+#lampZegt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);width:min(400px,calc(100vw - 32px));background:#fff6e0f2;color:#33200a;border-radius:18px;padding:10px 14px;display:none;align-items:center;gap:10px;font-size:16px;line-height:1.25}#lampZegt.aan{display:flex}#lampZegt b{font-size:24px}
+#vakjes{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:5px}#vakjes i{width:42px;height:42px;border-radius:11px;background:#110e2b99;border:2px solid #ffffff3d;font-style:normal;font-size:23px;display:grid;place-items:center}#vakjes i.vol{border-color:var(--lamp);background:#2b2460e0}
+#pijl{position:absolute;top:46%;font-size:25px;color:var(--lamp);text-shadow:0 2px 4px #000;opacity:0;transition:opacity .2s}
+#stip{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fffc}
+#knoppen{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#knoppen button{border-radius:26px;background:#231d55d9;border:3px solid #ffffff59;min-width:78px;min-height:78px;font-size:28px;line-height:1.05;padding:6px 10px;touch-action:none}#knoppen small{display:block;font-size:14px;margin-top:3px;max-width:112px}#kBuk.in{background:var(--paars);border-color:var(--lamp)}#kDoe{opacity:.55}#kDoe.kan{opacity:1;background:var(--lamp)!important;color:#33200a;border-color:#fff!important}
+#stok{position:absolute;width:120px;height:120px;border-radius:50%;background:#231d5566;border:3px solid #ffffff59;left:max(22px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px)}#stok i{position:absolute;left:32px;top:32px;width:50px;height:50px;border-radius:50%;background:#fff6e0d9}
+#toetsHulp{position:absolute;left:14px;bottom:70px;font-size:14px;background:#110e2bb3;padding:8px 12px;border-radius:12px;display:none;line-height:1.5}body.muis #stok{display:none}body.muis #toetsHulp{display:block}
+@media(max-width:560px){#lampZegt{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 252px)}#doel{max-width:36vw;font-size:14px}#rechts{flex-direction:column}#rechts .vk{margin-left:auto}#vakjes i{width:38px;height:38px}body.muis #toetsHulp{display:none}}
+@media(max-height:480px){#knoppen{flex-direction:row;bottom:max(12px,env(safe-area-inset-bottom))}#stok{bottom:max(14px,env(safe-area-inset-bottom))}#roep{top:20%}h1{font-size:40px}#menu p{margin:4px}#menu .groot{min-height:48px;margin-top:6px}#menu .stil{min-height:42px;margin-top:6px}#menu .vier{grid-template-columns:repeat(4,1fr)}#menu>div{width:min(640px,100%)}#lampZegt{width:min(330px,40vw);font-size:14px}}
+#zwart{position:fixed;inset:0;background:#0a0718;z-index:15;display:grid;place-items:center;text-align:center;padding:30px;font-size:23px;opacity:0;pointer-events:none;transition:opacity .33s}#zwart.aan{opacity:1}#zwartT{max-width:420px}
+.blad{white-space:pre-line;background:var(--papier);color:#33200a;border-radius:14px;padding:22px 20px;font-size:18px;text-align:left;line-height:1.45;-webkit-user-select:text;user-select:text}
+.code{font-size:44px;font-weight:900;color:var(--lamp);font-variant-numeric:tabular-nums}.toetsen{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto}.toetsen button{height:56px;border-radius:16px;background:#ffffff24;font-size:24px}.toetsen button:active{background:var(--lamp);color:#33200a}
+.kleuren{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kleuren button{height:64px;border-radius:18px;border:3px solid #fff8}
+#mlaag>div{width:min(560px,100%)}.mknop{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mknop .groot{font-size:18px}
+.wie{background:#ffffff14;border-radius:16px;padding:10px;margin-bottom:8px;text-align:left}.maten{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:7px}.maten button,.aanuit button{min-height:44px;border-radius:11px;background:#ffffff1f;font-size:14px;padding:2px}.maten .aan,.aanuit .aan{background:var(--lamp);color:#33200a}.maten .dik{border:2px solid #ffffff59}
+.aanuit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aanuit button{font-size:16px}.codes>div{display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border-radius:13px;padding:8px 14px;margin-bottom:6px;text-align:left}.codes small{display:block;color:#cfc6ec}.codes b{font-size:25px;color:var(--lamp);font-variant-numeric:tabular-nums}
+#kaartlaag>div{width:min(620px,100%)}#kaart{position:relative;width:min(100%,72vh);aspect-ratio:144/134;margin:0 auto;border-radius:20px;background:#335c4a;overflow:hidden}#kaart svg{position:absolute;inset:0;width:100%;height:100%}#kaart button{position:absolute;transform:translate(-50%,-50%);min-width:52px;min-height:52px;background:#231d55e6;border:2px solid var(--lamp);border-radius:14px;font-size:22px;line-height:1.05;padding:4px 5px}#kaart small{display:block;font-size:13px}
+@media(max-width:420px){#kaart button{min-width:44px;font-size:18px}#kaart small{max-width:54px}}
+@media(prefers-reduced-motion:reduce){#rand.jaag{animation:none}}
+</style></head><body>
+<canvas id="wereld" aria-label="Het spel"></canvas><div id="rand"></div>
+<div id="hud">
+ <div id="doel"><span id="doelTekst"></span><span id="plek"></span></div>
+ <div id="leven"><span id="levens">3/3</span> ❤️</div>
+ <div id="oog"><span id="oogT"></span><div><i id="oogV"></i></div></div>
+ <div id="rechts"><button class="vk" id="kM" aria-label="M-menu">M</button><button class="vk" id="kLamp" aria-label="Vraag de lamp om hulp">💡</button><button class="vk" id="kPauze" aria-label="Pauze">⏸</button></div>
+ <div id="roep" role="status"></div><div id="stip"></div><div id="pijl"></div>
+ <div id="lampZegt" role="status"><b>💡</b><span id="lampTekst"></span></div>
+ <div id="stok"><i></i></div>
+ <div id="toetsHulp">WASD: lopen · Muis slepen: kijken<br>E of klik: doen · C: bukken · M: menu · V: ander beeld</div>
+ <div id="knoppen"><button id="kDoe">🖐️<small id="doeNaam">Doe</small></button><button id="kBuk">🙇<small>Bukken</small></button></div>
+ <div id="vakjes" aria-label="Dingen die je hebt"></div>
+</div>
+<div id="zwart"><div id="zwartT"></div></div>
+<div class="laag" id="venster"><div><h2 id="vTitel"></h2><div id="vIn"></div><button class="stil" id="vDicht">Sluiten</button></div></div>
+<div class="laag" id="mlaag"><div><h2>M-menu</h2><div id="mIn"></div><button class="groot" id="mDicht">Verder spelen</button></div></div>
+<div class="laag" id="kaartlaag"><div><h2>🗺️ Waar wil je heen?</h2><div id="kaart"><svg viewBox="0 0 144 134" aria-hidden="true"><path d="M10 41H134V101H10Z" fill="none" stroke="#575070" stroke-width="8"/><path d="M10 41H134V101H10Z" fill="none" stroke="#e9e0c9" stroke-width=".6" stroke-dasharray="3 3"/><circle cx="85" cy="80" r="5" fill="#4a90c0"/></svg></div><button class="groot" id="kaartDicht">Verder spelen</button></div></div>
+<div class="laag" id="eind"><div><h1 id="eindTitel"></h1><p id="eindTekst"></p><button class="groot" id="kEind"></button><button class="stil" id="kVrij">Verder spelen in de buurt</button></div></div>
+<div class="laag" id="menu"><div><h1>Sluipnacht</h1><p id="menuTekst"></p>
+ <button class="groot" id="kVerder" hidden>Verder spelen</button><button class="groot" id="kStart">Spelen</button>
+ <div class="vier"><button class="stil" id="kBeeld"></button><button class="stil" id="kStem"></button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
+ <button class="stil" id="kTerug">🏠 Terug naar de app</button></div></div>
+<script src="stad/three.min.js"></script>
+<script src="sluip/wereld.js"></script>
+<script src="sluip/sluip.js"></script>
+</body></html>
