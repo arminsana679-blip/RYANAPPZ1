@@ -88,6 +88,19 @@ async function openbaar(u) {
   const l = await lookup(u.hostname, { all: true });
   return l.length > 0 && l.every((x) => !prive(x.address));
 }
+// De foto die een website zelf aanbiedt om te delen (og:image), alleen een https-adres
+async function ogFoto(r, u) {
+  let t = '';
+  try { const l = r.body.getReader(), d = new TextDecoder(); while (t.length < 300000 && !/<\/head>/i.test(t)) { const x = await l.read(); if (x.done) break; t += d.decode(x.value, { stream: true }); } l.cancel().catch(() => {}); } catch (e) {}
+  const m = (t.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/i) || [''])[0].match(/content=["']([^"']+)/i);
+  try { const f = new URL(m[1].replace(/&amp;/g, '&'), u); return f.protocol === 'https:' ? f.href.slice(0, 500) : ''; } catch (e) { return ''; }
+}
+// Op welke pagina staat de foto van dit spel? De speel-link zelf heeft er vaak geen
+function fotoPagina(a) {
+  let m;
+  if ((m = a.match(/^https:\/\/www\.crazygames\.com\/embed\/([\w-]+)/))) return 'https://www.crazygames.com/game/' + m[1];
+  return a;
+}
 // uit.zeker = false als de website het nu even niet wil zeggen (te druk, storing, geen antwoord)
 async function kan(adres, uit = {}) {
   uit.zeker = true;
@@ -96,10 +109,11 @@ async function kan(adres, uit = {}) {
     for (let i = 0; i < 5; i++) {
       if (!(await openbaar(u))) return false;
       const r = await fetch(u, { headers: UA, redirect: 'manual', signal: AbortSignal.timeout(4000) });
-      if (r.body) r.body.cancel().catch(() => {});
       const naar = r.status >= 300 && r.status < 400 && r.headers.get('location');
       if (naar) { u = new URL(naar, u); continue; } // een browser let alleen op het eindadres
       if (r.status === 429 || r.status === 403 || r.status >= 500) uit.zeker = false;
+      if (uit.foto === true && r.ok) uit.foto = await ogFoto(r, u);
+      else if (r.body) r.body.cancel().catch(() => {});
       return r.ok && magInApp(r.headers);
     }
   } catch (e) { uit.zeker = false; }
@@ -108,8 +122,12 @@ async function kan(adres, uit = {}) {
 module.exports = async (req, res) => {
   const adres = String((req.query && req.query.kan) || '').slice(0, 500);
   if (adres) {
-    const uit = {}, inApp = await kan(adres, uit);
-    res.setHeader('Cache-Control', uit.zeker ? 's-maxage=3600' : 'no-store'); res.status(200).json({ inApp, zeker: uit.zeker }); return;
+    const wil = !!(req.query && req.query.foto), uit = {}, scratch = adres.match(/^https:\/\/scratch\.mit\.edu\/projects\/(\d+)/), fp = fotoPagina(adres);
+    const f = { foto: wil && !scratch }, zelf = fp === adres;
+    if (zelf) uit.foto = f.foto;
+    const [inApp] = await Promise.all([kan(adres, uit), !zelf && f.foto ? kan(fp, f) : 0]);
+    const foto = !wil ? '' : scratch ? 'https://uploads.scratch.mit.edu/get_image/project/' + scratch[1] + '_480x360.png' : zelf ? uit.foto : f.foto;
+    res.setHeader('Cache-Control', uit.zeker ? 's-maxage=3600' : 'no-store'); res.status(200).json({ inApp, zeker: uit.zeker, foto: typeof foto === 'string' ? foto : '' }); return;
   }
   const q = String((req.query && req.query.q) || '').slice(0, 200).trim();
   if (!q) { res.status(200).json({ items: [] }); return; }

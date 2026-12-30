@@ -1,5 +1,5 @@
 // Opent elk spel van de Speelhal met echt internet, in de echte speler, en kijkt of het spel laadt.
-const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{kan}=require('../api/web.js');
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),web=require('../api/web.js'),{kan}=web;
 (async()=>{
   const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),site='https://ryanappz1.vercel.app/';let fout=0;
   const c=await b.newContext({viewport:{width:1280,height:800}});
@@ -8,8 +8,10 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{ka
   await app(c);
   const p=await c.newPage();await p.goto(site,{waitUntil:'domcontentloaded'});await p.waitForTimeout(2000);await p.evaluate(()=>speelhalOpen());
   const lijst=await p.locator('#shLijst [data-u]').evaluateAll(l=>l.map(x=>x.dataset.u));
-  await Promise.all(lijst.map(async u=>{
-    const q=await c.newPage();let uit='';
+  for(const f of await p.locator('#shLijst .sh-plaat').evaluateAll(l=>l.map(x=>(x.querySelector('img')||{getAttribute(){return 'geen'}}).getAttribute('src'))))if(!fs.existsSync(path.join(__dirname,'..',f))){fout++;console.log('PROEF FOUT foto mist',f);}
+  // Zes tegelijk, anders wordt de computer te traag
+  const rij=[...new Set(lijst)];await Promise.all(Array.from({length:6},async()=>{while(rij.length){
+    const u=rij.shift(),q=await c.newPage();let uit='';
     try{
       await q.goto(site,{waitUntil:'domcontentloaded'});await q.waitForTimeout(1500);await q.evaluate(()=>speelhalOpen());
       await q.locator('#shLijst [data-u="'+u+'"]').first().click();await q.waitForTimeout(12000);
@@ -18,8 +20,8 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{ka
       const goed=/^https/.test(f.url())&&(i.canvas||i.delen>15);if(!goed)fout++;
       uit=(goed?'OK ':'FOUT ')+u+' '+JSON.stringify(i)+' app nog open: '+q.url().startsWith(site);
     }catch(e){fout++;uit='FOUT '+u+' '+e.message.slice(0,120);}
-    console.log('PROEF',uit,'server zegt:',await kan(u));
-  }));
+    console.log('PROEF',uit,'server zegt:',await kan(u));await q.close().catch(()=>{});
+  }}));
   // CrazyGames: de speel-link van een toegevoegd spel mag in de app, een onbekend spel niet
   const cg=await Promise.all(['schoolboy-escape-runaway','smash-karts','geen-echt-spel'].map(n=>kan('https://www.crazygames.com/embed/'+n)));
   console.log('PROEF crazygames',cg.join(' '));if(cg.join()!=='true,true,false')fout++;
@@ -36,6 +38,8 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),{ka
     const goed=spel&&!tabs&&q.url().startsWith(site);if(!goed)fout++;
     console.log('PROEF spel van crazygames',goed?'OK':'FOUT',n,'geladen:',spel,'nieuwe tabs:',tabs);
   }));
+  const foto=async u=>{let uit;await web({query:{kan:u,foto:'1'}},{setHeader(){},status(){return this;},json(x){uit=x;}});return uit;};
+  for(const u of ['https://www.crazygames.com/embed/slice-master','https://poki.com/nl/g/subway-surfers','https://scratch.mit.edu/projects/60917032/embed'])console.log('PROEF foto',u,JSON.stringify(await foto(u)));
   for(const u of ['https://poki.com/','https://www.google.com/','https://en.wikipedia.org/wiki/Game'])console.log('PROEF kan',u,await kan(u));
   await b.close();process.exit(fout?1:0);
 })();
