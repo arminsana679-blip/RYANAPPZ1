@@ -96,7 +96,7 @@ async function kan(adres) {
       const r = await fetch(u, { headers: UA, redirect: 'manual', signal: AbortSignal.timeout(4000) });
       if (r.body) r.body.cancel().catch(() => {});
       const naar = r.status >= 300 && r.status < 400 && r.headers.get('location');
-      if (naar) { if (!magInApp(r.headers)) return false; u = new URL(naar, u); continue; }
+      if (naar) { u = new URL(naar, u); continue; } // een browser let alleen op het eindadres
       return r.ok && magInApp(r.headers);
     }
   } catch (e) {}
