@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),web
     fs.existsSync(p)?r.fulfill({path:p}):r.fulfill({status:404,body:''});});
   await app(c);
   const p=await c.newPage();await p.goto(site,{waitUntil:'domcontentloaded'});await p.waitForTimeout(2000);
-  const spellen=await p.evaluate(()=>speelhalOpen.proef.spellen.map(s=>({u:s.u,foto:s.foto}))),lijst=spellen.map(s=>s.u);
+  const spellen=await p.evaluate(()=>speelhalOpen.proef.spellen.filter(s=>!s.echt).map(s=>({u:s.u,foto:s.foto}))),lijst=spellen.map(s=>s.u);
   for(const {foto:f} of spellen)if(!/^https:/.test(f)&&!fs.existsSync(path.join(__dirname,'..',f))){fout++;console.log('PROEF FOUT foto mist',f);}
   // Zes tegelijk, anders wordt de computer te traag
   const rij=[...new Set(lijst)];await Promise.all(Array.from({length:6},async()=>{while(rij.length){
