@@ -38,8 +38,9 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),web
     const goed=spel&&!tabs&&q.url().startsWith(site);if(!goed)fout++;
     console.log('PROEF spel van crazygames',goed?'OK':'FOUT',n,'geladen:',spel,'nieuwe tabs:',tabs);
   }));
-  const {zoek}=require('../api/games.js');
-  for(const w of ['racen','voetbal spel','roblox','schoolboy runaway']){const x=await zoek(w,0).catch(e=>({spellen:[],fout:e.message}));if(x.spellen.length<10)fout++;console.log('PROEF zoeken',w,x.spellen.length,x.fout||'',x.spellen.slice(0,4).map(s=>s.n).join(' | '));}
+  // De spellenlijst van CrazyGames moet leesbaar blijven, en zoeken moet het echte spel bovenaan zetten
+  const {leesBlad,zoekIn}=require('../api/games.js'),blad=leesBlad(await fetch('https://www.crazygames.com/sitemap/games/8',{headers:{'User-Agent':'Mozilla/5.0 Chrome/126.0'}}).then(r=>r.text()));
+  if(blad.length<50||zoekIn([...blad,['schoolboy-escape-runaway','Schoolboy Escape: Runaway']],'schoolboy Escape. runaway')[0][1]!=='schoolboy-escape-runaway')fout++;console.log('PROEF spellenlijst',blad.length,JSON.stringify(blad.slice(0,3)));
   const foto=async u=>{let uit;await web({query:{kan:u,foto:'1'}},{setHeader(){},status(){return this;},json(x){uit=x;}});return uit;};
   for(const u of ['https://www.crazygames.com/embed/slice-master','https://poki.com/nl/g/subway-surfers','https://scratch.mit.edu/projects/60917032/embed'])console.log('PROEF foto',u,JSON.stringify(await foto(u)));
   for(const u of ['https://poki.com/','https://www.google.com/','https://en.wikipedia.org/wiki/Game'])console.log('PROEF kan',u,await kan(u));
