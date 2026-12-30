@@ -7,15 +7,21 @@ const schud=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=floor(random()*(i
 
 // ── Bewaren ──
 let wie='Armin';try{wie=localStorage.getItem('la_actieve_gebruiker')||'Armin';}catch(e){}
-const SLEUTEL='la_sluip_'+wie,MGEWOON=()=>({maat:{papa:1,mama:1,hond:1,schim:1,jij:1},dik:{papa:0,mama:0,hond:0,schim:0,jij:0},levens:0,onzichtbaar:0,snel:0,slaap:0,dag:0});
-let bew={geluid:true,muziek:true,stem:true,boven:false,best:0,kleur:'#e2463c',m:MGEWOON(),spel:null};
+const SLEUTEL='la_sluip_'+wie,MGEWOON=()=>({maat:{papa:1,mama:1,hond:1,schim:1,oma:1,juf:1,bas:1,jij:1},dik:{papa:0,mama:0,hond:0,schim:0,oma:0,juf:0,bas:0,jij:0},levens:0,onzichtbaar:0,snel:0,slaap:0,dag:0});
+let bew={geluid:true,muziek:true,stem:true,boven:false,best:0,records:{},kleur:'#e2463c',m:MGEWOON(),spel:null};
 try{const o=JSON.parse(localStorage.getItem(SLEUTEL)||'null');if(o&&typeof o==='object'){const m=MGEWOON(),n=o.m||{};bew=Object.assign(bew,o);bew.m=Object.assign(m,n,{maat:Object.assign(m.maat,n.maat),dik:Object.assign(m.dik,n.dik)});}}catch(e){}
 function bewaar(){bew.spel=st;try{localStorage.setItem(SLEUTEL,JSON.stringify(bew));}catch(e){}}
 const terug=()=>{bewaar();if(parent!==window)parent.postMessage('sluip-dicht','*');else location.href='index.html';};
 
-const DING={kamersleutel:['🗝️','Sleutel van je kamer'],autosleutel:['🔑','Autosleutel'],huissleutel:['🏠','Huissleutel'],koekje:['🦴','Hondenkoekje'],touw:['🪢','Touw'],sokken:['🧦','Sluipsokken']};
-function nieuw(){const p=schud(['bed','kist','kledingkast','boekenkast']);return{levens:3,tijd:0,heb:[],op:[],waar:{kamersleutel:p[0],autosleutel:p[1]},code:{laptopPapa:cijfers(),laptopMama:cijfers(),kluisWerk:cijfers(),kluisZolder:cijfers(),laptopSem:cijfers()},weet:[],los:[],lichtjes:[],buiten:false,school:false,schimKlaar:false,bezig:true};}
-let st=bew.spel&&bew.spel.bezig?bew.spel:nieuw();
+const DING={kamersleutel:['🗝️','Sleutel van je kamer'],autosleutel:['🔑','Autosleutel'],huissleutel:['🏠','Huissleutel'],koekje:['🦴','Hondenkoekje'],touw:['🪢','Touw'],sokken:['🧦','Sluipsokken'],goud:['🗝️','Gouden sleutel'],zilver:['🔑','Zilveren sleutel']};
+// de vier levels; in elk level zoek je sleutels en ontsnap je uit een ander gebouw
+const LEVEL={huis:{naam:'Jouw huis',i:'🏠',uitleg:'Papa en mama letten op',start:'kamerstart',h:2.07,slot:['kamer','huis']},
+ school:{naam:'School',i:'🏫',uitleg:'Juf Noor en meester Bas zoeken je',start:'schoolstart',h:PI,slot:['school'],plek:['schoolbureau','schoolkast','schoolkluisjes','schoolgym'],deur:[0,86.4],tekst:'De juf laat je nablijven!'},
+ oma:{naam:'Oma Toos',i:'👵',uitleg:'Oma is oud, maar ze is snel',start:'omastart',h:PI,slot:['oma'],plek:['omakast','omakist','omaboeken','naaimachine'],deur:[-28,5.7],tekst:'Je moet bij oma blijven slapen!'},
+ schim:{naam:'De killer',i:'👻',uitleg:'Het engste level. Hier komt hij wel achter je aan!',start:'schimstart',h:1.2,slot:['schim'],plek:['schimklok','schimspiegel','schimbank','schimtafel'],deur:[-49,6.7],tekst:'Je zit vast in het donkere huis!'}};
+const SL={kamer:['kamersleutel'],huis:['huissleutel'],school:['goud','zilver'],oma:['goud','zilver'],schim:['goud','zilver']};
+function nieuw(lv='huis'){const p=schud(LEVEL[lv].plek||['bed','kist','kledingkast','boekenkast']);return{level:lv,klaar:false,levens:3,tijd:0,heb:[],op:[],waar:lv==='huis'?{kamersleutel:p[0],autosleutel:p[1]}:{goud:p[0],zilver:p[1]},code:{laptopPapa:cijfers(),laptopMama:cijfers(),kluisWerk:cijfers(),kluisZolder:cijfers(),laptopSem:cijfers()},weet:[],los:[],lichtjes:[],buiten:false,school:false,schimKlaar:false,bezig:true};}
+let st=bew.spel&&bew.spel.bezig?bew.spel:nieuw();if(!LEVEL[st.level])st.level='huis';const LV=()=>LEVEL[st.level];
 const heb=d=>st.heb.includes(d),op=d=>st.op.includes(d),weet=d=>st.weet.includes(d);
 
 // ── 3D ──
@@ -56,7 +62,7 @@ let roepT=0,zegT=0,laatst='';
 function roep(a,b){$('roep').textContent=a;if(b){const s=document.createElement('small');s.textContent=b;$('roep').append(s);}$('roep').style.opacity=1;roepT=2.8;}
 function zeg(t,hard=true){$('lampTekst').textContent=t;$('lampZegt').classList.add('aan');zegT=7;if(!hard||!bew.stem||!bew.geluid||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';const v=speechSynthesis.getVoices().find(v=>/^nl/i.test(v.lang));if(v)u.voice=v;u.pitch=1.35;u.rate=1.02;speechSynthesis.speak(u);}catch(e){}}
 
-// ── Papa, mama, hond en de Schaduwman ──
+// ── Papa, mama, hond en de killer ──
 class Wezen{
  constructor(id,naam,pop,o){Object.assign(this,{id,naam,pop,st:'rond',pad:null,i:0,wacht:1,opl:0,kwijt:0,hoor:0,her:0,h:0,v:0,stil:0},o);this.x=this.start[0];this.z=this.start[1];S.add(pop.o);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(17*3),3));const ix=[];for(let i=1;i<16;i++)ix.push(0,i,i+1);g.setIndex(ix);this.licht=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,fog:false}));this.licht.frustumCulled=false;S.add(this.licht);}
@@ -70,25 +76,25 @@ class Wezen{
   this.h+=klem(hoekV(this.h,Math.atan2(dx,dz)),-7*dt,7*dt);const s=min(l,v*dt);this.x+=dx/l*s;this.z+=dz/l*s;this.v=v;
   if(!this.hond)for(const q of deuren)if(q.wil===0&&hypot(q.x-this.x,q.z-this.z)<1.15&&zone(q.x,q.z)===zone(this.x,this.z)&&!(q.slot==='kamer'&&!st.los.includes('kamer')))opendeur(q,this);
   return false;}
- ziet(){if(bew.m.onzichtbaar||bew.m.slaap||veilig>0||sp.onder||zone(this.x,this.z)!==zone(sp.x,sp.z)||!this.mag(sp.x,sp.z))return 0;const d=hypot(sp.x-this.x,sp.z-this.z);let r=this.ver*(this.m<.5?.6:this.m<.8?.8:1);if(sp.buk)r*=.55;if(sp.auto)r*=1.2;if(d>r)return 0;const a=abs(hoekV(this.h,Math.atan2(sp.x-this.x,sp.z-this.z)));if(a>(this.hond?2:1)&&d>(sp.buk?.5:1.1))return 0;return W.zicht(this.x,this.z,sp.x,sp.z,sp.buk?.75:1.15)?1.25-d/r:0;}
+ ziet(){if(bew.m.onzichtbaar||bew.m.slaap||veilig>0||sp.onder||zone(this.x,this.z)!==zone(sp.x,sp.z)||!this.mag(sp.x,sp.z))return 0;const d=hypot(sp.x-this.x,sp.z-this.z);let r=this.ver*(this.m<.5?.6:this.m<.8?.8:1);if(sp.buk)r*=.55;if(sp.auto)r*=1.2;if(d>r)return 0;const a=abs(hoekV(this.h,Math.atan2(sp.x-this.x,sp.z-this.z)));if(a>(this.hond?2:1.3)&&d>(sp.buk?.6:1.6))return 0;return W.zicht(this.x,this.z,sp.x,sp.z,sp.buk?.75:1.15)?1.25-d/r:0;}
  tik(dt){const p=this.pop,ver=hypot(sp.x-this.x,sp.z-this.z);if(bew.m.slaap){this.st='rond';this.pad=null;this.opl=0;this.v=0;this.teken(dt);return;}
-  const z=this.ziet();if(z)this.opl=min(1.3,this.opl+dt*(1+z*2.4));else this.opl=max(0,this.opl-dt*.4);
+  const z=this.ziet();if(z)this.opl=min(1.3,this.opl+dt*(2+z*4));else this.opl=max(0,this.opl-dt*.4);
   if(this.hond){this.hondTik(dt,z,ver);this.teken(dt);return;}
-  if(this.schim){this.schimTik(dt,z,ver);this.teken(dt);return;}
+  if(this.schim&&st.level!=='schim'){this.schimTik(dt,z,ver);this.teken(dt);return;}
   if(!z&&!veilig&&!sp.buk&&sp.snel>1&&!heb('sokken')&&ver<3.4&&zone(this.x,this.z)===zone(sp.x,sp.z)&&this.st!=='jaag'&&W.zicht(this.x,this.z,sp.x,sp.z,2.3)){this.hoor+=dt;if(this.hoor>.9){this.hoor=0;this.zoek(sp.x,sp.z,'Hoor ik daar iets?');}}else this.hoor=max(0,this.hoor-dt*.5);
-  if(this.opl>=1&&this.st!=='jaag'){this.st='jaag';this.kwijt=0;this.her=0;G.schrik();roep(this.naam+' ziet je!','Ren weg of kruip onder een bed of tafel');}
-  if(this.st==='jaag'){if(z){this.kwijt=0;this.lx=sp.x;this.lz=sp.z;}else{this.kwijt+=dt;if(this.kwijt<.9&&!sp.onder){this.lx=sp.x;this.lz=sp.z;}}
+  if(this.opl>=1&&this.st!=='jaag'){this.st='jaag';this.kwijt=0;this.her=0;G.schrik();roep(this.naam+' ziet je!','Ren weg of kruip onder een bed of tafel');for(const a of mensen)if(a!==this)a.zoek(sp.x,sp.z);}
+  if(this.st==='jaag'){if(z){this.kwijt=0;this.lx=sp.x;this.lz=sp.z;}else{this.kwijt+=dt;if(this.kwijt<2.2&&!sp.onder){this.lx=sp.x;this.lz=sp.z;}}
    this.her-=dt;if(this.her<=0){this.her=.35;this.naar(this.lx,this.lz);}const er=this.loop(dt,this.snel);
    if(ver<.62+.18*this.m&&!sp.onder&&veilig<=0&&zone(this.x,this.z)===zone(sp.x,sp.z)&&this.kwijt<1.2)return gepakt(this);
-   if(!this.mag(sp.x,sp.z)||this.kwijt>4.5||(er&&this.kwijt>1.4)){this.st='kijk';this.stil=2.6;this.pad=null;this.opl=.2;roep('','Je bent ontsnapt aan '+this.naam);}
+   if(!this.mag(sp.x,sp.z)||this.kwijt>6||(er&&this.kwijt>2.4)){this.st='kijk';this.stil=2.6;this.pad=null;this.opl=.2;roep('','Je bent ontsnapt aan '+this.naam);}
   }else if(this.st==='zoek'){if(this.loop(dt,this.snel*.72)){this.st='kijk';this.stil=2.4;}}
   else if(this.st==='kijk'){this.v=0;this.stil-=dt;this.h+=sin(tijd*2.1)*1.5*dt;if(this.stil<=0){this.st='rond';this.pad=null;this.wacht=.3;}}
   else if(this.wacht>0){this.wacht-=dt;this.v=0;this.h+=sin(tijd*1.3+this.x)*.7*dt;}
   else if(!this.pad){const r=kies(this.ronde);if(!this.naar(r[0],r[1]))this.wacht=1;}
   else if(this.loop(dt,this.rustig)){this.pad=null;this.wacht=1.5+random()*3.5;}
   this.teken(dt);}
- // de Schaduwman is eng, maar gaat nooit achter je aan (wens van de maker): hij loopt rond en kijkt je aan
- schimTik(dt,z,ver){this.opl=0;if((z||ver<2.6)&&!bew.m.onzichtbaar){if(!this.keek||tijd-this.keek>14){G.toon(98,1.6,.2,'sawtooth',92);G.toon(104,1.6,.16,'sawtooth',98);roep('De Schaduwman ziet je…','Hij kijkt je aan, maar hij doet niks');}this.keek=tijd;this.v=0;this.h+=klem(hoekV(this.h,Math.atan2(sp.x-this.x,sp.z-this.z)),-3*dt,3*dt);return;}
+ // de killer is eng, maar gaat nooit achter je aan (wens van de maker): hij loopt rond en kijkt je aan
+ schimTik(dt,z,ver){this.opl=0;if((z||ver<2.6)&&!bew.m.onzichtbaar){if(!this.keek||tijd-this.keek>14){G.toon(98,1.6,.2,'sawtooth',92);G.toon(104,1.6,.16,'sawtooth',98);roep('De killer ziet je…','Hij kijkt je aan, maar hij doet niks');}this.keek=tijd;this.v=0;this.h+=klem(hoekV(this.h,Math.atan2(sp.x-this.x,sp.z-this.z)),-3*dt,3*dt);return;}
   if(this.wacht>0){this.wacht-=dt;this.v=0;}else if(!this.pad){this.naar(...kies(this.ronde))||(this.wacht=1);}else if(this.loop(dt,this.rustig)){this.pad=null;this.wacht=1+random()*2;}}
  zoek(x,z,t){if(this.st==='jaag'||bew.m.slaap||!this.mag(x,z))return;if(this.naar(x,z)){this.st='zoek';if(t&&zone(this.x,this.z)===zone(sp.x,sp.z))roep('',this.naam+': “'+t+'”');}}
  hondTik(dt,z,ver){this.blaf=(this.blaf||0)-dt;if(op('hond')){this.her-=dt;const bij=zone(sp.x,sp.z)==='buiten'&&!sp.auto&&this.mag(sp.x,sp.z);if(bij&&ver>1.8){if(this.her<=0){this.her=.5;this.naar(sp.x,sp.z);}this.loop(dt,3);}else this.v=0;return;}
@@ -106,30 +112,35 @@ function beweeg(p,v,dt,dik){p.dik+=((dik?1.75:1)-p.dik)*min(1,dt*6);p.fase+=dt*(
  const zak=kr*.4;p.lijf.position.y=p.HEUP-zak+abs(cos(p.fase))*.022*k;p.b1.position.y=p.b2.position.y=p.HEUP-.02-zak;p.lijf.rotation.x=z?0:kr*.75+ren*.12+.02;p.lijf.rotation.y=sin(p.fase)*.07*k;p.lijf.scale.y=1+sin(tijd*1.7+p.HEUP*p.basis*9)*.004;p.kop.rotation.y=-p.lijf.rotation.y;if(p===jij)p.kop.rotation.x=-kr*.6;
 }
 const B=[[-4.6,.7],[0,2.4],[4,1],[-5,-2.6],[4.8,-2.2],[6.5,2.2],[-6.4,2]],BO=[[0,-56.5],[-5,-61.2],[5,-61.2],[4.4,-56],[-5,-64],[.6,-63.4],[4.6,-63.6],[-5,-57.4]];
-const papa=new Wezen('papa','Papa',W.mens({trui:'#3f5b4a',boord:'#dfe5ea',broek:'#39455f',riem:1,haar:'#4a3222',kapsel:'kort',stoppel:.75,boos:1,oog:'#4b6b7c',schoen:'#4a3226',lang:1.03}),{start:[4,1],ronde:[...B,...B,[0,-61.2],[4,-61.2],[2,-9],[0,-97]],ver:7,snel:3.15,rustig:1.35,mag:thuis});
-const mama=new Wezen('mama','Mama',W.mens({vrouw:1,open:1,jas:'#7b3345',trui:'#efe6da',broek:'#2d3142',haar:'#6a3f26',kapsel:'lang',boos:1,oog:'#6b4a2c',schoen:'#2a2024',lang:.96,huid:'#e0ab8c'}),{start:[4.6,-56],ronde:[...BO,...BO,...B.slice(0,4)],ver:6.5,snel:3,rustig:1.25,mag:thuis});
+const papa=new Wezen('papa','Papa',W.mens({trui:'#3f5b4a',boord:'#dfe5ea',broek:'#39455f',riem:1,haar:'#4a3222',kapsel:'kort',stoppel:.75,boos:1,oog:'#4b6b7c',schoen:'#4a3226',lang:1.03}),{start:[4,1],ronde:[...B,...B,[0,-61.2],[4,-61.2],[2,-9],[0,-97]],ver:10,snel:3.2,rustig:1.5,mag:thuis});
+const mama=new Wezen('mama','Mama',W.mens({vrouw:1,open:1,jas:'#7b3345',trui:'#efe6da',broek:'#2d3142',haar:'#6a3f26',kapsel:'lang',boos:1,oog:'#6b4a2c',schoen:'#2a2024',lang:.96,huid:'#e0ab8c'}),{start:[4.6,-56],ronde:[...BO,...BO,...B.slice(0,4)],ver:9.5,snel:3.05,rustig:1.4,mag:thuis});
 const worst=new Wezen('hond','Worst',W.hondPop(),{hond:true,start:[-8.6,-11],ronde:[[-9,-8],[-2,-12],[6,-10],[0,-18],[-12,0],[10.5,-2]],ver:6,snel:3.4,mag:(x,z)=>z>-20&&z<9&&x>-14&&x<14&&!(x>-8.2&&x<8.2&&z>-6.2&&z<6.2)});
-const schim=new Wezen('schim','De Schaduwman',W.mens({huid:'#cdbbb0',jas:'#24232c',trui:'#3a3a42',knoop:'#6d6a60',lang2:1,broek:'#15151b',haar:'#17151a',kapsel:'kort',stoppel:.6,boos:1,oog:'#9fb4bd',hoed:'#1a1920',sjaal:'#5a1f2a',handschoen:'#0f0f13',schoen:'#0f0d0e',lang:1.09,neus:1.12}),{schim:true,start:[-47,-3.4],ronde:[[-49,3],[-53,1.4],[-45,4],[-52,-4.4],[-46,-1.4],[-47,-4.4]],ver:7,snel:2.9,rustig:1.1,mag:(x,z)=>x>-55.2&&x<-42.8&&z>-6.2&&z<6.1});
-const mensen=[papa,mama],wezens=[...mensen,schim,worst];
+const schim=new Wezen('schim','De killer',W.mens({huid:'#cdbbb0',jas:'#24232c',trui:'#3a3a42',knoop:'#6d6a60',lang2:1,broek:'#15151b',haar:'#17151a',kapsel:'kort',stoppel:.6,boos:1,oog:'#9fb4bd',hoed:'#1a1920',sjaal:'#5a1f2a',handschoen:'#0f0f13',schoen:'#0f0d0e',lang:1.09,neus:1.12}),{schim:true,start:[-47,-3.4],ronde:[[-49,3],[-53,1.4],[-45,4],[-52,-4.4],[-46,-1.4],[-47,-4.4]],ver:9,snel:3,rustig:1.2,mag:(x,z)=>x>-55.2&&x<-42.8&&z>-6.2&&z<6.1});
+const in4=(x0,x1,z0,z1)=>(x,z)=>x>x0&&x<x1&&z>z0&&z<z1,JUF={vrouw:1,jas:'#2f6f74',trui:'#f3ece0',broek:'#2c2f42',haar:'#b07a3e',wenk:'#7d5429',kapsel:'staart',oog:'#4c7f86',schoen:'#33262a',lang:.97,huid:'#e3b094'};
+const oma=new Wezen('oma','Oma Toos',W.mens({vrouw:1,open:1,jas:'#8d7aa0',trui:'#efe6da',rok:'#4d4a63',kous:'#b98f78',broek:'#4d4a63',haar:'#cfcbd0',wenk:'#a09a9c',kapsel:'knot',bril:1,schoen:'#4a3a3a',lang:.9,huid:'#e2b59c'}),{start:[-23.4,1.2],ronde:[[-23.4,1.2],[-28.8,3.8],[-22.4,-1.2],[-24.6,-3.6],[-28.6,-1.2],[-22,4]],ver:8,snel:2.75,rustig:1.05,mag:in4(-32.1,-19.9,-5.1,5.1)});
+const juf=new Wezen('juf','Juf Noor',W.mens(JUF),{alleen:'school',start:[4,89],ronde:[[-11,89],[-5,89],[4,89],[11,89],[-7.5,92.6],[-3.4,95],[-9,97.6],[0,96]],ver:9,snel:3,rustig:1.4,mag:in4(-13.1,13.1,86.9,100.1)});
+const bas=new Wezen('bas','Meester Bas',W.mens({trui:'#4a6f9a',boord:'#f1ece4',broek:'#5a4a3a',riem:1,haar:'#8a8078',kapsel:'kort',stoppel:.3,boos:1,bril:1,oog:'#4a5a4a',schoen:'#2a2024',lang:1.05,huid:'#d8a68a'}),{alleen:'school',start:[8,97],ronde:[[8,97.4],[3,92],[11,92.6],[0,95],[-6,95],[8,89],[-1,89]],ver:9,snel:3.1,rustig:1.35,mag:in4(-13.1,13.1,86.9,100.1)});
+const mensen=[papa,mama,schim,oma,juf,bas],wezens=[papa,mama,schim,worst,oma,juf,bas];
 // vrienden die blijven staan
-const vast=[['oma',{vrouw:1,open:1,jas:'#8d7aa0',trui:'#efe6da',rok:'#4d4a63',kous:'#b98f78',broek:'#4d4a63',haar:'#cfcbd0',wenk:'#a09a9c',kapsel:'knot',bril:1,schoen:'#4a3a3a',lang:.9,huid:'#e2b59c'},.4],['juf',{vrouw:1,jas:'#2f6f74',trui:'#f3ece0',broek:'#2c2f42',haar:'#b07a3e',wenk:'#7d5429',kapsel:'staart',oog:'#4c7f86',schoen:'#33262a',lang:.97,huid:'#e3b094'},.2],['sem',{jong:1,trui:'#b8392f',hoodie:1,broek:'#3a3f52',haar:'#17120f',kapsel:'krul',kopmaat:1.3,huid:'#8a5636',oog:'#3a2416',lip:'#7a3a34',schoen:'#e9e4da',zool:'#e9e4da',veter:'#33425f',lang:.78},.3]].map(([id,t,h])=>{const p=W.mens(t);p.r.scale.setScalar(p.basis);p.o.position.set(plekken[id].x,0,plekken[id].z);p.o.rotation.y=h;S.add(p.o);return p;});
+const vast=[['juf',JUF,.2],['sem',{jong:1,trui:'#b8392f',hoodie:1,broek:'#3a3f52',haar:'#17120f',kapsel:'krul',kopmaat:1.3,huid:'#8a5636',oog:'#3a2416',lip:'#7a3a34',schoen:'#e9e4da',zool:'#e9e4da',veter:'#33425f',lang:.78},.3]].map(([id,t,h])=>{const p=W.mens(t);p.r.scale.setScalar(p.basis);p.o.position.set(plekken[id].x,0,plekken[id].z);p.o.rotation.y=h;S.add(p.o);return p;});
 const licht=['licht1','licht2','licht3'].map(id=>{const l=W.lumoPop();l.scale.setScalar(.8);l.position.set(plekken[id].x,.95,plekken[id].z);S.add(l);l.id2=id;return l;});
 
 // ── Deuren ──
 function opendeur(d,wie){if(d.wil)return;d.wil=1;d.t=0;d.kant=d.as==='x'?(wie.z<d.z?-1:1):(wie.x<d.x?1:-1);if(hypot(d.x-sp.x,d.z-sp.z)<9)G.deur();}
 function deurTik(dt){for(const d of deuren){if(d.wil){d.t+=dt;const bij=hypot(d.x-sp.x,d.z-sp.z)<1.2||wezens.some(a=>hypot(d.x-a.x,d.z-a.z)<1.3);if(d.t>3.2&&!bij&&!d.blijf){d.wil=0;if(hypot(d.x-sp.x,d.z-sp.z)<9)G.sis(.1,.14,500);}}
   d.open+=(d.wil-d.open)*min(1,dt*9);d.doos.open=d.wil===1;d.h.rotation.y=d.ry+d.open*1.62*(d.as==='x'?d.kant:-d.kant);}}
-const opslot=d=>d.slot&&!st.los.includes(d.slot);
+const opslot=d=>d.slot&&LV().slot.includes(d.slot)&&!st.los.includes(d.slot);
 function klikDeur(d){if(!opslot(d)){if(d.wil){d.wil=0;}else opendeur(d,sp);return;}
- const s=d.slot==='kamer'?'kamersleutel':'huissleutel';if(!heb(s)){G.fout();zeg(d.slot==='kamer'?'Op slot! Zoek eerst de sleutel. Ik wijs je de weg.':'Op slot! De huissleutel ligt in de kluis in de werkkamer.');return;}
- st.los.push(d.slot);G.vind();opendeur(d,sp);roep('Deur open!',d.slot==='kamer'?'Nu heel stil zijn. Papa en mama zijn thuis.':'De voordeur en achterdeur zijn van het slot.');bewaar();}
+ if(!SL[d.slot].every(heb)){G.fout();zeg(d.slot!=='kamer'&&d.slot!=='huis'?'Op slot! Je hebt de gouden en de zilveren sleutel nodig.':d.slot==='kamer'?'Op slot! Zoek eerst de sleutel. Ik wijs je de weg.':'Op slot! De huissleutel ligt in de kluis in de werkkamer.');return;}
+ st.los.push(d.slot);G.vind();opendeur(d,sp);roep('Deur open!',d.slot==='kamer'?'Nu heel stil zijn. Papa en mama zijn thuis.':d.slot==='huis'?'De voordeur en achterdeur zijn van het slot.':'Snel naar buiten!');bewaar();}
 
 // ── Dingen vinden en gebruiken ──
 function pak(d){if(heb(d))return;st.heb.push(d);G.vind();roep(DING[d][0]+' '+DING[d][1]+'!');tekenVakjes();bewaar();}
 const LEEG=['Hier ligt alleen een oude sok.','Niks. Wel een halve boterham.','Alleen stof en een knikker.','Hier zit niks in.'];
-const zoekplek=(id,naam)=>({id,naam:'Zoek in '+naam,doe(){st.op.push(id);const w=Object.keys(st.waar).find(k=>st.waar[k]===id);if(w)pak(w);else{G.niks();roep('',kies(LEEG));}bewaar();},kan:()=>!op(id)});
+const zoekplek=(id,naam)=>({id,naam:'Zoek in '+naam,doe(){st.op.push(id);const w=Object.keys(st.waar).find(k=>st.waar[k]===id);if(w)pak(w);else{G.niks();roep('',kies(LEEG));}bewaar();},kan:()=>!op(id)&&(LV().plek||['bed','kist','kledingkast','boekenkast']).includes(id)});
 function computer(id,titel,na){return()=>{if(weet('open_'+id))return na();toetsen(titel,st.code[id],()=>{st.weet.push('open_'+id);bewaar();na();});};}
 const doet=[zoekplek('bed','je bed'),zoekplek('kist','de speelgoedkist'),zoekplek('kledingkast','de kledingkast'),zoekplek('boekenkast','de boekenkast'),
+ ...[['schoolbureau','het bureau van de juf'],['schoolkast','de boekenkast'],['schoolkluisjes','de kluisjes'],['schoolgym','de gymkast'],['omakast','de kledingkast'],['omakist','de roze kist'],['omaboeken','de boekenkast'],['naaimachine','het naaibureau'],['schimklok','de oude klok'],['schimspiegel','de spiegel'],['schimbank','de bank'],['schimtafel','de tafel']].map(q=>zoekplek(...q)),
  {id:'bureau',naam:'Kijk op je laptop',doe:()=>blad('Jouw laptop','Agenda van Milo:\n\nMorgen: huisarrest 😩\nMaar vannacht is het sterrenfeest op school!\nAls ik er maar stil uit kom.')},
  {id:'raam',naam:'Klim uit het raam',kan:()=>true,doe(){if(!heb('touw')){G.fout();return zeg('Te hoog om te springen! Op zolder ligt een touw.');}zwart(()=>{zet(-10,2.4,-PI/2);naarBuiten();});}},
  {id:'briefje',naam:'Lees het briefje',doe(){leer('laptopPapa');blad('Briefje op de koelkast','Lieve schat,\nde code van mijn laptop is '+st.code.laptopPapa+'.\nNiet aan Milo vertellen!\n\nKus, Papa');}},
@@ -140,38 +151,42 @@ const doet=[zoekplek('bed','je bed'),zoekplek('kist','de speelgoedkist'),zoekple
  {id:'laptopMama',naam:'Laptop van mama',doe:computer('laptopMama','Laptop van mama',()=>{leer('kluisZolder');blad('Laptop van mama','Lijstje van mama\n\nKluis zolder: '+st.code.kluisZolder+'\n(daar liggen de sluipsokken)\n\nHet touw ligt in de paarse kist op zolder.');})},
  {id:'kluisZolder',naam:'Open de kluis',kan:()=>!heb('sokken'),doe:()=>toetsen('Kluis op zolder',st.code.kluisZolder,()=>{pak('sokken');zeg('Sluipsokken! Nu hoort niemand je lopen.');})},
  {id:'touw',naam:'Open de paarse kist',kan:()=>!heb('touw'),doe:()=>{pak('touw');zeg('Met dit touw kun je uit het raam van je kamer klimmen!');}},
- {id:'oma',naam:'Praat met oma Toos',doe(){st.levens=3;G.vind();blad('Oma Toos','Dag jongen! Nog zo laat op?\nHier, een warm koekje.\n\nJe hebt weer 3 levens! ❤️❤️❤️');bewaar();}},
+ {id:'koekjes',naam:'Pak een koekje van oma',kan:()=>st.levens<3,doe(){st.levens=3;G.vind();roep('Mmm! 3/3 levens','Pas op, oma houdt haar koekjes in de gaten');bewaar();}},
  {id:'sem',naam:'Praat met Sem',doe(){leer('laptopSem');blad('Sem','Yo Milo! Wil je auto een andere kleur?\nDat kan op mijn computer.\n\nDe code is '+st.code.laptopSem+'.');}},
  {id:'semPc',naam:'Computer van Sem',doe:computer('laptopSem','Computer van Sem',kleuren)},
- {id:'juf',naam:'Praat met juf Noor',doe(){if(st.school)blad('Juf Noor','Wat fijn dat je er bent!\nKijk maar lekker rond.');else gehaald();}},
- ...['licht1','licht2','licht3'].map(id=>({id,naam:'Pak het lichtje',kan:()=>!st.lichtjes.includes(id),doe(){st.lichtjes.push(id);G.vind();if(st.lichtjes.length===3){st.schimKlaar=true;schim.st='rond';schim.pad=null;schim.opl=0;G.feest();blad('De Schaduwman','“Mijn lichtjes! Jij hebt ze gevonden…\nIk was boos omdat ik bang ben in het donker.\n\nDank je wel, Milo. Nu zijn we vrienden.”');}else roep('✨ '+st.lichtjes.length+' van 3 lichtjes');bewaar();}}))].map(d=>Object.assign(d,plekken[d.id]));
+ {id:'juf',naam:'Praat met juf Noor',kan:()=>st.level==='huis',doe(){if(st.school)blad('Juf Noor','Wat fijn dat je er bent!\nKijk maar lekker rond.');else gehaald();}},
+ ...['licht1','licht2','licht3'].map(id=>({id,naam:'Pak het lichtje',kan:()=>st.level==='huis'&&!st.lichtjes.includes(id),doe(){st.lichtjes.push(id);G.vind();if(st.lichtjes.length===3){st.schimKlaar=true;schim.st='rond';schim.pad=null;schim.opl=0;G.feest();blad('De killer','“Mijn lichtjes! Jij hebt ze gevonden…\nIk was boos omdat ik bang ben in het donker.\n\nDank je wel, Milo. Nu zijn we vrienden.”');}else roep('✨ '+st.lichtjes.length+' van 3 lichtjes');bewaar();}}))].map(d=>Object.assign(d,plekken[d.id]));
 function leer(id){if(!weet(id)){st.weet.push(id);G.vind();}bewaar();}
 function kleuren(){venster('Kies de kleur van je auto',v=>{const r=document.createElement('div');r.className='kleuren';for(const k of ['#e2463c','#f2a13a','#f2d13e','#3fae6a','#3f8fe0','#7b5ea7','#ff7fa8','#f3ece0']){const b=document.createElement('button');b.style.background=k;b.setAttribute('aria-label','Kleur '+k);b.onclick=()=>{bew.kleur=k;auto.verf(k);G.vind();bewaar();dichtV();roep('Mooie auto!');};r.append(b);}v.append(r);});}
 
 let keuze=null;
 function zoekKeuze(){keuze=null;if(sp.auto){keuze={naam:'Stap uit',doe:stapUit};return;}let b=1e9;const kijkX=-sin(camY),kijkZ=-cos(camY),wik=(x,z,r,o)=>{const d=hypot(x-sp.x,z-sp.z);if(d>r)return;const v=d<.3?1:((x-sp.x)*kijkX+(z-sp.z)*kijkZ)/d;if(!bew.boven&&v<.1&&d>.7)return;const s=d-(bew.boven?0:v*1.1);if(s<b){b=s;keuze=o;}};
  for(const d of doet)if((!d.kan||d.kan())&&abs(d.x-sp.x)<2)wik(d.x,d.z,1.45,d);
- for(const d of deuren)if(abs(d.x-sp.x)<2)wik(d.x,d.z,1.6,{naam:opslot(d)?'🔒 '+(heb(d.slot==='kamer'?'kamersleutel':'huissleutel')?'Maak open':'Op slot'):d.wil?'Doe dicht':'Doe open',doe:()=>klikDeur(d),x:d.x,z:d.z,deur:1});
+ for(const d of deuren)if(abs(d.x-sp.x)<2)wik(d.x,d.z,1.6,{naam:opslot(d)?'🔒 '+(SL[d.slot].every(heb)?'Maak open':'Op slot'):d.wil?'Doe dicht':'Doe open',doe:()=>klikDeur(d),x:d.x,z:d.z,deur:1});
  if(heb('koekje')&&!op('hond'))wik(worst.x,worst.z,2.6,{naam:'Geef Worst het koekje',doe(){st.op.push('hond');st.heb=st.heb.filter(q=>q!=='koekje');worst.opl=0;tekenVakjes();G.vind();roep('Worst is je vriend!','Hij blaft niet meer en loopt met je mee.');bewaar();}});
  const c=max(0,hypot(auto.x-sp.x,auto.z-sp.z)-1);if(c<1.3)wik(sp.x+(auto.x-sp.x)*.1,sp.z+(auto.z-sp.z)*.1,3,{naam:'Stap in de auto',doe:stapIn});}
-function doeKnop(){if(!bezig||zwartT)return;zoekKeuze();if(keuze)keuze.doe();}
+function doeKnop(){if(!bezig||zwartT||val)return;zoekKeuze();if(keuze)keuze.doe();}
 function stapIn(){if(!heb('autosleutel')){G.fout();return zeg('Je hebt de autosleutel nog niet. Die ligt in jouw kamer.');}sp.auto=true;sp.buk=false;camP=.32;G.motor(0);roep('Brrrm!','Omhoog is gas, opzij is sturen');naarBuiten();}
 function stapUit(){if(abs(auto.v)>3)return roep('','Rem eerst een beetje');sp.auto=false;auto.v=0;const o={x:auto.x+cos(auto.h)*1.35,z:auto.z-sin(auto.h)*1.35};W.duw(o,.26);sp.x=o.x;sp.z=o.z;camP=bew.boven?.95:.05;G.motor(0);}
-function naarBuiten(){if(st.buiten)return;if(zone(sp.x,sp.z)!=='buiten'||kamer(sp.x,sp.z))return;st.buiten=true;G.feest();roep('Je bent buiten!','Pak je auto en rijd naar school');bewaar();}
+function naarBuiten(){if(st.buiten)return;if(zone(sp.x,sp.z)!=='buiten'||kamer(sp.x,sp.z))return;st.buiten=true;if(st.level!=='huis'){st.klaar=true;return gehaald();}G.feest();roep('Je bent buiten!','Pak je auto en rijd naar school');bewaar();}
 
 // ── Gepakt, af en gehaald ──
 let veilig=0,zwartT=0;
 function zwart(doe,tekst){zwartT=1;$('zwart').classList.add('aan');$('zwartT').textContent=tekst||'';setTimeout(()=>{doe();camZacht=0;setTimeout(()=>{$('zwart').classList.remove('aan');zwartT=0;},tekst?1100:150);},380);}
 function zet(x,z,h){const i=W.vrijeCel(x,z);sp.x=W.cx(i);sp.z=W.cz(i);sp.auto=false;camY=h===undefined?camY:h+PI;sp.h=h||0;sp.buk=false;auto.v=0;lu.x=sp.x;lu.z=sp.z;route=null;routeT=0;}
-function naarKamer(){zet(plekken.kamerstart.x,plekken.kamerstart.z,PI/2+.5);veilig=5;wezens.forEach(a=>a.terug());}
-function gepakt(a){if(zwartT)return;if(!bew.m.levens)st.levens--;G.gepakt();bewaar();a.st='kijk';a.stil=2;a.opl=0;const door=a.naam+' heeft je! Terug naar je kamer.';
- if(st.levens<=0){st.bezig=false;bezig=false;zwart(()=>{$('eindTitel').textContent='Je bent af!';$('eindTekst').textContent=door+' Je levens zijn op. De sleutels liggen de volgende keer op een andere plek.';$('kEind').textContent='Opnieuw proberen';$('kVrij').hidden=true;laag('eind');});bewaar();return;}
- zwart(naarKamer,door+' Je hebt nog '+st.levens+' van 3 levens.');}
-function gehaald(){st.school=true;G.feest();const s=floor(st.tijd),beter=!bew.best||s<bew.best;if(beter)bew.best=s;bewaar();pauzeer();$('eindTitel').textContent='Gehaald! 🎉';$('eindTekst').textContent='Juf Noor: “Milo! Net op tijd voor het sterrenfeest!” Je deed er '+duur(s)+' over.'+(beter?' Dat is een record!':' Je record is '+duur(bew.best)+'.');$('kEind').textContent='Nieuw spel';$('kVrij').hidden=false;laag('eind');}
+function naarStart(){const p=plekken[LV().start];zet(p.x,p.z,LV().h);veilig=4;wezens.forEach(a=>a.terug());}
+let val=0;
+function gepakt(a){if(zwartT||val)return;if(!bew.m.levens)st.levens--;G.gepakt();G.sis(.25,.4,500);bewaar();sp.buk=false;val=.01;a.v=0;tekenBloed();$('bloed').classList.add('aan');roep('Au!',a.naam+' heeft je gepakt');losAlles();const s0=st;
+ setTimeout(()=>{if(st!==s0||!val)return;const door=a.naam+' heeft je gepakt.',weg=()=>{val=0;$('bloed').classList.remove('aan');};
+  if(st.levens<=0){st.bezig=false;bezig=false;zwart(()=>{weg();$('eindTitel').textContent='Je bent af!';$('eindTekst').textContent=door+' Je levens zijn op. De sleutels liggen de volgende keer op een andere plek.';$('kEind').textContent='Opnieuw proberen';$('kVrij').hidden=true;laag('eind');});bewaar();return;}
+  zwart(()=>{weg();naarStart();},'🩹 '+door+' Je viel en je knie bloedt. Pleister erop! Je hebt nog '+st.levens+' van 3 levens.');},1500);}
+// rode druppels langs de rand van het scherm
+function tekenBloed(){const c=$('bloed'),w=c.width=innerWidth,h=c.height=innerHeight,g=c.getContext('2d'),e=min(w,h);for(let i=0;i<30;i++){const kant=i%4,t=random(),d=random()**2*e*.2,x=kant===0?t*w:kant===1?t*w:kant===2?d:w-d,y=kant===0?d:kant===1?h-d*.7:t*h,r=e*(.012+random()*.035);g.fillStyle=kies(['#b3121ae0','#8f0d14e0','#c81d24d0']);g.beginPath();g.ellipse(x,y,r,r*(.8+random()*.5),random()*3,0,7);g.fill();for(let k=0;k<4;k++){g.beginPath();g.arc(x+(random()-.5)*r*5,y+(random()-.5)*r*5,r*.18*(random()+.4),0,7);g.fill();}if(kant===0||random()<.35){const l=r*(1.5+random()*4),b=r*.24;g.beginPath();g.roundRect(x-b,y,b*2,l,b);g.fill();g.beginPath();g.arc(x,y+l,b*1.45,0,7);g.fill();}}}
+function gehaald(){const huisL=st.level==='huis';if(huisL)st.school=true;G.feest();const s=floor(st.tijd),oud=huisL?bew.best:bew.records[st.level],beter=!st.smokkel&&(!oud||s<oud);if(beter){if(huisL)bew.best=s;else bew.records[st.level]=s;}bewaar();pauzeer();$('eindTitel').textContent=huisL?'Gehaald! 🎉':'Ontsnapt! 🎉';$('eindTekst').textContent=(huisL?'Juf Noor: “Milo! Net op tijd voor het sterrenfeest!” ':'Je bent weg uit '+{school:'school',oma:'het huis van oma Toos',schim:'het huis van de killer'}[st.level]+'! ')+'Je deed er '+duur(s)+' over.'+(beter?' Dat is een record!':oud?' Je record is '+duur(oud)+'.':'');$('kEind').textContent='Kies een level';$('kVrij').hidden=false;laag('eind');}
 const duur=s=>floor(s/60)+' min '+s%60+' sec';
 
 // ── De lamp Lumo wijst de weg ──
-const DOEL=[ // [klaar?, plek, tekst]
+const DOELHUIS=[ // [klaar?, plek, tekst]
  [()=>heb('kamersleutel')||st.los.includes('kamer'),()=>plekken[st.waar.kamersleutel],()=>'Zoek de sleutel van je kamer. Volg mij!'],
  [()=>heb('autosleutel'),()=>plekken[st.waar.autosleutel],()=>'Hier in je kamer ligt ook de autosleutel. Kom maar!'],
  [()=>st.los.includes('kamer'),()=>({x:-4,z:-59.4}),()=>'Goed zo! Maak nu de deur van je kamer open.'],
@@ -180,10 +195,12 @@ const DOEL=[ // [klaar?, plek, tekst]
  [()=>st.buiten||heb('huissleutel'),()=>plekken.kluisWerk,()=>'De huissleutel ligt in de kluis. De code is '+st.code.kluisWerk+'.'],
  [()=>st.buiten,()=>({x:0,z:6.6}),()=>'Je hebt de huissleutel! Ga snel door de voordeur naar buiten.'],
  [()=>st.school,()=>sp.auto?{x:0,z:80}:kamer(sp.x,sp.z)?.g.naam==='school'||hypot(sp.x,sp.z-84)<16?plekken.juf:hypot(auto.x,auto.z-78)<16?plekken.juf:{x:auto.x+(sp.x<auto.x?-1.35:1.35),z:auto.z},()=>sp.auto?'Rijd over de weg naar school. Ik vlieg voorop!':hypot(sp.x,sp.z-84)<16||kamer(sp.x,sp.z)?.g.naam==='school'?'Dit is je school! Ga naar juf Noor in de klas.':'Stap in je auto. Jij hebt de sleutel!'],
- [()=>st.schimKlaar,()=>plekken[['licht1','licht2','licht3'].find(l=>!st.lichtjes.includes(l))],()=>'Durf jij het donkere huis in? Pak de 3 lichtjes van de Schaduwman.'],
+ [()=>st.schimKlaar,()=>plekken[['licht1','licht2','licht3'].find(l=>!st.lichtjes.includes(l))],()=>'Durf jij het donkere huis in? Pak de 3 lichtjes van de killer.'],
  [()=>false,()=>null,()=>'Je hebt alles gehaald! Speel lekker verder.']];
-let route=null,routeT=0,doelN=-1,doelT='';
-function lampTik(dt){const n=DOEL.findIndex(d=>!d[0]()),p=DOEL[n][1](),t=DOEL[n][2]();if(t!==doelT){const eerst=doelT==='';doelT=t;$('doelTekst').textContent=t;route=null;routeT=0;if(!eerst||bezig)zeg(t);}
+const DOELWEG=[[()=>heb('goud'),()=>plekken[st.waar.goud],()=>LV().tekst+' Zoek eerst de gouden sleutel. Volg mij!'],[()=>heb('zilver'),()=>plekken[st.waar.zilver],()=>'Goed! Nu de zilveren sleutel. Kom maar mee!'],[()=>st.klaar,()=>({x:LV().deur[0],z:LV().deur[1]}),()=>'Je hebt twee sleutels! Ren naar de voordeur en ga naar buiten.'],[()=>false,()=>null,()=>'Ontsnapt! Loop lekker rond of kies een ander level.']];
+const DOEL={find:f=>(st.level==='huis'?DOELHUIS:DOELWEG).find(f)};
+let route=null,routeT=0,doelT='';
+function lampTik(dt){const n=DOEL.find(d=>!d[0]()),p=n[1](),t=n[2]();doelP=!!p;if(t!==doelT){const eerst=doelT==='';doelT=t;$('doelTekst').textContent=t;route=null;routeT=0;if(!eerst||bezig)zeg(t);}
  routeT-=dt;if(p&&routeT<=0){routeT=sp.auto?1:.6;route=W.pad(sp.x,sp.z,p.x,p.z,sp.auto?(x,z)=>opWeg(x,z)||hypot(x-sp.x,z-sp.z)<9:null)||W.pad(sp.x,sp.z,p.x,p.z);}
  let tx=sp.x-sin(camY)*1.2+cos(camY)*.55,tz=sp.z-cos(camY)*1.2-sin(camY)*.55,ty=1.25;
  if(p){ty=1.35;const ver=sp.auto?11:2.5;if(route&&route.length>1){let l=0,q=route[0],i=1;for(;i<route.length&&l<ver;i++){const s=hypot(route[i].x-q.x,route[i].z-q.z);if(s>3)break;if(l>1&&!W.vrijLijn(sp.x,sp.z,route[i].x,route[i].z)&&!sp.auto)break;l+=s;q=route[i];}tx=q.x;tz=q.z;if(i>=route.length){tx=p.x;tz=p.z;ty=(p.y||1)+.42;}}else{tx=p.x;tz=p.z;ty=(p.y||1)+.4;}}
@@ -192,7 +209,7 @@ function lampTik(dt){const n=DOEL.findIndex(d=>!d[0]()),p=DOEL[n][1](),t=DOEL[n]
 const opWeg=(x,z)=>(abs(z-17)<3||abs(z-77)<3)&&abs(x)<65||(abs(abs(x)-62)<3&&z>14&&z<80);
 
 // ── Lopen en rijden ──
-let tijd=0,camY=0,camP=.05,camZacht=0,bezig=false,begonnen=false,traptT=0;const inv={x:0,y:0};
+let doelP=false,tijd=0,camY=0,camP=.05,camZacht=0,bezig=false,begonnen=false,traptT=0;const inv={x:0,y:0};
 const straal=()=>bew.m.maat.jij<.5?.16:.25;
 function loopTik(dt){const v0=(sp.buk?1.55:3.3)*(bew.m.snel?1.75:1)*(bew.m.maat.jij<.5?.8:1),kr=min(1,hypot(inv.x,inv.y)),fx=-sin(camY),fz=-cos(camY),wx=-fz*inv.x+fx*inv.y,wz=fx*inv.x+fz*inv.y;
  const px=sp.x,pz=sp.z,o={x:sp.x,z:sp.z},n=Math.ceil(v0*dt/.12)||1;for(let i=0;i<n;i++){o.x+=wx*v0*dt/n;o.z+=wz*v0*dt/n;W.duw(o,straal(),sp.buk);}W.duw(o,straal(),sp.buk);
@@ -207,12 +224,12 @@ function rijTik(dt){const a=auto,T=bew.m.snel?17:11;a.v+=inv.y*(a.v*inv.y<0?16:7
  a.x=klem(a.x,-69,69);a.z=klem(a.z,-23,107);sp.x=a.x;sp.z=a.z;sp.h=a.h;sp.snel=abs(a.v);sp.onder=false;camY+=hoekV(camY,a.h+PI)*min(1,dt*(kijk?0:2.6));G.motor(a.v);
  for(const w of a.r){w.rotation.x+=a.v*dt/.31;}}
 function tekenJij(dt){const g=sp.auto,fp=!bew.boven&&!g;jij.o.visible=!fp;const m=bew.m.maat.jij*jij.basis;auto.o.position.set(auto.x,0,auto.z);auto.o.rotation.set(0,auto.h,-auto.stuur*auto.v*.004);if(fp)return;
- jij.r.scale.setScalar(m*(g?min(1,1/bew.m.maat.jij)*klem(bew.m.maat.jij,.5,1.3):1));if(g){jij.zit=1;jij.kruip=0;jij.o.position.set(auto.x-sin(auto.h)*.28,.02,auto.z-cos(auto.h)*.28);jij.o.rotation.y=auto.h;beweeg(jij,0,dt,bew.m.dik.jij);return;}
- jij.o.position.set(sp.x,0,sp.z);jij.o.rotation.y=sp.h;jij.zit=0;jij.kruip=(jij.kruip||0)+((sp.buk?1:0)-(jij.kruip||0))*min(1,dt*10);jij.r.scale.y=m*(sp.onder?.62:1);beweeg(jij,sp.snel,dt,bew.m.dik.jij);}
+ jij.r.scale.setScalar(m*(g?min(1,1/bew.m.maat.jij)*klem(bew.m.maat.jij,.5,1.3):1));if(g){jij.zit=1;jij.kruip=0;jij.o.rotation.x=0;jij.o.position.set(auto.x-sin(auto.h)*.28,.02,auto.z-cos(auto.h)*.28);jij.o.rotation.y=auto.h;beweeg(jij,0,dt,bew.m.dik.jij);return;}
+ jij.o.position.set(sp.x,val*.1,sp.z);jij.o.rotation.set(val*1.45,sp.h,0,'YXZ');jij.zit=0;jij.kruip=(jij.kruip||0)+((sp.buk?1:0)-(jij.kruip||0))*min(1,dt*10);jij.r.scale.y=m*(sp.onder?.62:1);beweeg(jij,sp.snel,dt,bew.m.dik.jij);}
 let oog=1.2;
 function camera(dt){if(!begonnen){const t=tijd*.07+.4;cam.fov=cam.aspect<1?64:50;cam.position.set(sin(t)*24,9+sin(t*.7)*2,cos(t)*24+2);cam.lookAt(0,2.6,0);cam.updateProjectionMatrix();U.snij.value=0;return;}
  const m=bew.m.maat.jij,smal=cam.aspect<1;let f;U.voet.value.set(sp.x,0,sp.z);
- if(!bew.boven&&!sp.auto){const w=sp.onder?.36:sp.buk?min(.72,.62*m+.1):klem(1.2*m,.42,2.38);oog+=(w-oog)*min(1,dt*10);const b=sin(sp.loop/(sp.buk?.75:1.25)*2*PI)*.018*min(1,sp.snel/2);cam.position.set(sp.x,oog+b,sp.z);cam.rotation.set(-camP,camY,0,'YXZ');f=smal?78:68;U.snij.value=0;}
+ if(!bew.boven&&!sp.auto){const w=sp.onder?.36:sp.buk?min(.72,.62*m+.1):klem(1.2*m,.42,2.38);oog+=(w-oog)*min(1,dt*10);const b=sin(sp.loop/(sp.buk?.75:1.25)*2*PI)*.018*min(1,sp.snel/2);const vv=val*val*(3-2*val);cam.position.set(sp.x,(oog+b)*(1-vv)+.22*vv,sp.z);cam.rotation.set(-camP*(1-vv)+.25*vv,camY,vv*1.05,'YXZ');f=smal?78:68;U.snij.value=0;}
  else{const bin=!sp.auto&&kamer(sp.x,sp.z),D=(sp.auto?7.2:bin?6.6:8)*(smal?1.25:1)*klem(m,.8,1.4),p=klem(camP,.16,1.35),y=sp.auto?1.3:.8,tx=sp.x+sin(camY)*cos(p)*D,tz=sp.z+cos(camY)*cos(p)*D,ty=y+sin(p)*D,k=camZacht<3?1:min(1,dt*14);cam.position.x+=(tx-cam.position.x)*k;cam.position.y+=(ty-cam.position.y)*k;cam.position.z+=(tz-cam.position.z)*k;cam.up.set(0,1,0);cam.lookAt(sp.x,y,sp.z);f=smal?62:52;U.snij.value=1;}
  camZacht++;if(abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*min(1,dt*8);cam.updateProjectionMatrix();}}
 
@@ -223,8 +240,8 @@ function lichtTik(dt){const cx=begonnen?sp.x:0,cz=begonnen?sp.z:0,zn=begonnen?zo
  maan.position.set(cx-22,34,cz-20);maan.target.position.set(cx,0,cz);const bg=S.background;bg.copy(zn==='buiten'?NACHT:BIN).lerp(DAG,dagS*(zn==='buiten'?1:.4));S.fog.color.copy(bg);W.hemel.visible=zn==='buiten';W.hemel.children[0].material.opacity=1-dagS;W.hemel.position.set(cam.position.x,0,cam.position.z);W.hemel.children[1].material.color.set(dagS>.5?'#ffe27a':'#fff3cf');R.toneMappingExposure=1.15;
  const L=lampen.map(l=>({l,d:hypot(l.x-cx,l.z-cz)+(l.G&&(!hier||hier.g!==l.G)?(begonnen&&l.G.binnenG.visible?3:99):0)})).filter(q=>q.d<15).sort((a,b)=>a.d-b.d);bol.forEach((b,i)=>{const q=L[i];if(!q){b.intensity=0;return;}b.position.set(q.l.x,q.l.y,q.l.z);b.color.set(q.l.k);b.intensity=q.l.i*klem((15-q.d)/7,0,1)*(1-dagS*.6);});lumoL.intensity=(sp.auto?9:3)*(1-dagS*.6)*(begonnen?1:0);
  const Z={boven:'boven',zolder:'zolder'};for(const g of W.gebouwen){const bz=Z[g.naam]||'buiten',z=bz===zn,in1=hier&&hier.g===g,bij=cx>g.x0-7&&cx<g.x1+7&&cz>g.z0-7&&cz<g.z1+7;g.groep.visible=z;g.binnenG.visible=z&&(in1||(begonnen&&bij&&bz==='buiten'));g.plafondG.visible=in1&&!bew.boven||(!!g.dak&&!in1);if(g.dak)g.dak.visible=z&&!in1;}
- W.buitenG.visible=zn==='buiten';auto.o.visible=zn==='buiten';for(const l of licht){l.visible=zn==='buiten'&&!st.lichtjes.includes(l.id2)&&hier&&hier.g.naam==='schim';l.position.y=1.15+sin(tijd*2+l.position.x)*.08;l.rotation.y=tijd;}
- vast.forEach((p,i)=>{p.o.visible=!!hier&&hier.g===[W.G.oma,W.G.school,W.G.sem][i];if(p.o.visible){beweeg(p,0,dt,0);const h=Math.atan2(sp.x-p.o.position.x,sp.z-p.o.position.z);p.o.rotation.y+=klem(hoekV(p.o.rotation.y,h),-2*dt,2*dt);if(hypot(sp.x-p.o.position.x,sp.z-p.o.position.z)<4&&tijd%7<2.4){p.a2.rotation.x=-.35;p.a2.rotation.z=1.15;p.e2.rotation.set(-.2,0,1.35+sin(tijd*8)*.28);}else p.e2.rotation.z=0;}});}
+ W.buitenG.visible=zn==='buiten';auto.o.visible=zn==='buiten';for(const l of licht){l.visible=zn==='buiten'&&st.level==='huis'&&!st.lichtjes.includes(l.id2)&&hier&&hier.g.naam==='schim';l.position.y=1.15+sin(tijd*2+l.position.x)*.08;l.rotation.y=tijd;}
+ vast.forEach((p,i)=>{p.o.visible=!!hier&&hier.g===[W.G.school,W.G.sem][i]&&!(i===0&&st.level==='school');if(p.o.visible){beweeg(p,0,dt,0);const h=Math.atan2(sp.x-p.o.position.x,sp.z-p.o.position.z);p.o.rotation.y+=klem(hoekV(p.o.rotation.y,h),-2*dt,2*dt);if(hypot(sp.x-p.o.position.x,sp.z-p.o.position.z)<4&&tijd%7<2.4){p.a2.rotation.x=-.35;p.a2.rotation.z=1.15;p.e2.rotation.set(-.2,0,1.35+sin(tijd*8)*.28);}else p.e2.rotation.z=0;}});}
 
 // ── Scherm ──
 const zetT=(e,t)=>{e=$(e);if(e.textContent!==t)e.textContent=t;};let doelPijl=0;
@@ -232,9 +249,9 @@ function tekenVakjes(){const v=$('vakjes');v.textContent='';for(let i=0;i<6;i++)
 const pr=new THREE.Vector3();
 function hud(dt){zetT('levens',bew.m.levens?'3/3 ♾️':st.levens+'/3');roepT-=dt;if(roepT<=0)$('roep').style.opacity=0;zegT-=dt;if(zegT<=0)$('lampZegt').classList.remove('aan');zoekKeuze();const k=$('kDoe');k.classList.toggle('kan',!!keuze);zetT('doeNaam',keuze?keuze.naam:'Doe');
  $('kBuk').classList.toggle('in',sp.buk);$('kBuk').hidden=sp.auto;const o=max(0,...wezens.map(a=>a.hond&&op('hond')?0:a.opl)),j=mensen.some(a=>a.st==='jaag');$('oog').style.opacity=o>.04||j?1:0;$('oogV').style.width=min(1,o)*100+'%';$('oog').classList.toggle('jaag',j);zetT('oogT',j?'Ren!':sp.onder?'Verstopt':o>.5?'Pas op!':'Iemand kijkt');$('rand').className=j?'jaag':sp.onder?'onder':'';
- const h=kamer(sp.x,sp.z);zetT('plek',sp.auto?Math.round(abs(auto.v)*4)+' km/u':h?h.k.n:zone(sp.x,sp.z)==='buiten'?(thuis(sp.x,sp.z)?'tuin':'buiten'):'');
+ const h=kamer(sp.x,sp.z);zetT('plek',bew.m.slaap?'💤 Iedereen slaapt (M-menu)':bew.m.onzichtbaar?'🫥 Je bent onzichtbaar (M-menu)':sp.auto?Math.round(abs(auto.v)*4)+' km/u':h?h.k.n:zone(sp.x,sp.z)==='buiten'?(thuis(sp.x,sp.z)?'tuin':'buiten'):'');
  // pijltje naar de lamp als je de verkeerde kant op kijkt
- pr.set(lu.x,lu.y,lu.z).project(cam);const weg=pr.z>1||abs(pr.x)>1,p=$('pijl');p.style.opacity=weg&&DOEL.findIndex(d=>!d[0]())<9?1:0;if(weg){const a=hoekV(camY+PI,Math.atan2(lu.x-sp.x,lu.z-sp.z));p.style.left=a>0?'14px':'auto';p.style.right=a>0?'auto':'14px';p.textContent=a>0?'◀ 💡':'💡 ▶';}}
+ pr.set(lu.x,lu.y,lu.z).project(cam);const weg=pr.z>1||abs(pr.x)>1,p=$('pijl');p.style.opacity=weg&&doelP?1:0;if(weg){const a=hoekV(camY+PI,Math.atan2(lu.x-sp.x,lu.z-sp.z));p.style.left=a>0?'14px':'auto';p.style.right=a>0?'auto':'14px';p.textContent=a>0?'◀ 💡':'💡 ▶';}}
 
 // ── Vensters ──
 function laag(id){document.querySelectorAll('.laag').forEach(l=>l.classList.toggle('aan',l.id===id));$('hud').classList.toggle('aan',begonnen&&!id);if(id){const b=$(id).querySelector('button.groot:not([hidden]),button');if(b)b.focus({preventScroll:true});}}
@@ -249,7 +266,7 @@ function toetsen(titel,code,goed){venster(titel,v=>{let g='';const s=document.cr
   for(const k of ['1','2','3','4','5','6','7','8','9','','0','⌫']){const b=document.createElement(k?'button':'span');if(k){b.textContent=k;b.onclick=()=>tikF&&tikF(k);if(k==='⌫')b.setAttribute('aria-label','Wissen');}t.append(b);}v.append(s,h,t);});}
 
 // ── M-menu ──
-const MATEN=[[.35,'Mini'],[.65,'Klein'],[1,'Gewoon'],[1.4,'Groot'],[2,'Reus']],WIE=[['papa','👨 Papa'],['mama','👩 Mama'],['hond','🐶 Hond Worst'],['schim','👻 Killer'],['jij','🧒 Jij']];
+const MATEN=[[.35,'Mini'],[.65,'Klein'],[1,'Gewoon'],[1.4,'Groot'],[2,'Reus']],WIE=[['papa','👨 Papa'],['mama','👩 Mama'],['hond','🐶 Hond Worst'],['schim','👻 Killer'],['oma','👵 Oma Toos'],['juf','👩‍🏫 Juf Noor'],['bas','👨‍🏫 Meester Bas'],['jij','🧒 Jij']];
 const AAN=[['levens','Altijd 3 levens'],['onzichtbaar','Onzichtbaar'],['snel','Supersnel'],['slaap','Iedereen slaapt'],['dag','Het is dag']];
 const CODES=[['laptopPapa','💻 Laptop van papa','werkkamer'],['laptopMama','💻 Laptop van mama','slaapkamer'],['laptopSem','🖥️ Computer van Sem','huis van Sem'],['kluisWerk','🔐 Kluis','werkkamer'],['kluisZolder','🔐 Kluis','zolder']];
 function mMenu(){pauzeer();const f=$('mIn');f.textContent='';const el=(t,k,tx,wie)=>{const e=document.createElement(t);if(k)e.className=k;if(tx!==undefined)e.textContent=tx;(wie||f).append(e);return e;};
@@ -260,15 +277,17 @@ function mMenu(){pauzeer();const f=$('mIn');f.textContent='';const el=(t,k,tx,wi
  const g=el('button','stil','Alles weer gewoon');g.onclick=()=>{bew.m=MGEWOON();bewaar();mMenu();};laag('mlaag');$('mlaag').scrollTop=0;}
 $('mDicht').onclick=verder;
 const PLAATS=[['Jouw huis','🏠',50,17,()=>zet(0,9.8,PI)],['Jouw kamer','🛏️',69,17,()=>{zet(plekken.kamerstart.x,plekken.kamerstart.z,PI/2+.5);}],['Oma Toos','👵',31,17,()=>zet(-28,8,PI)],['Killer','👻',12,17,()=>zet(-49,9,PI)],['Sem','🎮',88,17,()=>zet(24,8,PI)],['Park','🌳',50,53,()=>zet(0,44,0)],['School','🏫',50,88,()=>zet(0,84.4,0)]];
-function kaartOpen(){pauzeer();const k=$('kaart');k.querySelectorAll('button').forEach(b=>b.remove());for(const [n,i,x,z,doe] of PLAATS){const b=document.createElement('button');b.style.left=x+'%';b.style.top=z+'%';b.textContent=i;const s=document.createElement('small');s.textContent=n;b.append(s);b.onclick=()=>{verder();zwart(()=>{doe();veilig=3;mensen.forEach(a=>{a.opl=0;if(a.st==='jaag'){a.st='rond';a.pad=null;}});if(n!=='Jouw kamer')naarBuiten();});};k.append(b);}laag('kaartlaag');}
+function kaartOpen(){pauzeer();const k=$('kaart');k.querySelectorAll('button').forEach(b=>b.remove());for(const [n,i,x,z,doe] of PLAATS){const b=document.createElement('button');b.style.left=x+'%';b.style.top=z+'%';b.textContent=i;const s=document.createElement('small');s.textContent=n;b.append(s);b.onclick=()=>{st.smokkel=true;verder();zwart(()=>{doe();veilig=3;mensen.forEach(a=>{a.opl=0;if(a.st==='jaag'){a.st='rond';a.pad=null;}});if(n!=='Jouw kamer')naarBuiten();});};k.append(b);}laag('kaartlaag');}
 $('kaartDicht').onclick=verder;
 
 function knopT(){zetT('kGeluid',bew.geluid?'🔊 Geluid aan':'🔇 Geluid uit');zetT('kMuziek',bew.muziek?'🎵 Muziek aan':'🎵 Muziek uit');zetT('kStem',bew.stem?'💡 Lamp praat':'💡 Lamp is stil');zetT('kBeeld',bew.boven?'🎥 Van boven':'👁️ Door je ogen');}
 $('kGeluid').onclick=()=>{bew.geluid=!bew.geluid;if(uit)uit.gain.value=bew.geluid?.8:0;if(!bew.geluid&&window.speechSynthesis)speechSynthesis.cancel();knopT();bewaar();};$('kMuziek').onclick=()=>{G.start();bew.muziek=!bew.muziek;knopT();bewaar();};$('kStem').onclick=()=>{bew.stem=!bew.stem;if(!bew.stem&&window.speechSynthesis)speechSynthesis.cancel();knopT();bewaar();};
 function wisselBeeld(){bew.boven=!bew.boven;camP=bew.boven?.95:.05;camZacht=0;knopT();bewaar();}$('kBeeld').onclick=wisselBeeld;
-function menu(){pauzeer();knopT();$('kVerder').hidden=!st.bezig||(!begonnen&&st.tijd<3);$('kStart').textContent=$('kVerder').hidden?'Spelen':'Nieuw spel';$('kStart').className=$('kVerder').hidden?'groot':'stil';$('menuTekst').textContent=bew.best?'Je record: '+duur(bew.best):'Sluip ’s nachts het huis uit zonder dat papa en mama je zien.';laag('menu');}
-function speel(vers){G.start();if(vers){st=nieuw();auto.x=11;auto.z=7;auto.h=0;bewaar();}begonnen=true;doelT='';tekenVakjes();if(vers||!sp.klaar){sp.klaar=1;if(st.buiten&&!vers)zet(0,9.8,PI);else naarKamer();veilig=4;wezens.forEach(a=>a.terug());camP=bew.boven?.95:.05;}camZacht=0;verder();if(vers)roep('Je hebt huisarrest!','Zoek de sleutel en sluip naar buiten');}
-$('kStart').onclick=()=>speel(true);$('kVerder').onclick=()=>speel(false);$('kEind').onclick=()=>speel(true);$('kVrij').onclick=()=>{verder();};
+function menu(){pauzeer();knopT();$('kVerder').hidden=!st.bezig||(!begonnen&&st.tijd<3);$('kStart').textContent=$('kVerder').hidden?'Spelen':'Nieuw spel';$('kStart').className=$('kVerder').hidden?'groot':'stil';$('menuTekst').textContent=bew.best?'Je record thuis: '+duur(bew.best):'Sluip ’s nachts het huis uit zonder dat papa en mama je zien.';laag('menu');}
+function speel(vers,lv){G.start();if(vers){st=nieuw(lv||st.level);bew.m.slaap=bew.m.onzichtbaar=0;val=0;schim.start=st.level==='schim'?[-45,3.6]:[-47,-3.4];auto.x=11;auto.z=7;auto.h=0;bewaar();}begonnen=true;doelT='';tekenVakjes();if(vers||!sp.klaar){sp.klaar=1;if(st.buiten&&!vers)zet(0,9.8,PI);else naarStart();veilig=4;wezens.forEach(a=>a.terug());camP=bew.boven?.95:.05;}camZacht=0;verder();if(vers)roep(st.level==='huis'?'Je hebt huisarrest!':LV().naam,st.level==='huis'?'Zoek de sleutel en sluip naar buiten':'Zoek 2 sleutels en ontsnap');}
+function kiesLevel(){pauzeer();const v=$('levelIn');v.textContent='';for(const k in LEVEL){const l=LEVEL[k],b=document.createElement('button'),r=k==='huis'?bew.best:bew.records[k];b.dataset.level=k;for(const [t,x] of [['i',l.i],['b',l.naam],['span',l.uitleg],['small',r?'Record: '+duur(r):'Nog niet gehaald']]){const e=document.createElement(t);e.textContent=x;b.append(e);}b.onclick=()=>speel(true,k);v.append(b);}laag('levels');}
+$('levelTerug').onclick=menu;
+$('kStart').onclick=kiesLevel;$('kVerder').onclick=()=>speel(false);$('kEind').onclick=()=>st.bezig?kiesLevel():speel(true,st.level);$('kVrij').onclick=()=>{verder();};
 
 // ── Besturen ──
 const toets={};let stok=null,kijk=null,stX=0,stY=0;
@@ -288,12 +307,12 @@ function lees(dt){const t=(...a)=>a.some(k=>toets[k])?1:0;let x=stX+t('d')-t('a'
 
 // ── De klok van het spel ──
 let vorige=0,beeld=0,traag=.02,stand=0;
-function stap(dt){tijd+=dt;if(zwartT)return;st.tijd+=st.school?0:dt;veilig=max(0,veilig-dt);lees(dt);if(sp.auto)rijTik(dt);else loopTik(dt);for(const a of wezens){if(a.schim&&(st.schimKlaar||kamer(sp.x,sp.z)?.g.naam!=='schim')){a.opl=0;if(a.st!=='rond'){a.st='rond';a.pad=null;}a.v=0;if(st.schimKlaar)a.h+=klem(hoekV(a.h,Math.atan2(sp.x-a.x,sp.z-a.z)),-2*dt,2*dt);a.teken(dt);continue;}a.tik(dt);if(zwartT||!bezig)break;}deurTik(dt);}
+function stap(dt){tijd+=dt;if(val)val=min(1,val+dt*2.2);if(zwartT||val)return;st.tijd+=st.school||st.klaar?0:dt;veilig=max(0,veilig-dt);lees(dt);if(sp.auto)rijTik(dt);else loopTik(dt);for(const a of wezens){if(a.alleen&&a.alleen!==st.level){a.pop.o.visible=a.licht.visible=false;a.opl=0;a.st='rond';continue;}if(a.schim&&(st.schimKlaar||kamer(sp.x,sp.z)?.g.naam!=='schim')){a.opl=0;if(a.st!=='rond'){a.st='rond';a.pad=null;}a.v=0;if(st.schimKlaar)a.h+=klem(hoekV(a.h,Math.atan2(sp.x-a.x,sp.z-a.z)),-2*dt,2*dt);a.teken(dt);continue;}a.tik(dt);if(zwartT||val||!bezig)break;}deurTik(dt);}
 let schimGezien=false;
 function beeldje(nu){requestAnimationFrame(beeldje);const echt=min(.25,(nu-vorige)/1000);vorige=nu;if(!bezig&&begonnen&&beeld%6&&!zwartT){beeld++;return;}const dt=min(.1,echt);
- if(bezig){const n=Math.ceil(dt/.034)||1;for(let i=0;i<n&&bezig;i++)stap(dt/n);lampTik(dt);hud(dt);if(!schimGezien&&kamer(sp.x,sp.z)?.g.naam==='schim'&&!st.schimKlaar){schimGezien=true;G.toon(98,1.6,.2,'sawtooth',92);G.toon(104,1.6,.16,'sawtooth',98);roep('Het donkere huis…','Hier woont de Schaduwman');}}else if(!begonnen)tijd+=dt;
+ if(bezig){const n=Math.ceil(dt/.034)||1;for(let i=0;i<n&&bezig;i++)stap(dt/n);lampTik(dt);hud(dt);if(!schimGezien&&st.level==='huis'&&kamer(sp.x,sp.z)?.g.naam==='schim'&&!st.schimKlaar){schimGezien=true;G.toon(98,1.6,.2,'sawtooth',92);G.toon(104,1.6,.16,'sawtooth',98);roep('Het donkere huis…','Hier woont de killer');}}else if(!begonnen)tijd+=dt;
  U.t.value=tijd;tekenJij(dt);camera(dt);lichtTik(dt);R.render(S,cam);beeld++;
  if(bezig&&beeld>40){traag+=(echt-traag)*.04;if(traag>.034&&stand<4){stand++;traag=.02;beeld=0;if(stand===3){R.shadowMap.enabled=false;maan.castShadow=false;S.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}else{scherp=max(.75,scherp*.78);maat();}}}}
 tekenVakjes();menu();requestAnimationFrame(beeldje);
-if(location.hash==='#test')window.__sluip={W,sp,wezens,auto,bew,inv,toets,R,stap,zet,speel,doeKnop,opendeur,deuren,doet,plekken,mMenu,kaartOpen,naarBuiten,DOEL,lu,get st(){return st;},get keuze(){zoekKeuze();return keuze;},cam:(y,p)=>{camY=y;camP=p;},get doel(){return doelT;},get bezig(){return bezig;},get veilig(){return veilig;},set veilig(v){veilig=v;},route:()=>route};
+if(location.hash==='#test')window.__sluip={W,sp,wezens,auto,bew,inv,toets,R,stap,zet,speel,doeKnop,opendeur,deuren,doet,plekken,mMenu,kaartOpen,naarBuiten,DOEL,lu,get st(){return st;},get keuze(){zoekKeuze();return keuze;},cam:(y,p)=>{camY=y;camP=p;},get doel(){return doelT;},get bezig(){return bezig;},get val(){return val;},get level(){return st.level;},get veilig(){return veilig;},set veilig(v){veilig=v;},route:()=>route};
 })();
