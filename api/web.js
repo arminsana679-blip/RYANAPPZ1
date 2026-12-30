@@ -127,7 +127,7 @@ module.exports = async (req, res) => {
     if (zelf) uit.foto = f.foto;
     const [inApp] = await Promise.all([kan(adres, uit), !zelf && f.foto ? kan(fp, f) : 0]);
     const foto = !wil ? '' : scratch ? 'https://uploads.scratch.mit.edu/get_image/project/' + scratch[1] + '_480x360.png' : zelf ? uit.foto : f.foto;
-    res.setHeader('Cache-Control', uit.zeker ? 's-maxage=3600' : 'no-store'); res.status(200).json({ inApp, zeker: uit.zeker, foto: typeof foto === 'string' ? foto : '' }); return;
+    res.setHeader('Cache-Control', uit.zeker ? 's-maxage=86400' : 'no-store'); res.status(200).json({ inApp, zeker: uit.zeker, foto: typeof foto === 'string' ? foto : '' }); return;
   }
   const q = String((req.query && req.query.q) || '').slice(0, 200).trim();
   if (!q) { res.status(200).json({ items: [] }); return; }
