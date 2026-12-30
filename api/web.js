@@ -88,7 +88,9 @@ async function openbaar(u) {
   const l = await lookup(u.hostname, { all: true });
   return l.length > 0 && l.every((x) => !prive(x.address));
 }
-async function kan(adres) {
+// uit.zeker = false als de website het nu even niet wil zeggen (te druk, storing, geen antwoord)
+async function kan(adres, uit = {}) {
+  uit.zeker = true;
   try {
     let u = new URL(adres);
     for (let i = 0; i < 5; i++) {
@@ -97,14 +99,18 @@ async function kan(adres) {
       if (r.body) r.body.cancel().catch(() => {});
       const naar = r.status >= 300 && r.status < 400 && r.headers.get('location');
       if (naar) { u = new URL(naar, u); continue; } // een browser let alleen op het eindadres
+      if (r.status === 429 || r.status === 403 || r.status >= 500) uit.zeker = false;
       return r.ok && magInApp(r.headers);
     }
-  } catch (e) {}
+  } catch (e) { uit.zeker = false; }
   return false;
 }
 module.exports = async (req, res) => {
   const adres = String((req.query && req.query.kan) || '').slice(0, 500);
-  if (adres) { res.setHeader('Cache-Control', 's-maxage=3600'); res.status(200).json({ inApp: await kan(adres) }); return; }
+  if (adres) {
+    const uit = {}, inApp = await kan(adres, uit);
+    res.setHeader('Cache-Control', uit.zeker ? 's-maxage=3600' : 'no-store'); res.status(200).json({ inApp, zeker: uit.zeker }); return;
+  }
   const q = String((req.query && req.query.q) || '').slice(0, 200).trim();
   if (!q) { res.status(200).json({ items: [] }); return; }
   const uit = await zoek(q);
