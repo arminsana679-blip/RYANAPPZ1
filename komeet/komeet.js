@@ -50,6 +50,7 @@ function maak(){
 #komeet .km-film span{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#e4e6ee;margin-bottom:7px}
 #komeet .km-film img{width:100%;height:100%;object-fit:cover;display:block}
 #komeet .km-film em{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-style:normal;font-size:12px;padding:1px 6px;border-radius:6px}
+#komeet .km-film u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;text-decoration:none}
 #komeet .km-film b{display:block;overflow-wrap:anywhere}
 #komeet .km-film small{color:#5b5d75;font-size:13px}
 #komeet .km-webs{display:grid;gap:10px}
@@ -61,7 +62,6 @@ function maak(){
 #komeet .km-web b{display:block;font-size:17px;overflow-wrap:anywhere}
 #komeet .km-web span{display:block;font-size:14px;color:#4a4c63;margin-top:3px;overflow-wrap:anywhere}
 #komeet .km-web i{display:block;font-style:normal;font-size:13px;color:#5b5d75;margin-top:6px}
-#komeet .km-plak{width:100%}
 #komeet .km-vraag{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff3dc;border-radius:18px;padding:12px 16px;margin:0 0 16px;text-align:left;font-size:16px;font-weight:600}
 #komeet .km-vraag span{flex:1 1 180px}
 #komeet .km-vraag .km-ja{background:#ffc23d;border-color:#ffc23d;color:#2a1a00}
@@ -70,6 +70,8 @@ function maak(){
 #komeet .km-filmvak .km-weg{top:2px;left:auto;right:2px;width:40px;height:40px;padding:6px}
 #komeet .km-filmvak .km-weg i{width:26px;height:26px;line-height:26px;font-size:13px}
 #komeet #kmKijk iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
+#komeet #kmKijk iframe.km-spotify{aspect-ratio:auto;height:352px;background:#f1f2f7}
+#komeet #kmKijk iframe.km-tiktok{aspect-ratio:auto;height:740px;max-width:340px;margin:0 auto;background:#f1f2f7}
 #komeet .km-rij{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
 #komeet .km-rij h2{margin:0}
 #komeet .km-rij a.km-pil{text-decoration:none;display:inline-flex;align-items:center}
@@ -82,7 +84,8 @@ function maak(){
       '<a href="https://accounts.google.com/AddSession" target="_blank" rel="noopener">Inloggen bij Google</a><a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube openen</a></div>'+
     '<form id="kmWeb"><span>🔎</span><input id="kmWebIn" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" aria-label="Zoek websites" placeholder="Zoek een website"><button>Zoek</button></form>'+
     '<form id="kmYt"><span>▶️</span><input id="kmYtIn" type="text" enterkeyhint="search" autocomplete="off" aria-label="Zoek op YouTube" placeholder="Zoek op YouTube"><button>Zoek</button></form>'+
-    '<button class="km-pil km-plak" id="kmPlak">📋 Plak wat je hebt gekopieerd</button>'+
+    '<form id="kmPlak"><span>📋</span><input id="kmPlakIn" type="text" autocomplete="off" autocapitalize="off" aria-label="Plak hier een link" placeholder="Plak hier een link"><button>Opslaan</button></form>'+
+    '<div class="km-melding" id="kmPlakMeld" role="status"></div>'+
     '<div class="km-melding" id="kmMelding" role="status"></div>'+
     '<div id="kmKijk"></div><div id="kmFilms"></div><div id="kmMijnFilms"></div>'+
     '<h2>Mijn websites</h2>'+
@@ -94,13 +97,13 @@ function maak(){
   $('kmWeb').onsubmit=e=>{e.preventDefault();const t=$('kmWebIn').value.trim();if(!t){meld('Typ eerst wat je wilt zoeken.');return;}
     $('kmWebIn').blur();if(plakFilm(t))return;const u=netNaarUrl(t);if(u===netZoekUrl(t))zoekWeb(t);else ga(u);};
   $('kmYt').onsubmit=e=>{e.preventDefault();zoekYt();};
-  $('kmPlak').onclick=plak;
+  $('kmPlak').onsubmit=e=>{e.preventDefault();plakOpslaan();};
   $('kmMijnFilms').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=mijnFilms();
     if(b.dataset.weg){l.splice(+b.dataset.weg,1);filmsBewaren(l);}else speel(l[+b.dataset.nr]);};
   $('kmKijk').onclick=e=>{const b=e.target.closest('[data-opslaan]');if(!b)return;
     if(b.dataset.opslaan==='nee'){b.closest('.km-vraag').remove();return;}
-    const l=mijnFilms();if(!l.some(f=>f.id===nu.id))l.unshift(nu);
-    b.closest('.km-vraag').innerHTML='<span>'+(filmsBewaren(l)?'✓ Opgeslagen bij Mijn filmpjes':'Opslaan lukt niet op dit apparaat.')+'</span>';};
+    const l=mijnFilms();if(!l.some(f=>zelfdeFilm(f,nu)))l.unshift(nu);
+    b.closest('.km-vraag').innerHTML='<span>'+(filmsBewaren(l)?'✓ Opgeslagen bij Mijn filmpjes en muziek':'Opslaan lukt niet op dit apparaat.')+'</span>';};
   $('kmPlus').onsubmit=e=>{e.preventDefault();bewaar();};
   $('kmSites').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.weg){netWeg(+b.dataset.weg);sites();}
@@ -172,36 +175,53 @@ function zoekWeb(q){
       return '<div class="km-webvak"><a class="km-web" href="'+esc(x.url)+'" target="_blank" rel="noopener"'+(hier?' data-hier="1"':'')+'><small>'+esc(h)+'</small><b>'+esc(x.titel)+'</b><span>'+esc(x.tekst)+'</span><i>'+(hier?'Opent hier in de app':GROOT()?'Opent in een venster boven de app':'Opent in een nieuw tabblad')+'</i></a><button class="km-bewaar" data-bewaar="'+esc(x.url)+'"'+(heb?' disabled':'')+' aria-label="'+esc(h)+' bewaren">'+(heb?'✓ Bewaard':'+ Bewaar')+'</button></div>';}).join('')+'</div><div class="km-rij"><a class="km-pil" href="https://www.google.com/search?safe=active&hl=nl&q='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Niet gevonden? Zoek verder op Google</a></div>';
   }).catch(()=>{if(nr===vraag)meld('Zoeken lukt nu niet. Probeer het zo nog eens.');});
 }
-// ── Plakken: een gekopieerde filmpjeslink speelt meteen, een website kun je bewaren, gewone woorden zoekt hij op ──
-function plakFilm(t){
-  const m=String(t).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
-  if(!m)return false;
-  filmsWeg();const x={id:m[1],titel:'Filmpje van YouTube',kanaal:'',duur:''};speel(x);
-  // de echte naam erbij zoeken
-  if(ECHT)fetch('/api/video?id='+x.id).then(r=>r.json()).then(d=>{if(!d||!d.titel)return;x.titel=d.titel;x.kanaal=d.kanaal||'';
-    if(nu===x&&$('kmTitel'))$('kmTitel').textContent=x.titel;
-    const l=mijnFilms(),f=l.find(y=>y.id===x.id);if(f){f.titel=x.titel;f.kanaal=x.kanaal;filmsBewaren(l);}}).catch(()=>{});
-  return true;
+// ── Plakken en opslaan: jij plakt een link (Ctrl+V) en drukt op Opslaan. Leest nooit zelf het klembord. ──
+// Herkent YouTube (ook shorts en YouTube Music), Spotify en TikTok; andere links komen bij Mijn websites.
+function herken(t){
+  t=String(t);let m;
+  if((m=t.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)))return {soort:'yt',id:m[1],titel:'Filmpje van YouTube',kanaal:'YouTube',duur:''};
+  if((m=t.match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|episode|show)\/(\w{22})/)))return {soort:'spotify',id:m[1]+'/'+m[2],titel:'Muziek van Spotify',kanaal:'Spotify',duur:''};
+  if((m=t.match(/tiktok\.com\/@([\w.-]+)\/video\/(\d{10,25})/)))return {soort:'tiktok',id:m[2],wie:m[1],titel:'Filmpje van TikTok',kanaal:'@'+m[1],duur:''};
+  return null;
 }
-function plak(){
-  const zelf=()=>{meld('Plakken mag hier niet vanzelf. Houd je vinger op de zoekbalk (of druk Ctrl+V) en kies Plakken.');$('kmWebIn').focus();};
-  if(!navigator.clipboard||!navigator.clipboard.readText){zelf();return;}
-  navigator.clipboard.readText().then(t=>{
-    t=t.trim().slice(0,2000);
-    if(!t){meld('Je hebt nog niets gekopieerd. Kopieer eerst een link.');return;}
-    if(plakFilm(t))return;
-    if(/^\S+$/.test(t)&&netNaarUrl(t)!==netZoekUrl(t)){
-      $('kmPlusVak').style.display='block';$('kmPlusIn').value=t;$('kmPlusMeld').textContent='Wil je deze website opslaan? Tik op Bewaar.';$('kmPlusVak').scrollIntoView({behavior:'smooth',block:'center'});return;}
-    t=t.slice(0,200);$('kmWebIn').value=t;zoekWeb(t);
-  },zelf);
+const soort=x=>x.soort||'yt';
+const zelfdeFilm=(a,b)=>soort(a)===soort(b)&&a.id===b.id;
+function echteLink(x){return soort(x)==='spotify'?'https://open.spotify.com/'+x.id:soort(x)==='tiktok'?'https://www.tiktok.com/@'+encodeURIComponent(x.wie||'x')+'/video/'+x.id:'https://www.youtube.com/watch?v='+x.id;}
+function spelerLink(x){return soort(x)==='spotify'?'https://open.spotify.com/embed/'+x.id:soort(x)==='tiktok'?'https://www.tiktok.com/embed/v2/'+x.id:'https://www.youtube-nocookie.com/embed/'+x.id+'?autoplay=1&playsinline=1&rel=0';}
+// De echte naam erbij zoeken; ook in de bewaarde lijst
+function haalNaam(x){
+  if(!ECHT)return;
+  fetch('/api/video?link='+encodeURIComponent(echteLink(x))).then(r=>r.json()).then(d=>{if(!d||!d.titel)return;x.titel=d.titel;x.kanaal=d.kanaal||x.kanaal;
+    if(nu===x&&$('kmTitel'))$('kmTitel').textContent=x.titel;
+    const l=mijnFilms(),f=l.find(y=>zelfdeFilm(y,x));if(f){f.titel=x.titel;f.kanaal=x.kanaal;filmsBewaren(l);}}).catch(()=>{});
+}
+// Een filmpjeslink in de zoekbalk speelt meteen
+function plakFilm(t){const x=herken(t);if(!x)return false;filmsWeg();speel(x);haalNaam(x);return true;}
+function plakOpslaan(){
+  const t=$('kmPlakIn').value.trim(),zeg=m=>{$('kmPlakMeld').textContent=m;};
+  if(!t){zeg('Plak eerst een link in dit vak (Ctrl+V).');$('kmPlakIn').focus();return;}
+  const x=herken(t);
+  if(x){
+    const l=mijnFilms();
+    if(l.some(f=>zelfdeFilm(f,x))){zeg('Deze heb je al opgeslagen.');$('kmPlakIn').value='';return;}
+    l.unshift(x);if(!filmsBewaren(l)){zeg('Opslaan lukt niet op dit apparaat.');return;}
+    $('kmPlakIn').value='';zeg('✓ Opgeslagen. Je vindt het bij Mijn filmpjes en muziek.');haalNaam(x);return;
+  }
+  const link=(t.match(/https?:\/\/\S+/i)||[])[0]||(!/\s/.test(t)&&netNaarUrl(t)!==netZoekUrl(t)?t:'');
+  let u=null;try{if(link)u=new URL(netAdres(link));}catch(e){}
+  if(!u){zeg('Dit is geen link. Kopieer eerst de link van het filmpje en plak die hier.');$('kmPlakIn').select();return;}
+  if(netEigen().some(s=>zelfde(s.u,u.href)))zeg('Deze heb je al opgeslagen.');
+  else if(zetErbij(u))zeg('✓ Opgeslagen. Je vindt het bij Mijn websites.');
+  else{zeg('Opslaan lukt niet op dit apparaat.');return;}
+  $('kmPlakIn').value='';
 }
 // ── Mijn filmpjes (bewaard op dit apparaat: la_komeet_films) ──
-function mijnFilms(){try{return (JSON.parse(localStorage.getItem('la_komeet_films')||'[]')||[]).filter(f=>f&&/^[\w-]{11}$/.test(f.id));}catch(e){return [];}}
+function mijnFilms(){try{return (JSON.parse(localStorage.getItem('la_komeet_films')||'[]')||[]).filter(f=>f&&{yt:/^[\w-]{11}$/,spotify:/^[a-z]+\/\w{22}$/,tiktok:/^\d{10,25}$/}[soort(f)]?.test(f.id));}catch(e){return [];}}
 function filmsBewaren(l){try{localStorage.setItem('la_komeet_films',JSON.stringify(l.slice(0,200)));}catch(e){return false;}filmsToon();return true;}
-function filmTegel(x,i){return '<button class="km-film" data-nr="'+i+'"><span><img src="https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">'+(x.duur?'<em>'+esc(x.duur)+'</em>':'')+'</span><b>'+esc(x.titel)+'</b><small>'+esc(x.kanaal)+'</small></button>';}
+function filmTegel(x,i){return '<button class="km-film" data-nr="'+i+'"><span>'+(soort(x)==='yt'?'<img src="https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">':'<u>'+(soort(x)==='spotify'?'🎵':'🎬')+'</u>')+(x.duur?'<em>'+esc(x.duur)+'</em>':'')+'</span><b>'+esc(x.titel)+'</b><small>'+esc(x.kanaal)+'</small></button>';}
 function filmsToon(){
   const l=mijnFilms();
-  $('kmMijnFilms').innerHTML=l.length?'<h2>Mijn filmpjes</h2><div class="km-films">'+l.map((x,i)=>'<div class="km-filmvak">'+filmTegel(x,i)+'<button class="km-weg" data-weg="'+i+'" aria-label="'+esc(x.titel)+' weghalen"><i>✕</i></button></div>').join('')+'</div>':'';
+  $('kmMijnFilms').innerHTML=l.length?'<h2>Mijn filmpjes en muziek</h2><div class="km-films">'+l.map((x,i)=>'<div class="km-filmvak">'+filmTegel(x,i)+'<button class="km-weg" data-weg="'+i+'" aria-label="'+esc(x.titel)+' weghalen"><i>✕</i></button></div>').join('')+'</div>':'';
 }
 // ── YouTube ──
 function zoekYt(){
@@ -223,10 +243,10 @@ function speel(x){
   if(!x)return;
   try{if(muzYt.aan)muzYtStop();document.getElementById('muzAudio').pause();}catch(e){}
   try{if(radioAudio&&!radioAudio.paused)radioStop();}catch(e){}
-  nu=x;const id=encodeURIComponent(x.id);
-  $('kmKijk').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0" title="'+esc(x.titel)+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
-    '<div class="km-rij"><h2 id="kmTitel">'+esc(x.titel)+'</h2><a class="km-pil" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">Open op YouTube</a></div>'+
-    (mijnFilms().some(f=>f.id===x.id)?'':'<div class="km-vraag"><span>Wil je dit filmpje opslaan?</span><button class="km-pil km-ja" data-opslaan="ja">Ja</button><button class="km-pil" data-opslaan="nee">Nee</button></div>');
+  nu=x;const sp=soort(x);
+  $('kmKijk').innerHTML='<iframe class="km-'+sp+'" src="'+esc(spelerLink(x))+'" title="'+esc(x.titel)+'" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'+
+    '<div class="km-rij"><h2 id="kmTitel">'+esc(x.titel)+'</h2><a class="km-pil" href="'+esc(echteLink(x))+'" target="_blank" rel="noopener">Open op '+{yt:'YouTube',spotify:'Spotify',tiktok:'TikTok'}[sp]+'</a></div>'+
+    (mijnFilms().some(f=>zelfdeFilm(f,x))?'':'<div class="km-vraag"><span>Wil je dit filmpje opslaan?</span><button class="km-pil km-ja" data-opslaan="ja">Ja</button><button class="km-pil" data-opslaan="nee">Nee</button></div>');
   $('kmKijk').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function dicht(){filmsWeg();vak.style.display='none';}
