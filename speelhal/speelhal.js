@@ -105,7 +105,9 @@ function maak(){
 #speelhal .sh-in{width:min(980px,100%);margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom))}
 #speelhal .sh-pil{min-height:44px;padding:9px 16px;border-radius:12px;border:0;background:#26272c;color:#fff;font-size:15px;font-weight:600;white-space:nowrap}
 #speelhal .sh-kop{display:flex;justify-content:space-between;gap:10px}
-#speelhal .sh-ik{overflow:hidden;text-overflow:ellipsis;max-width:60%}
+#speelhal .sh-wie{display:flex;gap:8px;min-width:0}
+#speelhal .sh-kop .sh-pil{flex:none;white-space:nowrap}
+#speelhal .sh-kop .sh-ik{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #speelhal .sh-in2{max-width:420px;margin:0 auto}
 #speelhal .sh-in2 form{margin:8px 0 0}
 #speelhal .sh-in2 p{font-size:15px;line-height:1.5;color:#c9ccd4;margin:10px 2px}
@@ -140,7 +142,7 @@ function maak(){
 @media(max-width:480px){#speelhal .sh-rij{grid-template-columns:1fr 1fr;gap:12px}#speelhal h1{font-size:31px}}`;
   document.head.appendChild(st);
   vak=document.createElement('div');vak.id='speelhal';vak.setAttribute('role','dialog');vak.setAttribute('aria-label','Speelhal');
-  vak.innerHTML='<div class="sh-in"><div class="sh-kop"><button class="sh-pil" id="shTerug">← Terug</button><button class="sh-pil sh-ik" id="shIk"></button></div><h1 id="shTitel">Speelhal</h1>'+
+  vak.innerHTML='<div class="sh-in"><div class="sh-kop"><button class="sh-pil" id="shTerug">← Terug</button><span class="sh-wie"><button class="sh-pil sh-ik" id="shIk"></button><button class="sh-pil" id="shUit">Uitloggen</button></span></div><h1 id="shTitel">Speelhal</h1>'+
     '<form id="shPlak"><input id="shIn" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="Zoek een spel of plak een link" placeholder="Zoek een spel of plak een link"><button>Zoek</button></form><div class="sh-meld" id="shMeld" role="status"></div>'+
     '<div id="shLijst"></div></div>';
   document.body.appendChild(vak);
@@ -149,6 +151,7 @@ function maak(){
   document.body.appendChild(sp);
   $('shTerug').onclick=()=>{if(scherm==='start'||(scherm==='inlog'&&!ik()&&!gast))vak.style.display='none';else naar(scherm==='naam'||scherm==='code'?'inlog':'start');};
   $('shIk').onclick=()=>naar(ik()?'profiel':'inlog');
+  $('shUit').onclick=()=>{const p=profielen();p.actief='';zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('inlog');};
   $('shStop').onclick=stop;
   $('shGroot').onclick=()=>{const f=$('shVak'),g=f.requestFullscreen||f.webkitRequestFullscreen;if(g){const r=g.call(f);if(r&&r.catch)r.catch(()=>{});}};
   $('shPlak').onsubmit=e=>{e.preventDefault();const t=$('shIn').value.trim();if(isLink(t))toevoegen(t);else if(t){$('shIn').blur();zoek(t);}};
@@ -172,7 +175,6 @@ function maak(){
     if(b.id==='shGoogleUit'){fout('Inloggen met Google komt eraan. Typ nu eerst je e-mail.');return;}
     if(b.id==='shMinecraft'){fout('Inloggen met Minecraft kan nog niet. Typ nu eerst je e-mail.');return;}
     if(b.id==='shGast'){gast=true;geheugen={};naar('start');return;}
-    if(b.id==='shUit'){const p=profielen();p.actief='';zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('inlog');return;}
     if(b.id==='shMeer'){zoek(gevonden.q,gevonden.p+1);return;}
     const s=alle().find(x=>x.u===b.dataset.u);if(s)speel(s);};
 }
@@ -248,7 +250,7 @@ function tegel(s,weg){
 function toon(){
   const p=ik(),rij=(l,weg)=>'<div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>',deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2>'+rij(l,weg):'';
   const inlog=scherm==='inlog'||scherm==='naam'||scherm==='code';
-  $('shIk').textContent=p?'👤 '+p.naam:'Inloggen';$('shIk').style.display=inlog?'none':'';
+  $('shIk').textContent=p?'👤 '+p.naam:'Inloggen';$('shIk').style.display=inlog?'none':'';$('shUit').style.display=p&&!inlog?'':'none';
   $('shPlak').style.display=inlog||scherm==='profiel'?'none':'';
   $('shTitel').textContent={inlog:'Wie speelt er?',code:'Kijk in je mail',naam:'Kies je naam',profiel:'Jouw profiel'}[scherm]||'Speelhal';
   const naamVeld=(knop,naam)=>'<label for="shNieuw">Welke naam wil je gebruiken?</label><form id="shNaamKies"><input id="shNieuw" type="text" maxlength="20" autocomplete="off" placeholder="Jouw profielnaam" value="'+esc(naam)+'"><button>'+knop+'</button></form><p id="shFout" role="alert"></p>';
@@ -268,7 +270,7 @@ function toon(){
     const m=mijn(),v=laatst().filter(s=>!s.nee).slice(0,10);
     h='<div class="sh-in2"><p style="overflow-wrap:anywhere">E-mail: '+esc(p.mail)+'</p>'+naamVeld('Bewaar',p.naam)+'</div>'+deel('Verder spelen',v)+deel('Opgeslagen spellen',m,weghalen)+
       (m.length?'<button class="sh-pil" id="shWeghalen" style="margin-top:14px">'+(weghalen?'Klaar':'Spel weghalen')+'</button>':'')+
-      '<p style="font-size:15px;line-height:1.5;color:#c9ccd4;margin:26px 2px 12px">Sommige spellen onthouden zelf je level in deze browser. Andere spellen beginnen altijd opnieuw. Dat bepaalt de maker van het spel.</p><button class="sh-pil" id="shUit">Uitloggen</button>';
+      '<p style="font-size:15px;line-height:1.5;color:#c9ccd4;margin:26px 2px 12px">Sommige spellen onthouden zelf je level in deze browser. Andere spellen beginnen altijd opnieuw. Dat bepaalt de maker van het spel.</p>';
   }else if(scherm==='zoek'){
     const g=gevonden;h='<h2>Zoeken: '+esc(g.q)+'</h2>'+(g.l.length?rij(g.l):'')+
       (g.bezig?'<p>Even zoeken…</p>':g.fout?'<p>'+(ECHT?'Verder zoeken lukt nu niet. Probeer het zo nog een keer.':'Zoeken naar meer games werkt alleen in de echte app.')+'</p>':!g.l.length?'<p>Niets gevonden. Probeer een ander woord.</p>':'')+
