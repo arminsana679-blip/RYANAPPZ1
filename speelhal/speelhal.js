@@ -10,6 +10,9 @@ const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname);
 const F='speelhal/fotos/';
 const SPELLEN=[
   {g:'Avontuur',n:'Schoolboy Escape Runaway',u:'https://www.crazygames.com/embed/schoolboy-escape-runaway',k:'schoolboy',m:'CrazyGames',foto:'https://imgs.crazygames.com/schoolboy-escape-runaway_16x9/20260210042614/schoolboy-escape-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
+  {g:'Avontuur',n:'Schoolboy Escape 2: Village',u:'https://www.play-games.com/iframe/40789.html',k:'schoolboy2',m:'CatGame Studio',foto:'https://www.play-games.com/files/img/schoolboy-escape-2-village-1784644905.webp'},
+  {g:'Avontuur',n:'Schoolboy: Escape from Parents',u:'https://www.play-games.com/iframe/40263.html',k:'schoolboy3',m:'Uappp',foto:'https://www.play-games.com/files/img/schoolboy-escape-from-parents-1774534935.jpg'},
+  {g:'Avontuur',n:'Schoolboy Escape: Stealth Runaway',u:'https://www.play-games.com/iframe/38070.html',k:'schoolboy4',m:'D one Games',foto:'https://www.play-games.com/files/img/schoolboy-escape-stealth-runaway-1727442402.jpg',l:13},
   {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
   {g:'Bouwen',n:'Paper Minecraft',s:10128407,m:'griffpatch',t:1},
   {g:'Bouwen',n:'Toren bouwen',u:'https://iamkun.github.io/tower_game/',f:'toren',m:'iamkun'},
@@ -48,7 +51,7 @@ const SPELLEN=[
   {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
   {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-const START=['schoolboy','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
+const START=['schoolboy','schoolboy2','schoolboy3','schoolboy4','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
   {z:/roblox/i,n:'Roblox',u:'https://www.roblox.com/charts',b:'Roblox mag niet binnen een andere app. Je kunt het wel op de website van Roblox spelen, in Chrome op een computer.'},
@@ -64,6 +67,8 @@ function speelLink(h){
     h.match(/^https?:\/\/games\.crazygames\.com\/\w+\/([\w-]+)/i);
   return m?'https://www.crazygames.com/embed/'+m[1]:'';
 }
+// Alleen spellen van play-games.com die daar zelf een insluitcode hebben; de knoppen naar hun site openen niets
+const isPG=u=>/^https:\/\/www\.play-games\.com\//.test(u);
 const isCG=u=>/^https?:\/\/([\w-]+\.)*crazygames\.[a-z.]+(\/|$)/i.test(u);
 const site=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return 'De maker';}};
 // Vraagt of een spel in de app mag en haalt de foto op. Er opent nooit vanzelf een andere website: mag het niet (nee), dan zegt de app dat zelf
@@ -245,7 +250,7 @@ async function zoek(q,p){
 function tegel(s,weg){
   return '<div class="sh-spel"><button data-u="'+esc(s.u)+'"><span class="sh-plaat" style="background:'+KLEUREN[s.n.length%KLEUREN.length]+'"><span aria-hidden="true">🎮</span>'+
     (s.foto?'<img src="'+esc(s.foto)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span><span class="sh-naam">'+esc(s.n)+
-    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>Opent op eigen website</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
+    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>Opent op eigen website</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>play-games.com'+(s.l?', '+s.l+'+':'')+'</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
 }
 function toon(){
   const p=ik(),rij=(l,weg)=>'<div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>',deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2>'+rij(l,weg):'';
@@ -318,7 +323,8 @@ function speel(s){
     return bericht(s.n,w+' laat dit spel niet in een andere app spelen. Zoek een ander spel, dat speelt wel in de app.','Toch naar '+w,isCG(s.u)?s.u.replace('/embed/','/game/'):s.u);}
   nu=s;$('shNaam').textContent=s.n;$('shSpeler').style.display='flex';
   // Het spel mag de app zelf niet wegsturen (geen allow-top-navigation); vanuit CrazyGames opent ook geen nieuw tabblad
-  $('shVak').innerHTML='<iframe src="'+esc(s.u)+'" title="'+esc(s.n)+'" sandbox="allow-scripts allow-same-origin allow-forms'+(isCG(s.u)?'':' allow-popups')+' allow-modals allow-pointer-lock allow-orientation-lock" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>';
+  // De sterretjes zijn nodig: CrazyGames stuurt door naar een ander adres, en zonder * is het geluid daar geblokkeerd
+  $('shVak').innerHTML='<iframe src="'+esc(s.u)+'" title="'+esc(s.n)+'" sandbox="allow-scripts allow-same-origin allow-forms'+(isCG(s.u)||isPG(s.u)?'':' allow-popups')+' allow-modals allow-pointer-lock allow-orientation-lock" allow="autoplay *; fullscreen *; gamepad *" allowfullscreen></iframe>';
   const f=$('shVak').firstChild;f.onload=()=>{try{f.focus();}catch(e){}};
 }
 function bericht(naam,tekst,knop,u){
