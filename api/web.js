@@ -75,11 +75,40 @@ async function zoek(q, log) {
   }
   return fouten.every((f) => f.endsWith('-niets')) ? { items: [] } : { items: [], fout: fouten.join(',') };
 }
+// /api/web?kan=<adres> -> { inApp: true|false } : mag dit spel in de Speelhal laden?
+// Alleen gewone openbare https-adressen, ook na doorsturen; er gaat nooit inhoud terug.
+const { lookup } = require('dns').promises;
+const net = require('net');
+function prive(ip) {
+  if (net.isIPv4(ip)) { const [a, b] = ip.split('.').map(Number); return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b < 128); }
+  return !/^[23]/.test(ip); // alleen gewone openbare IPv6
+}
+async function openbaar(u) {
+  if (u.protocol !== 'https:' || u.port || net.isIP(u.hostname.replace(/[[\]]/g, '')) || !u.hostname.includes('.')) return false;
+  const l = await lookup(u.hostname, { all: true });
+  return l.length > 0 && l.every((x) => !prive(x.address));
+}
+async function kan(adres) {
+  try {
+    let u = new URL(adres);
+    for (let i = 0; i < 5; i++) {
+      if (!(await openbaar(u))) return false;
+      const r = await fetch(u, { headers: UA, redirect: 'manual', signal: AbortSignal.timeout(4000) });
+      if (r.body) r.body.cancel().catch(() => {});
+      const naar = r.status >= 300 && r.status < 400 && r.headers.get('location');
+      if (naar) { if (!magInApp(r.headers)) return false; u = new URL(naar, u); continue; }
+      return r.ok && magInApp(r.headers);
+    }
+  } catch (e) {}
+  return false;
+}
 module.exports = async (req, res) => {
+  const adres = String((req.query && req.query.kan) || '').slice(0, 500);
+  if (adres) { res.setHeader('Cache-Control', 's-maxage=3600'); res.status(200).json({ inApp: await kan(adres) }); return; }
   const q = String((req.query && req.query.q) || '').slice(0, 200).trim();
   if (!q) { res.status(200).json({ items: [] }); return; }
   const uit = await zoek(q);
   if (uit.items.length) res.setHeader('Cache-Control', uit.bron === 'bing' ? 's-maxage=3600' : 's-maxage=60');
   res.status(200).json(uit);
 };
-Object.assign(module.exports, { zoek, leesRss, magInApp });
+Object.assign(module.exports, { zoek, leesRss, magInApp, kan, prive });
