@@ -3,7 +3,7 @@ name: Speelhal-test
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['speelhal/**', 'test/speelhal-test.js']
+    paths: ['speelhal/**', 'api/games.js', 'test/speelhal-test.js']
 permissions:
   contents: read
 jobs:
