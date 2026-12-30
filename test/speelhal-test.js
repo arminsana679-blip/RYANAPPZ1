@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),web
   await app(c);
   const p=await c.newPage();await p.goto(site,{waitUntil:'domcontentloaded'});await p.waitForTimeout(2000);
   const spellen=await p.evaluate(()=>speelhalOpen.proef.spellen.map(s=>({u:s.u,foto:s.foto}))),lijst=spellen.map(s=>s.u);
-  for(const {foto:f} of spellen)if(!fs.existsSync(path.join(__dirname,'..',f))){fout++;console.log('PROEF FOUT foto mist',f);}
+  for(const {foto:f} of spellen)if(!/^https:/.test(f)&&!fs.existsSync(path.join(__dirname,'..',f))){fout++;console.log('PROEF FOUT foto mist',f);}
   // Zes tegelijk, anders wordt de computer te traag
   const rij=[...new Set(lijst)];await Promise.all(Array.from({length:6},async()=>{while(rij.length){
     const u=rij.shift(),q=await c.newPage();let uit='';
@@ -16,8 +16,8 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),web
       await q.goto(site,{waitUntil:'domcontentloaded'});await q.waitForTimeout(1500);await q.evaluate(()=>speelhalOpen());
       await q.evaluate(u=>speelhalOpen.proef.speel(speelhalOpen.proef.spellen.find(s=>s.u===u)),u);await q.waitForTimeout(12000);
       const f=await (await q.$('#shVak iframe')).contentFrame();
-      const i=await f.evaluate(()=>({canvas:document.querySelectorAll('canvas').length,delen:document.querySelectorAll('body *').length,tekst:(document.body.innerText||'').replace(/\s+/g,' ').slice(0,90)}));
-      const goed=/^https/.test(f.url())&&(i.canvas||i.delen>15);if(!goed)fout++;
+      const i=await f.evaluate(()=>({geluidMag:document.featurePolicy?document.featurePolicy.allowsFeature('autoplay'):null,canvas:document.querySelectorAll('canvas').length,delen:document.querySelectorAll('body *').length,tekst:(document.body.innerText||'').replace(/\s+/g,' ').slice(0,90)}));
+      const goed=/^https/.test(f.url())&&i.geluidMag!==false&&(i.canvas||i.delen>15);if(!goed)fout++;
       uit=(goed?'OK ':'FOUT ')+u+' '+JSON.stringify(i)+' app nog open: '+q.url().startsWith(site);
     }catch(e){fout++;uit='FOUT '+u+' '+e.message.slice(0,120);}
     console.log('PROEF',uit,'server zegt:',await kan(u));await q.close().catch(()=>{});
