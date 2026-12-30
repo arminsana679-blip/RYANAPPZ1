@@ -10,9 +10,6 @@ const ECHT=/vercel\.app$|^localhost$|^127\./.test(location.hostname);
 const F='speelhal/fotos/';
 const SPELLEN=[
   {g:'Avontuur',n:'Schoolboy Escape Runaway',u:'https://www.crazygames.com/embed/schoolboy-escape-runaway',k:'schoolboy',m:'CrazyGames',foto:'https://imgs.crazygames.com/schoolboy-escape-runaway_16x9/20260210042614/schoolboy-escape-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
-  {g:'Avontuur',n:'Schoolboy Escape 2: Village',u:'https://www.play-games.com/iframe/40789.html',k:'schoolboy2',m:'CatGame Studio',foto:'https://www.play-games.com/files/img/schoolboy-escape-2-village-1784644905.webp'},
-  {g:'Avontuur',n:'Schoolboy: Escape from Parents',u:'https://www.play-games.com/iframe/40263.html',k:'schoolboy3',m:'Uappp',foto:'https://www.play-games.com/files/img/schoolboy-escape-from-parents-1774534935.jpg'},
-  {g:'Avontuur',n:'Schoolboy Escape: Stealth Runaway',u:'https://www.play-games.com/iframe/38070.html',k:'schoolboy4',m:'D one Games',foto:'https://www.play-games.com/files/img/schoolboy-escape-stealth-runaway-1727442402.jpg',l:13},
   {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
   {g:'Bouwen',n:'Paper Minecraft',s:10128407,m:'griffpatch',t:1},
   {g:'Bouwen',n:'Toren bouwen',u:'https://iamkun.github.io/tower_game/',f:'toren',m:'iamkun'},
@@ -51,7 +48,7 @@ const SPELLEN=[
   {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
   {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-const START=['schoolboy','schoolboy2','schoolboy3','schoolboy4','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
+const START=['schoolboy','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
   {z:/subway|surfers/i,n:'Subway Surfers',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen.'},
