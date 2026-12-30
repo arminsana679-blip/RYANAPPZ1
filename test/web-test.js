@@ -9,8 +9,10 @@ const zoek = LIVE ? (q) => fetch(LIVE + '/api/web?q=' + encodeURIComponent(q)).t
     regels.push((ok ? '✅ ' : '❌ ') + q + ' | ' + (u.bron || u.fout || 'niets') + ' ' + raak + '/' + u.items.length + ' raak, ' + (Date.now() - t) + ' ms | ' + log.join(' ') + ' | ' + u.items.map((x) => x.url.slice(0, 60) + (x.inApp ? ' [app]' : '')).slice(0, 5).join(' ; '));
   }
   if (LIVE) { // naam van een geplakt filmpje
-    const v = await fetch(LIVE + '/api/video?id=aqz-KE-bpKQ').then((r) => r.json()), ok = !!v.titel; goed += ok ? 1 : 0;
-    regels.push((ok ? '✅ ' : '❌ ') + 'naam van filmpje | ' + JSON.stringify(v));
+    for (const link of ['https://www.youtube.com/watch?v=aqz-KE-bpKQ', 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT']) {
+      const v = await fetch(LIVE + '/api/video?link=' + encodeURIComponent(link)).then((r) => r.json()), ok = !!v.titel; goed += ok ? 1 : 0;
+      regels.push((ok ? '✅ ' : '❌ ') + 'naam van ' + link + ' | ' + JSON.stringify(v));
+    }
   }
   console.log(regels.join('\n'));
   console.log('::notice title=Chromia zoeken::' + regels.join('\n').replace(/%/g, '%25').replace(/\n/g, '%0A'));

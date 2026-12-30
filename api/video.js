@@ -1,14 +1,20 @@
 // Zoekt filmpjes op YouTube (zonder sleutel) en geeft id, titel, kanaal en duur terug
 // voor de pagina 🎬 Filmpjes kijken. De beperkte modus van YouTube staat aan.
 const { zoek } = require('./_youtube.js');
-// /api/video?id=... geeft de naam van een filmpje (officiele oEmbed-dienst van YouTube).
+// /api/video?link=... geeft de naam van een filmpje of liedje (officiele oEmbed-diensten van YouTube, Spotify en TikTok).
+const NAMEN = {
+  'www.youtube.com': 'https://www.youtube.com/oembed?format=json&url=',
+  'open.spotify.com': 'https://open.spotify.com/oembed?url=',
+  'www.tiktok.com': 'https://www.tiktok.com/oembed?url='
+};
 module.exports = async (req, res) => {
-  const id = String((req.query && req.query.id) || '');
-  if (id) {
+  const link = String((req.query && req.query.link) || '').slice(0, 300);
+  if (link) {
     let uit = {};
-    if (/^[\w-]{11}$/.test(id)) try {
-      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { signal: AbortSignal.timeout(5000) });
-      if (r.ok) { const d = await r.json(); uit = { titel: String(d.title || ''), kanaal: String(d.author_name || '') }; res.setHeader('Cache-Control', 's-maxage=86400'); }
+    try {
+      const dienst = NAMEN[new URL(link).hostname];
+      const r = dienst && await fetch(dienst + encodeURIComponent(link), { signal: AbortSignal.timeout(5000) });
+      if (r && r.ok) { const d = await r.json(); uit = { titel: String(d.title || '').slice(0, 200), kanaal: String(d.author_name || '').slice(0, 100) }; res.setHeader('Cache-Control', 's-maxage=86400'); }
     } catch (e) {}
     res.status(200).json(uit); return;
   }
