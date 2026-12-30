@@ -29,7 +29,7 @@ const hemi=new THREE.HemisphereLight('#9db4ff','#5a4060',1.2),maan=new THREE.Dir
 S.fog=new THREE.Fog('#1b2350',25,130);S.background=new THREE.Color('#1b2350');
 const bol=[0,1,2,3].map(()=>{const l=new THREE.PointLight('#ffbd73',0,11,1.5);S.add(l);return l;}),lumoL=new THREE.PointLight('#ffca7a',3,7,1.4);S.add(lumoL);
 
-const jij=W.mens({jas:'#3f7fc4',broek:'#3f7fc4',streep:1,haar:'#7a3b1e',kapsel:'warrig',kop:1.22,schoen:'#e2463c',mouw:1,lang:.74});S.add(jij.o);
+const jij=W.mens({jong:1,trui:'#2f6fb4',hoodie:1,broek:'#33425f',haar:'#5b3721',kapsel:'warrig',schoen:'#c23a30',zool:'#f1ece4',veter:'#f1ece4',oog:'#5a7a4a',kopmaat:1.3,lang:.76});S.add(jij.o);
 const sp={x:0,z:0,h:0,y:0,buk:false,auto:false,loop:0,snel:0};
 const auto=Object.assign(W.autoPop(bew.kleur),{x:11,z:7,h:0,v:0,stuur:0});S.add(auto.o);
 const lumo=W.lumoPop();S.add(lumo);const lu={x:0,y:1.4,z:0};
@@ -98,19 +98,21 @@ class Wezen{
   // lichtvlek op de grond: zo ver kan hij kijken
   const l=this.licht;l.visible=z&&!this.schim&&(bew.boven||this.st==='jaag')&&D<24&&!bew.m.slaap&&!(this.hond&&op('hond'));if(!l.visible)return;const P=l.geometry.attributes.position,r=this.ver*(this.m<.5?.6:this.m<.8?.8:1)*(sp.buk?.55:1);P.setXYZ(0,this.x,.06,this.z);for(let i=0;i<16;i++){const a=this.h-1+i*2/15;let d=.3;while(d<r&&!W.dicht(this.x+sin(a)*d,this.z+cos(a)*d,1.15))d+=.22;P.setXYZ(i+1,this.x+sin(a)*d,.06,this.z+cos(a)*d);}P.needsUpdate=true;l.material.color.set(this.st==='jaag'?'#ff4a3a':this.opl>.05||this.st==='zoek'?'#ff9a3a':'#ffe08a');l.material.opacity=bew.boven?.24:.13;}
 }
-function beweeg(p,v,dt,dik){p.dik+=((dik?1.75:1)-p.dik)*min(1,dt*6);p.fase+=dt*(v*3.1+.0001)/(p.r.scale.x||1)**.5;const k=min(1,v/1.6),s=sin(p.fase),A=.25+.12*min(v,4);p.romp.scale.set(p.dik,1,p.hond?1+(p.dik-1)*.25:p.dik);
+function beweeg(p,v,dt,dik){p.dik+=((dik?1.75:1)-p.dik)*min(1,dt*6);p.fase+=dt*(v*3.1+.0001)/(p.r.scale.x||1)**.5;const k=min(1,v/1.6),s=sin(p.fase),A=.25+.12*min(v,4);if(p.hond)p.romp.scale.set(p.dik,1,1+(p.dik-1)*.25);
  if(p.hond){p.po.forEach((b,i)=>b.rotation.x=(i===0||i===3?s:-s)*A*k*1.3);p.po.forEach((b,i)=>b.position.x=(i%2?.09:-.09)*(1+(p.dik-1)*.5));p.staart.rotation.z=sin(tijd*(op('hond')?16:7))*.5;p.r.position.y=abs(s)*.03*k;return;}
- if(p.schim){p.r.position.y=.12+sin(tijd*1.8)*.05;const J=schim&&tijd-(schim.keek||-9)<.3&&!st.schimKlaar?-1.2:-.25;p.a1.rotation.x+=(J+sin(tijd*3)*.1-p.a1.rotation.x)*min(1,dt*5);p.a2.rotation.x+=(J-sin(tijd*3)*.1-p.a2.rotation.x)*min(1,dt*5);p.romp.rotation.z=sin(tijd*1.4)*.03;return;}
- p.b1.rotation.x=-s*A*k;p.b2.rotation.x=s*A*k;p.a1.position.x=-.215-(p.dik-1)*.17;p.a2.position.x=.215+(p.dik-1)*.17;p.b1.position.x=-.095-(p.dik-1)*.06;p.b2.position.x=.095+(p.dik-1)*.06;
- if(v>2.4&&p!==jij){p.a1.rotation.x=-1.45+s*.12;p.a2.rotation.x=-1.45-s*.12;}else{p.a1.rotation.x=s*A*k*.9;p.a2.rotation.x=-s*A*k*.9;}p.lijf.rotation.x=v>2.4?.14:.02;p.lijf.position.y=.78+abs(cos(p.fase))*.025*k+sin(tijd*2)*.004;}
+ const kr=p.kruip||0,f=(p.dik-1)/.75,ren=v>2.4&&p!==jij?1:0,H=k*(p.rok?.62:1),z=p.zit;p.romp.scale.set(1+.2*f,1,1+.22*f);p.buik.visible=f>.02;p.buik.scale.set(1.12*f+.01,1.05*f+.01,1.08*f+.01);
+ const pas=(b,kn,q)=>{const a=sin(q);b.rotation.x=z?-1.5:-a*(A+.06)*H-kr*1.35;kn.rotation.x=z?1.25:max(0,cos(q))*(.75+.35*ren)*H+.05+kr*1.9;b.scale.set(1+.32*f,1,1+.32*f);};pas(p.b1,p.k1,p.fase);pas(p.b2,p.k2,p.fase+PI);p.b1.position.x=-p.heup*(1+.28*f);p.b2.position.x=p.heup*(1+.28*f);
+ p.a1.position.x=-p.schouder*(1+.2*f);p.a2.position.x=p.schouder*(1+.2*f);const zw=(a,e,q,kant)=>{const doel=z?-.95:ren?-1.25+sin(q)*.14:sin(q)*A*k*.95+.03;a.rotation.x+=(doel-a.rotation.x)*min(1,dt*12);a.rotation.z=kant*(.09+.3*f)*(ren||z?.3:1);e.rotation.x=z?-.35:ren?-.3:-.18-.35*k*max(0,-sin(q));};zw(p.a1,p.e1,p.fase,-1);zw(p.a2,p.e2,p.fase+PI,1);
+ const zak=kr*.4;p.lijf.position.y=p.HEUP-zak+abs(cos(p.fase))*.022*k;p.b1.position.y=p.b2.position.y=p.HEUP-.02-zak;p.lijf.rotation.x=z?0:kr*.75+ren*.12+.02;p.lijf.rotation.y=sin(p.fase)*.07*k;p.lijf.scale.y=1+sin(tijd*1.7+p.HEUP*p.basis*9)*.004;p.kop.rotation.y=-p.lijf.rotation.y;if(p===jij)p.kop.rotation.x=-kr*.6;
+}
 const B=[[-4.6,.7],[0,2.4],[4,1],[-5,-2.6],[4.8,-2.2],[6.5,2.2],[-6.4,2]],BO=[[0,-56.5],[-5,-61.2],[5,-61.2],[4.4,-56],[-5,-64],[.6,-63.4],[4.6,-63.6],[-5,-57.4]];
-const papa=new Wezen('papa','Papa',W.mens({jas:'#3f7d5a',broek:'#e9e2d6',haar:'#b5562a',kapsel:'warrig',snor:1,boos:1,riem:'#2c5a40',kraag:'#f0e6d0',muts:'#e9e2d6',mouw:1,lang:1.04,pluis:1}),{start:[4,1],ronde:[...B,...B,[0,-61.2],[4,-61.2],[2,-9],[0,-97]],ver:7,snel:3.15,rustig:1.35,mag:thuis});
-const mama=new Wezen('mama','Mama',W.mens({jas:'#d86f93',broek:'#f2c9a8',haar:'#4a2a20',kapsel:'krul',rok:1,riem:'#a8476c',kraag:'#fff',mouw:1,boos:1,lang:.97,pluis:1,schoen:'#ff9fb2'}),{start:[4.6,-56],ronde:[...BO,...BO,...B.slice(0,4)],ver:6.5,snel:3,rustig:1.25,mag:thuis});
+const papa=new Wezen('papa','Papa',W.mens({trui:'#3f5b4a',boord:'#dfe5ea',broek:'#39455f',riem:1,haar:'#4a3222',kapsel:'kort',stoppel:.75,boos:1,oog:'#4b6b7c',schoen:'#4a3226',lang:1.03}),{start:[4,1],ronde:[...B,...B,[0,-61.2],[4,-61.2],[2,-9],[0,-97]],ver:7,snel:3.15,rustig:1.35,mag:thuis});
+const mama=new Wezen('mama','Mama',W.mens({vrouw:1,open:1,jas:'#7b3345',trui:'#efe6da',broek:'#2d3142',haar:'#6a3f26',kapsel:'lang',boos:1,oog:'#6b4a2c',schoen:'#2a2024',lang:.96,huid:'#e0ab8c'}),{start:[4.6,-56],ronde:[...BO,...BO,...B.slice(0,4)],ver:6.5,snel:3,rustig:1.25,mag:thuis});
 const worst=new Wezen('hond','Worst',W.hondPop(),{hond:true,start:[-8.6,-11],ronde:[[-9,-8],[-2,-12],[6,-10],[0,-18],[-12,0],[10.5,-2]],ver:6,snel:3.4,mag:(x,z)=>z>-20&&z<9&&x>-14&&x<14&&!(x>-8.2&&x<8.2&&z>-6.2&&z<6.2)});
-const schim=new Wezen('schim','De Schaduwman',W.schimPop(),{schim:true,start:[-47,-3.4],ronde:[[-49,3],[-53,1.4],[-45,4],[-52,-4.4],[-46,-1.4],[-47,-4.4]],ver:7,snel:2.9,rustig:1.1,mag:(x,z)=>x>-55.2&&x<-42.8&&z>-6.2&&z<6.1});
+const schim=new Wezen('schim','De Schaduwman',W.mens({huid:'#cdbbb0',jas:'#24232c',trui:'#3a3a42',knoop:'#6d6a60',lang2:1,broek:'#15151b',haar:'#17151a',kapsel:'kort',stoppel:.6,boos:1,oog:'#9fb4bd',hoed:'#1a1920',sjaal:'#5a1f2a',handschoen:'#0f0f13',schoen:'#0f0d0e',lang:1.09,neus:1.12}),{schim:true,start:[-47,-3.4],ronde:[[-49,3],[-53,1.4],[-45,4],[-52,-4.4],[-46,-1.4],[-47,-4.4]],ver:7,snel:2.9,rustig:1.1,mag:(x,z)=>x>-55.2&&x<-42.8&&z>-6.2&&z<6.1});
 const mensen=[papa,mama],wezens=[...mensen,schim,worst];
 // vrienden die blijven staan
-const vast=[['oma',{jas:'#8a5f9a',broek:'#e9c9a8',haar:'#e6e2ea',kapsel:'knot',rok:1,bril:1,kraag:'#fff',mouw:1,lang:.9},.4],['juf',{jas:'#2f7f86',broek:'#3a3048',haar:'#c98a3a',kapsel:'knot',kraag:'#f2c14e',mouw:1,lang:.98},.2],['sem',{jas:'#e2463c',broek:'#33406f',haar:'#1f1a2a',kapsel:'warrig',kop:1.18,huid:'#a8714a',lang:.76},.3]].map(([id,t,h])=>{const p=W.mens(t);p.r.scale.setScalar(p.basis);p.o.position.set(plekken[id].x,0,plekken[id].z);p.o.rotation.y=h;S.add(p.o);return p;});
+const vast=[['oma',{vrouw:1,open:1,jas:'#8d7aa0',trui:'#efe6da',rok:'#4d4a63',kous:'#b98f78',broek:'#4d4a63',haar:'#cfcbd0',wenk:'#a09a9c',kapsel:'knot',bril:1,schoen:'#4a3a3a',lang:.9,huid:'#e2b59c'},.4],['juf',{vrouw:1,jas:'#2f6f74',trui:'#f3ece0',broek:'#2c2f42',haar:'#b07a3e',wenk:'#7d5429',kapsel:'staart',oog:'#4c7f86',schoen:'#33262a',lang:.97,huid:'#e3b094'},.2],['sem',{jong:1,trui:'#b8392f',hoodie:1,broek:'#3a3f52',haar:'#17120f',kapsel:'krul',kopmaat:1.3,huid:'#8a5636',oog:'#3a2416',lip:'#7a3a34',schoen:'#e9e4da',zool:'#e9e4da',veter:'#33425f',lang:.78},.3]].map(([id,t,h])=>{const p=W.mens(t);p.r.scale.setScalar(p.basis);p.o.position.set(plekken[id].x,0,plekken[id].z);p.o.rotation.y=h;S.add(p.o);return p;});
 const licht=['licht1','licht2','licht3'].map(id=>{const l=W.lumoPop();l.scale.setScalar(.8);l.position.set(plekken[id].x,.95,plekken[id].z);S.add(l);l.id2=id;return l;});
 
 // ── Deuren ──
@@ -205,8 +207,8 @@ function rijTik(dt){const a=auto,T=bew.m.snel?17:11;a.v+=inv.y*(a.v*inv.y<0?16:7
  a.x=klem(a.x,-69,69);a.z=klem(a.z,-23,107);sp.x=a.x;sp.z=a.z;sp.h=a.h;sp.snel=abs(a.v);sp.onder=false;camY+=hoekV(camY,a.h+PI)*min(1,dt*(kijk?0:2.6));G.motor(a.v);
  for(const w of a.r){w.rotation.x+=a.v*dt/.31;}}
 function tekenJij(dt){const g=sp.auto,fp=!bew.boven&&!g;jij.o.visible=!fp;const m=bew.m.maat.jij*jij.basis;auto.o.position.set(auto.x,0,auto.z);auto.o.rotation.set(0,auto.h,-auto.stuur*auto.v*.004);if(fp)return;
- jij.r.scale.setScalar(m*(g?min(1,1/bew.m.maat.jij)*klem(bew.m.maat.jij,.5,1.3):1));if(g){jij.o.position.set(auto.x-sin(auto.h)*.28,.12,auto.z-cos(auto.h)*.28);jij.o.rotation.y=auto.h;beweeg(jij,0,dt,bew.m.dik.jij);jij.b1.rotation.x=jij.b2.rotation.x=-1.5;jij.a1.rotation.x=jij.a2.rotation.x=-1.2;jij.lijf.rotation.x=0;jij.r.scale.y=jij.r.scale.x;return;}
- jij.o.position.set(sp.x,0,sp.z);jij.o.rotation.y=sp.h;beweeg(jij,sp.snel,dt,bew.m.dik.jij);const b=sp.onder?.42:sp.buk?.62:1;jij.r.scale.y+=(m*b-jij.r.scale.y);if(sp.buk)jij.lijf.rotation.x=.4;}
+ jij.r.scale.setScalar(m*(g?min(1,1/bew.m.maat.jij)*klem(bew.m.maat.jij,.5,1.3):1));if(g){jij.zit=1;jij.kruip=0;jij.o.position.set(auto.x-sin(auto.h)*.28,.02,auto.z-cos(auto.h)*.28);jij.o.rotation.y=auto.h;beweeg(jij,0,dt,bew.m.dik.jij);return;}
+ jij.o.position.set(sp.x,0,sp.z);jij.o.rotation.y=sp.h;jij.zit=0;jij.kruip=(jij.kruip||0)+((sp.buk?1:0)-(jij.kruip||0))*min(1,dt*10);jij.r.scale.y=m*(sp.onder?.62:1);beweeg(jij,sp.snel,dt,bew.m.dik.jij);}
 let oog=1.2;
 function camera(dt){if(!begonnen){const t=tijd*.07+.4;cam.fov=cam.aspect<1?64:50;cam.position.set(sin(t)*24,9+sin(t*.7)*2,cos(t)*24+2);cam.lookAt(0,2.6,0);cam.updateProjectionMatrix();U.snij.value=0;return;}
  const m=bew.m.maat.jij,smal=cam.aspect<1;let f;U.voet.value.set(sp.x,0,sp.z);
@@ -222,7 +224,7 @@ function lichtTik(dt){const cx=begonnen?sp.x:0,cz=begonnen?sp.z:0,zn=begonnen?zo
  const L=lampen.map(l=>({l,d:hypot(l.x-cx,l.z-cz)+(l.G&&(!hier||hier.g!==l.G)?(begonnen&&l.G.binnenG.visible?3:99):0)})).filter(q=>q.d<15).sort((a,b)=>a.d-b.d);bol.forEach((b,i)=>{const q=L[i];if(!q){b.intensity=0;return;}b.position.set(q.l.x,q.l.y,q.l.z);b.color.set(q.l.k);b.intensity=q.l.i*klem((15-q.d)/7,0,1)*(1-dagS*.6);});lumoL.intensity=(sp.auto?9:3)*(1-dagS*.6)*(begonnen?1:0);
  const Z={boven:'boven',zolder:'zolder'};for(const g of W.gebouwen){const bz=Z[g.naam]||'buiten',z=bz===zn,in1=hier&&hier.g===g,bij=cx>g.x0-7&&cx<g.x1+7&&cz>g.z0-7&&cz<g.z1+7;g.groep.visible=z;g.binnenG.visible=z&&(in1||(begonnen&&bij&&bz==='buiten'));g.plafondG.visible=in1&&!bew.boven||(!!g.dak&&!in1);if(g.dak)g.dak.visible=z&&!in1;}
  W.buitenG.visible=zn==='buiten';auto.o.visible=zn==='buiten';for(const l of licht){l.visible=zn==='buiten'&&!st.lichtjes.includes(l.id2)&&hier&&hier.g.naam==='schim';l.position.y=1.15+sin(tijd*2+l.position.x)*.08;l.rotation.y=tijd;}
- vast.forEach((p,i)=>{p.o.visible=!!hier&&hier.g===[W.G.oma,W.G.school,W.G.sem][i];if(p.o.visible){beweeg(p,0,dt,0);const h=Math.atan2(sp.x-p.o.position.x,sp.z-p.o.position.z);p.o.rotation.y+=klem(hoekV(p.o.rotation.y,h),-2*dt,2*dt);p.a2.rotation.x=hypot(sp.x-p.o.position.x,sp.z-p.o.position.z)<4?-2.5+sin(tijd*7)*.25:0;p.a2.rotation.z=p.a2.rotation.x?.35:0;}});}
+ vast.forEach((p,i)=>{p.o.visible=!!hier&&hier.g===[W.G.oma,W.G.school,W.G.sem][i];if(p.o.visible){beweeg(p,0,dt,0);const h=Math.atan2(sp.x-p.o.position.x,sp.z-p.o.position.z);p.o.rotation.y+=klem(hoekV(p.o.rotation.y,h),-2*dt,2*dt);if(hypot(sp.x-p.o.position.x,sp.z-p.o.position.z)<4&&tijd%7<2.4){p.a2.rotation.x=-.35;p.a2.rotation.z=1.15;p.e2.rotation.set(-.2,0,1.35+sin(tijd*8)*.28);}else p.e2.rotation.z=0;}});}
 
 // ── Scherm ──
 const zetT=(e,t)=>{e=$(e);if(e.textContent!==t)e.textContent=t;};let doelPijl=0;
