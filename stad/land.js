@@ -1,4 +1,4 @@
-// 🗺️ Blaze Runners: het grote eiland rond de stad. Hoogtes, wegen, wijken, natuur, kaart en route.
+// 🗺️ Blaze Karts: het grote eiland rond de stad. Hoogtes, wegen, wijken, natuur, kaart en route.
 window.BlazeLand=function(K){'use strict';
 const {THREE,S,TEL,Bouw}=K,{PI,sin,cos,abs,min,max,hypot,floor,imul}=Math;
 const P=64,NA=62,NB=74,A0=-27,B0=-33,ZEE=-1.4,X=i=>(i-4)*P,BX=a=>(a-3.5)*P;
