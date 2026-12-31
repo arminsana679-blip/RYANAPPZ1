@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Armin's Stad</title>
-<meta name="claude:search" content="Armin's Stad, een eigen 3D-stadsspel met auto's, missies en verfblasters. Opent met een code.">
+<title>Blaze Runners</title>
+<meta name="claude:search" content="Blaze Runners, een eigen 3D-stadsspel met Ryan, Lina, auto's, missies en verfblasters. Opent met een code.">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <style>
 :root{color-scheme:dark;--blauw:#123a6b;--diep:#0b2445;--oranje:#ff8a1f;--room:#fff6e6;--mint:#37d6a4}
@@ -15,7 +15,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .laag.aan{display:flex}
 .laag>div{margin:auto;width:min(420px,100%);text-align:center}
 #slot{background:linear-gradient(180deg,#123a6b 0,#0b2445 100%)}
-#menu,#winkel{background:#0b2445d9}
+#menu,#winkel{background:#0b2445d9}#af{background:#5a1230e6}
 #menu{align-items:flex-end}
 h1{margin:0;font-size:clamp(38px,11vw,58px);line-height:1;font-weight:900;color:var(--room);text-shadow:0 4px 0 #0008}
 h1 em{font-style:normal;color:var(--oranje)}
@@ -56,6 +56,9 @@ p{margin:8px 0 14px;color:#d5e2f5;font-weight:600}
 #stok i{position:absolute;left:33px;top:33px;width:52px;height:52px;border-radius:50%;background:#fff6e6d9}
 #toetsHulp{position:absolute;left:14px;bottom:12px;font-size:14px;background:#0b2445c0;padding:8px 12px;border-radius:12px;display:none}
 #snel{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:228px;font-size:22px;text-shadow:0 2px 3px #000b;display:none}
+#wiel{position:absolute;left:0;right:0;bottom:38%;display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px}#wiel button{width:92px;height:88px;border-radius:18px;background:#0b2445e0;border:3px solid #fff6e655;font-size:32px;line-height:1.1;padding:4px}#wiel small{display:block;font-size:12px;margin-top:4px}#wiel .op{background:var(--oranje);color:#2a1300;border-color:#fff}
+#padHulp{position:absolute;left:14px;bottom:12px;max-width:min(560px,70vw);font-size:14px;background:#0b2445c0;padding:8px 12px;border-radius:12px;display:none}
+body.pad #toetsHulp,body.pad #knoppen{display:none!important}body.pad #padHulp{display:block}
 body.muis #stok{display:none}body.muis #toetsHulp{display:block}
 #kaartLaag{background:#0b2445e8;z-index:22}#kaartGroot{width:min(92vw,78vh);height:min(92vw,78vh);border-radius:18px;display:block;margin:0 auto}
 #kaartLaag>div{width:auto}
@@ -69,21 +72,24 @@ body.muis #stok{display:none}body.muis #toetsHulp{display:block}
 <div id="rand"></div>
 <div id="hud">
  <div id="linksboven"><canvas id="mini" width="224" height="224" role="button" aria-label="Grote kaart openen"></canvas><div id="leven" aria-label="Leven"><i></i></div></div>
- <div id="rechtsboven"><div class="bk"><span id="geld">🪙 0</span><button class="vk" id="kBel" aria-label="Bel je eigen auto">📱</button><button class="vk" id="kPauze" aria-label="Pauze">⏸</button></div><div id="sterren"></div><div id="pak"><i></i></div></div>
+ <div id="rechtsboven"><div class="bk"><span id="geld">€ 0</span><button class="vk" id="kFig" aria-label="Wissel tussen Ryan en Lina">👧</button><button class="vk" id="kBel" aria-label="Bel je eigen auto">📱</button><button class="vk" id="kPauze" aria-label="Pauze">⏸</button></div><div id="sterren"></div><div id="pak"><i></i></div></div>
  <div id="doel"><span id="doelTekst"></span></div>
  <div id="roep" role="status"></div>
  <div id="snel"></div>
+ <div id="wiel" role="group" aria-label="Kies je wapen"></div>
  <div id="stok"><i></i></div>
- <div id="toetsHulp">Pijltjes of WASD: lopen en rijden · E: auto in of uit · F: verfblaster · Q: andere blaster · Spatie: springen of handrem · M: kaart</div>
+ <div id="toetsHulp">Pijltjes of WASD: lopen en rijden · E: auto, winkel of huis in · F: verfblaster · Q: wapens · C: Ryan of Lina · Spatie: springen of handrem · M: kaart</div>
+ <div id="padHulp">🎮 ZR: schieten · L: wapens, pijltjes en B · Y: auto, winkel of huis in · A: gas of springen · ZL: achteruit · B: slippen · ▲: Ryan of Lina · ▼: bel je auto</div>
  <div id="knoppen"><button id="kAuto" aria-label="Auto in of uit">🚗<small>Instap</small></button><button id="kSpring" aria-label="Springen of handrem">⬆️<small>Spring</small></button><button id="kSchiet" aria-label="Verf schieten">🎨<small>Verf</small></button><button id="kWissel" aria-label="Andere blaster">🔄</button></div>
 </div>
 <div class="laag" id="kaartLaag"><div><canvas id="kaartGroot" width="1056" height="1056"></canvas><button class="groot" id="kaartDicht">Verder spelen</button></div></div>
-<div class="laag" id="menu"><div><h1>Armin's <em>Stad</em></h1><p id="menuTekst"></p>
+<div class="laag" id="menu"><div><h1>Blaze <em>Runners</em></h1><p id="menuTekst"></p>
  <button class="groot" id="kStart">Spelen</button>
- <div class="rij"><button class="stil" id="kWinkel">🛍️ Winkel</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
+ <div class="rij"><button class="stil" id="kWinkel">🎨 Blasters</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
  <button class="stil" id="kTerug">🏠 Terug naar de app</button></div></div>
-<div class="laag" id="winkel"><div><h2>🛍️ Winkel</h2><p id="winkelGeld"></p><div id="waren"></div><button class="groot" id="winkelDicht">Klaar</button></div></div>
-<div class="laag aan" id="slot"><div><h1>Armin's <em>Stad</em></h1><p>🔒 Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">🏠 Terug naar de app</button></div></div>
+<div class="laag" id="af"><div><h1>Af!</h1><p id="afTekst"></p><button class="groot" id="kOpnieuw">Opnieuw beginnen</button></div></div>
+<div class="laag" id="winkel"><div><h2 id="winkelKop">🛍️ Winkel</h2><p id="winkelGeld"></p><div id="waren"></div><button class="groot" id="winkelDicht">Klaar</button></div></div>
+<div class="laag aan" id="slot"><div><h1>Blaze <em>Runners</em></h1><p>🔒 Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">🏠 Terug naar de app</button></div></div>
 <script src="stad/three.min.js"></script>
 <script src="stad/stad.js"></script>
 </body></html>
