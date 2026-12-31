@@ -68,33 +68,39 @@ body.muis #stok{display:none}body.muis #toetsHulp{display:block}
 @media(max-height:480px){#knoppen{bottom:12px}#snel{bottom:auto;top:150px}#menu h1{font-size:34px}#toetsen button{height:44px}#stippen{margin:8px 0 0}#roep{top:22%}}
 @media(prefers-reduced-motion:reduce){#sterren.knip{animation:none}}
 svg{width:1em;height:1em;display:block}.vk svg{width:24px;height:24px}#sterren svg{display:inline-block;width:22px;height:22px;color:#f3f1ea;filter:drop-shadow(0 1px 2px #000)}#knoppen svg{width:28px;height:28px;margin:auto}
+#sterren .uit{opacity:.25;font-style:normal;display:contents}#sterren .uit svg{opacity:.28;filter:none}
+#meter{position:absolute;left:50%;bottom:26%;width:min(70vw,360px);height:22px;margin-left:calc(min(70vw,360px)/-2);background:#0c0d10c0;border-radius:6px;overflow:hidden;display:none}#meter.aan{display:block}#meter i{position:absolute;top:0;bottom:0;background:#6fbf73}#meter b{position:absolute;top:0;bottom:0;width:4px;background:#fff}
+#sub{position:absolute;left:50%;transform:translateX(-50%);bottom:max(9%,24px);width:max-content;max-width:min(76vw,560px);background:#0c0d10cc;border-radius:6px;padding:9px 14px;font-size:16px;line-height:1.35;text-align:center;display:none}#sub b{color:#f2c24a}@media(max-width:640px){#sub{bottom:auto;top:26%;max-width:84vw}}
+#telLaag{background:#0008;z-index:23}#tel{width:min(300px,84vw);height:min(600px,88vh);background:#0b0c0f;border:3px solid #2c2f36;border-radius:38px;padding:12px 14px 14px;display:flex;flex-direction:column;color:#f3f1ea;text-align:left;box-shadow:0 20px 60px #000a}#telTop{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:2px 12px 10px}#telIn{flex:1;overflow:auto;border-radius:24px;background:linear-gradient(170deg,var(--t1,#2a4a7a),var(--t2,#7a3a5c));padding:16px 14px}#telIn h2{margin:0 0 12px;font-size:22px}#telIn p{margin:0 0 12px;font-size:15px;line-height:1.4}.apps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 8px}.apps button{background:none;border:0;color:inherit;font:600 12.5px system-ui;display:grid;gap:6px;justify-items:center;padding:0;cursor:pointer}.apps span{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff}.apps svg{width:30px;height:30px}#telIn .rl{display:flex;width:100%;min-height:50px;justify-content:space-between;align-items:center;gap:10px;background:#0c0d1080;border:0;border-radius:12px;color:inherit;font:600 15px system-ui;padding:10px 14px;margin:0 0 8px;text-align:left;cursor:pointer}#telIn .rl small{opacity:.8;font-weight:500;white-space:nowrap}#telThuis{align-self:center;margin-top:12px;background:none;border:0;padding:8px 40px;cursor:pointer}#telThuis i{display:block;width:110px;height:5px;border-radius:3px;background:#f3f1ea}
 #menu .versie{font-size:13px;opacity:.6;margin:14px 0 0}#vlucht{position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff;text-shadow:0 2px 14px #000a;pointer-events:none;display:none;z-index:6}#vluchtNaam{font-size:clamp(34px,8vw,76px);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;line-height:1}#vlucht small{display:block;margin-top:12px;font-size:15px;opacity:.85}.vlucht #vlucht{display:block}.vlucht #hud{visibility:hidden}</style></head><body>
 <canvas id="wereld" aria-label="Het spel"></canvas>
 <div id="rand"></div>
 <div id="vlucht"><div id="vluchtNaam"></div><small>Tik om te beginnen</small></div>
 <div id="hud">
  <div id="linksboven"><canvas id="mini" width="224" height="224" role="button" aria-label="Grote kaart openen"></canvas><div id="leven" aria-label="Leven"><i></i></div></div>
- <div id="rechtsboven"><div class="bk"><span id="geld">€ 0</span><button class="vk" id="kFig" aria-label="Wissel tussen Ryan en Lina">👧</button><button class="vk" id="kBel" aria-label="Bel je eigen auto">📱</button><button class="vk" id="kPauze" aria-label="Pauze">⏸</button></div><div id="sterren"></div><div id="pak"><i></i></div></div>
+ <div id="rechtsboven"><div class="bk"><span id="geld">€ 0</span><button class="vk" id="kFig" aria-label="Wissel tussen Ryan en Lina">👧</button><button class="vk" id="kBel" aria-label="Telefoon">📱</button><button class="vk" id="kPauze" aria-label="Pauze">⏸</button></div><div id="sterren"></div><div id="pak"><i></i></div></div>
  <div id="doel"><span id="doelTekst"></span></div>
  <div id="roep" role="status"></div>
  <div id="snel"></div>
+ <div id="meter"><i></i><b></b></div><div id="sub" role="status"></div>
  <div id="wiel" role="group" aria-label="Kies je wapen"></div>
  <div id="stok"><i></i></div>
- <div id="toetsHulp">Pijltjes of WASD: lopen en rijden · E: auto, winkel of huis in · F: verfblaster · Q: wapens · C: Ryan of Lina · Spatie: springen of handrem · M: kaart</div>
- <div id="padHulp">ZR: schieten · L: wapens, pijltjes en B · Y: auto, winkel of huis in · A: gas of springen · ZL: achteruit · B: slippen · ▲: Ryan of Lina · ▼: bel je auto</div>
+ <div id="toetsHulp">Pijltjes of WASD: lopen en rijden · E: auto, winkel of huis in · F: verfblaster · Q: wapens · C: Ryan of Lina · Spatie: springen of handrem · M: kaart · T: telefoon</div>
+ <div id="padHulp">ZR: schieten · L: wapens, pijltjes en B · Y: auto, winkel of huis in · A: gas of springen · ZL: achteruit · B: slippen · ▲: Ryan of Lina · ▼: telefoon</div>
  <div id="knoppen"><button id="kAuto" aria-label="Auto in of uit">🚗<small>Instap</small></button><button id="kSpring" aria-label="Springen of handrem">⬆️<small>Spring</small></button><button id="kSchiet" aria-label="Verf schieten">🎨<small>Verf</small></button><button id="kWissel" aria-label="Andere blaster">🔄</button></div>
 </div>
 <div class="laag" id="kaartLaag"><div><div id="kaartVak"><canvas id="kaartGroot" width="1056" height="1056" aria-label="Kaart van het eiland"></canvas><div id="kaartZoom"><button id="kaartPlus" aria-label="Dichterbij">+</button><button id="kaartMin" aria-label="Verder weg">−</button></div></div><div id="kaartZij"><p id="kaartTekst" role="status"></p><div id="plaatsen"></div><div id="kaartOnder"><button class="groot" id="kaartDicht">Verder spelen</button><button class="stil" id="kaartWis">Wis route</button></div></div></div></div>
+<div class="laag" id="telLaag"><div id="tel"><div id="telTop"><span id="telKlok">12:00</span><span id="telNet">5G</span></div><div id="telIn"></div><button id="telThuis" aria-label="Terug"><i></i></button></div></div>
 <div class="laag" id="menu"><div><h1>Blaze <em>Runners</em></h1><p id="menuTekst"></p>
  <button class="groot" id="kStart">Spelen</button>
  <div class="rij"><button class="stil" id="kWinkel">Verfgeweren</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
- <button class="stil" id="kTerug">Terug naar de app</button><p class="versie">Versie 215</p></div></div>
+ <button class="stil" id="kTerug">Terug naar de app</button><p class="versie">Versie 216</p></div></div>
 <div class="laag" id="af"><div><h1>Af!</h1><p id="afTekst"></p><button class="groot" id="kOpnieuw">Opnieuw beginnen</button></div></div>
 <div class="laag" id="winkel"><div><h2 id="winkelKop">🛍️ Winkel</h2><p id="winkelGeld"></p><div id="waren"></div><button class="groot" id="winkelDicht">Klaar</button></div></div>
 <div class="laag aan" id="slot"><div><h1>Blaze <em>Runners</em></h1><p>Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">Terug naar de app</button></div></div>
-<script src="stad/three.min.js?v=215"></script>
-<script src="stad/mensen.js?v=215"></script>
-<script src="stad/land.js?v=215"></script>
-<script src="stad/voertuig.js?v=215"></script>
-<script src="stad/stad.js?v=215"></script>
+<script src="stad/three.min.js?v=216"></script>
+<script src="stad/mensen.js?v=216"></script>
+<script src="stad/land.js?v=216"></script>
+<script src="stad/voertuig.js?v=216"></script>
+<script src="stad/stad.js?v=216"></script>
 </body></html>
