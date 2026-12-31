@@ -27,3 +27,5 @@ SOFTWARE.
 stad/gras.webp en de takjes met blad in stad/blad.webp komen uit EZ-Tree (MIT-licentie, Copyright (c) 2024 Daniel Greenheck,
 https://github.com/dgreenheck/ez-tree), aangepast voor dit spel. Het palmblad is zelf getekend. De MIT-tekst hierboven geldt ook hiervoor.
 stad/korrel.webp is gemaakt uit CC0-foto's van Poly Haven (forrest_ground_03, sandstone_cracks, bark_brown_02).
+
+man-relief.webp en vrouw-relief.webp: reliefkaarten uit dezelfde Microsoft Rocketbox-bibliotheek (MIT), verkleind.
