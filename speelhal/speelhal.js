@@ -59,8 +59,8 @@ const SPELLEN=[
 const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','subway','brawl','minecraft','10128407','escapedog','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
-  {z:/sub ?way|surfers/i,k:'subway',n:'Subway Surfers',foto:'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=600,height=600,fit=cover,f=png/51546e43d8d4e544f5a4fa0341d958d3/subway-surfers-logo.png',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen. Met de knop speel je het daar. Op een computer opent dat in een venster boven de app.'},
-  {z:/brawl/i,k:'brawl',n:'Brawl Stars',foto:'https://supercell.com/_next/static/media/games_thumbnail_brawlstars.59dcf516.jpg',l:'Alleen op telefoon en tablet',arena:1,u:'https://supercell.com/en/games/brawlstars/',b:'Brawl Stars bestaat alleen als app voor telefoon en tablet. Wil je nu spelen? Knal Arena zit wel in deze app en lijkt erop.'}
+  {z:/sub ?way|surfers/i,k:'subway',n:'Subway Surfers',foto:'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=600,height=600,fit=cover,f=png/51546e43d8d4e544f5a4fa0341d958d3/subway-surfers-logo.png',u:'https://poki.com/nl/g/subway-surfers',b:'Subway Surfers is nu open op Poki, in een nieuw venster of tabblad. Zie je niets? Druk dan op de knop.'},
+  {z:/brawl/i,k:'brawl',n:'Brawl Stars',foto:'https://supercell.com/_next/static/media/games_thumbnail_brawlstars.59dcf516.jpg',l:'Alleen op telefoon en tablet',arena:1,android:'https://play.google.com/store/apps/details?id=com.supercell.brawlstars',ios:'https://apps.apple.com/app/id1229016807',u:'https://supercell.com/en/games/brawlstars/',b:'Brawl Stars bestaat alleen als app voor telefoon en tablet. Wil je nu spelen? Knal Arena zit wel in deze app en lijkt erop.'}
 ].map(x=>Object.assign(x,{echt:1}));
 const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
 let vak=null,nu=null,weghalen=false;
@@ -321,7 +321,9 @@ function toevoegen(t){
   if(ECHT)nakijken(s).then(mag=>{const x=mijn().find(y=>y.u===s.u);if(x&&gevonden&&gevonden.l[0]===s){gevonden.l[0]=x;toon();}if(!mag)zeg(naam+' mag van '+(cg?'CrazyGames':site(s.u))+' niet in een andere app. Zoek een spel dat wel in de app speelt.');}).catch(()=>{});
 }
 function speel(s){
-  if(s.echt)return bericht(s.n,s.b,'Open '+s.n,s.u,s.arena);
+  if(s.echt){ // Subway Surfers gaat bij de eerste klik meteen open; Brawl Stars gaat op een telefoon naar de winkel met de app
+    const tel=navigator.userAgent,u=s.arena?(/Android/i.test(tel)?s.android:/iPhone|iPad/i.test(tel)?s.ios:s.u):s.u;
+    bericht(s.n,s.b,'Open '+s.n,u,s.arena);if(!s.arena)buiten(u);return;}
   if(!s.nee)zet('la_speelhal_laatst',[{n:s.n,u:s.u,foto:s.foto,m:s.m,s:s.s,t:s.t}].concat(laatst().filter(x=>x.u!==s.u)).slice(0,20));
   if(!ECHT)return bericht(s.n,'Dit is het voorbeeld van je app. Hier is geen internet, dus spelen kan alleen in de echte app.','Open de echte app','https://ryanappz1.vercel.app');
   if(s.nee||(isCG(s.u)&&!speelLink(s.u))){const w=isCG(s.u)?'CrazyGames':site(s.u);
@@ -334,9 +336,19 @@ function speel(s){
 }
 function bericht(naam,tekst,knop,u,arena){
   $('shNaam').textContent=naam;$('shSpeler').style.display='flex';
-  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p>'+(arena?'<button id="shArena" style="margin:0 0 12px">Speel Knal Arena</button><br>':'')+'<button id="shToch">'+esc(knop)+'</button></div>';
+  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p>'+(arena?'<button id="shArena" style="margin:0 0 12px">Speel Knal Arena</button><br>':'')+'<a id="shToch" href="'+esc(u)+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#26262b;color:#fff;font-size:15px;text-decoration:none">'+esc(knop)+'</a></div>';
   if(arena)$('shArena').onclick=()=>{stop();vak.style.display='none';arenaOpen();};
-  $('shToch').onclick=()=>window.komeetVenster?komeetVenster(u):window.open(u,'_blank','noopener');
+  $('shToch').onclick=e=>{if(buiten(u))e.preventDefault();}; // lukt het venster niet, dan opent de gewone link
+}
+// Opent een website buiten de app: op een computer in een venster erboven, op een telefoon in een tabblad. Geeft false als de browser het tegenhoudt
+function buiten(u){
+  let o='';
+  if(matchMedia('(min-width:900px) and (pointer:fine)').matches){
+    const b=Math.min(1100,screen.availWidth-120),h=Math.min(760,screen.availHeight-120);
+    o='popup,width='+b+',height='+h+',left='+Math.round((screen.availWidth-b)/2)+',top='+Math.round((screen.availHeight-h)/2);}
+  const w=window.open('about:blank','_blank',o);if(!w)return false;
+  try{w.opener=null;w.location.replace(u);}catch(e){}
+  return true;
 }
 function stop(){nu=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('shVak').innerHTML='';$('shSpeler').style.display='none';}
 window.speelhalOpen=function(){if(!vak)maak();vak.style.display='block';naar(ik()||gast?'start':'inlog');};
