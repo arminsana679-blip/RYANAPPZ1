@@ -1,0 +1,5 @@
+Auto in Blaze Runners
+Gemaakt van "Car Concept" door Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH.
+Licentie: Creative Commons Naamsvermelding 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Bron: https://github.com/KhronosGroup/glTF-Sample-Assets (Models/CarConcept)
+Aangepast: kleiner gemaakt, andere kleuren en verhoudingen, zonder logo's en kentekenplaat.
