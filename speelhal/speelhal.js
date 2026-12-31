@@ -77,6 +77,7 @@ const site=u=>{try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){ret
 // Vraagt of een spel in de app mag en haalt de foto op. Er opent nooit vanzelf een andere website: mag het niet (nee), dan zegt de app dat zelf
 async function nakijken(s){
   const d=await fetch('/api/web?kan='+encodeURIComponent(s.u)+'&foto=1').then(r=>r.json()),mag=d.inApp!==false||(isCG(s.u)&&d.zeker===false);
+  if(!mag&&isCG(s.u)){zet('la_speelhal_eigen',mijn().filter(y=>y.u!==s.u));zet('la_speelhal_laatst',laatst().filter(y=>y.u!==s.u));if(scherm==='profiel')toon();return false;}
   const l=mijn(),x=l.find(y=>y.u===s.u);
   if(x){x.nee=!mag;delete x.apart;if(/^https:\/\//.test(d.foto||''))x.foto=d.foto;if(d.zeker!==false)x.ok=2;zet('la_speelhal_eigen',l);if(scherm==='profiel')toon();}
   return mag;
@@ -89,7 +90,7 @@ function oudeOmzetten(){
     if(s.apart){anders=true;delete s.apart;if(!isCG(s.u))s.nee=true;}
     if(uit.some(y=>y.u===s.u))anders=true;else uit.push(s);});
   if(anders)zet('la_speelhal_eigen',uit);
-  if(ECHT)uit.filter(s=>s.ok!==2||speelLink(s.u)).forEach(s=>nakijken(s).catch(()=>{}));
+  if(ECHT)uit.filter(s=>s.ok!==2||speelLink(s.u)).concat(laatst().filter(s=>isCG(s.u)&&!SPELLEN.concat(uit).some(y=>y.u===s.u))).forEach(s=>nakijken(s).catch(()=>{}));
 }
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -101,7 +102,9 @@ const ik=()=>{if(gast)return null;const p=profielen(),x=Object.prototype.hasOwnP
 const lees=k=>{const p=ik(),l=p?ruw(k+'__'+p.mail,[]):geheugen[k];return Array.isArray(l)?l:[];};
 const zet=(k,l)=>{const p=ik();if(p)return zetRuw(k+'__'+p.mail,l);geheugen[k]=l;return true;};
 let scherm='start',mailNieuw='',gevonden=null,zoekNr=0;
-const mijn=()=>lees('la_speelhal_eigen').filter(s=>s&&/^https?:\/\//i.test(s.u));
+// Weg: spellen die in de app "geen toegang" geven, ook als ze nog in een oud profiel staan (gemeten in echte Chrome)
+const WEG=/play-games\.com|playhop\.|yandex\.|miniplay\.com|schoolboy-escape-3|vlogger/i;
+const mijn=()=>lees('la_speelhal_eigen').filter(s=>s&&/^https?:\/\//i.test(s.u)&&!WEG.test(s.u)&&!(s.nee&&isCG(s.u)));
 
 function maak(){
   const st=document.createElement('style');
@@ -189,7 +192,7 @@ function maak(){
     const s=alle().find(x=>x.u===b.dataset.u);if(s)speel(s);};
 }
 // Laatst gespeeld: hele spellen, zodat ook een gezocht spel terugkomt (vroeger stond er alleen het adres)
-const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n);
+const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n&&!WEG.test(s.u)&&!(s.nee&&isCG(s.u)));
 const alle=()=>mijn().concat(SPELLEN,ECHTE,gevonden?gevonden.l:[],laatst());
 const isLink=t=>/https?:\/\/\S+/i.test(t)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);
 function naar(x){scherm=x;if(x==='profiel')oudeOmzetten();weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;}
@@ -311,6 +314,7 @@ function toevoegen(t){
   const cg=speelLink(u.href);
   if(isCG(u.href)&&!cg){zeg('Dit is nog geen spel. Klik op CrazyGames eerst op een spel en kopieer dan de link bovenin.');$('shIn').select();return;}
   if(cg)u=new URL(cg);
+  if(WEG.test(u.href)){zeg('Dit spel geeft in de app geen toegang. Zoek een ander spel, dat speelt wel in de app.');$('shIn').select();return;}
   const naam=m?'Scratch-spel '+m[1]:naamVan(u);
   const al=mijn().concat(SPELLEN).find(s=>s.u===u.href),laat=x=>{gevonden={q:x.n,p:0,l:[x],meer:false,bezig:false};zoekNr++;scherm='zoek';toon();};
   $('shIn').value='';
@@ -318,7 +322,7 @@ function toevoegen(t){
   const s={n:naam,u:u.href},l=mijn();l.unshift(s);
   if(!zet('la_speelhal_eigen',l)){zeg('Bewaren lukt niet op dit apparaat.');return;}
   laat(s);zeg('✓ '+naam+(ik()?' is opgeslagen. Je vindt het terug in je profiel.':' staat klaar. Log in als je het wilt opslaan.'));
-  if(ECHT)nakijken(s).then(mag=>{const x=mijn().find(y=>y.u===s.u);if(x&&gevonden&&gevonden.l[0]===s){gevonden.l[0]=x;toon();}if(!mag)zeg(naam+' mag van '+(cg?'CrazyGames':site(s.u))+' niet in een andere app. Zoek een spel dat wel in de app speelt.');}).catch(()=>{});
+  if(ECHT)nakijken(s).then(mag=>{const x=mijn().find(y=>y.u===s.u);if(gevonden&&gevonden.l[0]===s){gevonden.l=x?[x]:[];toon();}if(!mag)zeg(naam+' mag van '+(cg?'CrazyGames':site(s.u))+' niet in een andere app. Zoek een spel dat wel in de app speelt.');}).catch(()=>{});
 }
 function speel(s){
   if(s.echt){ // Subway Surfers gaat bij de eerste klik meteen open; Brawl Stars gaat op een telefoon naar de winkel met de app
