@@ -1,6 +1,6 @@
 // ── 🕹️ Speelhal: bestaande gratis spellen spelen in de app (Home > Spelen) ──
 // Alleen spellen waarvan de makers toestaan dat ze in een andere website laden (gemeten met een echte browser, 2026-12-30).
-// Startscherm: 10 spellen (START). De rest vind je met zoeken: eerst de eigen lijst, dan echte spellen van CrazyGames via api/games.js (geen namaak van Scratch: dat wil de gebruiker niet).
+// Startscherm: 38 spellen (START). De rest vind je met zoeken: eerst de eigen lijst, dan echte spellen van CrazyGames via api/games.js (geen namaak van Scratch: dat wil de gebruiker niet).
 // Inloggen is een profiel op dit apparaat (la_speelhal_profielen): e-mail + naam, nooit een wachtwoord. De e-mail gaat alleen naar api/mailcode.js om een code te sturen.
 // Per profiel bewaard: la_speelhal_eigen__<e-mail> (geplakte links) en la_speelhal_laatst__<e-mail>. Een gast bewaart niets.
 (function(){
@@ -56,12 +56,10 @@ const SPELLEN=[
   {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
   {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','subway','brawl','minecraft','10128407','escapedog','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
-// Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
-const ECHTE=[
-  {z:/sub ?way|surfers/i,k:'subway',n:'Subway Surfers',foto:'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=600,height=600,fit=cover,f=png/51546e43d8d4e544f5a4fa0341d958d3/subway-surfers-logo.png',u:'https://poki.com/nl/g/subway-surfers',b:'Subway Surfers is nu open op Poki, in een nieuw venster of tabblad. Zie je niets? Druk dan op de knop.'},
-  {z:/brawl/i,k:'brawl',n:'Brawl Stars',foto:'https://supercell.com/_next/static/media/games_thumbnail_brawlstars.59dcf516.jpg',l:'Alleen op telefoon en tablet',arena:1,android:'https://play.google.com/store/apps/details?id=com.supercell.brawlstars',ios:'https://apps.apple.com/app/id1229016807',u:'https://supercell.com/en/games/brawlstars/',b:'Brawl Stars bestaat alleen als app voor telefoon en tablet. Wil je nu spelen? Knal Arena zit wel in deze app en lijkt erop.'}
-].map(x=>Object.assign(x,{echt:1}));
+// De eerste vier zijn de echte Schoolboy-spellen; samen 38. De andere zeven van de lijst vind je met zoeken
+const NIET_VOORAAN=['428510300','1380568052','11710850','538900996','714983063','12785898','91723110'];
+const VOOR=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','minecraft','10128407','escapedog','stickschool','school3d','schoolhide'];
+const START=VOOR.concat(SPELLEN.map(s=>s.k).filter(k=>!VOOR.includes(k)&&!NIET_VOORAAN.includes(k)));
 const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
 let vak=null,nu=null,weghalen=false;
 // CrazyGames biedt zelf een speel-link (/embed/) aan voor andere websites; de gewone spelpagina weigert dat
@@ -193,7 +191,7 @@ function maak(){
 }
 // Laatst gespeeld: hele spellen, zodat ook een gezocht spel terugkomt (vroeger stond er alleen het adres)
 const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n&&!WEG.test(s.u)&&!(s.nee&&isCG(s.u)));
-const alle=()=>mijn().concat(SPELLEN,ECHTE,gevonden?gevonden.l:[],laatst());
+const alle=()=>mijn().concat(SPELLEN,gevonden?gevonden.l:[],laatst());
 const isLink=t=>/https?:\/\/\S+/i.test(t)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);
 function naar(x){scherm=x;if(x==='profiel')oudeOmzetten();weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;}
 // Inloggen met een code per e-mail (api/mailcode.js). Zolang de maildienst nog niet is ingesteld, gaat het zonder code verder.
@@ -241,13 +239,11 @@ async function zoek(q,p){
   p=p||0;const nr=++zoekNr,w=q.toLowerCase().split(/\s+/).filter(x=>x&&!/^(spel|spellen|spelletjes?|games?)$/.test(x));
   // 'school boy' vindt ook 'Schoolboy'
   const eigen=mijn().concat(SPELLEN).filter(s=>{const t=(s.n+' '+(s.g||'')+' '+(s.z||'')).toLowerCase();return w.length&&(w.every(x=>t.includes(x))||t.replace(/[^a-z0-9]/g,'').includes(w.join('')));});
-  const echt=ECHTE.filter(x=>x.z.test(q));
-  if(!p){gevonden={q,p:0,l:echt.concat(eigen),meer:false,bezig:true};scherm='zoek';}else gevonden.bezig=true;
+  if(!p){gevonden={q,p:0,l:eigen,meer:false,bezig:true};scherm='zoek';}else gevonden.bezig=true;
   $('shMeld').textContent='';
   toon();if(!p)vak.scrollTop=0;
   try{
     if(!ECHT)throw 0;
-    if(!p)echt.filter(x=>!x.foto).forEach(x=>fetch('/api/web?kan='+encodeURIComponent(x.u)+'&foto=1').then(r=>r.json()).then(d=>{if(/^https:\/\//.test(d.foto||'')){x.foto=d.foto;if(nr===zoekNr)toon();}}).catch(()=>{}));
     const d=await fetch('/api/games?q='+encodeURIComponent(q)+'&p='+p).then(r=>{if(!r.ok)throw 0;return r.json();});
     if(nr!==zoekNr)return;
     const er=new Set(gevonden.l.map(s=>s.u));
@@ -258,7 +254,7 @@ async function zoek(q,p){
 function tegel(s,weg){
   return '<div class="sh-spel"><button data-u="'+esc(s.u)+'"><span class="sh-plaat" style="background:'+KLEUREN[s.n.length%KLEUREN.length]+'"><span aria-hidden="true">🎮</span>'+
     (s.foto?'<img src="'+esc(s.foto)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span><span class="sh-naam">'+esc(s.n)+
-    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>'+(s.l||'Opent op eigen website')+'</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>Playgama</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
+    (s.nee?'<small>Mag niet in de app</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>Playgama</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
 }
 function toon(){
   const p=ik(),rij=(l,weg)=>'<div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>',deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2>'+rij(l,weg):'';
@@ -289,7 +285,7 @@ function toon(){
       (g.bezig?'<p>Even zoeken…</p>':g.fout?'<p>'+(ECHT?'Verder zoeken lukt nu niet. Probeer het zo nog een keer.':'Zoeken naar meer games werkt alleen in de echte app.')+'</p>':!g.l.length?'<p>Niets gevonden. Probeer een ander woord.</p>':'')+
       (g.meer&&!g.bezig&&!g.fout?'<button class="sh-pil" id="shMeer" style="margin-top:16px">Meer games</button>':'');
   }else{
-    h='<div style="margin-top:16px">'+rij(START.map(k=>SPELLEN.concat(ECHTE).find(s=>s.k===k)).filter(Boolean).slice(0,10))+'</div>'+
+    h='<div style="margin-top:16px">'+rij(START.map(k=>SPELLEN.find(s=>s.k===k)).filter(Boolean))+'</div>'+
     '<details id="shMakers"><summary>Wie maakte deze spellen?</summary><p>De spellen en foto\'s zijn van hun makers. Spellen van Scratch hebben de licentie <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.nl" target="_blank" rel="noopener">CC BY-SA 2.0</a>.</p><ul>'+
     SPELLEN.map(s=>'<li><a href="'+esc(s.s?'https://scratch.mit.edu/projects/'+s.s+'/':s.u)+'" target="_blank" rel="noopener">'+esc(s.n)+'</a>: '+esc(s.m)+(s.s?' (Scratch)':'')+'</li>').join('')+'</ul></details>';
   }
@@ -325,9 +321,6 @@ function toevoegen(t){
   if(ECHT)nakijken(s).then(mag=>{const x=mijn().find(y=>y.u===s.u);if(gevonden&&gevonden.l[0]===s){gevonden.l=x?[x]:[];toon();}if(!mag)zeg(naam+' mag van '+(cg?'CrazyGames':site(s.u))+' niet in een andere app. Zoek een spel dat wel in de app speelt.');}).catch(()=>{});
 }
 function speel(s){
-  if(s.echt){ // Subway Surfers gaat bij de eerste klik meteen open; Brawl Stars gaat op een telefoon naar de winkel met de app
-    const tel=navigator.userAgent,u=s.arena?(/Android/i.test(tel)?s.android:/iPhone|iPad/i.test(tel)?s.ios:s.u):s.u;
-    bericht(s.n,s.b,'Open '+s.n,u,s.arena);if(!s.arena)buiten(u);return;}
   if(!s.nee)zet('la_speelhal_laatst',[{n:s.n,u:s.u,foto:s.foto,m:s.m,s:s.s,t:s.t}].concat(laatst().filter(x=>x.u!==s.u)).slice(0,20));
   if(!ECHT)return bericht(s.n,'Dit is het voorbeeld van je app. Hier is geen internet, dus spelen kan alleen in de echte app.','Open de echte app','https://ryanappz1.vercel.app');
   if(s.nee||(isCG(s.u)&&!speelLink(s.u))){const w=isCG(s.u)?'CrazyGames':site(s.u);
@@ -338,10 +331,9 @@ function speel(s){
   $('shVak').innerHTML='<iframe src="'+esc(s.u)+'" title="'+esc(s.n)+'" sandbox="allow-scripts allow-same-origin allow-forms'+(isCG(s.u)||isPG(s.u)?'':' allow-popups')+' allow-modals allow-pointer-lock allow-orientation-lock" allow="autoplay *; fullscreen *; gamepad *" allowfullscreen></iframe>';
   const f=$('shVak').firstChild;f.onload=()=>{try{f.focus();}catch(e){}};
 }
-function bericht(naam,tekst,knop,u,arena){
+function bericht(naam,tekst,knop,u){
   $('shNaam').textContent=naam;$('shSpeler').style.display='flex';
-  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p>'+(arena?'<button id="shArena" style="margin:0 0 12px">Speel Knal Arena</button><br>':'')+'<a id="shToch" href="'+esc(u)+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#26262b;color:#fff;font-size:15px;text-decoration:none">'+esc(knop)+'</a></div>';
-  if(arena)$('shArena').onclick=()=>{stop();vak.style.display='none';arenaOpen();};
+  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p>'+'<a id="shToch" href="'+esc(u)+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#26262b;color:#fff;font-size:15px;text-decoration:none">'+esc(knop)+'</a></div>';
   $('shToch').onclick=e=>{if(buiten(u))e.preventDefault();}; // lukt het venster niet, dan opent de gewone link
 }
 // Opent een website buiten de app: op een computer in een venster erboven, op een telefoon in een tabblad. Geeft false als de browser het tegenhoudt
