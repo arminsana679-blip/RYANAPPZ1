@@ -1,4 +1,4 @@
-// 🚤 Blaze Runners: buggy, speedboot, moerasboot en watervliegtuig (eigen vormen)
+// 🚤 Blaze Karts: buggy, speedboot, moerasboot en watervliegtuig (eigen vormen)
 window.BlazeVoertuig=function(K){'use strict';
 const {THREE,Bouw,mat,rooster,dwars,wiel,LAK,MAT,GLAS}=K,{PI,sin,cos,abs,min,max,hypot}=Math;
 const V=(...a)=>new THREE.Vector3(...a);
