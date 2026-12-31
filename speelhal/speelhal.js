@@ -13,10 +13,10 @@ const SPELLEN=[
   {g:'Avontuur',n:'Schoolboy Escape 2',u:'https://playgama.com/export/game/schoolboy-escape-2',k:'schoolboy2',m:'Mirra Games',foto:'https://static.playgama.com/p-img/pg/schoolboy-escape-2/big_preview/ff5718a08a344b6d85e319632ec65366_og.jpg'},
   {g:'Avontuur',n:'Schoolboy Runaway: Room Escape',u:'https://playgama.com/export/game/schoolboy-runaway-room-escape',k:'schoolboyroom',m:'Pavel Divnenko',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-room-escape/big_preview/9b9e3fdc39c24965aa1545974fa64602_og.jpg'},
   {g:'Avontuur',n:'Schoolboy Runaway: Graveyard Escape',u:'https://playgama.com/export/game/schoolboy-runaway-graveyard-escape',k:'schoolboygraf',m:'Welwise Studio',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-graveyard-escape/big_preview/efbde01dcb0d4b7ebc06445e98705fab?width=1200'},
-  {g:'Avontuur',n:'Stickman Escape School',z:'schoolboy',u:'https://www.crazygames.com/embed/stickman-escape-school',k:'stickschool',m:'CrazyGames',foto:'https://imgs.crazygames.com/stickman-escape-school/20220802125849/stickman-escape-school-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
+  {g:'Avontuur',n:'Stickman Escape School',u:'https://www.crazygames.com/embed/stickman-escape-school',k:'stickschool',m:'CrazyGames',foto:'https://imgs.crazygames.com/stickman-escape-school/20220802125849/stickman-escape-school-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
   {g:'Avontuur',n:'Escape the Dog',u:'https://www.crazygames.com/embed/escape-the-dog',k:'escapedog',m:'CrazyGames',foto:'https://imgs.crazygames.com/escape-the-dog/20221007101154/escape-the-dog-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
-  {g:'Avontuur',n:'Escape from School 3D',z:'schoolboy',u:'https://playgama.com/export/game/escape-from-school-3d',k:'school3d',m:'SoloGames',foto:'https://static.playgama.com/p-img/pg/escape-from-school-3d/big-preview/f52db69e1adf4b3cb31dd7ae7736fd0f_og.jpg'},
-  {g:'Avontuur',n:'School Hide and Seek',z:'schoolboy verstoppertje',u:'https://playgama.com/export/game/school-hide-and-seek',k:'schoolhide',m:'Mike Bursin',foto:'https://static.playgama.com/p-img/pg/preview/1548edad9da94099989927b54ec35e9f_og.jpg'},
+  {g:'Avontuur',n:'Escape from School 3D',u:'https://playgama.com/export/game/escape-from-school-3d',k:'school3d',m:'SoloGames',foto:'https://static.playgama.com/p-img/pg/escape-from-school-3d/big-preview/f52db69e1adf4b3cb31dd7ae7736fd0f_og.jpg'},
+  {g:'Avontuur',n:'School Hide and Seek',z:'verstoppertje',u:'https://playgama.com/export/game/school-hide-and-seek',k:'schoolhide',m:'Mike Bursin',foto:'https://static.playgama.com/p-img/pg/preview/1548edad9da94099989927b54ec35e9f_og.jpg'},
   // Schoolboy Escape 3 en Escape from Vlogger weigeren elke andere website (gemeten 2026-12-31) en zijn op verzoek vervangen
   {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
   {g:'Bouwen',n:'Paper Minecraft',s:10128407,m:'griffpatch',t:1},
@@ -56,11 +56,11 @@ const SPELLEN=[
   {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
   {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','school3d','schoolhide','stickschool','minecraft','10128407','escapedog','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
+const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','subway','brawl','minecraft','10128407','escapedog','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
-  {z:/subway|surfers/i,n:'Subway Surfers',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen.'},
-  {z:/brawl ?stars/i,n:'Brawl Stars',u:'https://supercell.com/en/games/brawlstars/',b:'Brawl Stars is alleen een app voor telefoon en tablet.'}
+  {z:/sub ?way|surfers/i,k:'subway',n:'Subway Surfers',foto:'https://img.poki-cdn.com/cdn-cgi/image/q=78,scq=50,width=600,height=600,fit=cover,f=png/51546e43d8d4e544f5a4fa0341d958d3/subway-surfers-logo.png',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen. Met de knop speel je het daar. Op een computer opent dat in een venster boven de app.'},
+  {z:/brawl/i,k:'brawl',n:'Brawl Stars',foto:'https://supercell.com/_next/static/media/games_thumbnail_brawlstars.59dcf516.jpg',l:'Alleen op telefoon en tablet',arena:1,u:'https://supercell.com/en/games/brawlstars/',b:'Brawl Stars bestaat alleen als app voor telefoon en tablet. Wil je nu spelen? Knal Arena zit wel in deze app en lijkt erop.'}
 ].map(x=>Object.assign(x,{echt:1}));
 const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
 let vak=null,nu=null,weghalen=false;
@@ -190,7 +190,7 @@ function maak(){
 }
 // Laatst gespeeld: hele spellen, zodat ook een gezocht spel terugkomt (vroeger stond er alleen het adres)
 const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n);
-const alle=()=>mijn().concat(SPELLEN,gevonden?gevonden.l:[],laatst());
+const alle=()=>mijn().concat(SPELLEN,ECHTE,gevonden?gevonden.l:[],laatst());
 const isLink=t=>/https?:\/\/\S+/i.test(t)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);
 function naar(x){scherm=x;if(x==='profiel')oudeOmzetten();weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;}
 // Inloggen met een code per e-mail (api/mailcode.js). Zolang de maildienst nog niet is ingesteld, gaat het zonder code verder.
@@ -255,7 +255,7 @@ async function zoek(q,p){
 function tegel(s,weg){
   return '<div class="sh-spel"><button data-u="'+esc(s.u)+'"><span class="sh-plaat" style="background:'+KLEUREN[s.n.length%KLEUREN.length]+'"><span aria-hidden="true">🎮</span>'+
     (s.foto?'<img src="'+esc(s.foto)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'</span><span class="sh-naam">'+esc(s.n)+
-    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>Opent op eigen website</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>Playgama</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
+    (s.nee?'<small>Mag niet in de app</small>':s.echt?'<small>'+(s.l||'Opent op eigen website')+'</small>':isCG(s.u)?'<small>CrazyGames, 13+</small>':s.t?'<small>Met toetsenbord</small>':isPG(s.u)?'<small>Playgama</small>':s.s&&s.m?'<small>van '+esc(s.m)+'</small>':'')+'</span></button>'+(weg?'<button class="sh-weg" data-weg="'+esc(s.u)+'" aria-label="'+esc(s.n)+' weghalen"><i>✕</i></button>':'')+'</div>';
 }
 function toon(){
   const p=ik(),rij=(l,weg)=>'<div class="sh-rij">'+l.map(s=>tegel(s,weg)).join('')+'</div>',deel=(t,l,weg)=>l.length?'<h2>'+t+'</h2>'+rij(l,weg):'';
@@ -286,7 +286,7 @@ function toon(){
       (g.bezig?'<p>Even zoeken…</p>':g.fout?'<p>'+(ECHT?'Verder zoeken lukt nu niet. Probeer het zo nog een keer.':'Zoeken naar meer games werkt alleen in de echte app.')+'</p>':!g.l.length?'<p>Niets gevonden. Probeer een ander woord.</p>':'')+
       (g.meer&&!g.bezig&&!g.fout?'<button class="sh-pil" id="shMeer" style="margin-top:16px">Meer games</button>':'');
   }else{
-    h='<div style="margin-top:16px">'+rij(START.map(k=>SPELLEN.find(s=>s.k===k)).filter(Boolean).slice(0,10))+'</div>'+
+    h='<div style="margin-top:16px">'+rij(START.map(k=>SPELLEN.concat(ECHTE).find(s=>s.k===k)).filter(Boolean).slice(0,10))+'</div>'+
     '<details id="shMakers"><summary>Wie maakte deze spellen?</summary><p>De spellen en foto\'s zijn van hun makers. Spellen van Scratch hebben de licentie <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.nl" target="_blank" rel="noopener">CC BY-SA 2.0</a>.</p><ul>'+
     SPELLEN.map(s=>'<li><a href="'+esc(s.s?'https://scratch.mit.edu/projects/'+s.s+'/':s.u)+'" target="_blank" rel="noopener">'+esc(s.n)+'</a>: '+esc(s.m)+(s.s?' (Scratch)':'')+'</li>').join('')+'</ul></details>';
   }
@@ -321,7 +321,7 @@ function toevoegen(t){
   if(ECHT)nakijken(s).then(mag=>{const x=mijn().find(y=>y.u===s.u);if(x&&gevonden&&gevonden.l[0]===s){gevonden.l[0]=x;toon();}if(!mag)zeg(naam+' mag van '+(cg?'CrazyGames':site(s.u))+' niet in een andere app. Zoek een spel dat wel in de app speelt.');}).catch(()=>{});
 }
 function speel(s){
-  if(s.echt)return bericht(s.n,s.b,'Open '+s.n,s.u);
+  if(s.echt)return bericht(s.n,s.b,'Open '+s.n,s.u,s.arena);
   if(!s.nee)zet('la_speelhal_laatst',[{n:s.n,u:s.u,foto:s.foto,m:s.m,s:s.s,t:s.t}].concat(laatst().filter(x=>x.u!==s.u)).slice(0,20));
   if(!ECHT)return bericht(s.n,'Dit is het voorbeeld van je app. Hier is geen internet, dus spelen kan alleen in de echte app.','Open de echte app','https://ryanappz1.vercel.app');
   if(s.nee||(isCG(s.u)&&!speelLink(s.u))){const w=isCG(s.u)?'CrazyGames':site(s.u);
@@ -332,9 +332,10 @@ function speel(s){
   $('shVak').innerHTML='<iframe src="'+esc(s.u)+'" title="'+esc(s.n)+'" sandbox="allow-scripts allow-same-origin allow-forms'+(isCG(s.u)||isPG(s.u)?'':' allow-popups')+' allow-modals allow-pointer-lock allow-orientation-lock" allow="autoplay *; fullscreen *; gamepad *" allowfullscreen></iframe>';
   const f=$('shVak').firstChild;f.onload=()=>{try{f.focus();}catch(e){}};
 }
-function bericht(naam,tekst,knop,u){
+function bericht(naam,tekst,knop,u,arena){
   $('shNaam').textContent=naam;$('shSpeler').style.display='flex';
-  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p><button id="shToch">'+esc(knop)+'</button></div>';
+  $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p>'+(arena?'<button id="shArena" style="margin:0 0 12px">Speel Knal Arena</button><br>':'')+'<button id="shToch">'+esc(knop)+'</button></div>';
+  if(arena)$('shArena').onclick=()=>{stop();vak.style.display='none';arenaOpen();};
   $('shToch').onclick=()=>window.komeetVenster?komeetVenster(u):window.open(u,'_blank','noopener');
 }
 function stop(){nu=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('shVak').innerHTML='';$('shSpeler').style.display='none';}
