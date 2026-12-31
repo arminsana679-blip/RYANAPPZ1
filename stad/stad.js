@@ -557,7 +557,7 @@ function maakFilm(){const T=(o={})=>new THREE.WebGLRenderTarget(4,4,Object.assig
     weg(){[A,H,B1,B2].forEach(t=>t.dispose());R.setRenderTarget(null);}};}
 if(!TEL)try{film=maakFilm();film.maat();addEventListener('resize',()=>film&&film.maat());}catch(e){film=null;}
 // ── De klok van het spel ──
-const W={THREE,S,cam,R,TEL,CODE,Bouw,mat,rooster,MAT,LAK,GLAS,MATS,grond,inMuur,maakPop,loopPop,BURGER,stof,deelTik,G,bew,bewaar,sp,Auto,autos,lodTik,LIED,terug,kijkP,LAND,eilandTik,lucht,stadAuto:!!EA,
+const W={THREE,S,cam,R,TEL,CODE,Bouw,mat,rooster,MAT,LAK,GLAS,MATS,grond,inMuur,inBlok,duw,maakPop,loopPop,BURGER,stof,deelTik,G,bew,bewaar,sp,Auto,autos,lodTik,LIED,terug,kijkP,LAND,eilandTik,lucht,stadAuto:!!EA,
   get tijd(){return tijd;},set tijd(v){tijd=v;},get bezig(){return bezig;},set bezig(v){bezig=v;},get begonnen(){return begonnen;},set begonnen(v){begonnen=v;},get klok(){return klok;},set klok(v){klok=v;}};
 const spel=window.BlazeKarts(W);
 let vorige=performance.now(),traag=0,beeld=0,stand=0;
