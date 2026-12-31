@@ -68,9 +68,10 @@ body.muis #stok{display:none}body.muis #toetsHulp{display:block}
 @media(max-height:480px){#knoppen{bottom:12px}#snel{bottom:auto;top:150px}#menu h1{font-size:34px}#toetsen button{height:44px}#stippen{margin:8px 0 0}#roep{top:22%}}
 @media(prefers-reduced-motion:reduce){#sterren.knip{animation:none}}
 svg{width:1em;height:1em;display:block}.vk svg{width:24px;height:24px}#sterren svg{display:inline-block;width:22px;height:22px;color:#f3f1ea;filter:drop-shadow(0 1px 2px #000)}#knoppen svg{width:28px;height:28px;margin:auto}
-</style></head><body>
+#menu .versie{font-size:13px;opacity:.6;margin:14px 0 0}#vlucht{position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff;text-shadow:0 2px 14px #000a;pointer-events:none;display:none;z-index:6}#vluchtNaam{font-size:clamp(34px,8vw,76px);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;line-height:1}#vlucht small{display:block;margin-top:12px;font-size:15px;opacity:.85}.vlucht #vlucht{display:block}.vlucht #hud{visibility:hidden}</style></head><body>
 <canvas id="wereld" aria-label="Het spel"></canvas>
 <div id="rand"></div>
+<div id="vlucht"><div id="vluchtNaam"></div><small>Tik om te beginnen</small></div>
 <div id="hud">
  <div id="linksboven"><canvas id="mini" width="224" height="224" role="button" aria-label="Grote kaart openen"></canvas><div id="leven" aria-label="Leven"><i></i></div></div>
  <div id="rechtsboven"><div class="bk"><span id="geld">€ 0</span><button class="vk" id="kFig" aria-label="Wissel tussen Ryan en Lina">👧</button><button class="vk" id="kBel" aria-label="Bel je eigen auto">📱</button><button class="vk" id="kPauze" aria-label="Pauze">⏸</button></div><div id="sterren"></div><div id="pak"><i></i></div></div>
@@ -87,13 +88,13 @@ svg{width:1em;height:1em;display:block}.vk svg{width:24px;height:24px}#sterren s
 <div class="laag" id="menu"><div><h1>Blaze <em>Runners</em></h1><p id="menuTekst"></p>
  <button class="groot" id="kStart">Spelen</button>
  <div class="rij"><button class="stil" id="kWinkel">Verfgeweren</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
- <button class="stil" id="kTerug">Terug naar de app</button></div></div>
+ <button class="stil" id="kTerug">Terug naar de app</button><p class="versie">Versie 214: het grote eiland</p></div></div>
 <div class="laag" id="af"><div><h1>Af!</h1><p id="afTekst"></p><button class="groot" id="kOpnieuw">Opnieuw beginnen</button></div></div>
 <div class="laag" id="winkel"><div><h2 id="winkelKop">🛍️ Winkel</h2><p id="winkelGeld"></p><div id="waren"></div><button class="groot" id="winkelDicht">Klaar</button></div></div>
 <div class="laag aan" id="slot"><div><h1>Blaze <em>Runners</em></h1><p>Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">Terug naar de app</button></div></div>
-<script src="stad/three.min.js"></script>
-<script src="stad/mensen.js"></script>
-<script src="stad/land.js"></script>
-<script src="stad/voertuig.js"></script>
-<script src="stad/stad.js"></script>
+<script src="stad/three.min.js?v=214"></script>
+<script src="stad/mensen.js?v=214"></script>
+<script src="stad/land.js?v=214"></script>
+<script src="stad/voertuig.js?v=214"></script>
+<script src="stad/stad.js?v=214"></script>
 </body></html>
