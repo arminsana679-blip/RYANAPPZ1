@@ -13,7 +13,9 @@ const SPELLEN=[
   {g:'Avontuur',n:'Schoolboy Escape 2',u:'https://playgama.com/export/game/schoolboy-escape-2',k:'schoolboy2',m:'Mirra Games',foto:'https://static.playgama.com/p-img/pg/schoolboy-escape-2/big_preview/ff5718a08a344b6d85e319632ec65366_og.jpg'},
   {g:'Avontuur',n:'Schoolboy Runaway: Room Escape',u:'https://playgama.com/export/game/schoolboy-runaway-room-escape',k:'schoolboyroom',m:'Pavel Divnenko',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-room-escape/big_preview/9b9e3fdc39c24965aa1545974fa64602_og.jpg'},
   {g:'Avontuur',n:'Schoolboy Runaway: Graveyard Escape',u:'https://playgama.com/export/game/schoolboy-runaway-graveyard-escape',k:'schoolboygraf',m:'Welwise Studio',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-graveyard-escape/big_preview/efbde01dcb0d4b7ebc06445e98705fab?width=1200'},
-  // Deze twee weigeren elke andere website (gemeten 2026-12-31): alleen met een knop naar hun eigen plek
+  {g:'Avontuur',n:'Stickman Escape School',u:'https://www.crazygames.com/embed/stickman-escape-school',k:'stickschool',m:'CrazyGames',foto:'https://imgs.crazygames.com/stickman-escape-school/20220802125849/stickman-escape-school-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
+  {g:'Avontuur',n:'Escape the Dog',u:'https://www.crazygames.com/embed/escape-the-dog',k:'escapedog',m:'CrazyGames',foto:'https://imgs.crazygames.com/escape-the-dog/20221007101154/escape-the-dog-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
+  // Deze twee weigeren elke andere website (gemeten 2026-12-31): alleen met een knop naar hun eigen plek, en niet op het startscherm (wens: daar alleen spellen die in de app blijven)
   {g:'Avontuur',n:'Schoolboy Escape 3: Summer Camp',u:'https://playhop.com/nl/app/schoolboy-escape-3-summer-camp-449680',k:'schoolboy3',echt:true,b:'De maker laat deel 3 niet in een andere app spelen. Met de knop speel je het op Playhop. Klik daar op Nu spelen. Op een computer opent dat in een venster boven de app.',foto:'https://kbhgames.com/wp-content/uploads/2026/12/schoolboy-escape-3-summer-camp-og.webp'},
   {g:'Avontuur',n:'Escape from Vlogger: Runaway',z:'schoolboy',u:'https://www.crazygames.com/game/escape-from-vlogger-runaway',k:'vlogger',echt:true,b:'De maker laat dit spel niet in een andere app spelen. Met de knop speel je het op CrazyGames. Op een computer opent dat in een venster boven de app.',foto:'https://imgs.crazygames.com/escape-from-vlogger-runaway_16x9/20260611103612/escape-from-vlogger-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
   {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
@@ -54,7 +56,7 @@ const SPELLEN=[
   {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
   {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','schoolboy3','vlogger','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
+const START=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','stickschool','escapedog','minecraft','10128407','400349603','336338957','60917032','798648038','200339383','398905211','tetris','paperio'];
 // Bekende echte spellen die niet binnen een andere app mogen: na een berichtje met een knop openen ze op hun eigen website
 const ECHTE=[
   {z:/subway|surfers/i,n:'Subway Surfers',u:'https://poki.com/nl/g/subway-surfers',b:'De echte Subway Surfers staat op Poki. Poki laat het niet in een andere app spelen.'},
