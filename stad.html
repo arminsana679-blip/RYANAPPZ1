@@ -60,8 +60,8 @@ p{margin:8px 0 14px;color:#cfcdc6;font-weight:600}
 #padHulp{position:absolute;left:14px;bottom:12px;max-width:min(560px,70vw);font-size:14px;background:#0c0d10b0;padding:8px 12px;border-radius:12px;display:none}
 body.pad #toetsHulp,body.pad #knoppen{display:none!important}body.pad #padHulp{display:block}
 body.muis #stok{display:none}body.muis #toetsHulp{display:block}
-#kaartLaag{background:#0c0d10ee;z-index:22}#kaartGroot{width:min(92vw,78vh);height:min(92vw,78vh);border-radius:18px;display:block;margin:0 auto}
-#kaartLaag>div{width:auto}
+#kaartLaag{background:#0c0d10ee;z-index:22}#kaartVak{position:relative;flex:none}#kaartGroot{width:min(94vw,56vh);height:min(94vw,56vh);border-radius:8px;display:block;touch-action:none;cursor:crosshair}#kaartZoom{position:absolute;right:8px;top:8px;display:grid;gap:6px}#kaartZoom button{width:44px;height:44px;border-radius:6px;background:#0c0d10d9;color:#f3f1ea;font-size:24px;padding:0}#kaartZij{width:min(94vw,56vh);display:flex;flex-direction:column;gap:10px;text-align:left}#kaartTekst{margin:0;min-height:1.4em;color:#f3f1ea}#plaatsen{display:flex;flex-wrap:wrap;gap:6px}#plaatsen button{background:#24262b;color:#f3f1ea;border-radius:6px;padding:9px 11px;font-size:14px;min-height:40px}#plaatsen button.op{background:#7a3fc4}#kaartOnder{display:flex;gap:8px}#kaartOnder button{margin:0;flex:1}#kaartWis:disabled{opacity:.4}
+#kaartLaag>div{width:auto;display:flex;flex-direction:column;align-items:center;gap:12px}@media(min-aspect-ratio:1/1){#kaartLaag>div{flex-direction:row;align-items:center;gap:20px}#kaartGroot{width:min(60vw,90vh);height:min(60vw,90vh)}#kaartZij{width:min(300px,34vw)}}
 #waren{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-top:12px}
 .waar{background:var(--blauw);border-radius:16px;padding:11px;display:flex;flex-direction:column;font-size:15px}.waar span{font-size:28px;line-height:1.2}.waar small{flex:1;color:#b5b3ac;font-size:13px}
 .waar button{min-height:44px;border-radius:12px;background:var(--mint);color:#04291d;margin-top:8px}.waar button:disabled{background:#ffffff26;color:#fff9}
@@ -83,7 +83,7 @@ svg{width:1em;height:1em;display:block}.vk svg{width:24px;height:24px}#sterren s
  <div id="padHulp">ZR: schieten · L: wapens, pijltjes en B · Y: auto, winkel of huis in · A: gas of springen · ZL: achteruit · B: slippen · ▲: Ryan of Lina · ▼: bel je auto</div>
  <div id="knoppen"><button id="kAuto" aria-label="Auto in of uit">🚗<small>Instap</small></button><button id="kSpring" aria-label="Springen of handrem">⬆️<small>Spring</small></button><button id="kSchiet" aria-label="Verf schieten">🎨<small>Verf</small></button><button id="kWissel" aria-label="Andere blaster">🔄</button></div>
 </div>
-<div class="laag" id="kaartLaag"><div><canvas id="kaartGroot" width="1056" height="1056"></canvas><button class="groot" id="kaartDicht">Verder spelen</button></div></div>
+<div class="laag" id="kaartLaag"><div><div id="kaartVak"><canvas id="kaartGroot" width="1056" height="1056" aria-label="Kaart van het eiland"></canvas><div id="kaartZoom"><button id="kaartPlus" aria-label="Dichterbij">+</button><button id="kaartMin" aria-label="Verder weg">−</button></div></div><div id="kaartZij"><p id="kaartTekst" role="status"></p><div id="plaatsen"></div><div id="kaartOnder"><button class="groot" id="kaartDicht">Verder spelen</button><button class="stil" id="kaartWis">Wis route</button></div></div></div></div>
 <div class="laag" id="menu"><div><h1>Blaze <em>Runners</em></h1><p id="menuTekst"></p>
  <button class="groot" id="kStart">Spelen</button>
  <div class="rij"><button class="stil" id="kWinkel">Verfgeweren</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
@@ -93,5 +93,7 @@ svg{width:1em;height:1em;display:block}.vk svg{width:24px;height:24px}#sterren s
 <div class="laag aan" id="slot"><div><h1>Blaze <em>Runners</em></h1><p>Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">Terug naar de app</button></div></div>
 <script src="stad/three.min.js"></script>
 <script src="stad/mensen.js"></script>
+<script src="stad/land.js"></script>
+<script src="stad/voertuig.js"></script>
 <script src="stad/stad.js"></script>
 </body></html>
