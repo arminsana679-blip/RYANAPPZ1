@@ -59,7 +59,7 @@ function H(x,z,uit){const a=floor(x/P+4),b=floor(z/P+4);if(!binnen(a,b))return -
   return h;}
 const opWeg=(x,z)=>{const a=floor(x/P+4),b=floor(z/P+4);if(!binnen(a,b))return false;const u=x-X(a),v=z-X(b);return v<8&&!!(WH[ni(a,b)]||u<8&&KW[ni(a,b)])||P-v<8&&!!(WH[ni(a,b+1)]||KW[ni(a,b+1)]&&(u<8||u>56))||u<8&&!!WV[ni(a,b)]||P-u<8&&!!(WV[ni(a+1,b)]||v<8&&KW[ni(a+1,b)]);};
 // steigers
-const dekken=[];
+const dekken=[],VRIJ=[[748,28,13],[750,112,9],[752,142,9],[785,75,14]]; // hier geen palmen
 // ── Kleuren en stof van de grond ──
 const C=k=>new THREE.Color(k).toArray();
 const kZ=C('#dcc394'),kN=C('#8d7c5a'),kG=C('#6d8f45'),kG2=C('#86984e'),kB=C('#4f7038'),kR=C('#857a6a'),kR2=C('#a59a88'),kM=C('#5d6b35'),kD=C('#8f6a45'),kW=C('#c9ad5e'),kP=C('#7a5b3c'),kGr=C('#6f9d3f');
@@ -126,7 +126,7 @@ function laad(a,b){const t=soort(a,b),c={a,b,t,d:[],bos:[],x0:X(a),z0:X(b),o:new
     if(t==='boerderij'){const m=MAL['boerderij'+(kant(a,b)%2)],r=kant(b,a),y=grond(x,z)-.12,g=new THREE.Group();for(const [q,s] of m.delen){const o=new THREE.Mesh(q,s);o.castShadow=o.receiveShadow=true;g.add(o);}g.position.set(x,y,z);g.rotation.y=r*PI/2;c.o.add(g);for(const q of m.d){const d=draaiD(q,r);c.d.push({x0:d.x0+x,x1:d.x1+x,z0:d.z0+z,z1:d.z1+z,h:d.h+y});}}
     // bomen, stenen en riet
     const N0={bos:TEL?9:17,berg:TEL?6:11,wei:3,akker:2,boerderij:3,moeras:TEL?4:7,strand:5,meer:4}[t]||0;let s=0;const rr=()=>hs(a*131+(s+=7),b*97+s*3);
-    const zetB=(k,px,pz,sc,hard,mn=0,mx=1e9)=>{if(px-c.x0<11&&r2||c.x0+P-px<11&&r3||pz-c.z0<11&&r0||c.z0+P-pz<11&&r1||px-c.x0<10&&pz-c.z0<10||c.x0+P-px<10&&c.z0+P-pz<10||px-c.x0<10&&c.z0+P-pz<10||c.x0+P-px<10&&pz-c.z0<10)return;const y=hoogteUit(c,px,pz);if(y<mn||y>mx)return;if(t==='boerderij'&&max(abs(px-x),abs(pz-z))<16)return;c.bos.push([k,px,y-.08,pz,sc,rr()*6.28]);if(hard)c.d.push({x0:px-hard,x1:px+hard,z0:pz-hard,z1:pz+hard,h:y+(k>=4?hard*.9:5)});};
+    const zetB=(k,px,pz,sc,hard,mn=0,mx=1e9)=>{if(VRIJ.some(q=>hypot(px-q[0],pz-q[1])<q[2]))return;if(px-c.x0<11&&r2||c.x0+P-px<11&&r3||pz-c.z0<11&&r0||c.z0+P-pz<11&&r1||px-c.x0<10&&pz-c.z0<10||c.x0+P-px<10&&c.z0+P-pz<10||px-c.x0<10&&c.z0+P-pz<10||c.x0+P-px<10&&pz-c.z0<10)return;const y=hoogteUit(c,px,pz);if(y<mn||y>mx)return;if(t==='boerderij'&&max(abs(px-x),abs(pz-z))<16)return;c.bos.push([k,px,y-.08,pz,sc,rr()*6.28]);if(hard)c.d.push({x0:px-hard,x1:px+hard,z0:pz-hard,z1:pz+hard,h:y+(k>=4?hard*.9:5)});};
     for(let i=0;i<N0;i++){const px=c.x0+3+rr()*58,pz=c.z0+3+rr()*58,q=rr();
       if(t==='strand')zetB(2,px,pz,.8+q*.5,.35,.0);else if(t==='berg'){const y=hoogteUit(c,px,pz);zetB(q<.75&&y<112?3:4,px,pz,q<.75?.8+q:.8+q*1.6,q<.75?.4:1.1,.3);}
       else if(t==='moeras')zetB(q<.6?0:2,px,pz,.8+q*.4,.4,-1);else if(t==='bos')zetB(q<.4?0:q<.75?1:3,px,pz,.9+q*.6,.4,.1);else zetB(q<.5?0:1,px,pz,.9+q*.5,.4,.1);}
