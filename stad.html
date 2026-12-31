@@ -5,22 +5,22 @@
 <meta name="claude:search" content="Blaze Runners, een eigen 3D-stadsspel met Ryan, Lina, auto's, missies en verfblasters. Opent met een code.">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <style>
-:root{color-scheme:dark;--blauw:#123a6b;--diep:#0b2445;--oranje:#ff8a1f;--room:#fff6e6;--mint:#37d6a4}
+:root{color-scheme:dark;--blauw:#15171bd9;--diep:#0c0d10;--oranje:#e9a23b;--room:#f3f1ea;--mint:#6fbf73}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--diep);color:var(--room);font:700 16px/1.35 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--diep);color:var(--room);font:600 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #wereld{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .laag{position:fixed;inset:0;display:none;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:20}
 .laag.aan{display:flex}
 .laag>div{margin:auto;width:min(420px,100%);text-align:center}
-#slot{background:linear-gradient(180deg,#123a6b 0,#0b2445 100%)}
-#menu,#winkel{background:#0b2445d9}#af{background:#5a1230e6}
+#slot{background:linear-gradient(180deg,#3b2f5c 0,#8a4a5e 58%,#1a1418 100%)}
+#menu,#winkel{background:#0c0d10b8}#af{background:#1a0c0ee6}
 #menu{align-items:flex-end}
-h1{margin:0;font-size:clamp(38px,11vw,58px);line-height:1;font-weight:900;color:var(--room);text-shadow:0 4px 0 #0008}
-h1 em{font-style:normal;color:var(--oranje)}
+h1{margin:0;font-size:clamp(38px,11vw,58px);line-height:1;font-weight:900;font-style:italic;letter-spacing:-.03em;text-transform:uppercase;color:var(--room);text-shadow:0 2px 18px #000a}
+h1 em{font-style:italic;color:var(--oranje)}
 h2{margin:0;font-size:26px;font-weight:900}
-p{margin:8px 0 14px;color:#d5e2f5;font-weight:600}
+p{margin:8px 0 14px;color:#cfcdc6;font-weight:600}
 #stippen{display:flex;gap:14px;justify-content:center;margin:18px 0 6px}
 #stippen i{width:18px;height:18px;border-radius:50%;border:3px solid var(--room)}#stippen i.vol{background:var(--oranje);border-color:var(--oranje)}
 #slotFout{min-height:24px;color:#ffb1a3}
@@ -33,40 +33,41 @@ p{margin:8px 0 14px;color:#d5e2f5;font-weight:600}
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
 #hud.aan{display:block}#hud button{pointer-events:auto}
 #linksboven{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
-#mini{width:112px;height:112px;border-radius:50%;border:4px solid var(--room);display:block;pointer-events:auto;cursor:pointer;background:#39465a}
-#leven{height:12px;width:112px;margin-top:7px;border-radius:9px;background:#0008;overflow:hidden}#leven i{display:block;height:100%;background:var(--mint);width:100%}
+#mini{width:128px;height:96px;object-fit:cover;border-radius:6px;border:2px solid #0c0d10cc;display:block;pointer-events:auto;cursor:pointer;background:#39465a}
+#leven{height:7px;width:128px;margin-top:4px;border-radius:2px;background:#0008;overflow:hidden}#leven i{display:block;height:100%;background:var(--mint);width:100%}
 #rechtsboven{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));text-align:right}
 #rechtsboven .bk{display:flex;gap:7px;justify-content:flex-end;align-items:center}
-#geld{background:var(--blauw);border-radius:13px;padding:9px 12px;font-size:17px;font-variant-numeric:tabular-nums}
-.vk{min-width:44px;height:44px;border-radius:13px;background:var(--blauw);font-size:18px}
+#geld{background:var(--blauw);border-radius:6px;padding:9px 12px;font-size:17px;color:#9fd8a0;font-variant-numeric:tabular-nums}
+.vk{min-width:44px;height:44px;border-radius:6px;display:grid;place-items:center;background:var(--blauw);font-size:18px}
 #sterren{margin-top:6px;font-size:23px;letter-spacing:1px;text-shadow:0 2px 3px #000a;height:32px}#sterren.knip{animation:knip .5s steps(2) infinite}@keyframes knip{50%{opacity:.35}}
 #pak{height:8px;width:112px;margin-left:auto;border-radius:9px;background:#0008;overflow:hidden;display:none}#pak i{display:block;height:100%;background:#ff5a4d}
-#doel{position:absolute;top:max(66px,calc(env(safe-area-inset-top) + 56px));left:136px;right:10px;display:flex;justify-content:flex-end}
-#doel span{background:#0b2445d0;border-radius:13px;padding:7px 12px;font-size:15px;max-width:330px;text-align:left;margin-top:34px}
-#doel b{color:#ffc58a}
-#roep{position:absolute;left:12px;right:12px;top:31%;text-align:center;font-size:clamp(23px,6.5vw,40px);font-weight:900;text-shadow:0 3px 0 #0009,0 0 14px #0007;opacity:0;transition:opacity .25s}#roep small{display:block;font-size:17px;font-weight:700}
+#doel{position:absolute;top:max(66px,calc(env(safe-area-inset-top) + 56px));left:150px;right:10px;display:flex;justify-content:flex-end}
+#doel span{background:#0c0d10b0;border-radius:6px;font-weight:500;padding:7px 12px;font-size:15px;max-width:330px;text-align:left;margin-top:34px}
+#doel b{color:#f2c24a}
+#roep{position:absolute;left:12px;right:12px;top:31%;text-align:center;font-size:clamp(23px,6.5vw,40px);font-weight:800;text-shadow:0 2px 12px #000c;opacity:0;transition:opacity .25s}#roep small{display:block;font-size:17px;font-weight:700}
 #knoppen{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:190px;height:190px}
-#knoppen button{position:absolute;border-radius:50%;background:#0b2445b8;border:3px solid #fff6e6cc;width:68px;height:68px;font-size:26px;line-height:1;touch-action:none;padding:0}
+#knoppen button{position:absolute;border-radius:50%;background:#0c0d1080;border:1.5px solid #f3f1ea88;width:68px;height:68px;font-size:26px;line-height:1;touch-action:none;padding:0}
 #knoppen button small{display:block;font-size:11px;margin-top:2px}
 #knoppen button.in{background:var(--oranje)}
 #kSchiet{right:0;bottom:58px;width:84px!important;height:84px!important}
 #kAuto{right:92px;bottom:104px}#kSpring{right:92px;bottom:26px}#kWissel{right:8px;bottom:-4px;width:52px!important;height:52px!important;font-size:20px!important}
 #kAuto.kan{background:var(--mint);color:#04291d}
-#stok{position:absolute;width:124px;height:124px;border-radius:50%;background:#0b244566;border:3px solid #fff6e699;left:max(26px,env(safe-area-inset-left));bottom:max(34px,env(safe-area-inset-bottom))}
-#stok i{position:absolute;left:33px;top:33px;width:52px;height:52px;border-radius:50%;background:#fff6e6d9}
-#toetsHulp{position:absolute;left:14px;bottom:12px;font-size:14px;background:#0b2445c0;padding:8px 12px;border-radius:12px;display:none}
+#stok{position:absolute;width:124px;height:124px;border-radius:50%;background:#0c0d1044;border:1.5px solid #f3f1ea66;left:max(26px,env(safe-area-inset-left));bottom:max(34px,env(safe-area-inset-bottom))}
+#stok i{position:absolute;left:33px;top:33px;width:52px;height:52px;border-radius:50%;background:#f3f1ea99}
+#toetsHulp{position:absolute;left:14px;bottom:12px;font-size:14px;background:#0c0d10b0;padding:8px 12px;border-radius:12px;display:none}
 #snel{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:228px;font-size:22px;text-shadow:0 2px 3px #000b;display:none}
-#wiel{position:absolute;left:0;right:0;bottom:38%;display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px}#wiel button{width:92px;height:88px;border-radius:18px;background:#0b2445e0;border:3px solid #fff6e655;font-size:32px;line-height:1.1;padding:4px}#wiel small{display:block;font-size:12px;margin-top:4px}#wiel .op{background:var(--oranje);color:#2a1300;border-color:#fff}
-#padHulp{position:absolute;left:14px;bottom:12px;max-width:min(560px,70vw);font-size:14px;background:#0b2445c0;padding:8px 12px;border-radius:12px;display:none}
+#wiel{position:absolute;left:0;right:0;bottom:38%;display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px}#wiel button{width:92px;height:88px;border-radius:18px;background:#0c0d10d9;border:1.5px solid #f3f1ea55;font-size:32px;line-height:1.1;padding:4px}#wiel small{display:block;font-size:12px;margin-top:4px}#wiel .op{background:var(--oranje);color:#2a1300;border-color:#fff}
+#padHulp{position:absolute;left:14px;bottom:12px;max-width:min(560px,70vw);font-size:14px;background:#0c0d10b0;padding:8px 12px;border-radius:12px;display:none}
 body.pad #toetsHulp,body.pad #knoppen{display:none!important}body.pad #padHulp{display:block}
 body.muis #stok{display:none}body.muis #toetsHulp{display:block}
-#kaartLaag{background:#0b2445e8;z-index:22}#kaartGroot{width:min(92vw,78vh);height:min(92vw,78vh);border-radius:18px;display:block;margin:0 auto}
+#kaartLaag{background:#0c0d10ee;z-index:22}#kaartGroot{width:min(92vw,78vh);height:min(92vw,78vh);border-radius:18px;display:block;margin:0 auto}
 #kaartLaag>div{width:auto}
 #waren{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-top:12px}
-.waar{background:var(--blauw);border-radius:16px;padding:11px;display:flex;flex-direction:column;font-size:15px}.waar span{font-size:28px;line-height:1.2}.waar small{flex:1;color:#c7d7ee;font-size:13px}
+.waar{background:var(--blauw);border-radius:16px;padding:11px;display:flex;flex-direction:column;font-size:15px}.waar span{font-size:28px;line-height:1.2}.waar small{flex:1;color:#b5b3ac;font-size:13px}
 .waar button{min-height:44px;border-radius:12px;background:var(--mint);color:#04291d;margin-top:8px}.waar button:disabled{background:#ffffff26;color:#fff9}
 @media(max-height:480px){#knoppen{bottom:12px}#snel{bottom:auto;top:150px}#menu h1{font-size:34px}#toetsen button{height:44px}#stippen{margin:8px 0 0}#roep{top:22%}}
 @media(prefers-reduced-motion:reduce){#sterren.knip{animation:none}}
+svg{width:1em;height:1em;display:block}.vk svg{width:24px;height:24px}#sterren svg{display:inline-block;width:22px;height:22px;color:#f3f1ea;filter:drop-shadow(0 1px 2px #000)}#knoppen svg{width:28px;height:28px;margin:auto}
 </style></head><body>
 <canvas id="wereld" aria-label="Het spel"></canvas>
 <div id="rand"></div>
@@ -79,17 +80,17 @@ body.muis #stok{display:none}body.muis #toetsHulp{display:block}
  <div id="wiel" role="group" aria-label="Kies je wapen"></div>
  <div id="stok"><i></i></div>
  <div id="toetsHulp">Pijltjes of WASD: lopen en rijden · E: auto, winkel of huis in · F: verfblaster · Q: wapens · C: Ryan of Lina · Spatie: springen of handrem · M: kaart</div>
- <div id="padHulp">🎮 ZR: schieten · L: wapens, pijltjes en B · Y: auto, winkel of huis in · A: gas of springen · ZL: achteruit · B: slippen · ▲: Ryan of Lina · ▼: bel je auto</div>
+ <div id="padHulp">ZR: schieten · L: wapens, pijltjes en B · Y: auto, winkel of huis in · A: gas of springen · ZL: achteruit · B: slippen · ▲: Ryan of Lina · ▼: bel je auto</div>
  <div id="knoppen"><button id="kAuto" aria-label="Auto in of uit">🚗<small>Instap</small></button><button id="kSpring" aria-label="Springen of handrem">⬆️<small>Spring</small></button><button id="kSchiet" aria-label="Verf schieten">🎨<small>Verf</small></button><button id="kWissel" aria-label="Andere blaster">🔄</button></div>
 </div>
 <div class="laag" id="kaartLaag"><div><canvas id="kaartGroot" width="1056" height="1056"></canvas><button class="groot" id="kaartDicht">Verder spelen</button></div></div>
 <div class="laag" id="menu"><div><h1>Blaze <em>Runners</em></h1><p id="menuTekst"></p>
  <button class="groot" id="kStart">Spelen</button>
- <div class="rij"><button class="stil" id="kWinkel">🎨 Blasters</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
- <button class="stil" id="kTerug">🏠 Terug naar de app</button></div></div>
+ <div class="rij"><button class="stil" id="kWinkel">Verfgeweren</button><button class="stil" id="kMuziek"></button><button class="stil" id="kGeluid"></button></div>
+ <button class="stil" id="kTerug">Terug naar de app</button></div></div>
 <div class="laag" id="af"><div><h1>Af!</h1><p id="afTekst"></p><button class="groot" id="kOpnieuw">Opnieuw beginnen</button></div></div>
 <div class="laag" id="winkel"><div><h2 id="winkelKop">🛍️ Winkel</h2><p id="winkelGeld"></p><div id="waren"></div><button class="groot" id="winkelDicht">Klaar</button></div></div>
-<div class="laag aan" id="slot"><div><h1>Blaze <em>Runners</em></h1><p>🔒 Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">🏠 Terug naar de app</button></div></div>
+<div class="laag aan" id="slot"><div><h1>Blaze <em>Runners</em></h1><p>Typ de code om te spelen.</p><div id="stippen"><i></i><i></i><i></i><i></i></div><div id="slotFout" role="alert"></div><div id="toetsen"></div><button class="stil" id="slotTerug">Terug naar de app</button></div></div>
 <script src="stad/three.min.js"></script>
 <script src="stad/mensen.js"></script>
 <script src="stad/stad.js"></script>
