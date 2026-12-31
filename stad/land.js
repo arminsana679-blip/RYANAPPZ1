@@ -91,9 +91,9 @@ const kant=(a,b)=>floor(hs(a*3+1,b*5+2)*4);
 function bouwVer(mallen,laagOud){const GR=12,u={},uit=[];
   for(let B=0;B<NB;B+=GR)for(let A=0;A<NA;A+=GR){const G=new Grond(),st=new Bouw(),ra=new Bouw();
     for(let b=B0+B;b<min(B0+B+GR,B0+NB);b++)for(let a=A0+A;a<min(A0+A+GR,A0+NA);a++){const t=T[ci(a,b)],x=BX(a),z=BX(b);if(t==='zee'||t==='ring')continue;
-      const doosjes=(l,r)=>{const c=[1,0,-1,0][r],s=[0,1,0,-1][r];for(const [px,pz,w,d,h,kl,y0] of l){const X0=x+px*c+pz*s,Z0=z-px*s+pz*c,W=(r%2?d:w)/2,D=(r%2?w:d)/2,y1=y0+h,nh=max(1,Math.round(h/3.4))/4,q=(p,q,n,b)=>{const u=max(1,Math.round(b/3.2))/4;ra.vier([p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]],n,kl,[0,0,u,0,u,nh,0,nh]);};
+      const doosjes=(l,r)=>{const c=[1,0,-1,0][r],s=[0,1,0,-1][r];for(const [px,pz,w,d,h,kl,y0] of l){const X0=x+px*c+pz*s,Z0=z-px*s+pz*c,W=(r%2?d:w)/2,D=(r%2?w:d)/2,y1=y0+h,nh=max(1,Math.round(h/3.4))/4,q=(p,q,n,b)=>{const u=max(1,Math.round(b/3.2))/4;ra.soort=K.gevel(kl);ra.vier([p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]],n,kl,[0,0,u,0,u,nh,0,nh]);};
         q([X0-W,Z0+D],[X0+W,Z0+D],[0,0,1],W*2);q([X0+W,Z0-D],[X0-W,Z0-D],[0,0,-1],W*2);q([X0+W,Z0+D],[X0+W,Z0-D],[1,0,0],D*2);q([X0-W,Z0-D],[X0-W,Z0+D],[-1,0,0],D*2);st.vlak(X0,Z0,W*2,D*2,y1,'#85888c');}};
-      if(!LANDS.has(t)||t==='oud'){const m=mallen[t];if(t!=='oud')st.vlak(x,z,64,64,-.02,'#4b4e54');st.vlak(x,z,48,48,.16,t==='oud'?'#8f8b80':m.grond);doosjes(t==='oud'?laagOud[a+','+b]||[]:m.l,t==='oud'?0:kant(a,b));continue;}
+      if(!LANDS.has(t)||t==='oud'){const m=mallen[t];if(t!=='oud')st.vlak(x,z,64,64,-.02,'#54524e');st.vlak(x,z,48,48,.16,t==='oud'?'#8f8b80':m.grond);doosjes(t==='oud'?laagOud[a+','+b]||[]:m.l,t==='oud'?0:kant(a,b));continue;}
       const n=4,st0=P/n,ix=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const px=X(a)+i*st0,pz=X(b)+j*st0,h=H(px,pz,u),hx=H(px+6,pz)-h,hz=H(px,pz+6)-h,l=hypot(hx,hz,6),nn=[-hx/l,6/l,-hz/l];const aa=min(max(a,floor(px/P+4)),a),q=kleur(px,pz,h,nn[1],u,aa,b,[]);ix.push(G.punt(px,h-.1,pz,nn,q));}
       for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=j*(n+1)+i;G.i.push(ix[q],ix[q+n+1],ix[q+1],ix[q+1],ix[q+n+1],ix[q+n+2]);}
       if(WH[ni(a,b)]){const n=4;for(let i=0;i<n;i++){const x0=X(a)+i*16,x1=x0+16,y0=H(x0,X(b))+.35,y1=H(x1,X(b))+.35;st.vier([x0,y0,X(b)+6],[x1,y1,X(b)+6],[x1,y1,X(b)-6],[x0,y0,X(b)-6],[0,1,0],'#55585c');}}
@@ -119,7 +119,7 @@ function laad(a,b){const t=soort(a,b),c={a,b,t,d:[],bos:[],x0:X(a),z0:X(b),o:new
     for(let j=0;j<16;j++)for(let i=0;i<16;i++){if(vrij(i,j))continue;const q=j*17+i;G.i.push(q,q+17,q+1,q+1,q+17,q+18);}
     const o=new THREE.Mesh(G.klaar(),MATLAND);o.receiveShadow=true;c.o.add(o);c.eigen=[o];
     if(r0||r1||r2||r3||kn.some(v=>v)){const B=new Bouw(),hh=(i,j)=>c.H[j*17+i];const vk=(i,j,i2,j2,kl,s,y=0)=>B.als(s,()=>B.vier([c.x0+i*4,hh(i,j2)+y,c.z0+j2*4],[c.x0+i2*4,hh(i2,j2)+y,c.z0+j2*4],[c.x0+i2*4,hh(i2,j)+y,c.z0+j*4],[c.x0+i*4,hh(i,j)+y,c.z0+j*4],[0,1,0],kl));
-      for(let j=0;j<16;j++)for(let i=0;i<16;i++)if(vrij(i,j))vk(i,j,i+1,j+1,'#53565b',3);
+      for(let j=0;j<16;j++)for(let i=0;i<16;i++)if(vrij(i,j))vk(i,j,i+1,j+1,'#5a5854',3);
       const lijn=(hor,q,bi)=>{for(let k=2;k<14;k++){const w=bi*.17,y=(k%2?.05:null);const zet=(p0,p1)=>{const f=(s,p)=>hor?[c.x0+s*4,hh(s,q)+.05,p]:[p,hh(q,s)+.05,c.z0+s*4];const A=f(k,p1),Bq=f(k+1,p1),Cq=f(k+1,p0),D=f(k,p0);const op=hor?(p1>p0):(p1<p0);op?B.vier(A,Bq,Cq,D,[0,1,0],p0===base||p1===base?'#e9b93a':'#ece7da'):B.vier(D,Cq,Bq,A,[0,1,0],p0===base||p1===base?'#e9b93a':'#ece7da');};const base=hor?c.z0+q*4:c.x0+q*4;if(y)zet(base,base+w);const r=base+bi*6.9;zet(r,r+bi*.16);}};
       if(r0)lijn(true,0,1);if(r1)lijn(true,16,-1);if(r2)lijn(false,0,1);if(r3)lijn(false,16,-1);
       const o2=new THREE.Mesh(B.klaar(),K.MATS);o2.receiveShadow=true;c.o.add(o2);c.eigen.push(o2);}
