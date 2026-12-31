@@ -14,8 +14,8 @@ const SPELLEN=[
   {g:'Avontuur',n:'Schoolboy Runaway: Room Escape',u:'https://playgama.com/export/game/schoolboy-runaway-room-escape',k:'schoolboyroom',m:'Pavel Divnenko',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-room-escape/big_preview/9b9e3fdc39c24965aa1545974fa64602_og.jpg'},
   {g:'Avontuur',n:'Schoolboy Runaway: Graveyard Escape',u:'https://playgama.com/export/game/schoolboy-runaway-graveyard-escape',k:'schoolboygraf',m:'Welwise Studio',foto:'https://static.playgama.com/p-img/pg/schoolboy-runaway-graveyard-escape/big_preview/efbde01dcb0d4b7ebc06445e98705fab?width=1200'},
   // Deze twee weigeren elke andere website (gemeten 2026-12-31): alleen met een knop naar hun eigen plek
-  {g:'Avontuur',n:'Schoolboy Escape 3: Summer Camp',u:'https://yandex.com/games/app/449680',k:'schoolboy3',echt:true,b:'Deel 3 mag niet binnen een andere app. Je kunt het wel op Yandex Games spelen.',foto:'https://kbhgames.com/wp-content/uploads/2026/12/schoolboy-escape-3-summer-camp-og.webp'},
-  {g:'Avontuur',n:'Escape from Vlogger: Runaway',z:'schoolboy',u:'https://www.crazygames.com/game/escape-from-vlogger-runaway',k:'vlogger',echt:true,b:'Dit spel mag niet binnen een andere app. Je kunt het wel op CrazyGames spelen.',foto:'https://imgs.crazygames.com/escape-from-vlogger-runaway_16x9/20260611103612/escape-from-vlogger-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
+  {g:'Avontuur',n:'Schoolboy Escape 3: Summer Camp',u:'https://playhop.com/nl/app/schoolboy-escape-3-summer-camp-449680',k:'schoolboy3',echt:true,b:'De maker laat deel 3 niet in een andere app spelen. Met de knop speel je het op Playhop. Klik daar op Nu spelen. Op een computer opent dat in een venster boven de app.',foto:'https://kbhgames.com/wp-content/uploads/2026/12/schoolboy-escape-3-summer-camp-og.webp'},
+  {g:'Avontuur',n:'Escape from Vlogger: Runaway',z:'schoolboy',u:'https://www.crazygames.com/game/escape-from-vlogger-runaway',k:'vlogger',echt:true,b:'De maker laat dit spel niet in een andere app spelen. Met de knop speel je het op CrazyGames. Op een computer opent dat in een venster boven de app.',foto:'https://imgs.crazygames.com/escape-from-vlogger-runaway_16x9/20260611103612/escape-from-vlogger-runaway_16x9-cover?metadata=none&quality=80&width=600&height=450&fit=crop'},
   {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
   {g:'Bouwen',n:'Paper Minecraft',s:10128407,m:'griffpatch',t:1},
   {g:'Bouwen',n:'Toren bouwen',u:'https://iamkun.github.io/tower_game/',f:'toren',m:'iamkun'},
@@ -160,8 +160,10 @@ function maak(){
   $('shUit').onclick=()=>{const p=profielen();p.actief='';zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('inlog');};
   $('shStop').onclick=stop;
   $('shGroot').onclick=()=>{const f=$('shVak'),g=f.requestFullscreen||f.webkitRequestFullscreen;if(g){const r=g.call(f);if(r&&r.catch)r.catch(()=>{});}};
-  $('shPlak').onsubmit=e=>{e.preventDefault();const t=$('shIn').value.trim();if(isLink(t))toevoegen(t);else if(t){$('shIn').blur();zoek(t);}};
+  let typT=0;$('shPlak').onsubmit=e=>{e.preventDefault();const t=$('shIn').value.trim();if(isLink(t))toevoegen(t);else if(t){clearTimeout(typT);$('shIn').blur();zoek(t);}};
   // Een link plakken (Ctrl+V) bewaart meteen
+  // Zoekt al tijdens het typen, zodat je nooit het startscherm (met Minecraft) onder je zoekwoord ziet staan
+  $('shIn').addEventListener('input',()=>{clearTimeout(typT);const t=$('shIn').value.trim();if(!t){if(scherm==='zoek')naar('start');return;}if(isLink(t)||/^https?:/i.test(t)||t.length<2)return;typT=setTimeout(()=>{if($('shIn').value.trim()===t&&(scherm==='start'||scherm==='zoek'))zoek(t);},350);});
   $('shIn').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(isLink(t)){e.preventDefault();$('shIn').value=t;toevoegen(t);}});
   $('shLijst').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();
     if(e.target.id==='shMail'){const m=v.toLowerCase();if(!/^[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}$/.test(m)){$('shFout').textContent='Dit is geen goed e-mailadres. Er moet een @ in, zoals naam@gmail.com.';return;}
@@ -232,7 +234,8 @@ async function codeNakijken(c){
 function inloggen(m){const p=profielen();p.actief=m;zetRuw('la_speelhal_profielen',p);gast=false;geheugen={};naar('start');}
 async function zoek(q,p){
   p=p||0;const nr=++zoekNr,w=q.toLowerCase().split(/\s+/).filter(x=>x&&!/^(spel|spellen|spelletjes?|games?)$/.test(x));
-  const eigen=mijn().concat(SPELLEN).filter(s=>w.length&&w.every(x=>(s.n+' '+(s.g||'')+' '+(s.z||'')).toLowerCase().includes(x)));
+  // 'school boy' vindt ook 'Schoolboy'
+  const eigen=mijn().concat(SPELLEN).filter(s=>{const t=(s.n+' '+(s.g||'')+' '+(s.z||'')).toLowerCase();return w.length&&(w.every(x=>t.includes(x))||t.replace(/[^a-z0-9]/g,'').includes(w.join('')));});
   const echt=ECHTE.filter(x=>x.z.test(q));
   if(!p){gevonden={q,p:0,l:echt.concat(eigen),meer:false,bezig:true};scherm='zoek';}else gevonden.bezig=true;
   $('shMeld').textContent='';
@@ -330,7 +333,7 @@ function speel(s){
 function bericht(naam,tekst,knop,u){
   $('shNaam').textContent=naam;$('shSpeler').style.display='flex';
   $('shVak').innerHTML='<div style="margin:auto;max-width:420px;padding:24px;text-align:center;color:#fff;font-size:18px;line-height:1.5"><p style="margin:0 0 20px">'+esc(tekst)+'</p><button id="shToch">'+esc(knop)+'</button></div>';
-  $('shToch').onclick=()=>window.open(u,'_blank','noopener');
+  $('shToch').onclick=()=>window.komeetVenster?komeetVenster(u):window.open(u,'_blank','noopener');
 }
 function stop(){nu=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('shVak').innerHTML='';$('shSpeler').style.display='none';}
 window.speelhalOpen=function(){if(!vak)maak();vak.style.display='block';naar(ik()||gast?'start':'inlog');};
