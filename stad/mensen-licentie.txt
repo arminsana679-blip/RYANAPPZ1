@@ -1,5 +1,5 @@
-stad/mensen.js, stad/man.webp en stad/vrouw.webp komen uit de Microsoft Rocketbox avatar library
-https://github.com/microsoft/Microsoft-Rocketbox (business male 01 en business female 04), aangepast voor dit spel.
+stad/mensen.js en stad/mens/ komen uit de Microsoft Rocketbox avatar library (mensen en opgenomen bewegingen)
+https://github.com/microsoft/Microsoft-Rocketbox, aangepast voor dit spel.
 
 MIT License
 
