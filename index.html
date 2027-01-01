@@ -1387,6 +1387,7 @@ function resetAlleGebruikers(){
         </div>
         <div class="hk-grid" id="hkGrid">
         <div class="hk-kaart" data-tab="spelen" data-zoek="spellen spring &amp; loop en meer spelletjes." onclick="homePagina('spellen')" style="--k:#f59e0b"><div class="hk-boven"><span class="hk-ico">🎮</span><div><b>Spellen</b><span>Spring &amp; Loop en meer spelletjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="spelen" data-zoek="hoogwater eiland spel skins flonkers verzamelen wezentjes bouwen vlieger laatste over samen vrienden vuurtoren" onclick="hoogOpen()" style="--k:#3fd0bd"><div class="hk-boven"><span class="hk-ico">🌊</span><div><b>Hoogwater</b><span>Land op het eiland, bouw, vang Flonkers en blijf als laatste droog.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="speelhal spellen games zoeken minecraft tetris pacman kart dino gta schoolboy runaway link plakken" onclick="speelhalOpen()" style="--k:#2fb5a8"><div class="hk-boven"><span class="hk-ico">🕹️</span><div><b>Speelhal</b><span>Zoek en speel heel veel games.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="tekenen en raden teken iets, de ander raadt wat het is." onclick="homePagina('tekenen')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">🎨</span><div><b>Tekenen &amp; raden</b><span>Teken iets, de ander raadt wat het is.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="samen spelen speel online met je vriend." onclick="homePagina('samen')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">🌐</span><div><b>Samen spelen</b><span>Speel online met je vriend.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
@@ -7628,6 +7629,15 @@ function wkNavStop(){
   const n=document.getElementById('wkNav');if(n)n.style.display='none';
   const z=document.getElementById('wkZoekDeel');if(z)z.style.display='block';
 }
+// ── 🌊 Hoogwater (hoog.html): eigen eilandspel, in een venster over Home ──
+function hoogOpen(){
+  if(document.getElementById('hoogLaag'))return;
+  const f=document.createElement('iframe');f.id='hoogLaag';f.src='hoog.html';f.title='Hoogwater';f.allow='autoplay; gamepad; fullscreen';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100000;background:#06262d';
+  f.onload=()=>{try{f.contentWindow.focus();}catch(e){}};
+  document.body.appendChild(f);
+}
+window.addEventListener('message',e=>{const f=document.getElementById('hoogLaag');if(f&&e.source===f.contentWindow&&e.data==='hoog-dicht'){f.remove();window.focus();}});
 function homePagina(naam){
   document.querySelectorAll('#welcomeScreen .home-pagina').forEach(el=>{
     const aan=el.dataset.pagina===naam;el.style.display=aan?(el.id==='homeTegelGrid'?'grid':'block'):'none';
