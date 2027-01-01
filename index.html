@@ -1131,8 +1131,9 @@ function resetAlleGebruikers(){
 <!-- WELKOMSTSCHERM                             -->
 <!-- ══════════════════════════════════════════ -->
 <!-- ═══ STARTPAGINA: het allereerste scherm, met eigen achtergrond ═══ -->
-<div id="startPagina" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow-y:auto;padding:14px 14px 16px;background:#1a1a2e center/cover no-repeat;transition:opacity .4s;color:#fff;text-align:center">
-  <div style="display:flex;justify-content:center;padding-top:24vh">
+<div id="startPagina" class="sp-park" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;overflow-y:auto;padding:14px 14px 16px;background:#1a1a2e center/cover no-repeat;transition:opacity .4s;color:#fff;text-align:center">
+  <div class="park-bord"><b>RYANAPPZ<span>1</span></b><i>ARMIN SANA</i></div>
+  <div class="sp-enter-rij" style="display:flex;justify-content:center;padding-top:24vh">
     <button onclick="spNaarApp()" class="sp-enter-knop">Enter →</button>
   </div>
   <!-- ☄️ Chromia: eigen zoekpagina (komeet/komeet.js) -->
@@ -6723,6 +6724,7 @@ setInterval(kwkWeer,15*60*1000);
 // ── STARTPAGINA ──
 // Armins eigen achtergronden (staan in de map achtergronden/). vorm s = staand (telefoon), b = breed (computer)
 const SP_STANDAARD=[
+  {id:'p:park',naam:'Speelgoedpark',vorm:'p',css:'linear-gradient(180deg,#3fb0f2 0%,#9fdcfb 70%,#4fb04a 70%)'},
   {id:'a:boekenwereld',naam:'Boekenwereld',vorm:'s',img:'achtergronden/boekenwereld.jpg',klein:'achtergronden/boekenwereld-klein.jpg'},
   {id:'a:computerlab',naam:'Computerlab',vorm:'s',img:'achtergronden/computerlab.jpg',klein:'achtergronden/computerlab-klein.jpg'},
   {id:'a:fietsavontuur',naam:'Fietsavontuur',vorm:'s',img:'achtergronden/fietsavontuur.jpg',klein:'achtergronden/fietsavontuur-klein.jpg'},
@@ -6743,7 +6745,9 @@ const SP_STANDAARD=[
   {id:'g:4',naam:'Snoep',css:'linear-gradient(135deg,#f093fb,#f5576c 50%,#4facfe)'},
   {id:'g:5',naam:'Nacht',css:'linear-gradient(180deg,#000428,#004e92)'}
 ];
-function spStandaardId(){return (window.innerWidth<window.innerHeight)?'a:game-quest':'a:armins-avonturenwereld';}
+function spStandaardId(){return 'p:park';}
+// Het speelgoedpark komt 1 keer in de plaats van de foto van vroeger; daarna wint een zelf gekozen foto weer
+try{if(!localStorage.getItem('la_park_2')){localStorage.setItem('la_park_2','1');localStorage.removeItem('la_startBg');localStorage.removeItem('la_startWissel');}}catch(e){}
 function spCss(g){return g.img?('url("'+g.img+'") center/cover no-repeat, #0b1220'):g.css;}
 function spKlok(){
   const t=document.getElementById('spTijd');if(!t)return;const n=new Date();
@@ -6753,12 +6757,12 @@ function spKlok(){
 }
 function spZetAchtergrond(id,fotos){
   const sp=document.getElementById('startPagina');if(!sp)return;
-  const g=SP_STANDAARD.find(x=>x.id===id);
+  let g=SP_STANDAARD.find(x=>x.id===id);
+  if(!g&&!(fotos||[]).some(x=>'f:'+x.id===id))g=SP_STANDAARD[0];
+  sp.classList.toggle('sp-park',!!g&&g.id==='p:park');
   if(g){if(g.img)spToonFoto(g.img);else{sp.classList.remove('sp-vul');sp.dataset.foto='';sp.style.background=g.css;}return;}
   const f=(fotos||[]).find(x=>'f:'+x.id===id);
-  if(f){spToonFoto(f.data);return;}
-  const d=SP_STANDAARD.find(x=>x.id===spStandaardId());
-  if(d.img)spToonFoto(d.img);else sp.style.background=spCss(d);
+  if(f)spToonFoto(f.data);
 }
 // Laat de hele foto zien: past de vorm van de foto niet bij het scherm (bv. staande
 // foto op een laptop), dan de hele foto in het midden met een vage versie erachter.
@@ -6800,9 +6804,9 @@ function spToonLijst(l){
   const rand=id=>'3px solid '+(id===gekozen?'#fde047':'transparent');
   const tegel=g=>'<div onclick="spKies(\''+g.id+'\')" style="aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:'+(g.img?'url(\''+g.klein+'\') center/cover':g.css)+';border:'+rand(g.id)+';display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:800;padding:0 2px 4px;text-align:center;text-shadow:0 1px 4px #000,0 0 2px #000">'+g.naam+'</div>';
   const kop=t=>'<div style="grid-column:1/-1;font-size:12px;font-weight:800;color:#cbd5e1;margin-top:4px">'+t+'</div>';
-  el.innerHTML=kop('📱 Voor je telefoon')+SP_STANDAARD.filter(g=>g.vorm==='s').map(tegel).join('')+
+  el.innerHTML=kop('🎡 Speelgoedpark')+SP_STANDAARD.filter(g=>g.vorm==='p').map(tegel).join('')+kop('📱 Voor je telefoon')+SP_STANDAARD.filter(g=>g.vorm==='s').map(tegel).join('')+
     kop('🖥️ Voor een groot scherm')+SP_STANDAARD.filter(g=>g.vorm==='b').map(tegel).join('')+
-    kop('🎨 Kleuren')+SP_STANDAARD.filter(g=>!g.img).map(tegel).join('')+
+    kop('🎨 Kleuren')+SP_STANDAARD.filter(g=>!g.img&&!g.vorm).map(tegel).join('')+
     (l.length?kop('📷 Jouw eigen foto\'s'):'')+
     l.map(f=>'<div onclick="spKies(\'f:'+f.id+'\')" style="position:relative;aspect-ratio:3/4;border-radius:12px;cursor:pointer;background:url(\''+f.klein+'\') center/cover;border:'+rand('f:'+f.id)+'">'+
       '<button onclick="spFotoWeg(\''+f.id+'\',event)" title="Weghalen" style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:12px;cursor:pointer;padding:0">✕</button></div>').join('');

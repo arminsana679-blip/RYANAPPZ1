@@ -105,3 +105,24 @@
  .hk-kaart .hk-boven>div{padding:10px 11px 13px}
  .hk-kaart .hk-boven b{font-size:17px}
 }
+
+/* Het eerste scherm: het park met het naambord (bij een eigen foto blijft alles zoals het was) */
+.park-bord{position:relative;z-index:1;align-self:center;text-align:center;padding:16px 30px 14px;background:var(--rood);color:#fff;border:5px solid #fff;border-radius:26px;box-shadow:0 8px 0 rgba(23,48,92,.28);transform:rotate(-2deg);font-family:var(--parkletter)!important;line-height:1}
+.park-bord *{font-family:var(--parkletter)!important;text-shadow:none!important}
+.park-bord b{display:block;font-weight:600;font-size:clamp(40px,7vw,76px)}.park-bord b span{color:var(--geel)}
+.park-bord i{display:block;font-style:normal;font-weight:600;font-size:18px;letter-spacing:.06em;margin-top:8px}
+#startPagina:not(.sp-park) :is(.park-bord,.park-beeld){display:none}
+#startPagina.sp-park{background:linear-gradient(180deg,#3fb0f2 0%,#9fdcfb 55%,#d8f2fd 100%)!important}
+#startPagina.sp-park>:not(.park-beeld){position:relative;z-index:1}
+#startPagina.sp-park .park-bord{margin-top:6vh;flex:none}
+#startPagina.sp-park .sp-enter-rij{padding-top:22px!important}
+#startPagina.sp-park .sp-enter-knop{background:var(--geel)!important;color:var(--inkt)!important;border:0!important;border-radius:22px!important;padding:16px 42px!important;font:600 28px var(--parkletter)!important;text-shadow:none!important;box-shadow:0 7px 0 #c99700!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#startPagina.sp-park .sp-enter-knop:hover{background:#ffdf6b!important}
+#startPagina.sp-park .sp-enter-knop:active{transform:translateY(5px);box-shadow:0 2px 0 #c99700!important}
+#startPagina.sp-park .sp-enter-knop:focus-visible{outline:4px solid var(--inkt);outline-offset:4px}
+#inlogLaag{flex-direction:column;align-items:center!important;justify-content:flex-start!important}
+#inlogLaag>.park-bord{width:auto!important;margin:clamp(8px,3vh,30px) 0 0!important;padding:10px 22px!important;background:var(--rood)!important;color:#fff!important;border-radius:22px!important;flex:none}
+#inlogLaag>.park-bord b{font-size:clamp(32px,5vh,48px)}#inlogLaag>.park-bord i{font-size:14px;margin-top:5px}
+#inlogLaag>div:not(.park-beeld):not(.park-bord){margin-top:22px;flex:none}
+@media (max-height:720px){#inlogLaag>.park-bord{display:none}}
+@media (max-width:600px){#startPagina .park-beeld svg{width:900px;left:auto;right:-130px;height:auto}}

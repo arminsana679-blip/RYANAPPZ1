@@ -44,7 +44,10 @@ ${ballon(300,330,'#ef5da8',0)}${ballon(334,306,'#ffd23f',-2)}${ballon(790,350,'#
   window.parkTeken=teken;
   if(!document.getElementById('welcomeScreen')){const f=document.getElementById('frame');if(f){const d=document.createElement('div');d.className='park-beeld';d.innerHTML=teken();f.prepend(d);}return;}
   const zet=(ouder)=>{if(!ouder)return;const d=document.createElement('div');d.className='park-beeld';d.innerHTML=teken();ouder.prepend(d);};
-  zet(document.getElementById('homeBanner'));zet(document.getElementById('inlogLaag'));
+  zet(document.getElementById('homeBanner'));zet(document.getElementById('inlogLaag'));zet(document.getElementById('startPagina'));
+  // Hetzelfde naambord ook boven het inloggen
+  const bord=document.querySelector('#startPagina .park-bord'),laag=document.getElementById('inlogLaag');
+  if(bord&&laag)laag.querySelector(':scope>.park-beeld').after(bord.cloneNode(true));
 
   // Kaarten per plein bij elkaar, met een bordje erboven
   const PLEINEN=[['spelen','🎠 Speelplein'],['kijken','🎪 Kijktent'],['luisteren','🎺 Muziekplein'],['praten','🎈 Praatplein'],['maken','🖍️ Maakplein'],['handig','🧰 Handige spullen']];
