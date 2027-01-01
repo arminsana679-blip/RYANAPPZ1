@@ -24,6 +24,6 @@ const {ZENDERS,zenderFilter}=new Function(fs.readFileSync(path.join(__dirname,'.
     return (ok?'✅ ':'❌ ')+z.n+' | '+l.length+' van '+((l[0]||{}).kanaal||d.fout)+' | '+l.slice(0,3).map(x=>x.duur+' '+x.titel.slice(0,45)).join(' ; ');
   })));
   await b.close();console.log(regels.join('\n'));
-  console.log('::notice title=TV-adressen::'+regels.join('\n').replace(/%/g,'%25').replace(/\n/g,'%0A'));
+for(let i=0;i<regels.length;i+=12)console.log('::notice title=Films::'+regels.slice(i,i+12).join('\n').replace(/%/g,'%25').replace(/\n/g,'%0A'));
   process.exit(fout?1:0);
 })();

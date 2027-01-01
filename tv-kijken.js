@@ -10,7 +10,7 @@ const ZENDERS=[
     {n:'Sonic van vroeger',s:'Engels',i:'🌀',k:'#0369a1',hoe:'kanaal',c:'UCQeaaygt1I71F15PMa4QTZA',q:'Sonic full episode',m:10},
     {n:'Super Mario',s:'Engels',i:'🍄',k:'#b91c1c',hoe:'kanaal',c:'UCe_nAv6UfY5nn53UQHqm6Dg',q:'Super Show',m:10},
     {n:'Ladybug',s:'Nederlands',i:'🐞',k:'#be123c',hoe:'kanaal',c:'UCCFUKjvGTGygLg-Yh1TGd7A',q:'compilatie',m:5},
-    {n:'Toy Story',s:'Stukjes van Disney, Engels',i:'🤠',k:'#a16207',hoe:'kanaal',c:'UC7Gf2tZ8coTX2ckTPgn62iQ',q:'Toy Story',m:1,f:'toy story|woody|buzz'},
+    {n:'Toy Story',s:'Stukjes van Pixar, Engels',i:'🤠',k:'#a16207',hoe:'kanaal',c:'UC_IRYSp4auq7hKLvziWVH6w',q:'Toy Story',m:1,f:'toy story|woody|buzz'},
     {n:'Tom en Jerry',s:'Bijna zonder praten',i:'🐭',k:'#c2410c',hoe:'kanaal',c:'UC9trsD1jCTXXtN3xIOIU8gg',q:'Tom and Jerry',m:10,f:'tom'},
     {n:'SpongeBob',s:'Nickelodeon Nederland',i:'🧽',k:'#854d0e',hoe:'kanaal',c:'UCTfMaiRjr3goFg_Iqie2I8g',q:'SpongeBob',m:10,f:'spongebob'},
     {n:'PAW Patrol',s:'Nederlands',i:'🐾',k:'#1d4ed8',hoe:'kanaal',c:'UCefhjBQbDVq0oqpoFBLuJrg',q:'volledige aflevering',m:10},
