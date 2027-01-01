@@ -3,8 +3,7 @@
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const URL_APP = process.env.APP_URL || 'https://ryanappz1.vercel.app/';
-const FAMILIE = 'SANAFAM7Q2X';
-const GROEP = 'TEST' + Math.random().toString(36).slice(2, 9).toUpperCase();
+const GROEP = Array.from(require('crypto').randomBytes(12), (x) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
 const uitslag = [];
 fs.mkdirSync('schermen', { recursive: true });
 
@@ -29,13 +28,10 @@ async function open(browser, naam, relay) {
   const p = await c.newPage(); p.fouten = [];
   p.on('pageerror', (e) => { if (!/google\.com|youtube/.test(e.stack || '')) p.fouten.push(e.message); }); // fouten van andere websites tellen niet mee
   p.on('dialog', (d) => d.accept().catch(() => {}));
-  let vervangen = 0;
-  await p.route((u) => u.href.split('?')[0] === URL_APP, async (r) => {
-    const a = await r.fetch(); const t = await a.text(); vervangen = t.split(FAMILIE).length - 1;
-    await r.fulfill({ response: a, body: t.split(FAMILIE).join(GROEP) });
-  });
+  // eigen testfamilie, zie familie.js
+  await c.addInitScript((g) => { try { localStorage.setItem('la_familie', g); } catch (e) {} }, GROEP);
   await p.goto(URL_APP);
-  if (!vervangen || (await p.evaluate(() => FAMILIE_GROEP)) !== GROEP) throw new Error('testgroep niet actief, gestopt');
+  if ((await p.evaluate(() => FAMILIE_GROEP)) !== GROEP) throw new Error('testgroep niet actief, gestopt');
   await p.evaluate((n) => { spNaarApp(); inlogKies(n); for (const k of '1234') inlogToets(k); }, naam);
   await p.waitForTimeout(1000);
   return p;
