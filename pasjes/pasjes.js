@@ -23,7 +23,8 @@
   // 💥 De pas uit Knal Arena: het spel (arena.html) zet hem klaar en houdt hem bij, wij laten hem alleen zien.
   const KNAL=/^https:\/\/ryanappz1\.vercel\.app\/arena\.html\?pas=([\w-]+)$/;
   const knalSleutel=()=>'la_wallet_knal_'+(localStorage.getItem('la_actieve_gebruiker')||'Armin');
-  function knalPas(){try{const k=JSON.parse(localStorage.getItem(knalSleutel())||'null');if(!k||!KNAL.test(k.code))return null;
+  function knalPas(){if(typeof arenaOpen!=='function')return null; // spel staat niet meer in de app
+    try{const k=JSON.parse(localStorage.getItem(knalSleutel())||'null');if(!k||!KNAL.test(k.code))return null;
     return {id:'knal',knal:true,soort:'qr',code:k.code,naam:'Knal Arena',speler:String(k.naam||'').slice(0,30),held:String(k.held||'').slice(0,30),rang:String(k.rang||'').slice(0,30),bekers:Math.max(0,Math.round(+k.bekers)||0),
       kleur:/^#[0-9a-f]{6}$/i.test(k.kleur)?k.kleur:'#ff6b57',plaatje:/^data:image\/png;base64,[\w+/=]+$/.test(k.plaatje)?k.plaatje:''};}catch(e){return null;}}
   const vind=id=>id==='knal'?knalPas():lijst().find(x=>x.id===id);
