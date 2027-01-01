@@ -21,6 +21,41 @@ const ZENDERS=[
     {n:'Brandweerman Sam',s:'Nederlands',i:'🚒',k:'#b91c1c',hoe:'kanaal',c:'UClvCJEdBPQ1QJ6KEBlk-G4Q',q:'',m:10},
     {n:'Shaun het Schaap',s:'Zonder praten',i:'🐑',k:'#166534',hoe:'kanaal',c:'UCS7H8U-n5mINVJjJsaRtGHg',q:'',m:10},
     {n:'Looney Tunes',s:'Ook hele films, Engels',i:'🐰',k:'#6b21a8',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'Looney Tunes',m:10,f:'looney|bugs|daffy|tweety'}]},
+  {kop:'🇳🇱 Meer tekenfilms in het Nederlands',uitleg:'Gratis, hier in de app.',items:[
+    {n:'nijntje',s:'Nederlands',i:'🐰',k:'#c2410c',hoe:'kanaal',c:'UCKvUKaPt2KzudgmnvGewQcQ',q:'',m:8},
+    {n:'Bob de Bouwer',s:'Nederlands',i:'👷',k:'#a16207',hoe:'kanaal',c:'UCdWFNmkVyNJox2INJd1BgUg',q:'',m:8},
+    {n:'Dora',s:'Nick Jr. Nederland',i:'🎒',k:'#be185d',hoe:'kanaal',c:'UCx_C8BBLJ_s4-0cl54PZuiQ',q:'Dora',m:8,f:'dora'},
+    {n:'Winx Club',s:'Nederlands',i:'🧚',k:'#9d174d',hoe:'kanaal',c:'UCtXohkmMPRcz9YuWyH69kUA',q:'volledige aflevering',m:8},
+    {n:'Bing',s:'Nederlands',i:'🐇',k:'#166534',hoe:'kanaal',c:'UCatI71u-FprwKcBIbDqFWsg',q:'',m:8},
+    {n:'CoComelon',s:'Liedjes, Nederlands',i:'🍉',k:'#0f766e',hoe:'kanaal',c:'UCT3w8xSeYPl1gFnkPwDV_dA',q:'',m:5},
+    {n:'Teletubbies',s:'Nederlands',i:'🌈',k:'#6b21a8',hoe:'kanaal',c:'UCWPprpSRxT3Oz00d89v57XA',q:'',m:8},
+    {n:'Super Wings',s:'Vliegtuigen',i:'✈️',k:'#b91c1c',hoe:'kanaal',c:'UCdtt14NJVm-wtOQESkAwlnA',q:'',m:8},
+    {n:'Eenhoorn Academie',s:'Nederlands',i:'🦄',k:'#86198f',hoe:'kanaal',c:'UCu29M-BCszk5YFqMVJqg4bQ',q:'',m:8},
+    {n:'Cartoon Network',s:'Nederland',i:'📺',k:'#334155',hoe:'kanaal',c:'UCceqaG2CbXdKeIV3wv7F-vA',q:'',m:8}]},
+  {kop:'🦸 Helden en avontuur',uitleg:'Gratis, hier in de app. De meeste zijn Engels.',items:[
+    {n:'Spider-Man',s:'En andere Marvel-helden',i:'🕷️',k:'#b91c1c',hoe:'kanaal',c:'UCxwitsUVNzwS5XBSC5UQV8Q',q:'Spider-Man full episode',m:8},
+    {n:'Ninja Turtles',s:'Engels',i:'🐢',k:'#166534',hoe:'kanaal',c:'UCTsgmnXbWotzbR36vU0YPrA',q:'',m:8},
+    {n:'Pokémon',s:'Engels',i:'⚡',k:'#a16207',hoe:'kanaal',c:'UC8wrbl5viYtQmRUgdFdf4ew',q:'full episode',m:8},
+    {n:'Transformers',s:'Engels',i:'🤖',k:'#1e40af',hoe:'kanaal',c:'UCx7b66RpQRLuOXvItxy0Wxg',q:'',m:8},
+    {n:'Batman en vrienden',s:'DC Kids, Engels',i:'🦇',k:'#334155',hoe:'kanaal',c:'UCyu8StPfZWapR6rfW_JgqcA',q:'',m:5},
+    {n:'Ben 10',s:'Engels',i:'⌚',k:'#15803d',hoe:'kanaal',c:'UCoWgc1mqe-bcfb_lem7EyOg',q:'',m:8},
+    {n:'PJ Masks',s:'Engels',i:'🌙',k:'#1d4ed8',hoe:'kanaal',c:'UCY2jUnU118sVkdj2xafiJ0g',q:'',m:8},
+    {n:'Yu-Gi-Oh!',s:'Engels',i:'🃏',k:'#6b21a8',hoe:'kanaal',c:'UCZuVXrpKTUn_KEzRQgFgMWg',q:'',m:8},
+    {n:'Hot Wheels',s:'Auto’s, Engels',i:'🏎️',k:'#c2410c',hoe:'kanaal',c:'UClbYzBq_iCnk4Vg4HF1MhfQ',q:'',m:8},
+    {n:'Totally Spies',s:'Engels',i:'🕶️',k:'#be185d',hoe:'kanaal',c:'UCeuCusk31pZdvI8ap69A2DA',q:'',m:8},
+    {n:'Code Lyoko',s:'Engels',i:'💻',k:'#0369a1',hoe:'kanaal',c:'UCn9zTBZVl6lu72s-6fXttZg',q:'',m:8},
+    {n:'Powerpuff Girls',s:'Engels',i:'💗',k:'#9d174d',hoe:'kanaal',c:'UCInXezQxpWgrd7uPKeA6gPQ',q:'',m:8}]},
+  {kop:'😂 Grappige tekenfilms',uitleg:'Gratis, hier in de app. In veel van deze filmpjes wordt bijna niet gepraat.',items:[
+    {n:'Oggy',s:'En de kakkerlakken',i:'🐱',k:'#1d4ed8',hoe:'kanaal',c:'UC1ghHlhem7676hJfsyoON5Q',q:'',m:8},
+    {n:'Zig en Sharko',s:'Bijna zonder praten',i:'🦈',k:'#0369a1',hoe:'kanaal',c:'UCK8bPFkXVfr_czCIEmZ8zYQ',q:'',m:8},
+    {n:'Pink Panther',s:'Bijna zonder praten',i:'🐆',k:'#be185d',hoe:'kanaal',c:'UCFeUyPY6W8qX8w2o6oSiRmw',q:'',m:8},
+    {n:'Garfield',s:'Engels',i:'😼',k:'#c2410c',hoe:'kanaal',c:'UCgDFVgTnw_W5DftgN2NQApQ',q:'',m:8},
+    {n:'Pingu',s:'Bijna zonder praten',i:'🐧',k:'#334155',hoe:'kanaal',c:'UCM88mtSE0zRTn5ae4EbYcuw',q:'',m:8},
+    {n:'Booba',s:'Zonder praten',i:'👾',k:'#0f766e',hoe:'kanaal',c:'UCKS1HX4moHCcDBZnM9k4giw',q:'',m:8},
+    {n:'Larva',s:'Zonder praten',i:'🐛',k:'#a16207',hoe:'kanaal',c:'UCrFkS_LZfUIJw3YC7ghrKNQ',q:'',m:8},
+    {n:'Popeye',s:'Engels',i:'💪',k:'#166534',hoe:'kanaal',c:'UCqvXAiNyn8pd9SVPclWfJTg',q:'',m:8},
+    {n:'Woody Woodpecker',s:'Engels',i:'🐦',k:'#b91c1c',hoe:'kanaal',c:'UCB2aeGGPNj7l5Z71bYNqX-Q',q:'',m:8},
+    {n:'Inspector Gadget',s:'Engels',i:'🔍',k:'#475569',hoe:'kanaal',c:'UCI-lg_sDdzBtYKVpebqasIA',q:'',m:8}]},
   {kop:'🎬 Films voor grote mensen',uitleg:'Gratis hele films. Kijk eerst samen of de film bij je leeftijd past. Speelt er een niet in Nederland? Kies dan een andere.',items:[
     {n:'Films op KIJK',s:'Gratis, met reclame',i:'🍿',k:'#5b21b6',hoe:'app',u:'https://www.kijk.nl/films'},
     {n:'Actie',s:'Engels',i:'💥',k:'#b91c1c',hoe:'kanaal',c:'UCjBkEAv-bOvEDwyQ-HQ4_EA',q:'',m:60},
@@ -32,13 +67,9 @@ const ZENDERS=[
   {kop:'🎟️ Nieuwe bioscoopfilms',uitleg:'Voorfilmpjes zijn gratis.',items:[
     {n:'Disney-voorfilmpjes',s:'Ook Toy Story 5',i:'🏰',k:'#1d4ed8',hoe:'kanaal',c:'UCHjX8DEVy6ECIRpdGYzHBSA',q:'Toy Story',m:0},
     {n:'Mario-film',s:'Voorfilmpjes van Nintendo',i:'🍄',k:'#b91c1c',hoe:'kanaal',c:'UCuXxydbUjhVtuBt58cI0V8Q',q:'Super Mario Galaxy Movie',m:0,f:'movie|film'}]},
-  {kop:'💶 Hele bioscoopfilms, betaald',uitleg:'De hele films van Toy Story, Sonic en Mario zijn niet gratis. Daar moet je voor betalen. Vraag het eerst aan degene die betaalt. Deze sites openen in een eigen venster.',items:[
+  {kop:'💶 Films kopen op YouTube',uitleg:'De hele films van Toy Story, Sonic en Mario zijn niet gratis. Op YouTube kun je films kopen of huren. Vraag het eerst aan degene die betaalt. YouTube opent in een eigen venster.',items:[
     {n:'YouTube Films',s:'Film kopen of huren',i:'🛒',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront'},
-    {n:'Mijn YouTube-films',s:'Kijk je gekochte films',i:'▶️',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront?bp=ogUCKAQ%3D'},
-    {n:'Disney+',s:'Toy Story en alle Disney-films',i:'🏰',k:'#334155',hoe:'venster',u:'https://www.disneyplus.com/nl-nl'},
-    {n:'Pathé Thuis',s:'Eén film huren',i:'🎬',k:'#334155',hoe:'venster',u:'https://www.pathe-thuis.nl'},
-    {n:'Netflix',s:'Films en series',i:'🍿',k:'#334155',hoe:'venster',u:'https://www.netflix.com/nl/'},
-    {n:'Prime Video',s:'Films en series',i:'🎥',k:'#334155',hoe:'venster',u:'https://www.primevideo.com'}]},
+    {n:'Mijn YouTube-films',s:'Kijk je gekochte films',i:'▶️',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront?bp=ogUCKAQ%3D'}]},
   {kop:'⚽ Voetbal',uitleg:'Gratis, hier in de app.',items:[
     {n:'🔴 Live voetbal',s:'Saudi Pro League op KIJK',i:'⚽',k:'#15803d',hoe:'app',u:'https://www.kijk.nl/programmas/saudi-pro-league'},
     {n:'Eredivisie',s:'Samenvattingen van ESPN',i:'🇳🇱',k:'#166534',hoe:'kanaal',c:'UCXnPiEv1DoUCDAqDUXT9shQ',q:'samenvatting',m:1,f:'samenvatting'}]}
