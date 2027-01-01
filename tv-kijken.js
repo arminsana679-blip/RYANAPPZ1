@@ -20,7 +20,7 @@ const ZENDERS=[
     {n:'Peppa Pig',s:'Nederlands',i:'🐷',k:'#be185d',hoe:'kanaal',c:'UCwNR9UNtcgzmRmNewxjsbmg',q:'hele afleveringen',m:10},
     {n:'Brandweerman Sam',s:'Nederlands',i:'🚒',k:'#b91c1c',hoe:'kanaal',c:'UClvCJEdBPQ1QJ6KEBlk-G4Q',q:'',m:10},
     {n:'Shaun het Schaap',s:'Zonder praten',i:'🐑',k:'#166534',hoe:'kanaal',c:'UCS7H8U-n5mINVJjJsaRtGHg',q:'',m:10},
-    {n:'Looney Tunes',s:'Bugs Bunny en meer, Engels',i:'🐰',k:'#6b21a8',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'Looney Tunes',m:10,f:'looney|bugs|daffy|tweety'}]},
+    {n:'Looney Tunes',s:'Ook hele films, Engels',i:'🐰',k:'#6b21a8',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'Looney Tunes',m:10,f:'looney|bugs|daffy|tweety'}]},
   {kop:'🎬 Films voor grote mensen',uitleg:'Gratis hele films. Kijk eerst samen of de film bij je leeftijd past. Speelt er een niet in Nederland? Kies dan een andere.',items:[
     {n:'Films op KIJK',s:'Gratis, met reclame',i:'🍿',k:'#5b21b6',hoe:'app',u:'https://www.kijk.nl/films'},
     {n:'Actie',s:'Engels',i:'💥',k:'#b91c1c',hoe:'kanaal',c:'UCjBkEAv-bOvEDwyQ-HQ4_EA',q:'',m:60},
@@ -28,7 +28,6 @@ const ZENDERS=[
     {n:'Komedie',s:'Engels',i:'😂',k:'#c2410c',hoe:'kanaal',c:'UCXSbCZCU50ijqaYTYe1AAtQ',q:'comedy',m:60},
     {n:'Spanning',s:'Engels',i:'🕵️',k:'#334155',hoe:'kanaal',c:'UCGBzBkV-MinlBvHBzZawfLQ',q:'',m:60},
     {n:'Cowboyfilms',s:'Engels',i:'🤠',k:'#9a3412',hoe:'kanaal',c:'UCyJYCQ6WaEMhdZAuPo799bA',q:'',m:60},
-    {n:'Warner Bros.',s:'Zoals Space Jam, Engels',i:'🎥',k:'#1e40af',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'Space Jam',m:60},
     {n:'Familiefilms',s:'Voor samen, Engels',i:'👨‍👩‍👧',k:'#166534',hoe:'kanaal',c:'UCvRI1Nyvj9pAyHPzX7AviWQ',q:'',m:60}]},
   {kop:'🎟️ Nieuwe bioscoopfilms',uitleg:'Voorfilmpjes zijn gratis.',items:[
     {n:'Disney-voorfilmpjes',s:'Ook Toy Story 5',i:'🏰',k:'#1d4ed8',hoe:'kanaal',c:'UCHjX8DEVy6ECIRpdGYzHBSA',q:'Toy Story',m:0},
