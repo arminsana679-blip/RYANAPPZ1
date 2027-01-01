@@ -1395,6 +1395,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="praten" data-zoek="whatsapp 06 84275763" onclick="this.querySelector('.hk-open').click()" style="--k:#25d366"><div class="hk-boven"><span class="hk-ico">📱</span><div><b>WhatsApp</b><span>06 84275763</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><a href="https://wa.me/31684275763" target="_blank" rel="noopener" class="hk-open" onclick="event.stopPropagation();return waNummerTik(event)">Open</a></div></div>
         <div class="hk-kaart" data-tab="praten" data-zoek="bellen 06 15414946" onclick="this.querySelector('.hk-open').click()" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">📞</span><div><b>Bellen</b><span>06 15414946</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><a href="tel:+31615414946" class="hk-open" onclick="event.stopPropagation();return belNummerTik(event)">Bel</a></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="muziek zoek en luister liedjes." onclick="homePagina('muziek')" style="--k:#ff375f"><div class="hk-boven"><span class="hk-ico">🎵</span><div><b>Muziek</b><span>Zoek en luister liedjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="luisteren" data-zoek="tv kijken televisie zenders live voetbal sport nieuws films npo rtl sbs6 net5 veronica kijk espn ziggo oost" onclick="homePagina('tv')" style="--k:#7c3aed"><div class="hk-boven"><span class="hk-ico">📺</span><div><b>TV kijken</b><span>Nederlandse zenders, films en voetbal.</span></div></div><div class="hk-onder"><span class="hk-tag">Kijken</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="filmpjes kijken video film youtube zoeken afspelen." onclick="homePagina('video')" style="--k:#ff3b30"><div class="hk-boven"><span class="hk-ico">🎬</span><div><b>Filmpjes kijken</b><span>Zoek en kijk filmpjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Kijken</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="radio nederlandse radiozenders." onclick="homePagina('radio')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">📻</span><div><b>Radio</b><span>Nederlandse radiozenders.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="handig" data-zoek="klok hoe laat is het?" onclick="homePagina('klok')" style="--k:#a78bfa"><div class="hk-boven"><span class="hk-ico">🕐</span><div><b>Klok</b><span>Hoe laat is het?</span></div></div><div class="hk-onder"><span class="hk-tag">Handig</span><span class="hk-open">Open</span></div></div>
@@ -1599,6 +1600,7 @@ function resetAlleGebruikers(){
         </div>
       </div>
     </div>
+    <div class="home-pagina" data-pagina="tv" style="display:none"><div id="zenderLijst"></div></div>
     <div class="home-pagina" data-pagina="video" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
         <div class="kwk-titel">🔎 Zoek een filmpje</div>
@@ -4978,7 +4980,7 @@ function netBrowserMaak(){
     '<button id="netMuziekKnop" class="sp-knop" style="margin:0;padding:4px 10px" onclick="netMuziekPauze()">⏸</button>'+
     '<button class="sp-knop" style="margin:0;padding:4px 8px" onclick="muzVolgende(1);netMuziekToon()">⏭</button></div>'+
     '<div class="net-balk" style="font-size:11px;color:#98989d;padding:4px 10px;background:#1c1c1e">Zie je een lege of grijze pagina? Sommige websites mogen niet in een andere app. Tik dan op ↗️ Apart openen.</div>'+
-    '<iframe id="netBrowserFrame" style="flex:1;width:100%;border:0;background:#fff" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen; clipboard-write"></iframe>';
+    '<iframe id="netBrowserFrame" style="flex:1;width:100%;border:0;background:#fff" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"></iframe>';
   document.body.appendChild(b);return b;
 }
 let netBrowserNu='',netMuziekTik=0;
@@ -6888,7 +6890,7 @@ function spPaneel(soort){
 }
 
 // ── HOME: tegels, en elk onderdeel op een eigen pagina ──
-const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',video:'🎬 Filmpjes kijken',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?',bieb:'📚 Bibliotheek',pasjes:'💳 Wallet'};
+const HOME_TITELS={'':'✨ Welkom bij Polaroid',mailbox:'📬 Mailbox',samen:'🌐 Samen spelen',klok:'🕐 Klok',weer:'🌤️ Weer',kalender:'📅 Kalender',spellen:'🎮 Spellen',leren:'📖 Leren',extra:'✨ Extra',info:'ℹ️ App-info',internet:'🌍 Internet',bluetooth:'🔵 Bluetooth',chat:'💬 Chat',tekst:'✏️ Mijn tekst',radio:'📻 Radio',video:'🎬 Filmpjes kijken',tv:'📺 TV kijken',muziek:'🎵 Muziek',tekenen:'🎨 Tekenen & raden',winkels:'🏪 Winkels open?',bieb:'📚 Bibliotheek',pasjes:'💳 Wallet'};
 // Eigen tekst bovenaan Home (bijv. "Het is mijn verjaardag!"), bewaard in la_home_tekst
 function homeBerichtToon(){
   const t=(localStorage.getItem('la_home_tekst')||'').trim(),el=document.getElementById('homeBerichtToon'),v=document.getElementById('homeTekstVoorbeeld');
@@ -7643,6 +7645,7 @@ function homePagina(naam){
   if(naam==='mailbox')mailboxToon();
   if(typeof pjToon==='function'){if(naam==='pasjes')pjToon();else pjSluit();}
   if(naam==='video')vidOpen();else vidStop();
+  if(naam==='tv'&&typeof zendersToon==='function')zendersToon();
   if(naam==='muziek')muzPaginaOpen();
   if(naam==='bieb')biebToonPagina();else if(typeof biebSluit==='function')biebSluit();
   tk.open=naam==='tekenen';if(tk.open)tkOpen();
@@ -12744,6 +12747,7 @@ body.wk-nav-aan #scrollPijlen,body.wk-nav-aan #versieLabel{display:none!importan
 .wk-pijl svg{transition:transform .4s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 </style>
 <script src="pasjes/pasjes.js"></script>
+<script src="tv-kijken.js"></script>
 <script src="komeet/komeet.js"></script>
 <script src="speelhal/speelhal.js"></script>
 </body>
