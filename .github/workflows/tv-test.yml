@@ -3,7 +3,7 @@ name: TV-adressen test
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['tv-kijken.js', 'test/tv-test.js', '.github/workflows/tv-test.yml']
+    paths: ['tv-kijken.js', 'api/live.js', 'test/tv-test.js', '.github/workflows/tv-test.yml']
 permissions:
   contents: read
 jobs:
@@ -19,3 +19,5 @@ jobs:
         run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.55.0
       - name: Test
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node test/tv-test.js
+        env:
+          LIVE: ${{ github.event_name == 'workflow_dispatch' && 'https://ryanappz1.vercel.app' || '' }}
