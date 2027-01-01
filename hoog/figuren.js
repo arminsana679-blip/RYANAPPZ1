@@ -46,6 +46,17 @@ const UIT={
  lantaarns(a){for(const s of[-1,1]){const m=new Bouw(),g=new Bouw();m.buis(s*.2,-.02,.06,.035,.035,.014,'#2f3b3f');m.buis(s*.2,-.13,.06,.035,.035,.014,'#2f3b3f');g.bol(s*.2,-.075,.06,.042,s>0?'#ff8fb0':'#8ff0e4');a(0,m,MATLAK);a(0,g,GLOED);}const c=new Bouw(),l=new Bouw();for(let i=0;i<9;i++){const h=i*2*PI/9;c.kegel(sin(h)*.125,.235,cos(h)*.13,.016,.09,'#e0b24a',0,0,5);l.bol(sin(h)*.125,.285,cos(h)*.13,.012,['#ff8fb0','#8ff0e4','#ffd36a'][i%3],1,1,1,7);}c.vorm(new T3.TorusGeometry(.128,.011,6,26),mat(0,.19,0,PI/2),'#e0b24a');a(4,c,MATMETAAL);a(4,l,GLOED);},
  koker(a){const m=new Bouw();m.buis(.05,.05,-.19,.06,.05,.42,'#5b4128',0,.35,12);for(let i=0;i<3;i++)m.buis(-.03-i*.025,.3,-.19+i*.02,.005,.005,.2,'#c9b58c',0,.35,5);a(2,m,MAT);}
 };
+// rugzakken: vervangen wat een skin zelf op zijn rug heeft
+const OPRUG=['flessen','vleugels','motvleugels','kompas','rugzak','koker'];
+Object.assign(UIT,{
+ r_schelp(a){const m=new Bouw();for(let i=0;i<9;i++){const h=-1.2+i*.3;m.vorm(new T3.SphereGeometry(1,8,6),mat(sin(h)*.13,-.02+cos(h)*.15,-.2,0,0,-h,.038,.17,.05),i%2?'#f3c9a8':'#e08f73');}m.bol(0,-.15,-.2,.07,'#c96f58',1.3,.8,.8);a(2,m,MATLAK);},
+ r_kreeft(a){const m=new Bouw(),g=new Bouw();for(const y of[-.17,.17])m.doos(0,y,-.22,.34,.03,.22,'#7a5a34');for(const s of[-1,1])for(const z of[-.12,-.32])m.buis(s*.155,0,z,.013,.013,.34,'#a5824f',0,0,6);for(let i=-1;i<2;i++)m.buis(i*.08,0,-.325,.007,.007,.34,'#d8c9a8',0,0,5);m.bol(0,-.07,-.22,.085,'#d4513a',1.1,.6,1);for(const s of[-1,1]){m.bol(s*.1,-.02,-.27,.04,'#e0694f',1,1.3,.7,8);g.bol(s*.03,0,-.3,.012,'#fff',1,1,1,6);}a(2,m,MATLAK);a(2,g,GLOED);},
+ r_mand(a){const m=new Bouw(),g=new Bouw();for(let i=0;i<5;i++)m.buis(0,-.17+i*.07,-.22,.145+i*.012,.135+i*.012,.066,i%2?'#a9834a':'#c29b5c',0,0,14);for(let i=0;i<5;i++)m.bol(cos(i*1.3)*.09,.17,-.22+sin(i*1.3)*.07,.05,['#e8604a','#f3eef8','#7c9a3d'][i%3],1,1,1,9);g.bol(0,.21,-.22,.045,'#8ff0e4');a(2,m,MAT);a(2,g,GLOED);},
+ r_lamp(a){const m=new Bouw(),g=new Bouw();m.buis(0,-.15,-.22,.11,.13,.05,'#33403f',0,0,8);m.kegel(0,.2,-.22,.14,.12,'#b8452f',0,0,8);for(let i=0;i<4;i++)m.buis(cos(i*1.57+.78)*.1,.01,-.22+sin(i*1.57+.78)*.1,.01,.01,.3,'#33403f',0,0,5);g.buis(0,.01,-.22,.07,.07,.24,'#ffe3a0');a(2,m,MATLAK);a(2,g,GLOED);},
+ r_zon(a){const m=new Bouw(),g=new Bouw();m.buis(0,.04,-.19,.14,.14,.04,'#c9952e',PI/2,0,26);for(let i=0;i<12;i++){const h=i*PI/6;m.kegel(sin(h)*.21,.04+cos(h)*.21,-.19,.03,i%2?.1:.16,'#e0b24a',0,-h,4);}g.buis(0,.04,-.215,.085,.085,.02,'#ffb04a',PI/2,0,20);a(2,m,MATMETAAL);a(2,g,GLOED);},
+ tijkroon(a){const m=new Bouw(),g=new Bouw();m.vorm(new T3.TorusGeometry(.127,.016,8,28),mat(0,.185,0,PI/2),'#dfe9ea');for(let i=0;i<7;i++){const h=-1.35+i*.45,l=.17-abs(i-3)*.022;m.vorm(new T3.SphereGeometry(1,8,6),mat(sin(h)*.128,.2+l*.55,cos(h)*.128,0,h,-.35,.022,l*.62,.014),i%2?'#3fa9b8':'#1f6f8a');g.bol(sin(h)*.135,.2+l*1.1,cos(h)*.135,.014,'#bff6ff',1,1,1,7);}a(4,m,MATMETAAL);a(4,g,GLOED);const p=new Bouw(),q=new Bouw();for(const[b,s]of[[p,1],[q,-1]])for(let i=0;i<3;i++)b.vorm(new T3.SphereGeometry(1,10,6),mat(s*(.01+i*.035),.06-i*.045,0,0,0,-s*(.5+i*.25),.1,.035,.1),i%2?'#3fa9b8':'#cfe3e6');a(5,p,MATMETAAL);a(8,q,MATMETAAL);}
+});
+const RUG=[{id:'',naam:'Van je skin',prijs:0},{id:'schelp',naam:'Jakobsschelp',prijs:110},{id:'kreeft',naam:'Kreeftenkooi',prijs:220},{id:'mand',naam:'Strandvondst',stap:3},{id:'lamp',naam:'Torenlamp',stap:9},{id:'zon',naam:'Zonnerad',stap:21}];
 // ── Skins: prijs in schelpen, of met een opdracht te verdienen. Nooit voor echt geld ──
 const SKINS=[
  {id:'ryan',naam:'Ryan',m:'ryan',prijs:0,over:'Altijd klaar voor de start.'},
@@ -63,12 +74,14 @@ const SKINS=[
  {id:'mot',naam:'Nachtvlinder Mila',m:'v3',v:1,trui:'#3a2850',k2:'#b884d8',patroon:'verloop',broek:'#2b1f3d',uit:['motvleugels'],prijs:1100,over:'Vliegt altijd naar het licht.'},
  {id:'wachter',naam:'Vuurtorenwachter',m:'boef',trui:'#e6b31e',broek:'#2c3a44',uit:['lampkap'],eis:['uitgeschakeld',25],over:'Schakel 25 spelers uit.'},
  {id:'kapitein',naam:'Kompaskapitein',m:'m6',trui:'#20375a',k2:'#e0b24a',patroon:'streep',broek:'#1a2433',uit:['kapitein','kompas'],eis:['gewonnen',1],over:'Win één keer.'},
- {id:'meester',naam:'Flonkermeester',m:'m4',trui:'#4a2f63',k2:'#2e7d86',patroon:'verloop',broek:'#1f3d47',uit:['lantaarns'],eis:['soorten',10],over:'Vang 10 soorten Flonkers.'}];
+ {id:'meester',naam:'Flonkermeester',m:'m4',trui:'#4a2f63',k2:'#2e7d86',patroon:'verloop',broek:'#1f3d47',uit:['lantaarns'],eis:['soorten',10],over:'Vang 10 soorten Flonkers.'},
+ {id:'tij',naam:'Getijdenheer Aram',m:'m2',trui:'#1f5f78',k2:'#bfeaf0',patroon:'schub',broek:'#143f52',uit:['tijkroon'],eis:['stap',30],over:'Haal stap 30 van de schatkaart.'}];
 const SKIN=Object.fromEntries(SKINS.map(s=>[s.id,s]));
-function maakPop(id,mooi){const s=SKIN[id]||SKINS[0],L=LIJF[s.m],o=new T3.Group(),l=new T3.Group(),B=L.botten.map(()=>new T3.Bone());l.scale.setScalar(LENGTE);o.add(l);
+function maakPop(id,mooi,rug=''){const s=SKIN[id]||SKINS[0],L=LIJF[s.m],o=new T3.Group(),l=new T3.Group(),B=L.botten.map(()=>new T3.Bone());l.scale.setScalar(LENGTE);o.add(l);
  B.forEach((b,i)=>{const q=L.botten[i],v=OUDER[i]<0?[0,0,0]:L.botten[OUDER[i]];b.position.set(q[0]-v[0],q[1]-v[1],q[2]-v[2]);(OUDER[i]<0?l:B[OUDER[i]]).add(b);});
  const st=mensStof(s,L),m=new T3.SkinnedMesh(mooi?L.hoog:L.laag,st),sk=new T3.Skeleton(B,L.inv);m.boundingSphere=mensBol;m.castShadow=true;m.receiveShadow=!!mooi;l.add(m);m.bind(sk,new T3.Matrix4());
- for(const u of s.uit||[]){const C=UIT[u].c||(UIT[u].c=(()=>{const r=[];UIT[u]((i,b,mt)=>r.push([i,b.klaar(),mt]));return r;})());for(const[i,g,mt]of C){const q=new T3.Mesh(g,mt);q.castShadow=mt!==GLOED;B[i].add(q);}}
+ const lijst=(s.uit||[]).filter(u=>!rug||!OPRUG.includes(u));if(rug&&UIT['r_'+rug])lijst.push('r_'+rug);
+ for(const u of lijst){const C=UIT[u].c||(UIT[u].c=(()=>{const r=[];UIT[u]((i,b,mt)=>r.push([i,b.klaar(),mt]));return r;})());for(const[i,g,mt]of C){const q=new T3.Mesh(g,mt);q.castShadow=mt!==GLOED;B[i].add(q);}}
  const p={o,l,B,m,st,v:s.v,hy:L.botten[0][1],lt:0,fase:0,nr:random()*50,w:null,wk:'',
   wapen(k,z=0){const s=k+z;if(p.wk===s)return;p.wk=s;if(p.w)p.w.removeFromParent();p.w=k?wapenModel(k,z):null;if(p.w)B[10].add(p.w);},
   weg(){o.removeFromParent();sk.dispose();st.dispose();}};return p;}
@@ -80,19 +93,20 @@ function voegBij(c,fr,w){if(w<=.001)return;const F=c.F;fr=((fr%1)+1)%1*F;const i
  for(let k=0;k<3;k++)mP[k]+=(c.P[i*3+k]*(1-t)+c.P[j*3+k]*t)*w/1e4;}
 // st: snel, mik (pitch of null), hak (0-1), doe ('vlieg','zwem','juich','dans','val'), draai = looprichting t.o.v. kijkrichting
 function beweegPop(p,dt,st,t){const g=p.v?'v_':'m_',C=k=>BEWEEG[g+k],v=st.snel||0;p.fase+=dt*v/max(1.6,2.9-v*.05);mQ.fill(0);mP[0]=mP[1]=mP[2]=0;const doe=st.doe;
- if(doe==='juich'||doe==='dans'){const c=doe==='juich'&&C('juich')||C('dans');voegBij(c,t/c.T,1);}
+ const ds=DANSI[doe]!==undefined;if(doe==='juich'||doe==='feest'){const c=doe==='juich'&&C('juich')||C('dans');voegBij(c,t/c.T,1);}
  else{const k=klem(v/1.1,0,1),r=klem((v-2)/1.8,0,1),q=klem((v-4.6)/1.8,0,1),c=C('stil');voegBij(c,(t+p.nr)/c.T,1-k);voegBij(C('loop'),p.fase,k*(1-r));voegBij(C('ren'),p.fase,k*r*(1-q));voegBij(C('snel'),p.fase,k*r*q);}
  const e=1-Math.exp(-15*dt),mik=st.mik!=null,B=p.B,hk=st.hak||0;
  for(let i=0;i<17;i++){_mq.set(mQ[i*4],mQ[i*4+1],mQ[i*4+2],mQ[i*4+3]).normalize();let z=null;
   if(doe==='vlieg'){z=[[.35],[.1],[0],[0],[-.25],[-2.75,0,.25],[-.3],[0],[-2.75,0,-.25],[-.3],[0],[.25,0,.08],[.35],[.4],[.05,0,-.08],[.5],[.4]][i];}
   else if(doe==='zwem'){const s=sin(t*4);z=i===0?[1.15]:i===4?[-.75]:i===5?[-2.3+s*.6,0,.3]:i===8?[-2.3-s*.6,0,-.3]:i===11?[s*.45]:i===14?[-s*.45]:[.1];}
   else if(doe==='lucht'&&i>=11)z=[[-.75],[1.1],[.3],[.15],[.75],[.5]][i-11];
+  else if(ds)z=dansStand(doe,i,t);
   if(!z&&mik&&(i===1||i===2||i===4||i>=5&&i<=10)){const a=st.mik;z=i===5?[-1.12-a,0,-.5]:i===6?[-.4]:i===8?[-1.42-a]:i===9?[-.08]:i===2?[-a*.0]:i===4?[-a*.5]:[0];}
   if(!z&&hk>0&&(i===8||i===9))z=i===8?[-2.6+(1-hk)*2.1,0,-.15]:[-.5*hk];
   if(z){_mq.setFromEuler(_me.set(z[0]||0,z[1]||0,z[2]||0));if(mik&&i===1){_me.setFromQuaternion(B[0].quaternion,'YXZ');_me.set(-_me.x*.8,-_me.y,-_me.z*.8,'YXZ');_mq.setFromEuler(_me);_me.order='XYZ';}}
   B[i].quaternion.slerp(_mq,hk>0&&i===8?min(1,e*2.2):e);}
  if(st.draai){_mq.setFromEuler(_me.set(0,st.draai,0));B[0].quaternion.premultiply(_mq);}
- B[0].position.set(mP[0],p.hy+mP[1],mP[2]);}
+ B[0].position.set(mP[0],p.hy+mP[1]+(ds?dansZak(doe,t):0),mP[2]);}
 
 // ── Straalwapens: eigen ontwerpen. Ze schieten gloeiend zeelicht; wie leeg is, zweeft weg in een luchtbel ──
 const GRAAD=['Gewoon','Goed','Zeldzaam','Topstuk'],GK=['#d9dfd6','#3fd0bd','#ff9a3d','#ff5f8f'];
@@ -102,8 +116,13 @@ const WAPEN={hamer:{naam:'Jutterhamer',dmg:22,tempo:.42,ver:2.9},
  donder:{naam:'Donder',dmg:10,kogels:9,tempo:.85,mag:5,laad:2.1,spr:.062,ver:45,soort:'Breedschot'},
  verre:{naam:'Verre',dmg:84,tempo:1.25,mag:4,laad:2.4,spr:.001,ver:420,zoom:3.4,soort:'Verrekijker'},
  ploffer:{naam:'Ploffer',dmg:62,tempo:.95,mag:3,laad:2.5,spr:.004,ver:150,soort:'Plofbel'}};
+// hamers: andere vorm, zelfde kracht
+const HAMERS=[{naam:'Jutterhamer',prijs:0},{naam:'Ankerhaak',stap:6},{naam:'Roeispaan',stap:18},{naam:'Sterrenhamer',stap:25}];
 const wG={};function wapenModel(k,z){const s=k+z;if(!wG[s]){const a=new Bouw(),g=new Bouw(),D='#2b3236',L='#59656a',H='#8b6a45',K=GK[z];
-  if(k==='hamer'){a.buis(0,.0,.16,.018,.022,.62,H,PI/2);a.buis(0,0,.44,.06,.06,.22,D,0,0,10);a.buis(0,.12,.44,.07,.05,.05,L);a.kegel(0,-.15,.44,.05,.12,L,PI);}
+  if(k==='hamer'&&z===1){a.buis(0,0,.16,.018,.02,.66,L,PI/2);a.vorm(new T3.TorusGeometry(.15,.026,8,20,PI),mat(0,0,.36,PI/2,0,PI/2).multiply(mat(0,0,0,0,0,PI)),D);for(const s of[-1,1])a.kegel(0,s*.15,.33,.045,.1,D,-PI/2);a.vorm(new T3.TorusGeometry(.04,.012,6,14),mat(0,0,-.2),L);g.bol(0,0,.5,.03,'#ff9a3d');}
+  else if(k==='hamer'&&z===2){a.buis(0,0,.12,.018,.02,.7,H,PI/2);a.vorm(new T3.SphereGeometry(1,12,8),mat(0,0,.55,0,0,0,.022,.1,.2),'#c9a877');for(const q of[.44,.52,.6])a.doos(0,0,q,.05,.19,.025,'#b8452f');}
+  else if(k==='hamer'&&z===3){a.buis(0,0,.16,.018,.022,.62,'#2e4a66',PI/2);a.bol(0,0,.46,.06,'#c9952e');for(let i=0;i<5;i++){const h=i*2*PI/5;a.kegel(0,sin(h)*.11,.46+cos(h)*.11,.045,.13,'#ffe08a',PI/2-h);}g.bol(.05,0,.46,.03,'#fff2b0');g.bol(-.05,0,.46,.03,'#fff2b0');}
+  else if(k==='hamer'){a.buis(0,.0,.16,.018,.022,.62,H,PI/2);a.buis(0,0,.44,.06,.06,.22,D,0,0,10);a.buis(0,.12,.44,.07,.05,.05,L);a.kegel(0,-.15,.44,.05,.12,L,PI);}
   else{a.doos(0,-.06,.0,.035,.13,.05,H,0,.25);
    if(k==='kwik'){a.doos(0,.03,.09,.045,.06,.24,D);a.buis(0,.035,.24,.016,.016,.1,L,PI/2);g.buis(0,.07,.07,.016,.016,.14,K,PI/2);}
    if(k==='ratel'){a.doos(0,.03,.14,.055,.075,.4,D);a.buis(0,.04,.44,.016,.02,.24,L,PI/2);a.doos(0,.0,-.16,.04,.09,.2,H);a.doos(0,-.07,.2,.035,.13,.06,L,0,-.2);g.bol(0,.1,.1,.042,K,1,1,2.2);g.buis(0,.04,.57,.02,.02,.02,K,PI/2);}
@@ -113,7 +132,7 @@ const wG={};function wapenModel(k,z){const s=k+z;if(!wG[s]){const a=new Bouw(),g
   wG[s]=[a.klaar(),g.klaar()];}
  const q=new T3.Group(),m=new T3.Mesh(wG[s][0],MATLAK);m.castShadow=true;q.add(m,new T3.Mesh(wG[s][1],GLOED));q.rotation.x=PI/2;q.position.set(.005,-.07,.02);return q;}
 // ── Vliegers ──
-const VLIEGERS=[{id:'zeil',naam:'Zeildoek',k:['#e9e2cf','#b8452f'],prijs:0},{id:'rog',naam:'Nachtrog',k:['#22324a','#4fd0c0'],prijs:140},{id:'blad',naam:'Palmblad',k:['#5f8a3c','#d5c85a'],prijs:180},{id:'vuur',naam:'Avondvuur',k:['#d9482f','#ffb347'],prijs:260},{id:'parel',naam:'Parelmoer',k:['#e6d6ee','#8fd6dd'],prijs:420}];
+const VLIEGERS=[{id:'zeil',naam:'Zeildoek',k:['#e9e2cf','#b8452f'],prijs:0},{id:'rog',naam:'Nachtrog',k:['#22324a','#4fd0c0'],prijs:140},{id:'blad',naam:'Palmblad',k:['#5f8a3c','#d5c85a'],prijs:180},{id:'vuur',naam:'Avondvuur',k:['#d9482f','#ffb347'],prijs:260},{id:'parel',naam:'Parelmoer',k:['#e6d6ee','#8fd6dd'],prijs:420},{id:'tij',naam:'Springtij',k:['#1f6f8a','#dff6f8'],stap:15}];
 const vlG={};function maakVlieger(id){const v=VLIEGERS.find(q=>q.id===id)||VLIEGERS[0];if(!vlG[v.id]){const b=new Bouw(),n=8;for(let i=-n;i<n;i++){const u=(i+.5)/n,br=1.05-abs(u)*.72;b.doos(u*1.95,1.05-u*u*.62,-.1+abs(u)*-.35,.25,.03,br*1.25,v.k[(abs(i+.5)|0)%2?0:1],0,.12,-u*.62);}b.buis(0,1.0,-.1,.025,.025,1.5,'#3a2b18',PI/2);for(const s of[-1,1]){b.buis(s*.34,.5,.05,.012,.012,1.1,'#3a2b18',0,s*.28,6);}b.buis(0,.0,.05,.018,.018,.8,'#3a2b18',0,PI/2,8);for(let i=0;i<5;i++)b.doos(0,.95-i*.03,-1.05-i*.3,.16,.02,.14,v.k[i%2],PI/4);vlG[v.id]=b.klaar();}
  const m=new T3.Mesh(vlG[v.id],MATVL);m.castShadow=true;return m;}
 const MATVL=new T3.MeshStandardMaterial({vertexColors:true,roughness:.7,side:T3.DoubleSide});

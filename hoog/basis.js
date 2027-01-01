@@ -16,16 +16,16 @@ const korrelU={value:foto('korrel.webp')},grasU={value:foto('gras.webp',1)},tijd
 // ── Lucht, zon en mist ──
 const ZON=new T3.Vector3(.56,.5,.42).normalize(),MIST=new T3.Color('#bcd9dc');
 S.fog=new T3.Fog(MIST,180,TEL?760:1050);
-const lucht=new T3.Mesh(new T3.SphereGeometry(1300,32,20),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{t:tijdU,zon:{value:ZON},mist:{value:MIST}},
+const lucht=new T3.Mesh(new T3.SphereGeometry(1300,32,20),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{t:tijdU,zon:{value:ZON},mist:{value:MIST},nacht:{value:0}},
  vertexShader:'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 r;uniform float t;uniform vec3 zon,mist;
+ fragmentShader:`varying vec3 r;uniform float t,nacht;uniform vec3 zon,mist;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
  float f(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.07+3.1;a*=.5;}return s;}
  void main(){vec3 d=normalize(r);float y=max(d.y,0.);vec3 c=mix(mist,vec3(.13,.42,.66),pow(smoothstep(0.,.75,y),.62));
  float z=max(dot(d,zon),0.);c+=vec3(1.,.72,.42)*pow(z,9.)*.22+vec3(1.,.9,.7)*pow(z,900.)*6.;
  if(d.y>.02){vec2 p=d.xz/(d.y+.16)*1.5+t*.006;float w=smoothstep(.5,.82,f(p)),s=f(p+zon.xz*.22);c=mix(c,mix(vec3(1.,.97,.92),vec3(.62,.72,.79),smoothstep(.35,.75,s)),w*smoothstep(.02,.2,d.y)*.88);}
- gl_FragColor=vec4(c,1.);
+ vec3 nk=mix(mist,vec3(.01,.03,.08),pow(smoothstep(0.,.6,y),.6))+dot(c,vec3(.3))*.05;vec2 st=floor(d.xz/(y+.2)*90.);nk+=step(.9965,h(st))*smoothstep(.1,.3,y)*.7;nk+=vec3(.8,.9,1.)*smoothstep(.9988,.9993,z);c=mix(c,nk,nacht);gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`}));lucht.frustumCulled=false;lucht.renderOrder=-5;S.add(lucht);
