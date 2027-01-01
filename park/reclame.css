@@ -1,0 +1,44 @@
+/* 🎡 De reclame in dezelfde stijl als het speelgoedpark op Home */
+@font-face{font-family:"Fredoka";src:url("fredoka-latin-600-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
+:root{--navy:#17305c;--navy2:#dbe7f8;--kaart:#fff;--lijn:transparent;--goud:#b3202a;--tekst:#17305c;--zacht:#34496f;--accent:#e5383b}
+html,body{background:#2f8fe0}
+.serif,.maker h1,.rijen b,.maker-kaart b,.nummer strong,.rijen .nr,#logo,#kop .naam,.foto-rand .letters{font-family:"Fredoka",ui-rounded,system-ui,sans-serif!important;font-weight:600!important}
+#frame{background:linear-gradient(180deg,#5cbef5 0%,#b9e5fc 58%,#d8f2fd 100%);box-shadow:none}
+#scherm{z-index:1}
+#frame>.park-beeld{position:absolute;left:0;right:0;bottom:0;height:46%;overflow:hidden;pointer-events:none}
+#frame>.park-beeld svg{position:absolute;bottom:0;right:-34cqw;height:100%;width:auto;min-width:190cqw}
+#logo{background:#e5383b;color:#fff;border:.8cqw solid #fff;border-radius:3cqw}
+#kop .naam{color:var(--navy);opacity:1;letter-spacing:.02em;text-transform:none;font-size:3.7cqw}
+.bovenregel{align-self:flex-start;background:#ffd23f;color:var(--navy);border-radius:2.4cqw;padding:1.1cqw 3cqw;font-weight:800;letter-spacing:.02em;text-transform:none;font-size:3.5cqw}
+.dia.midden{justify-content:flex-start;padding-top:9cqw}
+h1{font-size:9.6cqw}.groot h1{font-size:12.5cqw}
+.onder{font-weight:600;color:var(--navy)}
+.kaart,.rijen li,.nummer,.maker-kaart{border:0;box-shadow:0 1.3cqw 0 rgba(23,48,92,.2);backdrop-filter:none;-webkit-backdrop-filter:none}
+.rijen .nr:not(.emo){background:#e5383b;color:#fff;border:0}
+.foto-rand{background:#fff;box-shadow:0 1.6cqw 0 rgba(23,48,92,.2)}
+.maker .bovenregel{align-self:center;margin-bottom:0}
+.maker .onder{background:#fff;border-radius:3cqw;padding:2cqw 4cqw;margin-top:0}
+.nummer small{color:var(--goud);letter-spacing:.02em;text-transform:none;font-size:3.4cqw}
+.dia.foto{border:1.2cqw solid #fff;border-radius:6cqw;margin:0 -3cqw}
+.dia.foto h1,.dia.foto .onder{color:#fff}
+.qr-groot,.qr-blok{color:var(--navy)}
+.qr-groot img{box-shadow:0 1.6cqw 0 rgba(23,48,92,.2)}
+#voet{border:0;color:#fff;background:#17305c;border-radius:3cqw;padding:2cqw 3.4cqw;font-weight:600;font-size:3cqw}
+#balk{height:1cqw;box-shadow:none}
+#terug{color:#fff;background:#17305c}
+/* Beweging */
+.pk-draai{animation:pkDraai 38s linear infinite}.pk-terug{animation:pkDraai 38s linear infinite reverse}
+.pk-wolk{animation:pkWolk 26s ease-in-out infinite alternate}.pk-wolk2{animation-duration:34s;animation-direction:alternate-reverse}
+.pk-ballon{animation:pkBallon 7s ease-in-out infinite alternate}
+.pk-paard{animation:pkPaard 2.4s ease-in-out infinite alternate}.pk-paard.b{animation-delay:-1.2s}.pk-paard.c{animation-delay:-2s}
+@keyframes pkDraai{to{transform:rotate(360deg)}}
+@keyframes pkWolk{to{transform:translateX(70px)}}
+@keyframes pkBallon{to{transform:translateY(-16px)}}
+@keyframes pkPaard{from{transform:translateY(7px)}to{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.park-beeld *{animation:none!important}}
+/* Tekst die over de tekening valt krijgt een wit bordje */
+.maker{gap:2.6cqw}.foto-rand{width:74cqw}
+.maker h1{background:#e5383b;color:#fff;border:1.2cqw solid #fff;border-radius:5cqw;padding:1.4cqw 5cqw;font-size:11cqw;transform:rotate(-2deg)}
+.makers~.onder{align-self:center;background:#fff;border-radius:3cqw;padding:2cqw 4cqw}
+.raster{gap:2.6cqw;margin-top:3.6cqw}.kaart{padding:3cqw 4cqw}.kaart .ico{margin-bottom:.8cqw}.kaart p{margin-top:1cqw}
+.rijen{gap:2cqw;margin-top:4cqw}.rijen li{padding:2.8cqw 4.2cqw}
