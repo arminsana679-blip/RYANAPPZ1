@@ -1,6 +1,6 @@
 // ── 🕹️ Speelhal: bestaande gratis spellen spelen in de app (Home > Spelen) ──
 // Alleen spellen waarvan de makers toestaan dat ze in een andere website laden (gemeten met een echte browser, 2026-12-30).
-// Startscherm: 38 spellen (START). De rest vind je met zoeken: eerst de eigen lijst, dan echte spellen van CrazyGames via api/games.js (geen namaak van Scratch: dat wil de gebruiker niet).
+// Startscherm: alle 37 spellen, per soort. De rest vind je met zoeken: eerst de eigen lijst, dan echte spellen van CrazyGames via api/games.js (geen namaak van Scratch: dat wil de gebruiker niet).
 // Inloggen is een profiel op dit apparaat (la_speelhal_profielen): e-mail + naam, nooit een wachtwoord. De e-mail gaat alleen naar api/mailcode.js om een code te sturen.
 // Per profiel bewaard: la_speelhal_eigen__<e-mail> (geplakte links) en la_speelhal_laatst__<e-mail>. Een gast bewaart niets.
 (function(){
@@ -18,15 +18,12 @@ const SPELLEN=[
   {g:'Avontuur',n:'Escape from School 3D',u:'https://playgama.com/export/game/escape-from-school-3d',k:'school3d',m:'SoloGames',foto:'https://static.playgama.com/p-img/pg/escape-from-school-3d/big-preview/f52db69e1adf4b3cb31dd7ae7736fd0f_og.jpg'},
   {g:'Avontuur',n:'School Hide and Seek',z:'verstoppertje',u:'https://playgama.com/export/game/school-hide-and-seek',k:'schoolhide',m:'Mike Bursin',foto:'https://static.playgama.com/p-img/pg/preview/1548edad9da94099989927b54ec35e9f_og.jpg'},
   // Schoolboy Escape 3 en Escape from Vlogger weigeren elke andere website (gemeten 2026-12-31) en zijn op verzoek vervangen
-  {g:'Bouwen',n:'Minecraft Classic',u:'https://classic.minecraft.net/',f:'minecraft',m:'Mojang',t:1},
-  {g:'Bouwen',n:'Paper Minecraft',s:10128407,m:'griffpatch',t:1},
   {g:'Bouwen',n:'Toren bouwen',u:'https://iamkun.github.io/tower_game/',f:'toren',m:'iamkun'},
   {g:'Bouwen',n:'3D City',u:'https://lo-th.github.io/3d.city/',f:'city',m:'lo-th'},
   {g:'Racen en vliegen',n:'Nitro Racing',s:400349603,m:'alexandretherrien',t:1},
   {g:'Racen en vliegen',n:'Kart Racing',s:200339383,m:'Hobson-TV',t:1},
   {g:'Racen en vliegen',n:'Retro Racing',s:26999060,m:'griffpatch',t:1},
   {g:'Racen en vliegen',n:'HexGL',u:'https://hexgl.bkcore.com/play/',f:'hexgl',m:'BKcore',t:1},
-  {g:'Racen en vliegen',n:'Vliegtuigje',u:'https://playcanv.as/p/JtL2iqIH/',f:'vliegtuig',m:'PlayCanvas'},
   {g:'Springen en avontuur',n:'Appel',s:60917032,m:'griffpatch',t:1},
   {g:'Springen en avontuur',n:'Cubes Adventures',s:349679464,m:'Coltroc',t:1},
   {g:'Springen en avontuur',n:'Miner Cat',s:336338957,m:'Coltroc',t:1},
@@ -41,25 +38,21 @@ const SPELLEN=[
   {g:'Snelle spelletjes',n:'Mosquito Game',s:1085596439,m:'dragondani8'},
   {g:'Snelle spelletjes',n:'The Worm Game',s:780204439,m:'Blue_Pumpkin'},
   {g:'Snelle spelletjes',n:'Taco Burp',s:478790208,m:'griffpatch',t:1},
-  {g:'Snelle spelletjes',n:'Paper.io 2',u:'https://paper-io.com/',f:'paperio',m:'Voodoo'},
-  {g:'Snelle spelletjes',n:'Pac-Man',u:'https://pacman.platzh1rsch.ch/',f:'pacman',m:'platzh1rsch'},
   {g:'Snelle spelletjes',n:'Dino rennen',u:'https://wayou.github.io/t-rex-runner/',f:'dino',m:'Chromium, wayou'},
   {g:'Snelle spelletjes',n:'Clumsy Bird',u:'https://ellisonleao.github.io/clumsy-bird/',f:'clumsy',m:'ellisonleao'},
-  {g:'Puzzels',n:'Tetris',u:'https://tetris.com/play-tetris',f:'tetris',m:'Tetris'},
-  {g:'Puzzels',n:'Little Alchemy 2',u:'https://littlealchemy2.com/',f:'alchemy',m:'Recloak'},
   {g:'Puzzels',n:'Train Journey 2',s:967881086,m:'Draiveri77-11'},
   {g:'Puzzels',n:'Puzzle Cabinet',s:714983063,m:'Legomariobros'},
   {g:'Puzzels',n:'15 Puzzle',s:538900996,m:'S-1014'},
   {g:'Puzzels',n:'Doolhof',s:11710850,m:'AlSweigart'},
   {g:'Puzzels',n:'Laser Connect',s:542588218,m:'WilderNaut',t:1},
   {g:'Puzzels',n:'Escape!',s:428510300,m:'Travister88',t:1},
-  {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1},
-  {g:'Puzzels',n:'0h h1',u:'https://0hh1.com/',f:'ohhi',m:'Q42'}
+  {g:'Puzzels',n:'Worm',s:1380568052,m:'-qorh-',t:1}
 ].map(x=>Object.assign(x,{u:x.u||'https://scratch.mit.edu/projects/'+x.s+'/embed',foto:x.foto||F+(x.f||x.s)+'.jpg',k:x.k||String(x.f||x.s)}));
-// De eerste vier zijn de echte Schoolboy-spellen; samen 38. De andere zeven van de lijst vind je met zoeken
-const NIET_VOORAAN=['428510300','1380568052','11710850','538900996','714983063','12785898','91723110'];
-const VOOR=['schoolboy','schoolboy2','schoolboyroom','schoolboygraf','minecraft','10128407','escapedog','stickschool','school3d','schoolhide'];
-const START=VOOR.concat(SPELLEN.map(s=>s.k).filter(k=>!VOOR.includes(k)&&!NIET_VOORAAN.includes(k)));
+// Op het startscherm staan alle spellen, per soort bij elkaar.
+// 2027-01-01 (keuze van de gebruiker, voor de Play Store): spellen zonder toestemming van de maker zijn eruit
+// (Minecraft Classic, Paper Minecraft, Tetris, Pac-Man, Paper.io 2, Little Alchemy 2, 0h h1, Vliegtuigje). Niet terugzetten.
+const GROEPEN=[...new Set(SPELLEN.map(s=>s.g))];
+const ERUIT=/classic\.minecraft\.net|projects\/10128407|tetris\.com|pacman\.platzh1rsch|paper-io\.com|littlealchemy2\.com|0hh1\.com|playcanv\.as\/p\/JtL2iqIH/i;
 const KLEUREN=['#ffb35c','#79c267','#6fb1ff','#c79bff','#ff9fb6','#8fd8d2'];
 let vak=null,nu=null,weghalen=false;
 // CrazyGames biedt zelf een speel-link (/embed/) aan voor andere websites; de gewone spelpagina weigert dat
@@ -165,7 +158,7 @@ function maak(){
   $('shGroot').onclick=()=>{const f=$('shVak'),g=f.requestFullscreen||f.webkitRequestFullscreen;if(g){const r=g.call(f);if(r&&r.catch)r.catch(()=>{});}};
   let typT=0;$('shPlak').onsubmit=e=>{e.preventDefault();const t=$('shIn').value.trim();if(isLink(t))toevoegen(t);else if(t){clearTimeout(typT);$('shIn').blur();zoek(t);}};
   // Een link plakken (Ctrl+V) bewaart meteen
-  // Zoekt al tijdens het typen, zodat je nooit het startscherm (met Minecraft) onder je zoekwoord ziet staan
+  // Zoekt al tijdens het typen, zodat je nooit het startscherm onder je zoekwoord ziet staan
   $('shIn').addEventListener('input',()=>{clearTimeout(typT);const t=$('shIn').value.trim();if(!t){if(scherm==='zoek')naar('start');return;}if(isLink(t)||/^https?:/i.test(t)||t.length<2)return;typT=setTimeout(()=>{if($('shIn').value.trim()===t&&(scherm==='start'||scherm==='zoek'))zoek(t);},350);});
   $('shIn').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(isLink(t)){e.preventDefault();$('shIn').value=t;toevoegen(t);}});
   $('shLijst').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();
@@ -190,7 +183,7 @@ function maak(){
     const s=alle().find(x=>x.u===b.dataset.u);if(s)speel(s);};
 }
 // Laatst gespeeld: hele spellen, zodat ook een gezocht spel terugkomt (vroeger stond er alleen het adres)
-const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n&&!WEG.test(s.u)&&!(s.nee&&isCG(s.u)));
+const laatst=()=>lees('la_speelhal_laatst').map(x=>typeof x==='string'?mijn().concat(SPELLEN).find(s=>s.u===x):x).filter(s=>s&&/^https:\/\//.test(s.u)&&s.n&&!WEG.test(s.u)&&!ERUIT.test(s.u)&&!(s.nee&&isCG(s.u)));
 const alle=()=>mijn().concat(SPELLEN,gevonden?gevonden.l:[],laatst());
 const isLink=t=>/https?:\/\/\S+/i.test(t)||/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t);
 function naar(x){scherm=x;if(x==='profiel')oudeOmzetten();weghalen=false;if(x!=='naam')mailNieuw=x==='inlog'?'':mailNieuw;if(x==='start'||x==='profiel'){mailNieuw='';gevonden=null;zoekNr++;$('shIn').value='';}$('shMeld').textContent='';toon();vak.scrollTop=0;}
@@ -285,7 +278,7 @@ function toon(){
       (g.bezig?'<p>Even zoeken…</p>':g.fout?'<p>'+(ECHT?'Verder zoeken lukt nu niet. Probeer het zo nog een keer.':'Zoeken naar meer games werkt alleen in de echte app.')+'</p>':!g.l.length?'<p>Niets gevonden. Probeer een ander woord.</p>':'')+
       (g.meer&&!g.bezig&&!g.fout?'<button class="sh-pil" id="shMeer" style="margin-top:16px">Meer games</button>':'');
   }else{
-    h='<div style="margin-top:16px">'+rij(START.map(k=>SPELLEN.find(s=>s.k===k)).filter(Boolean))+'</div>'+
+    h='<div style="margin-top:16px">'+GROEPEN.map(g=>deel(esc(g),SPELLEN.filter(s=>s.g===g))).join('')+'</div>'+
     '<details id="shMakers"><summary>Wie maakte deze spellen?</summary><p>De spellen en foto\'s zijn van hun makers. Spellen van Scratch hebben de licentie <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.nl" target="_blank" rel="noopener">CC BY-SA 2.0</a>.</p><ul>'+
     SPELLEN.map(s=>'<li><a href="'+esc(s.s?'https://scratch.mit.edu/projects/'+s.s+'/':s.u)+'" target="_blank" rel="noopener">'+esc(s.n)+'</a>: '+esc(s.m)+(s.s?' (Scratch)':'')+'</li>').join('')+'</ul></details>';
   }
