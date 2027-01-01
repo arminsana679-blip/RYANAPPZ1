@@ -68,8 +68,7 @@ const ZENDERS=[
     {n:'Disney-voorfilmpjes',s:'Ook Toy Story 5',i:'🏰',k:'#1d4ed8',hoe:'kanaal',c:'UCHjX8DEVy6ECIRpdGYzHBSA',q:'Toy Story',m:0},
     {n:'Mario-film',s:'Voorfilmpjes van Nintendo',i:'🍄',k:'#b91c1c',hoe:'kanaal',c:'UCuXxydbUjhVtuBt58cI0V8Q',q:'Super Mario Galaxy Movie',m:0,f:'movie|film'}]},
   {kop:'💶 Films kopen op YouTube',uitleg:'De hele films van Toy Story, Sonic en Mario zijn niet gratis. Op YouTube kun je films kopen of huren. Vraag het eerst aan degene die betaalt. YouTube opent in een eigen venster.',items:[
-    {n:'YouTube Films',s:'Film kopen of huren',i:'🛒',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront'},
-    {n:'Mijn YouTube-films',s:'Kijk je gekochte films',i:'▶️',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront?bp=ogUCKAQ%3D'}]},
+    {n:'YouTube Films',s:'Film kopen of huren',i:'🛒',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront'}]},
   {kop:'⚽ Voetbal',uitleg:'Gratis, hier in de app.',items:[
     {n:'🔴 Live voetbal',s:'Saudi Pro League op KIJK',i:'⚽',k:'#15803d',hoe:'app',u:'https://www.kijk.nl/programmas/saudi-pro-league'},
     {n:'Eredivisie',s:'Samenvattingen van ESPN',i:'🇳🇱',k:'#166534',hoe:'kanaal',c:'UCXnPiEv1DoUCDAqDUXT9shQ',q:'samenvatting',m:1,f:'samenvatting'}]}
