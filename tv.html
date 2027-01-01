@@ -130,7 +130,7 @@ async function tvStart(){
     PF_MQTT_BROKERS.forEach(u=>verbind(u,0));setInterval(hier,8000);setInterval(verbToon,3000);setTimeout(()=>{if(!lijnen.some(l=>l.open))zet('❌ Deze tv krijgt geen verbinding. Probeer een andere browser op de tv (bijv. Chrome) of een ander netwerk.');},15000);
   }else hier();
 }
-au.addEventListener('ended',()=>zet('✅ Klaar'));
+au.addEventListener('ended',()=>{if(nu)zet('✅ Klaar');});
 au.addEventListener('error',()=>{if(nu)zet('😕 Dit kan de tv niet afspelen');});
 if(localStorage.getItem('tv_naam'))document.getElementById('naam').value=localStorage.getItem('tv_naam');
 </script></body></html>
