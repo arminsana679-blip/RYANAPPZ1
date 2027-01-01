@@ -1,61 +1,51 @@
-// ── 📺 TV kijken: echte zenders via hun eigen websites ──
-// hoe: 'app' = site mag in de app staan, 'film' = filmpjes in de speler van de app, 'live' = YouTube-kanaal (c) dat nu uitzendt via /api/live, 'venster' = de zender staat zichzelf niet toe in een andere app.
-// test/tv-test.js controleert met echt internet of de adressen en 'app' nog kloppen.
+// ── 🍿 Films kijken: films en tekenfilms van de echte makers (data-pagina="tv") ──
+// hoe: 'kanaal' = filmpjes van één officieel YouTube-kanaal (c) via /api/kanaal, speelt in de app
+//      (q = zoeken in dat kanaal, m = minimaal zoveel minuten, f = de titel moet hierop lijken),
+//      'app' = site mag in de app staan, 'venster' = die site mag niet in een andere app.
+// test/tv-test.js controleert met echt internet of alles nog klopt.
 const ZENDERS=[
-  {kop:'⚽ Voetbal',uitleg:'Saudi Pro League is echt live en gratis, op KIJK. Daar staat ook hoe laat de volgende wedstrijd is.',items:[
-    {n:'🔴 Live voetbal',s:'Saudi Pro League, met Al Nassr en Al Hilal',i:'⚽',k:'#15803d',hoe:'app',u:'https://www.kijk.nl/programmas/saudi-pro-league'},
-    {n:'Eredivisie',s:'Samenvattingen van ESPN',i:'🇳🇱',k:'#166534',hoe:'film',q:'ESPN NL Eredivisie samenvatting'},
-    {n:'Europees voetbal',s:'Doelpunten Champions League',i:'🏆',k:'#1d4ed8',hoe:'film',q:'Champions League samenvatting highlights'},
-    {n:'Oranje',s:'Samenvattingen Nederlands elftal',i:'🦁',k:'#c2410c',hoe:'film',q:'OnsOranje highlights Nederland'}]},
-  {kop:'🔴 Nederlandse zenders, live in de app',uitleg:'Gratis en zonder account. Je blijft in de app. Tik op ▶️ als het beeld stilstaat.',items:[
-    {n:'REGIO8',s:'Achterhoek',i:'📺',k:'#b91c1c',hoe:'app',speelt:1,u:'https://www.regio8.nl/televisie'},
-    {n:'Studio040',s:'Eindhoven',i:'📺',k:'#0369a1',hoe:'app',speelt:1,u:'https://studio040.nl/televisie/live'},
-    {n:'Den Haag TV',s:'Den Haag',i:'📺',k:'#047857',hoe:'app',speelt:1,u:'https://cdn.denhaagfm.nl/kijklive.html'},
-    {n:'RTV Dordrecht',s:'Dordrecht',i:'📺',k:'#9d174d',hoe:'app',speelt:1,u:'https://www.rtvdordrecht.nl/tv'},
-    {n:'Dtv',s:'Noordoost-Brabant',i:'📺',k:'#a16207',hoe:'app',speelt:1,u:'https://dtvnieuws.nl/kijk-en-luister/nu-live'},
-    {n:'RTV Connect',s:'Streekzender',i:'📺',k:'#0f766e',hoe:'app',speelt:1,u:'https://www.rtvconnect.nl/kijk-en-luister/nu-live/live-tv'}]},
-  {kop:'🧸 Tekenfilms, live in de app',uitleg:'Gratis, de hele dag door. Van de echte makers.',items:[
-    {n:'Bluey',s:'Nederlands',i:'🐶',k:'#0369a1',hoe:'live',c:'UCtjHPDNFNLi_f5MjukpAOWg'},
-    {n:'Masha en de Beer',s:'Nederlands',i:'🐻',k:'#9d174d',hoe:'live',c:'UC_530SGfySfrsI5km21fiXw'},
-    {n:'Teletubbies',s:'Nederlands',i:'🌈',k:'#6b21a8',hoe:'live',c:'UCWPprpSRxT3Oz00d89v57XA'},
-    {n:'Disney Kids',s:'Engels',i:'🏰',k:'#1d4ed8',hoe:'live',c:'UC7Gf2tZ8coTX2ckTPgn62iQ'},
-    {n:'Pokémon',s:'Engels',i:'⚡',k:'#a16207',hoe:'live',c:'UCFctpiB_Hnlk3ejWfHqSm6Q'},
-    {n:'PAW Patrol',s:'Engels',i:'🐾',k:'#b91c1c',hoe:'live',c:'UCSVSJ1OCSv5ClFgKFTHIDew'},
-    {n:'Boomerang',s:'Tom en Jerry, Engels',i:'🐭',k:'#c2410c',hoe:'live',c:'UCmst562fALOY2cKb4IFgqEg'},
-    {n:'Cartoon Network',s:'Engels',i:'📺',k:'#334155',hoe:'live',c:'UCGydrkfIhUDNCotYQI8TJhA'}]},
-  {kop:'🌍 Nieuws en natuur, live in de app',uitleg:'Gratis. Deze zenders praten Engels.',items:[
-    {n:'Euronews',s:'Nieuws uit Europa',i:'🇪🇺',k:'#1e40af',hoe:'live',c:'UCSrZ3UV4jOidv8ppoVuvW9Q'},
-    {n:'DW News',s:'Nieuws uit Duitsland',i:'📰',k:'#0369a1',hoe:'live',c:'UCknLrEdhRCp1aegoMqRaCZg'},
-    {n:'Sky News',s:'Nieuws uit Engeland',i:'📰',k:'#b91c1c',hoe:'live',c:'UCoMdktPbSTixAyNGwb-UYkQ'},
-    {n:'France 24',s:'Nieuws uit Frankrijk',i:'📰',k:'#0f766e',hoe:'live',c:'UCQfwfsi5VrQ8yKZ-UWmAEFg'},
-    {n:'Al Jazeera',s:'Wereldnieuws',i:'📰',k:'#a16207',hoe:'live',c:'UCNye-wNBqNL5ZzHSJj3l8Bg'},
-    {n:'Nat Geo dieren',s:'Wilde dieren',i:'🦁',k:'#166534',hoe:'live',c:'UCDPk9MG2RexnOMGTD-YnSnA'},
-    {n:'NASA',s:'Ruimte en raketten',i:'🚀',k:'#334155',hoe:'live',c:'UCLA_DiR1FfKNvjuUpBHmylQ'},
-    {n:'RailCam',s:'Treinen in Nederland',i:'🚆',k:'#9a3412',hoe:'live',c:'UC2qwiv3R_Dqrp15vh7cpH9Q'}]},
-  {kop:'▶️ Terugkijken in de app',uitleg:'Gratis, met reclame.',items:[
-    {n:'KIJK',s:'Programma’s van SBS6, Net5, Veronica en SBS9',i:'📺',k:'#5b21b6',hoe:'app',u:'https://www.kijk.nl/'},
-    {n:'Films',s:'Films op KIJK',i:'🍿',k:'#be123c',hoe:'app',u:'https://www.kijk.nl/films'},
-    {n:'Jeugdjournaal',s:'Het nieuws in filmpjes',i:'📰',k:'#0369a1',hoe:'film',q:'NOS Jeugdjournaal'},
-    {n:'TV-gids',s:'Wat is er nu op tv?',i:'🗓️',k:'#475569',hoe:'app',u:'https://www.tvgids.nl/'}]},
-  {kop:'↗ NPO en TV Oost, live en gratis',uitleg:'Geen account nodig. Deze zenders verbieden het om ín een andere app te staan. Ze openen in een eigen venster, en de app blijft open.',items:[
-    {n:'NPO 1',s:'Nieuws, sport en Oranje live',i:'1️⃣',k:'#c2410c',hoe:'venster',u:'https://npo.nl/start/live/npo1'},
-    {n:'NPO 2',s:'Documentaires en nieuws',i:'2️⃣',k:'#0f766e',hoe:'venster',u:'https://npo.nl/start/live/npo2'},
-    {n:'NPO 3',s:'Series, films en jeugd',i:'3️⃣',k:'#a21caf',hoe:'venster',u:'https://npo.nl/start/live/npo3'},
-    {n:'NPO 1 extra',s:'Nog meer van NPO 1',i:'➕',k:'#9a3412',hoe:'venster',u:'https://npo.nl/start/live/npo1-extra'},
-    {n:'NPO 2 extra',s:'Nog meer van NPO 2',i:'➕',k:'#115e59',hoe:'venster',u:'https://npo.nl/start/live/npo2-extra'},
-    {n:'NPO Nieuws',s:'Politiek en nieuws',i:'🏛️',k:'#1e40af',hoe:'venster',u:'https://npo.nl/start/live/npo-politiek-en-nieuws'},
-    {n:'TV Oost',s:'Overijssel en Nijverdal',i:'📍',k:'#b91c1c',hoe:'venster',u:'https://www.oost.nl/tv/tv-oost/live'}]},
-  {kop:'💶 Alleen met een abonnement',uitleg:'Hier moet je voor betalen en inloggen. Vraag het eerst aan degene die betaalt.',items:[
-    {n:'RTL live',s:'RTL 4, 5, 7 en 8 via Videoland',i:'📺',k:'#334155',hoe:'venster',u:'https://www.videoland.com/nl'},
-    {n:'NLZIET',s:'RTL, SBS en NPO live',i:'📺',k:'#334155',hoe:'venster',u:'https://www.nlziet.nl/nl/'},
-    {n:'ESPN',s:'Eredivisie en KNVB Beker live',i:'⚽',k:'#334155',hoe:'venster',u:'https://www.espn.nl/'},
-    {n:'Ziggo Sport',s:'Champions League live',i:'🏆',k:'#334155',hoe:'venster',u:'https://www.ziggosport.nl/'},
-    {n:'Viaplay',s:'Premier League live',i:'🏴',k:'#334155',hoe:'venster',u:'https://viaplay.com/nl-nl/'}]}
+  {kop:'🧸 Tekenfilms',uitleg:'Gratis en hele afleveringen. Ze spelen hier in de app.',items:[
+    {n:'Sonic',s:'Sonic Boom',i:'💙',k:'#1d4ed8',hoe:'kanaal',c:'UCDvtBarZLVTPYVNZV8FFI3Q',q:'Sonic Boom',m:10,f:'sonic'},
+    {n:'Sonic X',s:'Engels',i:'🦔',k:'#1e40af',hoe:'kanaal',c:'UCzGf0DdUJVrsbcWL3e_tK1Q',q:'Sonic X EP',m:10,f:'sonic'},
+    {n:'Sonic van vroeger',s:'Engels',i:'🌀',k:'#0369a1',hoe:'kanaal',c:'UCQeaaygt1I71F15PMa4QTZA',q:'Sonic full episode',m:10},
+    {n:'Super Mario',s:'Engels',i:'🍄',k:'#b91c1c',hoe:'kanaal',c:'UCe_nAv6UfY5nn53UQHqm6Dg',q:'Super Show',m:10},
+    {n:'Ladybug',s:'Nederlands',i:'🐞',k:'#be123c',hoe:'kanaal',c:'UCCFUKjvGTGygLg-Yh1TGd7A',q:'compilatie',m:5},
+    {n:'Toy Story',s:'Stukjes van Disney, Engels',i:'🤠',k:'#a16207',hoe:'kanaal',c:'UC7Gf2tZ8coTX2ckTPgn62iQ',q:'Toy Story',m:1,f:'toy story|woody|buzz'},
+    {n:'Tom en Jerry',s:'Bijna zonder praten',i:'🐭',k:'#c2410c',hoe:'kanaal',c:'UC9trsD1jCTXXtN3xIOIU8gg',q:'Tom and Jerry',m:10,f:'tom'},
+    {n:'SpongeBob',s:'Nickelodeon Nederland',i:'🧽',k:'#854d0e',hoe:'kanaal',c:'UCTfMaiRjr3goFg_Iqie2I8g',q:'SpongeBob',m:10,f:'spongebob'},
+    {n:'PAW Patrol',s:'Nederlands',i:'🐾',k:'#1d4ed8',hoe:'kanaal',c:'UCefhjBQbDVq0oqpoFBLuJrg',q:'volledige aflevering',m:10},
+    {n:'Smurfen',s:'Nederlands',i:'🔵',k:'#0369a1',hoe:'kanaal',c:'UCeR6gZ7LpF-DB-d0clvwY4w',q:'Smurfen',m:10},
+    {n:'Bluey',s:'Nederlands',i:'🐶',k:'#0f766e',hoe:'kanaal',c:'UCtjHPDNFNLi_f5MjukpAOWg',q:'',m:10},
+    {n:'Masha en de Beer',s:'Nederlands',i:'🐻',k:'#9d174d',hoe:'kanaal',c:'UC_530SGfySfrsI5km21fiXw',q:'',m:5},
+    {n:'Peppa Pig',s:'Nederlands',i:'🐷',k:'#be185d',hoe:'kanaal',c:'UCwNR9UNtcgzmRmNewxjsbmg',q:'hele afleveringen',m:10},
+    {n:'Brandweerman Sam',s:'Nederlands',i:'🚒',k:'#b91c1c',hoe:'kanaal',c:'UClvCJEdBPQ1QJ6KEBlk-G4Q',q:'',m:10},
+    {n:'Shaun het Schaap',s:'Zonder praten',i:'🐑',k:'#166534',hoe:'kanaal',c:'UCS7H8U-n5mINVJjJsaRtGHg',q:'',m:10},
+    {n:'Looney Tunes',s:'Bugs Bunny en meer, Engels',i:'🐰',k:'#6b21a8',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'Looney Tunes',m:10,f:'looney|bugs|daffy|tweety'}]},
+  {kop:'🎬 Films voor grote mensen',uitleg:'Gratis hele films. Kijk eerst samen of de film bij je leeftijd past. Speelt er een niet in Nederland? Kies dan een andere.',items:[
+    {n:'Films op KIJK',s:'Gratis, met reclame',i:'🍿',k:'#5b21b6',hoe:'app',u:'https://www.kijk.nl/films'},
+    {n:'Actie',s:'Engels',i:'💥',k:'#b91c1c',hoe:'kanaal',c:'UCjBkEAv-bOvEDwyQ-HQ4_EA',q:'',m:60},
+    {n:'Bekende acteurs',s:'Engels',i:'⭐',k:'#a16207',hoe:'kanaal',c:'UCXSbCZCU50ijqaYTYe1AAtQ',q:'',m:60},
+    {n:'Komedie',s:'Engels',i:'😂',k:'#c2410c',hoe:'kanaal',c:'UCXSbCZCU50ijqaYTYe1AAtQ',q:'comedy',m:60},
+    {n:'Spanning',s:'Engels',i:'🕵️',k:'#334155',hoe:'kanaal',c:'UCGBzBkV-MinlBvHBzZawfLQ',q:'',m:60},
+    {n:'Cowboyfilms',s:'Engels',i:'🤠',k:'#9a3412',hoe:'kanaal',c:'UCyJYCQ6WaEMhdZAuPo799bA',q:'',m:60},
+    {n:'Warner Bros.',s:'Zoals Space Jam, Engels',i:'🎥',k:'#1e40af',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'full movie',m:60},
+    {n:'Familiefilms',s:'Voor samen, Engels',i:'👨‍👩‍👧',k:'#166534',hoe:'kanaal',c:'UCvRI1Nyvj9pAyHPzX7AviWQ',q:'',m:60}]},
+  {kop:'🎟️ Nieuwe bioscoopfilms',uitleg:'Voorfilmpjes zijn gratis.',items:[
+    {n:'Disney-voorfilmpjes',s:'Ook Toy Story 5',i:'🏰',k:'#1d4ed8',hoe:'kanaal',c:'UCHjX8DEVy6ECIRpdGYzHBSA',q:'Toy Story',m:0},
+    {n:'Mario-film',s:'Voorfilmpjes van Nintendo',i:'🍄',k:'#b91c1c',hoe:'kanaal',c:'UCuXxydbUjhVtuBt58cI0V8Q',q:'Super Mario Galaxy Movie',m:0,f:'movie|film'}]},
+  {kop:'💶 Hele bioscoopfilms, betaald',uitleg:'De hele films van Toy Story, Sonic en Mario zijn niet gratis. Daar moet je voor betalen. Vraag het eerst aan degene die betaalt. Deze sites openen in een eigen venster.',items:[
+    {n:'Disney+',s:'Toy Story en alle Disney-films',i:'🏰',k:'#334155',hoe:'venster',u:'https://www.disneyplus.com/nl-nl'},
+    {n:'Pathé Thuis',s:'Eén film huren',i:'🎬',k:'#334155',hoe:'venster',u:'https://www.pathe-thuis.nl'},
+    {n:'Netflix',s:'Films en series',i:'🍿',k:'#334155',hoe:'venster',u:'https://www.netflix.com/nl/'},
+    {n:'Prime Video',s:'Films en series',i:'🎥',k:'#334155',hoe:'venster',u:'https://www.primevideo.com'}]},
+  {kop:'⚽ Voetbal',uitleg:'Gratis, hier in de app.',items:[
+    {n:'🔴 Live voetbal',s:'Saudi Pro League op KIJK',i:'⚽',k:'#15803d',hoe:'app',u:'https://www.kijk.nl/programmas/saudi-pro-league'},
+    {n:'Eredivisie',s:'Samenvattingen van ESPN',i:'🇳🇱',k:'#166534',hoe:'kanaal',c:'UCXnPiEv1DoUCDAqDUXT9shQ',q:'samenvatting',m:1,f:'samenvatting'}]}
 ];
 function zendersToon(){
   const el=document.getElementById('zenderLijst');if(!el||el.childElementCount)return;
   const voorbeeld=!/vercel\.app$|^localhost$/.test(location.hostname);
-  el.innerHTML=(voorbeeld?'<div class="kwk-kaart" style="text-align:left;font-size:13px;color:#fbbf24">⚠️ In deze voorbeeldpagina van Claude speelt de tv niet. Open de echte app op ryanappz1.vercel.app.</div>':'')+
+  el.innerHTML=(voorbeeld?'<div class="kwk-kaart" style="text-align:left;font-size:13px;color:#fbbf24">⚠️ In deze voorbeeldpagina van Claude spelen de films niet. Open de echte app op ryanappz1.vercel.app.</div>':'')+
   ZENDERS.map((g,a)=>'<div class="kwk-kaart" style="text-align:left;margin-top:10px"><div class="kwk-titel">'+g.kop+'</div>'+
     '<div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;line-height:1.4">'+g.uitleg+'</div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px">'+
@@ -69,16 +59,15 @@ function zenderStil(){ // muziek en radio uit, anders hoor je alles door elkaar
 function zenderOpen(a,b){
   const z=ZENDERS[a].items[b];zenderStil();
   if(z.hoe==='app'){netBrowserOpen(z.u);return;}
-  if(z.hoe==='live'){zenderLive(z);return;}
-  if(z.hoe==='film'){homePagina('video');document.getElementById('vidZoekIn').value=z.q;vidZoek();return;}
+  if(z.hoe==='kanaal'){zenderKanaal(z);return;}
   if(window.komeetVenster)komeetVenster(z.u);else window.open(z.u,'_blank','noopener');
 }
-function zenderLive(z){
+function zenderFilter(l,z){const r=z.f?l.filter(x=>new RegExp(z.f,'i').test(x.titel)):l;return r.length?r:l;}
+function zenderKanaal(z){
   homePagina('video');const nr=++vid.vraag;vid.lijst=[];vidToonLijst();vidMeld('⏳ '+z.n+' zoeken...');
-  fetch('/api/live?k='+z.c).then(r=>r.json()).then(d=>{
-    if(nr!==vid.vraag||document.querySelector('.home-pagina[data-pagina="video"]').style.display==='none')return;
-    if(d.fout)throw 0;
-    if(!d.id){vidMeld(z.n+' zendt nu niet live uit. Kies een andere zender.');return;}
-    vidMeld('🔴 '+z.n+' is nu live.');vidSpeel({id:d.id,titel:d.titel,kanaal:d.kanaal,duur:''});
-  }).catch(()=>{if(nr===vid.vraag)vidMeld('❌ '+z.n+' lukt even niet. Probeer het zo nog eens of kies een andere zender.');});
+  fetch('/api/kanaal?k='+z.c+'&m='+z.m+'&q='+encodeURIComponent(z.q)).then(r=>r.json()).then(d=>{
+    if(nr!==vid.vraag)return;
+    if(!Array.isArray(d.videos)||!d.videos.length)throw 0;
+    vid.lijst=zenderFilter(d.videos,z);vidToonLijst();vidMeld('🍿 '+z.n+': tik op een plaatje om te kijken.');
+  }).catch(()=>{if(nr===vid.vraag)vidMeld('❌ '+z.n+' lukt even niet. Probeer het zo nog eens of kies iets anders.');});
 }

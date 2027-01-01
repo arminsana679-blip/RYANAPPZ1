@@ -1,9 +1,9 @@
-name: TV-adressen test
-# Kijkt met echt internet of de adressen van de tv-zenders nog kloppen.
+name: Films en voetbal test
+# Kijkt met echt internet of de adressen en kanalen van Films kijken nog kloppen.
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['tv-kijken.js', 'api/live.js', 'test/tv-test.js', '.github/workflows/tv-test.yml']
+    paths: ['tv-kijken.js', 'api/kanaal.js', 'test/tv-test.js', '.github/workflows/tv-test.yml']
 permissions:
   contents: read
 jobs:
