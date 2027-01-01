@@ -75,6 +75,11 @@
 #inlogBolletjes .inlog-bol.vol{background:var(--inkt)!important}
 #inlogLaag .home-mini{background:#dbe7f8!important;color:var(--inkt)!important;border:0!important;font-size:15px;padding:9px 15px}
 
+#inlogLaag input{width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border:3px solid #b9c8e0!important;border-radius:16px;background:#fff!important;color:var(--inkt)!important;font:600 18px var(--parkletter);text-align:center}
+#inlogLaag input:focus{outline:0;border-color:var(--inkt)!important}
+.inlog-groot{width:100%;min-height:54px;border:0;border-radius:18px;background:var(--geel);color:var(--inkt);font-size:19px;font-weight:600;cursor:pointer;box-shadow:0 5px 0 #c99700}
+.inlog-groot:active{transform:translateY(4px);box-shadow:0 1px 0 #c99700}
+
 /* Beweging */
 .pk-draai{animation:pkDraai 38s linear infinite}.pk-terug{animation:pkDraai 38s linear infinite reverse}
 .pk-wolk{animation:pkWolk 26s ease-in-out infinite alternate}.pk-wolk2{animation-duration:34s;animation-direction:alternate-reverse}

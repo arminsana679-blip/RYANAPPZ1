@@ -607,6 +607,7 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
   </div>
 </div>
 
+<script src="familie.js"></script>
 <script>
 // ── LOGIN SYSTEEM ──
 function getGebruikers(){return JSON.parse(localStorage.getItem('la_users')||'{}');}
@@ -1154,7 +1155,8 @@ function resetAlleGebruikers(){
         <button class="inlog-persoon" onclick="inlogKies('Armin')"><span>🦁</span>Armin</button>
         <button class="inlog-persoon" onclick="inlogKies('Faro')"><span>🐯</span>Faro</button>
       </div>
-      <button class="home-mini" style="margin-top:22px" onclick="inlogDicht()">← Terug</button>
+      <button class="inlog-groot" style="margin-top:20px" onclick="inlogStap(5)">🙂 Iemand anders</button>
+      <button class="home-mini" style="margin-top:14px" onclick="inlogDicht()">← Terug</button>
     </div>
     <div id="inlogStap2" style="display:none">
       <div id="inlogWie" style="font-size:40px"></div>
@@ -1163,6 +1165,23 @@ function resetAlleGebruikers(){
       <div id="inlogBolletjes" style="display:flex;gap:14px;justify-content:center;margin:16px 0 18px"></div>
       <div id="inlogToetsen" style="display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center"></div>
       <button class="home-mini" style="margin-top:18px" onclick="inlogTerug()">← Andere naam</button>
+    </div>
+    <div id="inlogStap4" style="display:none">
+      <div style="font-size:46px">🔑</div>
+      <div style="font-size:22px;font-weight:700;margin:4px 0 6px">Jullie familiewoord</div>
+      <div style="font-size:15px;line-height:1.45;color:#465677">Kies samen een geheim woord. Typ op elke telefoon en laptop precies hetzelfde. Dan kan niemand anders jullie chat lezen.</div>
+      <input id="inlogFamIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Familiewoord" onkeydown="if(event.key==='Enter')inlogFamilie()">
+      <div id="inlogFamFout" role="alert" style="font-size:14px;min-height:20px;margin:6px 0;color:#b3202a"></div>
+      <button class="inlog-groot" id="inlogFamKnop" onclick="inlogFamilie()">Klaar</button>
+      <button class="home-mini" style="margin-top:14px" onclick="inlogKlaar(true)">Later doen</button>
+    </div>
+    <div id="inlogStap5" style="display:none">
+      <div style="font-size:46px">🙂</div>
+      <div style="font-size:22px;font-weight:700;margin:4px 0 12px">Hoe heet je?</div>
+      <input id="inlogNaamIn" type="text" autocomplete="off" maxlength="20" aria-label="Je naam" onkeydown="if(event.key==='Enter')inlogIemand()">
+      <div id="inlogNaamFout" role="alert" style="font-size:14px;min-height:20px;margin:6px 0;color:#b3202a"></div>
+      <button class="inlog-groot" onclick="inlogIemand()">Naar het park</button>
+      <button class="home-mini" style="margin-top:14px" onclick="inlogTerug()">← Terug</button>
     </div>
     <div id="inlogStap3" style="display:none">
       <div style="font-size:54px">📧</div>
@@ -1394,8 +1413,6 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="spelen" data-zoek="leren leer spelenderwijs." onclick="homePagina('leren')" style="--k:#4ade80"><div class="hk-boven"><span class="hk-ico">📖</span><div><b>Leren</b><span>Leer spelenderwijs.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="extra nog meer leuke dingen." onclick="homePagina('extra')" style="--k:#38bdf8"><div class="hk-boven"><span class="hk-ico">✨</span><div><b>Extra</b><span>Nog meer leuke dingen.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="praten" data-zoek="chat praten en bellen met armin en faro." onclick="homePagina('chat')" style="--k:#30d158"><span id="chatTegelBadge" class="hk-badge" style="display:none"></span><div class="hk-boven"><span class="hk-ico">💬</span><div><b>Chat</b><span>Praten en bellen met Armin en Faro.</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><span class="hk-open">Open</span></div></div>
-        <div class="hk-kaart" data-tab="praten" data-zoek="whatsapp 06 84275763" onclick="this.querySelector('.hk-open').click()" style="--k:#25d366"><div class="hk-boven"><span class="hk-ico">📱</span><div><b>WhatsApp</b><span>06 84275763</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><a href="https://wa.me/31684275763" target="_blank" rel="noopener" class="hk-open" onclick="event.stopPropagation();return waNummerTik(event)">Open</a></div></div>
-        <div class="hk-kaart" data-tab="praten" data-zoek="bellen 06 15414946" onclick="this.querySelector('.hk-open').click()" style="--k:#0a84ff"><div class="hk-boven"><span class="hk-ico">📞</span><div><b>Bellen</b><span>06 15414946</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><a href="tel:+31615414946" class="hk-open" onclick="event.stopPropagation();return belNummerTik(event)">Bel</a></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="muziek zoek en luister liedjes." onclick="homePagina('muziek')" style="--k:#ff375f"><div class="hk-boven"><span class="hk-ico">🎵</span><div><b>Muziek</b><span>Zoek en luister liedjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="kijken" data-zoek="filmpjes kijken video film youtube zoeken afspelen." onclick="homePagina('video')" style="--k:#ff3b30"><div class="hk-boven"><span class="hk-ico">🎬</span><div><b>Filmpjes kijken</b><span>Zoek en kijk filmpjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Kijken</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="radio nederlandse radiozenders." onclick="homePagina('radio')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">📻</span><div><b>Radio</b><span>Nederlandse radiozenders.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
@@ -1507,10 +1524,10 @@ function resetAlleGebruikers(){
     <div class="home-pagina" data-pagina="chat" style="display:none">
       <div class="kwk-kaart" style="text-align:left">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div style="font-size:13px">Groep: <b id="chatGroepCode" style="letter-spacing:1px"></b> <span id="chatStatus" style="font-size:11px;color:#98989d"></span><div id="chatOnline" style="font-size:12px;color:#98989d;margin-top:3px"></div></div>
+          <div style="font-size:13px">Groep: <b id="chatGroepCode" style="letter-spacing:1px"></b> <button id="chatFamKnop" class="home-mini" style="display:none;margin:0 4px" onclick="familieOpen()">🔑 Familiewoord</button> <span id="chatStatus" style="font-size:11px;color:#98989d"></span><div id="chatOnline" style="font-size:12px;color:#98989d;margin-top:3px"></div></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="home-mini" onclick="belStart()" style="background:#30d158!important">📞 Bellen</button>
-            <button class="home-mini" onclick="chatDeel()">📤 Deel code</button>
+            <button id="chatDeelKnop" class="home-mini" onclick="chatDeel()">📤 Deel code</button>
             <button class="home-mini" onclick="chatInstOpen()">⚙️</button>
           </div>
         </div>
@@ -1839,8 +1856,6 @@ function resetAlleGebruikers(){
 
       <!-- Contact -->
       <div id="homeContact" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:12px">
-        <a href="https://wa.me/31684275763" target="_blank" rel="noopener" style="background:rgba(22,163,74,.85);color:#fff;text-decoration:none;padding:7px 12px;border-radius:20px;font-weight:700">💬 WhatsApp 06 84275763</a>
-        <a href="tel:+31615414946" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;padding:7px 12px;border-radius:20px;font-weight:700">📞 Bellen 06 15414946</a>
         <a href="#" onclick="document.getElementById('qrPopup').style.display='flex';return false" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;padding:7px 12px;border-radius:20px;font-weight:700">📱 QR-code</a>
       </div>
       <!-- Link naar de app -->
@@ -4741,7 +4756,8 @@ function chatToon(){
   el.scrollTop=el.scrollHeight;
 }
 function chatOpen(){setTimeout(chatOnlineToon,0);
-  document.getElementById('chatGroepCode').textContent=chatGroep();
+  const fam=!!INLOG_NAMEN[localStorage.getItem('la_actieve_gebruiker')];
+  document.getElementById('chatGroepCode').textContent=fam?(familieIs()?'Familie 🔒':'alleen dit apparaat'):chatGroep();document.getElementById('chatFamKnop').style.display=fam?'':'none';document.getElementById('chatDeelKnop').style.display=fam?'none':'';
   document.getElementById('chatNaamIn').value=chatNaam();
   localStorage.setItem('la_chat_ongelezen','0');chatBadge();chatToon();chatVerbind();
   if(chatNet&&chatNet.lijnen.some(l=>l.open))chatStatus('🟢 verbonden','#30d158');
@@ -6876,8 +6892,6 @@ function spPaneel(soort){
     inh.innerHTML='<div style="text-align:center">'+
       '<div style="font-size:16px;font-weight:900;margin-bottom:4px">✨ Armin Ryan Mikael Sana Studio</div>'+
       '<div style="font-size:12px;color:#cbd5e1;margin-bottom:12px">Spelletjes, leren, kalender en weer. Samen online spelen met Spring &amp; Loop.</div>'+
-      '<a class="sp-knop" style="background:rgba(22,163,74,.9)" href="https://wa.me/31684275763" target="_blank" rel="noopener">💬 WhatsApp 06 84275763</a>'+
-      '<a class="sp-knop" href="tel:+31615414946">📞 Bellen 06 15414946</a><br>'+
       '<button class="sp-knop" onclick="document.getElementById(\'qrPopup\').style.display=\'flex\'">📱 QR-code</button>'+
       '<button class="sp-knop" onclick="appLinkKopieren(this)">📋 Kopieer link</button>'+
       '<div style="margin-top:10px"><a href="https://ryanappz1.vercel.app/" target="_blank" rel="noopener" style="color:#c4b5fd;font-weight:800">🔗 https://ryanappz1.vercel.app/</a></div>'+
@@ -7678,13 +7692,26 @@ let inlog={naam:'',invoer:'',stap:'',eerste:''};
 function inlogCodes(){try{return JSON.parse(localStorage.getItem('la_inlog_codes')||'{}')||{};}catch(e){return {};}}
 function inlogOpen(){
   const l=document.getElementById('inlogLaag');l.style.display='flex';
-  document.getElementById('inlogStap1').style.display='block';document.getElementById('inlogStap2').style.display='none';document.getElementById('inlogStap3').style.display='none';inlogMailStop();
+  inlogMailStop();inlogStap(1);
   if(!document.getElementById('inlogToetsen').children.length){
     document.getElementById('inlogToetsen').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?'<button class="inlog-toets" onclick="inlogToets(\''+k+'\')"'+(k==='⌫'?' style="background:none;font-size:22px"':'')+'>'+k+'</button>':'<span></span>').join('');
   }
 }
 function inlogDicht(){document.getElementById('inlogLaag').style.display='none';}
-function inlogTerug(){inlogMailStop();document.getElementById('inlogStap1').style.display='block';document.getElementById('inlogStap2').style.display='none';document.getElementById('inlogStap3').style.display='none';}
+function inlogTerug(){inlogMailStop();inlogStap(1);}
+function inlogStap(n){for(let i=1;i<=5;i++)document.getElementById('inlogStap'+i).style.display=i===n?'block':'none';
+  const v=document.getElementById(n===4?'inlogFamIn':n===5?'inlogNaamIn':'');if(v){v.value='';v.focus();}}
+// Iemand anders: eigen naam, geen familiechat
+function inlogIemand(){const n=document.getElementById('inlogNaamIn').value.replace(/[<>&"'`]/g,'').trim(),f=document.getElementById('inlogNaamFout');
+  if(!n){f.textContent='Typ eerst je naam.';return;}if(/^(armin|faro)$/i.test(n)){f.textContent='Die naam is al van iemand. Kies een andere.';return;}
+  f.textContent='';inlog={naam:n,invoer:'',stap:'',eerste:''};inlogKlaar(true);}
+async function inlogFamilie(){const w=document.getElementById('inlogFamIn').value,f=document.getElementById('inlogFamFout'),k=document.getElementById('inlogFamKnop');
+  const m=familieTeMakkelijk(w);if(m){f.textContent=m;return;}
+  f.textContent='';k.disabled=true;k.textContent='Even wachten…';
+  try{await familieZet(w);localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);localStorage.removeItem('la_chat_groep');sessionStorage.setItem('la_na_familie','1');location.reload();}
+  catch(e){k.disabled=false;k.textContent='Klaar';f.textContent='Dat lukte niet. Probeer het nog een keer.';}}
+// Familiewoord invullen of veranderen vanuit de chat
+function familieOpen(){const n=localStorage.getItem('la_actieve_gebruiker');if(!INLOG_NAMEN[n])return;inlog={naam:n,invoer:'',stap:'',eerste:''};inlogOpen();inlogStap(4);}
 function inlogKies(naam){
   inlog={naam,invoer:'',stap:'code',eerste:''};
   document.getElementById('inlogStap1').style.display='none';document.getElementById('inlogStap2').style.display='block';
@@ -7721,10 +7748,10 @@ function inlogToets(k){
 }
 document.addEventListener('keydown',e=>{
   const l=document.getElementById('inlogLaag');if(!l||l.style.display==='none')return;
-  if(document.getElementById('inlogStap2').style.display==='none'){if(e.key==='Escape')inlogDicht();return;}
+  if(document.getElementById('inlogStap2').style.display==='none'){if(e.key==='Escape')inlogTerug();return;}
   if(/^[0-9]$/.test(e.key)){e.preventDefault();inlogToets(e.key);}else if(e.key==='Backspace'){e.preventDefault();inlogToets('⌫');}else if(e.key==='Escape')inlogTerug();
 });
-const FAMILIE_GROEP='SANAFAM7Q2X'; // Armin en Faro zitten na inloggen vanzelf samen in deze chatgroep
+const FAMILIE_GROEP=familieGroep(); // berekend uit het geheime familiewoord (familie.js); zonder woord een eigen groep per apparaat
 // ── Nep-mail: wie niet Armin is, moet wachten tot Armin (op zijn eigen apparaat, in de app) op OK drukt ──
 // Er wordt geen echte e-mail verstuurd; het 'mailtje' gaat via de familie-chatverbinding.
 let inlogMail=null,inlogMailOpen=null;const inlogMailKlaarIds=new Set();
@@ -7823,15 +7850,19 @@ function mailboxToon(){
        :'<div style="margin-top:6px;font-size:13px;font-weight:700">'+(st==='ok'?'✅ Goedgekeurd':st==='nee'?'❌ Geweigerd':'⌛ Verlopen')+'</div>')+'</div>';}).join('');
 }
 setTimeout(()=>{try{mailboxZichtbaar();}catch(e){}},600);
-function inlogKlaar(){
+setTimeout(()=>{try{if(sessionStorage.getItem('la_na_familie')){sessionStorage.removeItem('la_na_familie');inlogWieToon();spNaarApp(true);}}catch(e){}},200);
+function inlogKlaar(door){
+  if(!door&&INLOG_NAMEN[inlog.naam]&&!familieIs()){inlogStap(4);return;}
   const vorige=localStorage.getItem('la_actieve_gebruiker');
   try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);localStorage.setItem('la_inlog_armin',inlog.naam==='Armin'?'1':'0');
-    if(localStorage.getItem('la_chat_groep')!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}chatOudeSamenvoegen();
+    const gr=localStorage.getItem('la_chat_groep');
+    if(INLOG_NAMEN[inlog.naam]){if(gr!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}chatOudeSamenvoegen();}
+    else if(gr===FAMILIE_GROEP||vorige!==inlog.naam&&INLOG_NAMEN[vorige]){localStorage.removeItem('la_chat_groep');chatOnline={};chatStop();}
     chatVerbind();setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}
   if(vorige!==inlog.naam){vid.lijst=[];if(muz.nr<0){muz.lijst=[];muz.pl=null;muz.plOpen=false;}}
   inlogWieToon();mailboxZichtbaar();try{inlogLijnNodig();}catch(e){}inlogDicht();spNaarApp(true);
 }
-function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&INLOG_NAMEN[n]){b.textContent=INLOG_NAMEN[n]+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';const h=document.getElementById('homeBanWie');if(h){h.textContent=INLOG_NAMEN[n]+' '+n+' · Uitloggen';h.style.display='inline-block';}}}
+function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&n){const ico=INLOG_NAMEN[n]||'🙂';b.textContent=ico+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';const h=document.getElementById('homeBanWie');if(h){h.textContent=ico+' '+n+' · Uitloggen';h.style.display='inline-block';}}}
 function inlogUit(){inlogDicht();const b=document.getElementById('inlogWieKnop');if(b)b.style.display='none';const h=document.getElementById('homeBanWie');if(h)h.style.display='none';spOpenStartpagina();}
 function spOpenStartpagina(){
   spellenStop();
@@ -10607,7 +10638,7 @@ function pfMqttPakket(type,body){
 }
 function pfMqttVerbind(url,clientId,topic,opBericht,opKlaar,opWeg){
   const v={url,open:false,buf:new Uint8Array(0),ping:null,dicht:false};
-  let ws;
+  let ws,slot=null,uit=Promise.resolve(),binnen=Promise.resolve(); // slot: zie familie.js
   try{ws=new WebSocket(url,'mqtt');}catch(e){setTimeout(()=>opWeg(v),0);return v;}
   ws.binaryType='arraybuffer';v.ws=ws;
   ws.onopen=()=>{
@@ -10624,20 +10655,20 @@ function pfMqttVerbind(url,clientId,topic,opBericht,opKlaar,opWeg){
       const type=v.buf[0],p=v.buf.slice(i,i+len);v.buf=v.buf.slice(i+len);
       if((type>>4)===2){ // CONNACK
         if(p[1]!==0){try{ws.close();}catch(e){}return;}
-        ws.send(pfMqttPakket(0x82,[0,1,...pfMqttStr(topic),0])); // SUBSCRIBE
+        slotMaak(topic).then(s=>{slot=s;ws.send(pfMqttPakket(0x82,[0,1,...pfMqttStr(s.topic),0]));}).catch(()=>{try{ws.close();}catch(e){}}); // SUBSCRIBE
       } else if((type>>4)===9){ // SUBACK
         v.open=true;opKlaar(v);
         v.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]));}catch(e){}},20000);
       } else if((type>>4)===3){ // PUBLISH
         const tl=(p[0]<<8)|p[1];let s=2+tl;if((type>>1)&3)s+=2;
-        try{opBericht(JSON.parse(new TextDecoder().decode(p.slice(s))));}catch(e){}
+        const stuk=p.slice(s);binnen=binnen.then(()=>slot.open(stuk)).then(m=>{if(!v.dicht)opBericht(m);}).catch(()=>{});
       }
     }
   };
   ws.onclose=ws.onerror=()=>{
     if(v.dicht)return;v.dicht=true;v.open=false;clearInterval(v.ping);opWeg(v);
   };
-  v.stuur=(obj,bewaar)=>{if(!v.open)return;try{ws.send(pfMqttPakket(bewaar?0x31:0x30,[...pfMqttStr(topic),...new TextEncoder().encode(JSON.stringify(obj))]));}catch(e){}};
+  v.stuur=(obj,bewaar)=>{if(!v.open)return;const kopie=JSON.parse(JSON.stringify(obj));uit=uit.then(()=>slot.dicht(kopie)).then(b=>{if(v.open)ws.send(pfMqttPakket(bewaar?0x31:0x30,[...pfMqttStr(slot.topic),...b]));}).catch(()=>{});};
   v.sluit=()=>{v.dicht=true;v.open=false;clearInterval(v.ping);try{ws.send(new Uint8Array([0xE0,0]));}catch(e){}try{ws.close();}catch(e){}};
   return v;
 }
@@ -12705,40 +12736,6 @@ function muisKnoppen(){const k=(localStorage.getItem('la_muis_kleur')||'').toLow
   if(k)document.getElementById('muisEigen').value=k;}
 function muisPaneel(aan){const l=document.getElementById('muisLaag');if(aan===false){l.style.display='none';return;}muisKnoppen();l.style.display='flex';}
 muisToepassen();
-</script>
-<div id="belQrLaag" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,Arial,sans-serif">
-  <div style="background:rgba(28,28,30,.97);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px;width:min(340px,90vw);color:#fff;text-align:center">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">📞 Bellen</b><button onclick="document.getElementById('belQrLaag').style.display='none'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer">✕</button></div>
-    <div style="font-size:28px;font-weight:900;margin:4px 0 12px">06 15414946</div>
-    <div style="background:#fff;border-radius:14px;padding:10px;display:inline-block;line-height:0"><svg width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h23v23H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h1m3 0h7M1 2.5h1m5 0h1m3 0h1m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h2M1 9.5h1m1 0h5m5 0h1m1 0h5M2 10.5h1m2 0h2m4 0h1m1 0h3m1 0h3m1 0h1M1 11.5h4m1 0h2m1 0h1m1 0h2m3 0h1m1 0h3M5 12.5h2m3 0h2m6 0h2M1 13.5h7m1 0h4m2 0h1m1 0h1m2 0h1M9 14.5h3m1 0h2m1 0h3m1 0h2M1 15.5h7m5 0h1m1 0h2m2 0h2M1 16.5h1m5 0h1m1 0h2m2 0h1m1 0h2m2 0h2M1 17.5h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1M1 18.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1M1 19.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1M1 20.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h1M1 21.5h7m1 0h6m1 0h2m2 0h1"/></svg></div>
-    <div style="font-size:14px;margin:10px 0 14px;color:#e2e8f0">📱 Richt de camera van je telefoon op deze code en tik op de melding. Dan belt je telefoon meteen.</div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button onclick="belNummerKopieer(this)" style="background:#0a84ff;border:none;color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">📋 Kopieer nummer</button>
-      <a href="tel:+31615414946" style="background:rgba(255,255,255,.12);color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none">💻 Bel via computer</a>
-    </div>
-  </div>
-</div>
-<script>
-// Op een telefoon belt het nummer meteen; op een laptop/computer (kan zelf niet bellen) tonen we een QR-code
-function belIsComputer(){const mob=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));return !mob;}
-function belNummerTik(e){if(!belIsComputer())return true;e.preventDefault();document.getElementById('belQrLaag').style.display='flex';return false;}
-function belNummerKopieer(b,nr){const t=nr||'0615414946';const klaar=()=>{b.textContent='✅ Gekopieerd!';setTimeout(()=>b.textContent='📋 Kopieer nummer',2000);};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(klaar,()=>{prompt('Kopieer het nummer:',t);});else prompt('Kopieer het nummer:',t);}
-</script>
-<div id="waQrLaag" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,Arial,sans-serif">
-  <div style="background:rgba(28,28,30,.97);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px;width:min(340px,90vw);color:#fff;text-align:center">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">💬 WhatsApp</b><button onclick="document.getElementById('waQrLaag').style.display='none'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer">✕</button></div>
-    <div style="font-size:28px;font-weight:900;margin:4px 0 12px">06 84275763</div>
-    <div style="background:#fff;border-radius:14px;padding:10px;display:inline-block;line-height:0;border:4px solid #25d366"><svg width="200" height="200" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h27v27H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h3m2 0h3m1 0h7M1 2.5h1m5 0h1m3 0h2m1 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h6m1 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h1m4 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m2 0h1m1 0h4m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h3M1 9.5h1m1 0h5m4 0h1m2 0h1m3 0h5M3 10.5h2m3 0h6m1 0h1m4 0h1m3 0h1M1 11.5h1m2 0h5m3 0h5m2 0h4m1 0h2M2 12.5h2m1 0h2m2 0h3m2 0h3m1 0h3m4 0h1M1 13.5h1m1 0h2m1 0h2m1 0h2m1 0h6m1 0h3m1 0h3M1 14.5h4m1 0h1m2 0h2m5 0h1m3 0h1m1 0h1m1 0h1M1 15.5h1m2 0h1m2 0h4m1 0h2m2 0h3m1 0h3m1 0h2M1 16.5h1m3 0h1m2 0h1m3 0h1m4 0h1m2 0h2m3 0h1M1 17.5h1m1 0h1m3 0h2m1 0h1m1 0h1m4 0h5m1 0h1M9 18.5h1m3 0h2m1 0h2m3 0h2M1 19.5h7m2 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h3M1 20.5h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h2m3 0h2M1 21.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h7m1 0h2M1 22.5h1m1 0h3m1 0h1m1 0h1m8 0h2m1 0h3m1 0h1M1 23.5h1m1 0h3m1 0h1m1 0h1m2 0h2m8 0h2m1 0h1M1 24.5h1m5 0h1m4 0h1m2 0h4m1 0h3m2 0h1M1 25.5h7m1 0h4m5 0h8"/></svg></div>
-    <div style="font-size:14px;margin:10px 0 14px;color:#e2e8f0">📱 Richt de camera van je telefoon op deze code en tik op de melding. Dan opent WhatsApp meteen met dit nummer.</div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button onclick="belNummerKopieer(this,'0684275763')" style="background:#0a84ff;border:none;color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">📋 Kopieer nummer</button>
-      <a href="https://wa.me/31684275763" target="_blank" rel="noopener" style="background:#25d366;color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none">💻 Open WhatsApp hier</a>
-    </div>
-  </div>
-</div>
-<script>
-function waNummerTik(e){if(!belIsComputer())return true;e.preventDefault();document.getElementById('waQrLaag').style.display='flex';return false;}
 </script>
 <style id="komeetStart">
 .km-start{display:flex;justify-content:center}
