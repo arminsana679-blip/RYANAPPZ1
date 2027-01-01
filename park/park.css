@@ -1,0 +1,102 @@
+/* 🎡 Speelgoedpark: uiterlijk van Home en van het inlogscherm */
+@font-face{font-family:"Fredoka";src:url("fredoka-latin-600-normal.woff2") format("woff2");font-weight:600 900;font-display:swap}
+:root{--inkt:#17305c;--geel:#ffd23f;--rood:#e5383b;--gras:#4fb04a;--room:#fffaf0;--parkletter:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+
+/* Achtergrond van Home: lucht boven, gras onder. Een gekozen kleur of foto wint (park-eigen). */
+#welcomeScreen{transition:none!important}
+#welcomeScreen:not(.park-eigen){background:linear-gradient(180deg,#1b6fc2 0%,#14508f 100%)!important}
+#welcomeScreen.home-thuis:not(.park-eigen){background:linear-gradient(180deg,#8fd6fb 0%,#c9edfd 210px,#63bd59 420px,#4fb04a 100%)!important}
+
+/* De banner is het park zelf */
+#homeBanner{min-height:480px!important;background:linear-gradient(180deg,#3fb0f2 0%,#9fdcfb 62%,#d8f2fd 100%)!important;border:5px solid #fff!important;border-radius:30px!important;box-shadow:0 10px 0 rgba(23,48,92,.18)!important}
+#homeBanner .hb-ring{display:none}
+.park-beeld{position:absolute;inset:0;pointer-events:none}
+.park-beeld svg{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+#homeBanner .hb-knoppen{z-index:2}
+#homeBanner .hb-knop{font-family:var(--parkletter)!important;background:#fff;color:var(--inkt);border:0;border-radius:14px;padding:9px 13px;font-weight:600;box-shadow:0 4px 0 rgba(23,48,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+#homeBanner .hb-knop:hover{background:#fff4cc}
+#homeBanner .hb-knop:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,48,92,.28)}
+#homeBanner .hb-goud{background:var(--geel);color:var(--inkt)}
+/* Naambord, net als het bord boven een pretparkpoort */
+#homeBanner .hb-logo{z-index:1;flex:none;align-self:flex-start;align-items:center;margin:22px 0 0 34px;padding:18px 30px 16px;background:var(--rood);border:5px solid #fff;border-radius:26px;box-shadow:0 8px 0 rgba(23,48,92,.28);transform:rotate(-2deg)}
+#homeBanner .hb-merk{font-family:var(--parkletter)!important;font-weight:600;letter-spacing:.01em;font-size:clamp(38px,5.6vw,66px);color:#fff}
+#homeBanner .hb-merk span{color:var(--geel);font-weight:600}
+#homeBanner .hb-lijn{display:none}
+#homeBanner .hb-maker{font-family:var(--parkletter)!important;letter-spacing:.06em;font-weight:600;color:#fff;margin-top:6px;font-size:17px}
+#homeBanner .hb-sub{display:none}
+
+/* Het plein met alle attracties */
+#homeOnder{background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:26px 0 40px!important;margin-top:0!important}
+.hk-titel,.hk-tab,.hk-kaart b,.hk-plein{font-family:var(--parkletter)!important;font-weight:600!important}
+.hk-titel{font-size:28px;color:var(--inkt)}
+.hk-aantal{background:var(--inkt);font-size:14px;padding:2px 10px}
+.hk-uitleg{color:var(--inkt);font-size:15px}
+.hk-zoekvak{background:#fff;border:0;border-radius:16px;padding:11px 14px;box-shadow:0 4px 0 rgba(23,48,92,.2)}
+.hk-zoekvak input{background:none!important;color:var(--inkt)!important;font-size:16px;padding:0!important}
+.hk-zoekvak input::placeholder{color:#5b6c8c}
+.hk-zoekvak:focus-within{outline:3px solid var(--inkt);outline-offset:2px}
+.hk-tab{background:#fff;color:var(--inkt);border:0;border-radius:14px;padding:10px 15px;font-size:16px;box-shadow:0 4px 0 rgba(23,48,92,.2)}
+.hk-tab.aan{background:var(--geel);color:var(--inkt);transform:translateY(3px);box-shadow:0 1px 0 rgba(23,48,92,.3)}
+.hk-grid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 16px}
+.hk-plein{grid-column:1/-1;margin:16px 0 -4px;font-size:22px;color:var(--inkt);text-align:left}
+.hk-plein:first-child{margin-top:0}
+/* Elke kaart is een stuk speelgoed: gekleurd dak met plaatje, wit bordje eronder */
+.hk-kaart{padding:0!important;gap:0;justify-content:flex-start;overflow:hidden;border:0;border-radius:24px;background:#fff;color:var(--inkt);box-shadow:0 7px 0 color-mix(in srgb,var(--k) 62%,#17305c)}
+.hk-kaart:hover{background:#fff;transform:none}
+@media (hover:hover){.hk-kaart:hover{transform:translateY(-4px) rotate(-.6deg)}.hk-kaart:hover .hk-ico{font-size:66px}}
+.hk-kaart:active{transform:translateY(5px);box-shadow:0 2px 0 color-mix(in srgb,var(--k) 62%,#17305c)}
+.hk-kaart .hk-boven{flex-direction:column;align-items:stretch;gap:0}
+.hk-kaart .hk-ico{width:auto;height:104px;font-size:58px;border-radius:0;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--k) 45%,#fff) 0 55%,transparent 56%),var(--k);transition:font-size .15s}
+.hk-kaart .hk-boven>div{padding:11px 14px 15px;text-align:left}
+.hk-kaart .hk-boven b{font-size:19px;line-height:1.15;color:var(--inkt)}
+.hk-kaart .hk-boven>div>span{color:#465677;font-size:14px;line-height:1.3;margin-top:3px}
+.hk-kaart .hk-onder{display:none}
+.hk-kaart:focus-visible,.hk-tab:focus-visible,#homeBanner .hb-knop:focus-visible{outline:4px solid var(--inkt);outline-offset:3px}
+#hkNiets{color:var(--inkt)!important;font-size:16px!important}
+
+/* Eigen kleur of foto als achtergrond: tekst op het plein krijgt een wit bordje */
+#welcomeScreen.park-eigen #homeOnder{background:rgba(255,255,255,.88)!important;border-radius:30px!important;padding:22px!important;margin-top:20px!important}
+
+/* Inloggen: de ingang van het park */
+#inlogLaag{background:linear-gradient(180deg,#3fb0f2 0%,#9fdcfb 55%,#d8f2fd 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-items:flex-start!important;overflow-y:auto}
+#inlogLaag>div:not(.park-beeld){position:relative;z-index:1;margin-top:clamp(18px,9vh,90px);background:var(--room);color:var(--inkt);border:5px solid #fff;border-radius:30px;padding:22px 18px 20px;box-shadow:0 10px 0 rgba(23,48,92,.25);width:min(360px,100%)!important;box-sizing:border-box}
+#inlogLaag,#inlogLaag button{font-family:var(--parkletter)!important}
+#inlogLaag *{text-shadow:none!important}
+#inlogStap1>div:first-child{font-size:28px!important}
+#inlogUitleg{color:#465677!important;font-size:15px!important}
+.inlog-persoon{width:138px;background:#f59f1b;color:var(--inkt);border:0;border-radius:24px;font-size:22px;box-shadow:0 7px 0 #b86c00;backdrop-filter:none;-webkit-backdrop-filter:none}
+.inlog-persoon+.inlog-persoon{background:#58c04f;box-shadow:0 7px 0 #2f7f2a}
+.inlog-persoon span{font-size:66px;line-height:1.1}
+.inlog-persoon:hover{background:#ffb53f}.inlog-persoon+.inlog-persoon:hover{background:#70d266}
+.inlog-persoon:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(23,48,92,.5)}
+.inlog-toets{background:var(--geel);color:var(--inkt);box-shadow:0 5px 0 #c99700;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:22px;height:64px}
+.inlog-toets:active{background:#ffe07a;transform:translateY(4px);box-shadow:0 1px 0 #c99700}
+#inlogBolletjes .inlog-bol{border-color:var(--inkt)!important}
+#inlogBolletjes .inlog-bol.vol{background:var(--inkt)!important}
+#inlogLaag .home-mini{background:#dbe7f8!important;color:var(--inkt)!important;border:0!important;font-size:15px;padding:9px 15px}
+
+/* Beweging */
+.pk-draai{animation:pkDraai 38s linear infinite}.pk-terug{animation:pkDraai 38s linear infinite reverse}
+.pk-wolk{animation:pkWolk 26s ease-in-out infinite alternate}.pk-wolk2{animation-duration:34s;animation-direction:alternate-reverse}
+.pk-ballon{animation:pkBallon 7s ease-in-out infinite alternate}
+.pk-paard{animation:pkPaard 2.4s ease-in-out infinite alternate}.pk-paard.b{animation-delay:-1.2s}.pk-paard.c{animation-delay:-2s}
+@keyframes pkDraai{to{transform:rotate(360deg)}}
+@keyframes pkWolk{to{transform:translateX(70px)}}
+@keyframes pkBallon{to{transform:translateY(-16px)}}
+@keyframes pkPaard{from{transform:translateY(7px)}to{transform:translateY(-7px)}}
+.park-stil .park-beeld *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.park-beeld *{animation:none!important}.hk-kaart,.hk-kaart .hk-ico{transition:none!important}}
+
+@media (max-width:600px){
+ #homeBanner{min-height:480px!important}
+ #homeBanner .hb-knoppen{justify-content:center;gap:7px;padding:12px 8px 0}
+ #homeBanner .hb-knop{padding:8px 11px;font-size:14px}
+ #homeBanner .hb-logo{align-self:center;margin:16px 0 0;padding:12px 22px}
+ .park-beeld svg{width:auto;height:auto}
+ #homeBanner .park-beeld svg{width:760px;left:auto;right:-90px}
+ #inlogLaag .park-beeld svg{width:900px;left:auto;right:-130px}
+ .hk-grid{grid-template-columns:1fr 1fr;gap:16px 12px}
+ .hk-kaart .hk-ico{height:88px;font-size:50px;width:auto}
+ .hk-kaart .hk-boven>div{padding:10px 11px 13px}
+ .hk-kaart .hk-boven b{font-size:17px}
+}

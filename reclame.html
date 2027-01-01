@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Reclame">
-<meta name="theme-color" content="#050b16">
+<meta name="theme-color" content="#5cbef5">
 <style>
   :root{
     --navy:#0b1a33; --navy2:#13284a; --kaart:rgba(255,255,255,.06);
@@ -112,6 +112,7 @@
   .maker-kaart b{display:block;font-size:5.4cqw}
   .maker-kaart span{display:block;color:var(--goud);font-size:3.4cqw;letter-spacing:.08em;text-transform:uppercase;margin-top:1cqw}
 </style>
+<link rel="stylesheet" href="park/reclame.css">
 </head>
 <body>
 <a id="terug" href="/">← Terug naar de app</a>
@@ -132,8 +133,9 @@
   <div id="balk"></div>
 </div>
 
+<script src="park/park.js"></script>
 <script>
-// ===== De 20 pagina's van de reclame =====
+// ===== De 90 pagina's van de reclame =====
 // soort: maker | tekst | kaarten | rijen | stappen | contact
 var F = function(bestand, naam, zin){ return {soort:'foto', img:'achtergronden/' + bestand + '.jpg', boven:'Achtergrond', titel:naam, onder:zin}; };
 var PAGINAS = [
@@ -219,7 +221,7 @@ var PAGINAS = [
   {soort:'tekst', boven:'Bellen', titel:'Bel elkaar<br>gewoon in de app.',
     onder:'Gratis bellen via internet. Je hoort elkaar meteen.'},
   {soort:'stappen', boven:'Bellen', titel:'Zo bel je.', items:[
-    ['Open de chat','Tik in de zijbalk op Chat.'],
+    ['Open de chat','Tik op Home op Chat.'],
     ['Tik op 📞','De ander krijgt een oproep.'],
     ['Opnemen','De ander tikt op opnemen.'],
     ['Praten!','Gezellig bijkletsen.']]},
@@ -256,7 +258,8 @@ var PAGINAS = [
     onder:'Onthoud de kleuren in de goede volgorde. Hoe ver kom jij?'},
   {soort:'tekst', boven:'Mini-spel', titel:'Raad het ritme.',
     onder:'Luister goed naar het ritme en raad welke het is.'},
-  {soort:'tekst', groot:true, boven:'Even pauze?', titel:'Even snel<br><span class="goud">een spelletje.</span>'},
+  {soort:'tekst', boven:'Ons eigen eilandspel', titel:'🌊 Hoogwater.',
+    onder:'Land op het eiland, bouw een hut, vang Flonkers en blijf als laatste droog.'},
 
   // ===== Kalender =====
   {soort:'tekst', boven:'Kalender', titel:'Nooit meer iets<br>vergeten.',
@@ -315,8 +318,8 @@ var PAGINAS = [
     onder:'Op de laptop kies je de kleur van je muispijltje.'},
   {soort:'tekst', boven:'Mijn tekst', titel:'✏️ Je eigen<br>bericht.',
     onder:'Schrijf je eigen tekst. Die zie je elke keer terug.'},
-  {soort:'tekst', boven:'Zijbalk', titel:'🧭 Alles snel<br>te vinden.',
-    onder:'Links in de zijbalk staat alles netjes op een rij.'},
+  {soort:'tekst', boven:'Home', titel:'🎡 Home is nu een<br>speelgoedpark.',
+    onder:'Met een reuzenrad, een achtbaan en voor elk onderdeel een eigen plein.'},
   {soort:'tekst', boven:'Startpagina', titel:'🏁 Een mooie<br>start.',
     onder:'De app begint met een mooi plaatje. Tik op Enter en je bent binnen.'},
   {soort:'kaarten', boven:'Inloggen', titel:'Kies wie<br>je bent.', items:[
@@ -342,7 +345,7 @@ var PAGINAS = [
     ['Open de app','Ga naar ryanappz1.vercel.app of scan de QR-code.'],
     ['Tik op Enter','Je ziet eerst een mooie startpagina.'],
     ['Log in','Kies je naam en vul je code in.'],
-    ['Kies in de zijbalk','Spellen, chat, kalender, leren en meer.'],
+    ['Kies een attractie','Spellen, chat, kalender, leren en meer.'],
     ['Doe samen mee','Deel je code en speel of chat met elkaar.']]},
   {soort:'stappen', boven:'Tip voor iPhone', titel:'Zet de app op<br>je beginscherm.', items:[
     ['Open Safari','Ga naar ryanappz1.vercel.app'],
