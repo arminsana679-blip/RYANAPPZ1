@@ -28,7 +28,7 @@ const ZENDERS=[
     {n:'Komedie',s:'Engels',i:'😂',k:'#c2410c',hoe:'kanaal',c:'UCXSbCZCU50ijqaYTYe1AAtQ',q:'comedy',m:60},
     {n:'Spanning',s:'Engels',i:'🕵️',k:'#334155',hoe:'kanaal',c:'UCGBzBkV-MinlBvHBzZawfLQ',q:'',m:60},
     {n:'Cowboyfilms',s:'Engels',i:'🤠',k:'#9a3412',hoe:'kanaal',c:'UCyJYCQ6WaEMhdZAuPo799bA',q:'',m:60},
-    {n:'Warner Bros.',s:'Zoals Space Jam, Engels',i:'🎥',k:'#1e40af',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'full movie',m:60},
+    {n:'Warner Bros.',s:'Zoals Space Jam, Engels',i:'🎥',k:'#1e40af',hoe:'kanaal',c:'UCU0rIMU3k_AsVA8d6N1B03w',q:'Space Jam',m:60},
     {n:'Familiefilms',s:'Voor samen, Engels',i:'👨‍👩‍👧',k:'#166534',hoe:'kanaal',c:'UCvRI1Nyvj9pAyHPzX7AviWQ',q:'',m:60}]},
   {kop:'🎟️ Nieuwe bioscoopfilms',uitleg:'Voorfilmpjes zijn gratis.',items:[
     {n:'Disney-voorfilmpjes',s:'Ook Toy Story 5',i:'🏰',k:'#1d4ed8',hoe:'kanaal',c:'UCHjX8DEVy6ECIRpdGYzHBSA',q:'Toy Story',m:0},
