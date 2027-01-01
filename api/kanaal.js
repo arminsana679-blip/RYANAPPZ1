@@ -7,7 +7,7 @@ const KOP = {
 };
 const seconden = (d) => String(d || '').split(':').reduce((s, x) => s * 60 + (+x || 0), 0);
 async function pagina(pad) {
-  const r = await fetch('https://www.youtube.com/channel/' + pad + (pad.includes('?') ? '&' : '?') + 'hl=nl&gl=NL', { headers: KOP, signal: AbortSignal.timeout(8000) });
+  const r = await fetch('https://www.youtube.com/channel/' + pad + (pad.includes('?') ? '&' : '?') + 'hl=nl&gl=NL', { headers: KOP, signal: AbortSignal.timeout(4000) });
   if (!r.ok) throw new Error('youtube-' + r.status);
   const h = await r.text(), m = /ytInitialData\s*=\s*(\{[\s\S]*?\});\s*<\/script>/.exec(h);
   if (!m) throw new Error('youtube-leeg');
@@ -16,9 +16,13 @@ async function pagina(pad) {
 }
 async function kanaal(k, q, min) {
   const lang = (l) => l.filter((v) => seconden(v.duur) >= min * 60);
-  const p = await pagina(k + (q ? '/search?query=' + encodeURIComponent(q) : '/videos'));
-  let videos = lang(p.videos);
-  if (!videos.length && q) videos = lang((await pagina(k + '/videos')).videos);
+  const pad = k + (q ? '/search?query=' + encodeURIComponent(q) : '/videos');
+  // YouTube geeft soms even niets terug: dan nog een keer, en daarna de nieuwste filmpjes van het kanaal
+  let p, videos = [], fout;
+  for (const weg of [pad, pad, k + '/videos']) {
+    try { p = await pagina(weg); videos = lang(p.videos); if (videos.length) break; } catch (e) { fout = e; }
+  }
+  if (!p) throw fout;
   return { videos: videos.map((v) => ({ ...v, kanaal: p.naam || v.kanaal })) };
 }
 module.exports = async (req, res) => {
@@ -28,6 +32,6 @@ module.exports = async (req, res) => {
     const uit = await kanaal(k, q, m);
     if (uit.videos.length) res.setHeader('Cache-Control', 's-maxage=21600');
     res.status(200).json(uit);
-  } catch (e) { res.status(200).json({ videos: [], fout: 'mislukt' }); }
+  } catch (e) { res.status(200).json({ videos: [], fout: String(e.message).slice(0, 60) }); }
 };
 module.exports.kanaal = kanaal;
