@@ -33,6 +33,8 @@ const ZENDERS=[
     {n:'Disney-voorfilmpjes',s:'Ook Toy Story 5',i:'🏰',k:'#1d4ed8',hoe:'kanaal',c:'UCHjX8DEVy6ECIRpdGYzHBSA',q:'Toy Story',m:0},
     {n:'Mario-film',s:'Voorfilmpjes van Nintendo',i:'🍄',k:'#b91c1c',hoe:'kanaal',c:'UCuXxydbUjhVtuBt58cI0V8Q',q:'Super Mario Galaxy Movie',m:0,f:'movie|film'}]},
   {kop:'💶 Hele bioscoopfilms, betaald',uitleg:'De hele films van Toy Story, Sonic en Mario zijn niet gratis. Daar moet je voor betalen. Vraag het eerst aan degene die betaalt. Deze sites openen in een eigen venster.',items:[
+    {n:'YouTube Films',s:'Film kopen of huren',i:'🛒',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront'},
+    {n:'Mijn YouTube-films',s:'Kijk je gekochte films',i:'▶️',k:'#b91c1c',hoe:'venster',u:'https://www.youtube.com/feed/storefront?bp=ogUCKAQ%3D'},
     {n:'Disney+',s:'Toy Story en alle Disney-films',i:'🏰',k:'#334155',hoe:'venster',u:'https://www.disneyplus.com/nl-nl'},
     {n:'Pathé Thuis',s:'Eén film huren',i:'🎬',k:'#334155',hoe:'venster',u:'https://www.pathe-thuis.nl'},
     {n:'Netflix',s:'Films en series',i:'🍿',k:'#334155',hoe:'venster',u:'https://www.netflix.com/nl/'},
