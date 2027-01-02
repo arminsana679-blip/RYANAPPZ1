@@ -32,7 +32,7 @@ async function open(browser, naam, relay) {
   await c.addInitScript((g) => { try { localStorage.setItem('la_familie', g); } catch (e) {} }, GROEP);
   await p.goto(URL_APP);
   if ((await p.evaluate(() => FAMILIE_GROEP)) !== GROEP) throw new Error('testgroep niet actief, gestopt');
-  await p.evaluate((n) => { spNaarApp(); inlogKies(n); for (const k of '1234') inlogToets(k); }, naam);
+  await p.evaluate((n) => { localStorage.setItem('la_chat_naam', n); spNaarApp(true); }, naam); // inloggen zelf staat in account.js
   await p.waitForTimeout(1000);
   return p;
 }

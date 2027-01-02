@@ -438,9 +438,6 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
 #startPagina{isolation:isolate}
 #startPagina.sp-vul::before{content:'';position:fixed;inset:-40px;z-index:-1;background:var(--spvaag) center/cover no-repeat;filter:blur(28px) brightness(.65);pointer-events:none}
 #startPagina.sp-vul::after{content:'';position:fixed;inset:0;z-index:-1;background:var(--spvaag) center/contain no-repeat;pointer-events:none}
-.inlog-persoon{display:flex;flex-direction:column;align-items:center;gap:6px;width:120px;padding:18px 8px;border-radius:24px;border:.5px solid rgba(255,255,255,.3);background:rgba(44,44,46,.55);color:#fff;font-size:17px;font-weight:600;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.inlog-persoon span{font-size:44px}
-.inlog-persoon:hover{background:rgba(72,72,74,.65)}
 .inlog-toets{width:72px;height:72px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:28px;font-weight:400;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .inlog-toets:active{background:rgba(255,255,255,.4)}
 .inlog-bol{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff}
@@ -607,6 +604,7 @@ select{padding:4px 8px;background:#1a1a2a;border:1px solid #2e2e45;border-radius
   </div>
 </div>
 
+<script src="account.js"></script>
 <script src="familie.js"></script>
 <script>
 // ── LOGIN SYSTEEM ──
@@ -794,7 +792,7 @@ function getStudioNaam(gebruiker){
     'mikael':'Mikael Studio',
     'sana':'Sana Studio'
   };
-  return namen[gebruiker.toLowerCase()] || gebruiker;
+  return namen[gebruiker.toLowerCase()] || (/^(m_[0-9a-f]{20}|Gast)$/.test(gebruiker)?'RYANAPPZ1':gebruiker);
 }
 function pasToeOpNaam(gebruiker){
   const studio=getStudioNaam(gebruiker);
@@ -1151,49 +1149,43 @@ function resetAlleGebruikers(){
 <div id="inlogLaag" style="display:none;position:fixed;inset:0;z-index:10005;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);color:#fff;text-align:center">
   <div style="width:min(340px,100%)">
     <div id="inlogStap1">
-      <div style="font-size:22px;font-weight:700;margin-bottom:18px;text-shadow:0 1px 6px rgba(0,0,0,.5)">Wie ben jij?</div>
-      <div style="display:flex;gap:14px;justify-content:center">
-        <button class="inlog-persoon" onclick="inlogKies('Armin')"><span>🦁</span>Armin</button>
-        <button class="inlog-persoon" onclick="inlogKies('Faro')"><span>🐯</span>Faro</button>
-      </div>
-      <button class="inlog-groot" style="margin-top:20px" onclick="inlogStap(5)">🙂 Iemand anders</button>
+      <div style="font-size:22px;font-weight:700;margin-bottom:4px">Log in met je e-mail</div>
+      <input id="inlogMailIn" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="naam@voorbeeld.nl" aria-label="Je e-mail" onkeydown="if(event.key==='Enter')inlogMailGa()">
+      <div id="inlogMailFout" role="alert" class="inlog-fout"></div>
+      <button class="inlog-groot" id="inlogMailKnop" onclick="inlogMailGa()">Inloggen</button>
+      <div class="inlog-klein">Je playlists en instellingen blijven voor jou bewaard op dit apparaat.</div>
+      <button class="inlog-groot inlog-gast" onclick="inlogGast()">Verder als gast</button>
+      <div class="inlog-klein">Als gast wordt er niets bewaard.</div>
       <button class="home-mini" style="margin-top:14px" onclick="inlogDicht()">← Terug</button>
     </div>
     <div id="inlogStap2" style="display:none">
-      <div id="inlogWie" style="font-size:40px"></div>
-      <div id="inlogTitel" style="font-size:18px;font-weight:700;margin:6px 0 4px;text-shadow:0 1px 6px rgba(0,0,0,.5)"></div>
-      <div id="inlogUitleg" style="font-size:13px;color:rgba(255,255,255,.8);min-height:18px"></div>
-      <div id="inlogBolletjes" style="display:flex;gap:14px;justify-content:center;margin:16px 0 18px"></div>
-      <div id="inlogToetsen" style="display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center"></div>
-      <button class="home-mini" style="margin-top:18px" onclick="inlogTerug()">← Andere naam</button>
+      <div style="font-size:22px;font-weight:700;margin-bottom:6px">Kijk in je mail</div>
+      <div id="inlogCodeUitleg" style="font-size:15px;line-height:1.45;color:#465677"></div>
+      <input id="inlogCodeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Code uit je mail" onkeydown="if(event.key==='Enter')inlogCodeGa()">
+      <div id="inlogCodeFout" role="alert" class="inlog-fout"></div>
+      <button class="inlog-groot" onclick="inlogCodeGa()">Verder</button>
+      <button class="home-mini" style="margin-top:14px" onclick="inlogStap(1)">← Andere e-mail</button>
+    </div>
+    <div id="inlogStap3" style="display:none">
+      <div style="font-size:22px;font-weight:700;margin-bottom:6px">Hier staan nog spullen</div>
+      <div style="font-size:15px;line-height:1.45;color:#465677">Van vroeger staan er nog playlists en instellingen op dit apparaat. Zijn ze van jou? Dan gaan ze mee naar jouw e-mail.</div>
+      <div id="inlogOudLijst"></div>
+      <button class="home-mini" style="margin-top:16px" onclick="inlogNeem('')">Nee, ik begin leeg</button>
     </div>
     <div id="inlogStap4" style="display:none">
       <div style="font-size:46px">🔑</div>
       <div style="font-size:22px;font-weight:700;margin:4px 0 6px">Jullie familiewoord</div>
       <div style="font-size:15px;line-height:1.45;color:#465677">Kies samen een geheim woord. Typ op elke telefoon en laptop precies hetzelfde. Dan kan niemand anders jullie chat lezen.</div>
       <input id="inlogFamIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Familiewoord" onkeydown="if(event.key==='Enter')inlogFamilie()">
-      <div id="inlogFamFout" role="alert" style="font-size:14px;min-height:20px;margin:6px 0;color:#b3202a"></div>
+      <div id="inlogFamFout" role="alert" class="inlog-fout"></div>
       <button class="inlog-groot" id="inlogFamKnop" onclick="inlogFamilie()">Klaar</button>
-      <button class="home-mini" style="margin-top:14px" onclick="inlogKlaar(true)">Later doen</button>
+      <button class="home-mini" style="margin-top:14px" onclick="inlogDicht()">Later doen</button>
     </div>
     <div id="inlogStap5" style="display:none">
-      <div style="font-size:46px">🙂</div>
-      <div style="font-size:22px;font-weight:700;margin:4px 0 12px">Hoe heet je?</div>
-      <input id="inlogNaamIn" type="text" autocomplete="off" maxlength="20" aria-label="Je naam" onkeydown="if(event.key==='Enter')inlogIemand()">
-      <div id="inlogNaamFout" role="alert" style="font-size:14px;min-height:20px;margin:6px 0;color:#b3202a"></div>
-      <button class="inlog-groot" onclick="inlogIemand()">Naar het park</button>
-      <button class="home-mini" style="margin-top:14px" onclick="inlogTerug()">← Terug</button>
-    </div>
-    <div id="inlogStap3" style="display:none">
-      <div style="font-size:54px">📧</div>
-      <div style="font-size:19px;font-weight:800;margin:6px 0 4px;text-shadow:0 1px 6px rgba(0,0,0,.5)">Er is een mailtje naar Armin Sana gestuurd</div>
-      <div style="font-size:14px;color:rgba(255,255,255,.85)">aan: <b>Armin@vercel.nl</b></div>
-      <div id="inlogMailStatus" style="font-size:14px;margin:16px 0;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35)">⏳ Wacht tot Armin op ✅ OK drukt...</div>
-      <div id="inlogMailOnline" style="font-size:13px;margin:-6px 0 14px;color:rgba(255,255,255,.85)"></div>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button class="home-mini" onclick="inlogMailHier()">🦁 Armin is hier bij mij</button>
-        <button class="home-mini" onclick="inlogMailStop();inlogTerug()">✕ Annuleren</button>
-      </div>
+      <div style="font-size:22px;font-weight:700;margin-bottom:12px">In welk land ben je?</div>
+      <div id="inlogLanden"></div>
+      <select id="inlogLandAnder" aria-label="Ander land" onchange="if(this.value)inlogLandKies(this.value)"></select>
+      <button class="home-mini" style="margin-top:16px" onclick="inlogStap(1)">← Terug</button>
     </div>
   </div>
 </div>
@@ -1408,7 +1400,7 @@ function resetAlleGebruikers(){
         <div class="hk-kaart" data-tab="spelen" data-zoek="samen spelen speel online met je vriend." onclick="homePagina('samen')" style="--k:#ec4899"><div class="hk-boven"><span class="hk-ico">🌐</span><div><b>Samen spelen</b><span>Speel online met je vriend.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="leren leer spelenderwijs." onclick="homePagina('leren')" style="--k:#4ade80"><div class="hk-boven"><span class="hk-ico">📖</span><div><b>Leren</b><span>Leer spelenderwijs.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="spelen" data-zoek="extra nog meer leuke dingen." onclick="homePagina('extra')" style="--k:#38bdf8"><div class="hk-boven"><span class="hk-ico">✨</span><div><b>Extra</b><span>Nog meer leuke dingen.</span></div></div><div class="hk-onder"><span class="hk-tag">Spelen</span><span class="hk-open">Open</span></div></div>
-        <div class="hk-kaart" data-tab="praten" data-zoek="chat praten en bellen met armin en faro." onclick="homePagina('chat')" style="--k:#30d158"><span id="chatTegelBadge" class="hk-badge" style="display:none"></span><div class="hk-boven"><span class="hk-ico">💬</span><div><b>Chat</b><span>Praten en bellen met Armin en Faro.</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><span class="hk-open">Open</span></div></div>
+        <div class="hk-kaart" data-tab="praten" data-zoek="chat praten en bellen met familie en vrienden." onclick="homePagina('chat')" style="--k:#30d158"><span id="chatTegelBadge" class="hk-badge" style="display:none"></span><div class="hk-boven"><span class="hk-ico">💬</span><div><b>Chat</b><span>Praten en bellen met familie en vrienden.</span></div></div><div class="hk-onder"><span class="hk-tag">Praten</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="muziek zoek en luister liedjes." onclick="homePagina('muziek')" style="--k:#ff375f"><div class="hk-boven"><span class="hk-ico">🎵</span><div><b>Muziek</b><span>Zoek en luister liedjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="kijken" data-zoek="filmpjes kijken video film youtube zoeken afspelen." onclick="homePagina('video')" style="--k:#ff3b30"><div class="hk-boven"><span class="hk-ico">🎬</span><div><b>Filmpjes kijken</b><span>Zoek en kijk filmpjes.</span></div></div><div class="hk-onder"><span class="hk-tag">Kijken</span><span class="hk-open">Open</span></div></div>
         <div class="hk-kaart" data-tab="luisteren" data-zoek="radio nederlandse radiozenders." onclick="homePagina('radio')" style="--k:#ff9f0a"><div class="hk-boven"><span class="hk-ico">📻</span><div><b>Radio</b><span>Nederlandse radiozenders.</span></div></div><div class="hk-onder"><span class="hk-tag">Luisteren</span><span class="hk-open">Open</span></div></div>
@@ -4382,7 +4374,7 @@ function kiesWelkomKleur(kleur){
 // ── EIGEN FOTO-ACHTERGRONDEN (opgeslagen op dit apparaat, in IndexedDB) ──
 function fotoBgDB(){
   return new Promise((ok,nee)=>{
-    const r=indexedDB.open('ryanappz1_achtergronden',1);
+    const r=indexedDB.open(account.fotoDb(),1);
     r.onupgradeneeded=()=>r.result.createObjectStore('fotos',{keyPath:'id'});
     r.onsuccess=()=>ok(r.result);r.onerror=()=>nee(r.error);
   });
@@ -4658,10 +4650,10 @@ function kwkToonKalender(){
 // Berichten per groep bewaard in la_chat_<groep>; wie (opnieuw) verbinding krijgt, wisselt de laatste berichten uit met de anderen.
 // De berichtnummers beginnen bij de tijd: na herladen tellen ze door, anders ziet de ander nieuwe berichten als dubbel.
 let chatNet=null,chatPaginaOpen=false;
-function chatGroep(){let g='';try{g=localStorage.getItem('la_chat_groep')||'';const u=localStorage.getItem('la_actieve_gebruiker');if((u==='Armin'||u==='Faro')&&typeof FAMILIE_GROEP!=='undefined'&&g!==FAMILIE_GROEP){g=FAMILIE_GROEP;localStorage.setItem('la_chat_groep',g);}}catch(e){}
+function chatGroep(){let g='';try{g=localStorage.getItem('la_chat_groep')||'';if(familieIs()&&typeof FAMILIE_GROEP!=='undefined'&&g!==FAMILIE_GROEP){g=FAMILIE_GROEP;localStorage.setItem('la_chat_groep',g);}}catch(e){}
   if(!/^[A-Z0-9]{6,12}$/.test(g)){const t='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';g='';for(let i=0;i<8;i++)g+=t[Math.floor(Math.random()*t.length)];try{localStorage.setItem('la_chat_groep',g);}catch(e){}}
   return g;}
-function chatNaam(){let n='';try{n=localStorage.getItem('la_chat_naam')||localStorage.getItem('la_actieve_gebruiker')||'';}catch(e){}return n||'Ik';}
+function chatNaam(){let n='';try{n=localStorage.getItem('la_chat_naam')||'';}catch(e){}return n||'Ik';}
 function chatNaamZet(v){v=String(v||'').trim().slice(0,20);if(v)localStorage.setItem('la_chat_naam',v);}
 function chatMijnId(){let i=localStorage.getItem('la_chat_id');if(!i){i=Math.random().toString(36).slice(2,10);localStorage.setItem('la_chat_id',i);}return i;}
 function chatBerichten(){try{return JSON.parse(localStorage.getItem('la_chat_'+chatGroep())||'[]')||[];}catch(e){return [];}}
@@ -4734,8 +4726,8 @@ function chatToon(){
   el.scrollTop=el.scrollHeight;
 }
 function chatOpen(){setTimeout(chatOnlineToon,0);
-  const fam=!!INLOG_NAMEN[localStorage.getItem('la_actieve_gebruiker')];
-  document.getElementById('chatGroepCode').textContent=fam?(familieIs()?'Familie 🔒':'alleen dit apparaat'):chatGroep();document.getElementById('chatFamKnop').style.display=fam?'':'none';document.getElementById('chatDeelKnop').style.display=fam?'none':'';
+  const fam=familieIs();
+  document.getElementById('chatGroepCode').textContent=fam?'Familie 🔒':chatGroep();document.getElementById('chatFamKnop').style.display='';document.getElementById('chatDeelKnop').style.display=fam?'none':'';
   document.getElementById('chatNaamIn').value=chatNaam();
   localStorage.setItem('la_chat_ongelezen','0');chatBadge();chatToon();chatVerbind();
   if(chatNet&&chatNet.lijnen.some(l=>l.open))chatStatus('🟢 verbonden','#30d158');
@@ -4755,7 +4747,7 @@ function chatOnlineToon(){const e=document.getElementById('chatOnline');if(!e)re
 setInterval(()=>{try{if(chatNet&&chatNet.lijnen.some(l=>l.open))chatZend({t:'hier',naam:chatNaam()});chatOnlineToon();}catch(e){}},15000);
 // Uitnodigingslink: ?groep=CODE zet dit apparaat meteen in die groep
 (function(){try{const q=new URLSearchParams(location.search),g=(q.get('groep')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(/^[A-Z0-9]{6,12}$/.test(g)){localStorage.setItem('la_chat_groep',g);q.delete('groep');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}})();
+  if(/^[A-Z0-9]{6,12}$/.test(g)){localStorage.setItem('la_chat_groep',g);sessionStorage.setItem('la_uitnodiging',g);q.delete('groep');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}})();
 function chatDeel(){
   const g=chatGroep(),t='Chat en bel met mij in de app! Tik op deze link: '+location.origin+location.pathname+'?groep='+g;
   if(navigator.share){navigator.share({text:t}).catch(()=>{});return;}
@@ -5030,7 +5022,7 @@ function muzAppSpeel(i){
   document.getElementById('muzPlVak').innerHTML='';document.getElementById('muzMelding').textContent='';muzSpeel(i);
 }
 function muzEsc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-// Elke gebruiker (Armin, Faro) heeft eigen opgeslagen liedjes en playlists
+// Elke gebruiker heeft eigen opgeslagen liedjes en playlists
 function muzKey(k){muzMigreer();return k+'_'+muzSyncGebruiker();}
 function muzMigreer(){
   if(localStorage.getItem('la_muziek_per_gebruiker')==='1')return;
@@ -7665,72 +7657,77 @@ function spNaarApp(ingelogd){
   sp.style.opacity='0';setTimeout(()=>{sp.style.display='none';},400);
   try{terugNaarStartpagina();}catch(e){}
 }
-// ── Inloggen na Enter: Armin of Faro met een eigen code van 4 cijfers ──
-// De eerste keer kiest ieder zelf een code (bewaard op dit apparaat: la_inlog_codes).
-const INLOG_NAMEN={Armin:'🦁',Faro:'🐯'};
-const INLOG_STANDAARD_CODE='1234'; // vaste code voor Armin en Faro (zelf gekozen code op dit apparaat gaat voor)
-let inlog={naam:'',invoer:'',stap:'',eerste:''};
-function inlogCodes(){try{return JSON.parse(localStorage.getItem('la_inlog_codes')||'{}')||{};}catch(e){return {};}}
+// ── Inloggen na Enter: met je e-mail of als gast, daarna je land (gegevens per persoon: account.js) ──
+const INLOG_NAMEN={};
+const INLOG_LANDEN=['NL','BE','DE','TR','MA','SR'];
+let inlog={};
 function inlogOpen(){
-  const l=document.getElementById('inlogLaag');l.style.display='flex';
-  inlogMailStop();inlogStap(1);
-  if(!document.getElementById('inlogToetsen').children.length){
-    document.getElementById('inlogToetsen').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?'<button class="inlog-toets" onclick="inlogToets(\''+k+'\')"'+(k==='⌫'?' style="background:none;font-size:22px"':'')+'>'+k+'</button>':'<span></span>').join('');
-  }
+  document.getElementById('inlogLaag').style.display='flex';inlogMailStop();inlog={};inlogStap(1);
+  try{if(sessionStorage.getItem('la_acc_fout')){sessionStorage.removeItem('la_acc_fout');document.getElementById('inlogMailFout').textContent='De opslag van dit apparaat is vol. Haal eerst een paar eigen foto\'s weg. Er is niets kwijt.';}}catch(e){}
 }
 function inlogDicht(){document.getElementById('inlogLaag').style.display='none';}
 function inlogTerug(){inlogMailStop();inlogStap(1);}
 function inlogStap(n){for(let i=1;i<=5;i++)document.getElementById('inlogStap'+i).style.display=i===n?'block':'none';
-  const v=document.getElementById(n===4?'inlogFamIn':n===5?'inlogNaamIn':'');if(v){v.value='';v.focus();}}
-// Iemand anders: eigen naam, geen familiechat
-function inlogIemand(){const n=document.getElementById('inlogNaamIn').value.replace(/[<>&"'`]/g,'').trim(),f=document.getElementById('inlogNaamFout');
-  if(!n){f.textContent='Typ eerst je naam.';return;}if(/^(armin|faro)$/i.test(n)){f.textContent='Die naam is al van iemand. Kies een andere.';return;}
-  f.textContent='';inlog={naam:n,invoer:'',stap:'',eerste:''};inlogKlaar(true);}
+  ['inlogMailFout','inlogCodeFout','inlogFamFout'].forEach(i=>document.getElementById(i).textContent='');
+  const v=document.getElementById({1:'inlogMailIn',2:'inlogCodeIn',4:'inlogFamIn'}[n]||'');if(v){v.value='';if(n!==1||matchMedia('(pointer:fine)').matches)v.focus();}}
+async function inlogVraag(b){const r=await fetch('/api/mailcode',b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);
+  let d={};try{d=await r.json();}catch(e){}d.ok=r.ok;return d;}
+async function inlogMailGa(){
+  const m=document.getElementById('inlogMailIn').value.trim().toLowerCase(),f=document.getElementById('inlogMailFout'),k=document.getElementById('inlogMailKnop');
+  if(!m){f.textContent='Typ eerst je e-mail.';return;}
+  if(!/^[^\s@"'<>,;|]+@[^\s@"'<>,;|]+\.[a-z]{2,}$/.test(m)){f.textContent='Dit is geen goede e-mail. Een e-mail lijkt op naam@voorbeeld.nl.';return;}
+  if(k.disabled)return;f.textContent='';k.disabled=true;k.textContent='Even wachten…';
+  try{
+    // De code per mail werkt zodra de mailsleutel in Vercel staat (api/mailcode.js); tot dan gaat het zonder code
+    let aan=false;try{aan=(await inlogVraag()).aan===true;}catch(e){}
+    if(aan){const d=await inlogVraag({mail:m});
+      if(!d.bon){f.textContent=d.fout==='vaak'?'Je hebt al een paar keer een code gevraagd. Wacht 10 minuten en probeer het dan opnieuw.':'De mail sturen lukt nu niet. Probeer het straks nog een keer, of ga verder als gast.';return;}
+      inlog={mail:m,bon:d.bon};document.getElementById('inlogCodeUitleg').textContent='We hebben een code van 6 cijfers gestuurd naar '+m+'.';inlogStap(2);return;}
+    await inlogVerder(m);
+  }catch(e){f.textContent='Dat lukte niet. Kijk of je internet hebt en probeer het nog een keer.';}
+  finally{k.disabled=false;k.textContent='Inloggen';}
+}
+async function inlogCodeGa(){
+  const c=document.getElementById('inlogCodeIn').value.replace(/\s/g,''),f=document.getElementById('inlogCodeFout');
+  if(!/^\d{6}$/.test(c)){f.textContent='De code heeft 6 cijfers.';return;}
+  f.textContent='Even kijken…';
+  try{const d=await inlogVraag({mail:inlog.mail,code:c,bon:inlog.bon});
+    if(d.goed){await inlogVerder(inlog.mail);return;}
+    f.textContent=d.fout==='oud'?'Deze code is te oud. Vraag een nieuwe.':d.fout==='vaak'?'Te vaak geprobeerd. Vraag een nieuwe code.':'Dat is niet de goede code. Kijk nog eens in je mail.';
+  }catch(e){f.textContent='Geen verbinding. Kijk of je internet hebt.';}
+}
+async function inlogVerder(m){
+  const id=await account.id(m);inlog={naar:id,mail:m};
+  if(account.kent(id)){inlog.land=account.land(id);if(inlog.land)inlogKlaar();else inlogLandVraag();return;}
+  const n=account.oudeNamen();
+  if(!n.length){inlogLandVraag();return;}
+  document.getElementById('inlogOudLijst').innerHTML=n.map((x,i)=>'<button class="inlog-groot" style="margin-top:12px" data-nr="'+i+'">Ja, neem mee ('+kalEsc(x.replace(/_/g,' '))+')</button>').join('');
+  document.querySelectorAll('#inlogOudLijst button').forEach(b=>b.onclick=()=>inlogNeem(n[+b.dataset.nr]));
+  inlogStap(3);
+}
+function inlogNeem(naam){inlog.neem=naam;inlogLandVraag();}
+function inlogGast(){inlog={naar:'gast'};inlogLandVraag();}
+function landNaam(c){try{return new Intl.DisplayNames(['nl'],{type:'region'}).of(c)||c;}catch(e){return c;}}
+function landVlag(c){return /^[A-Z]{2}$/.test(c||'')?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';}
+function inlogLandVraag(){
+  const l=document.getElementById('inlogLanden'),s=document.getElementById('inlogLandAnder');
+  if(!l.children.length){
+    l.innerHTML=INLOG_LANDEN.map(c=>'<button class="inlog-land" onclick="inlogLandKies(\''+c+'\')"><span>'+landVlag(c)+'</span>'+landNaam(c)+'</button>').join('');
+    const a='AD AE AF AG AL AM AO AR AT AU AW AZ BA BB BD BF BG BH BI BJ BN BO BQ BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CW CY CZ DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GF GH GM GN GP GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MC MD ME MG MK ML MM MN MQ MR MT MU MV MW MX MY MZ NA NE NG NI NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SS ST SV SX SY SZ TD TG TH TJ TL TM TN TO TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ').map(c=>[c,landNaam(c)]).sort((x,y)=>x[1].localeCompare(y[1],'nl'));
+    s.innerHTML='<option value="">Een ander land…</option>'+a.map(x=>'<option value="'+x[0]+'">'+kalEsc(x[1])+'</option>').join('');
+  }
+  s.value='';inlogStap(5);
+}
+function inlogLandKies(c){inlog.land=c;inlogKlaar();}
 async function inlogFamilie(){const w=document.getElementById('inlogFamIn').value,f=document.getElementById('inlogFamFout'),k=document.getElementById('inlogFamKnop');
   const m=familieTeMakkelijk(w);if(m){f.textContent=m;return;}
   f.textContent='';k.disabled=true;k.textContent='Even wachten…';
-  try{await familieZet(w);localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);localStorage.removeItem('la_chat_groep');sessionStorage.setItem('la_na_familie','1');location.reload();}
+  try{await familieZet(w);localStorage.removeItem('la_chat_groep');sessionStorage.setItem('la_na_familie','1');location.reload();}
   catch(e){k.disabled=false;k.textContent='Klaar';f.textContent='Dat lukte niet. Probeer het nog een keer.';}}
 // Familiewoord invullen of veranderen vanuit de chat
-function familieOpen(){const n=localStorage.getItem('la_actieve_gebruiker');if(!INLOG_NAMEN[n])return;inlog={naam:n,invoer:'',stap:'',eerste:''};inlogOpen();inlogStap(4);}
-function inlogKies(naam){
-  inlog={naam,invoer:'',stap:'code',eerste:''};
-  document.getElementById('inlogStap1').style.display='none';document.getElementById('inlogStap2').style.display='block';
-  document.getElementById('inlogWie').textContent=INLOG_NAMEN[naam]||'🙂';
-  inlogTekst();inlogBol();
-}
-function inlogTekst(u){
-  const t={code:'Hoi '+inlog.naam+'! Typ je code',nieuw:'Kies een code, '+inlog.naam,herhaal:'Typ je nieuwe code nog een keer'}[inlog.stap];
-  document.getElementById('inlogTitel').textContent=t;
-  document.getElementById('inlogUitleg').textContent=u||(inlog.stap==='nieuw'?'4 cijfers die alleen jij weet':'');
-}
-function inlogBol(){document.getElementById('inlogBolletjes').innerHTML=[0,1,2,3].map(i=>'<div class="inlog-bol'+(i<inlog.invoer.length?' vol':'')+'"></div>').join('');}
-function inlogFout(u){
-  const b=document.getElementById('inlogBolletjes');b.style.animation='none';void b.offsetWidth;b.style.animation='inlogSchud .4s';
-  try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}
-  inlog.invoer='';setTimeout(inlogBol,250);inlogTekst(u);
-}
-function inlogToets(k){
-  if(k==='⌫'){inlog.invoer=inlog.invoer.slice(0,-1);inlogBol();return;}
-  if(inlog.invoer.length>=4)return;
-  inlog.invoer+=k;inlogBol();
-  if(inlog.invoer.length<4)return;
-  const c=inlog.invoer;
-  setTimeout(()=>{
-    if(inlog.stap==='code'){
-      if(c===INLOG_STANDAARD_CODE||inlogCodes()[inlog.naam]===c){inlogKlaar();/* mail weg (wens): iedereen logt gewoon in */}else inlogFout('Verkeerde code, probeer opnieuw');
-    } else if(inlog.stap==='nieuw'){
-      inlog.eerste=c;inlog.stap='herhaal';inlog.invoer='';inlogBol();inlogTekst();
-    } else if(inlog.stap==='herhaal'){
-      if(c===inlog.eerste){const o=inlogCodes();o[inlog.naam]=c;localStorage.setItem('la_inlog_codes',JSON.stringify(o));inlogKlaar();}
-      else{inlog.stap='nieuw';inlogFout('De codes waren niet hetzelfde. Kies opnieuw.');}
-    }
-  },150);
-}
+function familieOpen(){inlogOpen();inlogStap(4);}
 document.addEventListener('keydown',e=>{
-  const l=document.getElementById('inlogLaag');if(!l||l.style.display==='none')return;
-  if(document.getElementById('inlogStap2').style.display==='none'){if(e.key==='Escape')inlogTerug();return;}
-  if(/^[0-9]$/.test(e.key)){e.preventDefault();inlogToets(e.key);}else if(e.key==='Backspace'){e.preventDefault();inlogToets('⌫');}else if(e.key==='Escape')inlogTerug();
+  const l=document.getElementById('inlogLaag');if(e.key==='Escape'&&l&&l.style.display!=='none')inlogTerug();
 });
 const FAMILIE_GROEP=familieGroep(); // berekend uit het geheime familiewoord (familie.js); zonder woord een eigen groep per apparaat
 // ── Nep-mail: wie niet Armin is, moet wachten tot Armin (op zijn eigen apparaat, in de app) op OK drukt ──
@@ -7831,19 +7828,16 @@ function mailboxToon(){
        :'<div style="margin-top:6px;font-size:13px;font-weight:700">'+(st==='ok'?'✅ Goedgekeurd':st==='nee'?'❌ Geweigerd':'⌛ Verlopen')+'</div>')+'</div>';}).join('');
 }
 setTimeout(()=>{try{mailboxZichtbaar();}catch(e){}},600);
-setTimeout(()=>{try{if(sessionStorage.getItem('la_na_familie')){sessionStorage.removeItem('la_na_familie');inlogWieToon();spNaarApp(true);}}catch(e){}},200);
-function inlogKlaar(door){
-  if(!door&&INLOG_NAMEN[inlog.naam]&&!familieIs()){inlogStap(4);return;}
-  const vorige=localStorage.getItem('la_actieve_gebruiker');
-  try{localStorage.setItem('la_actieve_gebruiker',inlog.naam);localStorage.setItem('la_chat_naam',inlog.naam);localStorage.setItem('la_inlog_armin',inlog.naam==='Armin'?'1':'0');
-    const gr=localStorage.getItem('la_chat_groep');
-    if(INLOG_NAMEN[inlog.naam]){if(gr!==FAMILIE_GROEP){localStorage.setItem('la_chat_groep',FAMILIE_GROEP);chatOnline={};chatStop();}chatOudeSamenvoegen();}
-    else if(gr===FAMILIE_GROEP||vorige!==inlog.naam&&INLOG_NAMEN[vorige]){localStorage.removeItem('la_chat_groep');chatOnline={};chatStop();}
-    chatVerbind();setTimeout(()=>{try{chatZend({t:'hier',naam:chatNaam()});}catch(e){}},1500);}catch(e){}
-  if(vorige!==inlog.naam){vid.lijst=[];if(muz.nr<0){muz.lijst=[];muz.pl=null;muz.plOpen=false;}}
-  inlogWieToon();mailboxZichtbaar();try{inlogLijnNodig();}catch(e){}inlogDicht();spNaarApp(true);
+setTimeout(()=>{try{if(sessionStorage.getItem('la_na_familie')){sessionStorage.removeItem('la_na_familie');inlogWieToon();spNaarApp(true);}else if(sessionStorage.getItem('la_acc_fout'))inlogOpen();}catch(e){}},200);
+function inlogKlaar(){
+  // zelfde e-mail als daarnet: gewoon weer naar binnen; anders eerst de gegevens wisselen (account.js)
+  if(inlog.naar!=='gast'&&account.actief()===inlog.naar){if(inlog.land)localStorage.setItem('la_land',inlog.land);inlogWieToon();inlogDicht();spNaarApp(true);return;}
+  account.ga(inlog);
 }
-function inlogWieToon(){const b=document.getElementById('inlogWieKnop');const n=localStorage.getItem('la_actieve_gebruiker');if(b&&n){const ico=INLOG_NAMEN[n]||'🙂';b.textContent=ico+' Uitloggen';b.title=n+' uitloggen';b.style.display='inline-block';const h=document.getElementById('homeBanWie');if(h){h.textContent=ico+' '+n+' · Uitloggen';h.style.display='inline-block';}}}
+function inlogWieToon(){const a=account.actief();if(a==='nieuw'||a==='oud')return;
+  const m=account.mail(),land=localStorage.getItem('la_land')||'',t=(landVlag(land)+' '+(m?m.split('@')[0]:'Gast')).trim();
+  const b=document.getElementById('inlogWieKnop');if(b){b.textContent='Uitloggen';b.title=t+' uitloggen';b.style.display='inline-block';}
+  const h=document.getElementById('homeBanWie');if(h){h.textContent=t+' · Uitloggen';h.title=(land?landNaam(land)+' · ':'')+(m||'Gast');h.style.display='inline-block';}}
 function inlogUit(){inlogDicht();const b=document.getElementById('inlogWieKnop');if(b)b.style.display='none';const h=document.getElementById('homeBanWie');if(h)h.style.display='none';spOpenStartpagina();}
 function spOpenStartpagina(){
   spellenStop();
@@ -12577,8 +12571,8 @@ const INLOGGEN_AAN=false;
     const lo=document.querySelector('.nf-logout');if(lo)lo.style.display='';
     return;
   }
-  let g='Armin';
-  try{g=localStorage.getItem('la_actieve_gebruiker')||'Armin';localStorage.setItem('la_actieve_gebruiker',g);}catch(e){}
+  let g='Gast';
+  try{g=localStorage.getItem('la_actieve_gebruiker')||'Gast';localStorage.setItem('la_actieve_gebruiker',g);}catch(e){}
   try{pasToeOpNaam(g);}catch(e){}
   try{introNaLogin();}catch(e){}
   setTimeout(()=>{try{pfOnlineThuisCode();}catch(e){}},300);

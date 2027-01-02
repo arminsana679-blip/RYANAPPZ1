@@ -1,4 +1,4 @@
-// Inloggen voor de Speelhal: code per e-mail, of met Google.
+// Inloggen voor de app en de Speelhal: code per e-mail, of met Google.
 // GET  -> { aan, google } : is mailen ingesteld, en de (openbare) client-ID van Google uit GOOGLE_ID
 // POST { mail }              -> stuurt een code van 6 cijfers, geeft { bon } terug (daar staat de code NIET leesbaar in)
 // POST { google: <bewijs van Google> } -> { mail, naam } : laat Google zelf controleren of het bewijs echt en voor deze app is
@@ -46,8 +46,8 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST', signal: AbortSignal.timeout(8000), headers: { 'api-key': process.env.BREVO_KEY, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: 'RYANAPPZ1 Speelhal', email: process.env.BREVO_VAN }, to: [{ email: mail }], subject: 'Je code voor de Speelhal: ' + code,
-        textContent: 'Hoi!\n\nJe code voor de Speelhal is: ' + code + '\n\nDe code werkt ' + MINUTEN + ' minuten. Geef hem aan niemand anders.\n\nHeb jij dit niet gevraagd? Dan hoef je niets te doen.' }),
+      body: JSON.stringify({ sender: { name: 'RYANAPPZ1', email: process.env.BREVO_VAN }, to: [{ email: mail }], subject: 'Je code voor RYANAPPZ1: ' + code,
+        textContent: 'Hoi!\n\nJe code voor RYANAPPZ1 is: ' + code + '\n\nDe code werkt ' + MINUTEN + ' minuten. Geef hem aan niemand anders.\n\nHeb jij dit niet gevraagd? Dan hoef je niets te doen.' }),
     });
     if (!r.ok) { console.error('brevo', r.status, (await r.text()).slice(0, 200)); res.status(502).json({ fout: 'mailen' }); return; }
     res.status(200).json({ bon: tot + '.' + nr + '.' + teken(mail, code, tot, nr) });
