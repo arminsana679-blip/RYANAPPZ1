@@ -64,11 +64,6 @@
 #inlogLaag *{text-shadow:none!important}
 #inlogStap1>div:first-child{font-size:28px!important}
 #inlogUitleg{color:#465677!important;font-size:15px!important}
-.inlog-persoon{width:138px;background:#f59f1b;color:var(--inkt);border:0;border-radius:24px;font-size:22px;box-shadow:0 7px 0 #b86c00;backdrop-filter:none;-webkit-backdrop-filter:none}
-.inlog-persoon+.inlog-persoon{background:#58c04f;box-shadow:0 7px 0 #2f7f2a}
-.inlog-persoon span{font-size:66px;line-height:1.1}
-.inlog-persoon:hover{background:#ffb53f}.inlog-persoon+.inlog-persoon:hover{background:#70d266}
-.inlog-persoon:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(23,48,92,.5)}
 .inlog-toets{background:var(--geel);color:var(--inkt);box-shadow:0 5px 0 #c99700;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:22px;height:64px}
 .inlog-toets:active{background:#ffe07a;transform:translateY(4px);box-shadow:0 1px 0 #c99700}
 #inlogBolletjes .inlog-bol{border-color:var(--inkt)!important}
@@ -126,3 +121,14 @@
 #inlogLaag>div:not(.park-beeld):not(.park-bord){margin-top:22px;flex:none}
 @media (max-height:720px){#inlogLaag>.park-bord{display:none}}
 @media (max-width:600px){#startPagina .park-beeld svg{width:900px;left:auto;right:-130px;height:auto}}
+/* ── Inloggen met e-mail of gast, en je land ── */
+.inlog-fout{font-size:14px;min-height:20px;margin:6px 0;color:#b3202a}
+.inlog-klein{font-size:14px;line-height:1.4;margin-top:10px;color:#465677}
+.inlog-gast{margin-top:20px;background:#dbe7f8;box-shadow:0 5px 0 #a9bedd}
+.inlog-gast:active{box-shadow:0 1px 0 #a9bedd}
+#inlogLanden{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inlog-land{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:0;border-radius:16px;background:#dbe7f8;color:var(--inkt);font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.inlog-land:hover{background:#c9daf3}
+.inlog-land span{font-size:24px}
+#inlogLandAnder{width:100%;min-height:50px;margin-top:12px;padding:10px 12px;border:3px solid #b9c8e0!important;border-radius:16px!important;background:#fff!important;color:var(--inkt)!important;font-family:var(--parkletter)!important;font-size:16px}
+#inlogLaag button:focus-visible,#inlogLandAnder:focus-visible{outline:3px solid var(--inkt);outline-offset:2px}
